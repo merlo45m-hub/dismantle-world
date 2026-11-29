@@ -56,6 +56,7 @@ extends CanvasLayer
 var _active_hub: TransportHub = null
 var _active_bench: CraftingBench = null
 var _notice_tween: Tween = null
+var _low_hp_warned: bool = false
 
 func _ready() -> void:
 	_apply_industrial_style()
@@ -239,6 +240,18 @@ func _on_player_health_changed(current: float, max_hp: float) -> void:
 	if hp_bar != null:
 		hp_bar.max_value = max_hp
 		hp_bar.value = current
+		var ratio = current / max(max_hp, 1.0)
+		if ratio < 0.25:
+			hp_bar.modulate = Color(1.0, 0.35, 0.35)
+			if not _low_hp_warned:
+				_low_hp_warned = true
+				show_banner("LOW HP! FIND MEDKIT OR REST", Color(1.0, 0.28, 0.25))
+		elif ratio < 0.50:
+			hp_bar.modulate = Color(1.0, 0.80, 0.25)
+			_low_hp_warned = false
+		else:
+			hp_bar.modulate = Color.WHITE
+			_low_hp_warned = false
 
 func show_banner(msg: String, color: Color = Color(1.0, 0.35, 0.35)) -> void:
 	notice_banner.text = msg
@@ -285,10 +298,12 @@ func _refresh_bench_ui() -> void:
 		bench_label.text = "%s\nTool at Maximum Tier (Tier 6 Thermal Lance)." % _active_bench.bench_title
 		upgrade_button.visible = false
 	else:
-		var text = "%s\nNext Tool: %s (Tier %d)\nRequired:\n" % [
+		var text = "%s\nNext Tool: %s (Tier %d | DMG %d -> %d)\nRequired:\n" % [
 			_active_bench.bench_title,
 			str(next_up["name"]),
-			int(next_up["tier"])
+			int(next_up["tier"]),
+			int(inv.equipped_tool_damage),
+			int(next_up["damage"])
 		]
 		var cost: Dictionary = next_up.get("cost", {})
 		for item in cost:
@@ -575,7 +590,7 @@ func _update_inventory_display() -> void:
 		var keys = inv.inventory.keys()
 		keys.sort()
 		for item in keys:
-			text += "%s: %d\n" % [str(item).replace("_", " ").capitalize(), int(inv.inventory[item])]
+			text += "%s: %d\n" % [ItemCatalog.get_display_name(str(item)), int(inv.inventory[item])]
 	inventory_label.text = text
 
 func _on_inventory_changed(_item: String, _amt: int, _total: int) -> void:

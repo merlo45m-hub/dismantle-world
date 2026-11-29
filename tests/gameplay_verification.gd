@@ -251,6 +251,8 @@ func _run_suite() -> void:
 	_expect(player.visual.tool_head.material_override != null, "Overcharge glow sets tool_head material_override")
 	player.visual.set_overcharge_glow(false)
 	_expect(player.visual.tool_head.material_override == null, "Overcharge glow clears cleanly")
+	_expect(ItemCatalog.is_rare("fusion_cell") and not ItemCatalog.is_rare("scrap_wood"), "ItemCatalog classifies rare items")
+	_expect(ItemCatalog.get_display_name("scrap_metal") == "Scrap Metal", "ItemCatalog formats display names")
 	
 	# Clean up test save so real play starts fresh
 	save.reset_save()

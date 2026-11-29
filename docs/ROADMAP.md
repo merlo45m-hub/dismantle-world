@@ -65,3 +65,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **47** | Player Respawn `1.5s` Invulnerability Grace | `PlayerController.gd` | Done |
 | **48** | Pause Menu Region & Tool Tier Header | `HUD.gd` | Done |
 | **49** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |
+
+---
+
+# Dismantle World — Iterations 50–59 Execution Plan
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **50** | Publish Iterations 50–59 roadmap & GitHub tracking issue | `docs/ROADMAP.md`, GitHub Issue #10 | Done |
+| **51** | Enemy Hit-Flash on Damage | `scripts/combat/EnemyUnit.gd` | Done |
+| **52** | Centralized `ItemCatalog` Data Helper | `scripts/dismantle/ItemCatalog.gd`, `LootPickup.gd`, `HUD.gd` | Done |
+| **53** | Player Dash Visual Stretch & Trail | `scripts/player/PlayerController.gd` | Done |
+| **54** | Boss Defeat Bonus Grenade Drops (`+2`) | `scripts/combat/EnemyUnit.gd` | Done |
+| **55** | Workbench Next-Tool Damage Preview (`DMG X -> Y`) | `scripts/ui/HUD.gd` | Done |
+| **56** | Low-HP Warning Tint & Banner (`<25% HP`) | `scripts/ui/HUD.gd` | Done |
+| **57** | MinimapRadar Pulsing Ring on Repaired TransportHub | `scripts/ui/MinimapRadar.gd` | Done |
+| **58** | Title Screen Version Bump (`v0.59`) & Rifle Status | `title_screen.tscn`, `title_screen.gd` | Done |
+| **59** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |

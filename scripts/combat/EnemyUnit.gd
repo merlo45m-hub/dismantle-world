@@ -185,9 +185,19 @@ func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 			var kb = 0.28 if is_boss else 0.55
 			global_position += push.normalized() * kb
 	if _mesh_node != null:
+		var fmat = StandardMaterial3D.new()
+		fmat.albedo_color = Color(1.0, 0.92, 0.88)
+		fmat.emission_enabled = true
+		fmat.emission = Color(1.0, 0.35, 0.25)
+		fmat.emission_energy_multiplier = 2.0
+		_mesh_node.material_override = fmat
 		var t = create_tween()
 		t.tween_property(_mesh_node, "scale", Vector3(1.18, 0.85, 1.18), 0.05)
 		t.tween_property(_mesh_node, "scale", Vector3.ONE, 0.08)
+		t.tween_callback(func():
+			if is_instance_valid(_mesh_node):
+				_mesh_node.material_override = null
+		)
 	
 	if current_health <= 0.0:
 		if audio != null:
@@ -220,3 +230,4 @@ func _drop_loot() -> void:
 			LootPickup.spawn_loot(get_parent(), global_position + jitter, bonus_drop_item_id, 1)
 	if is_boss:
 		LootPickup.spawn_loot(get_parent(), global_position + Vector3(0.0, 0.8, 0.0), "overcharge", 1)
+		LootPickup.spawn_loot(get_parent(), global_position + Vector3(0.4, 0.7, -0.3), "scrap_grenade", 2)

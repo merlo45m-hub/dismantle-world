@@ -71,6 +71,9 @@ func _draw() -> void:
 				var rel = Vector2(child.global_position.x - ppos.x, child.global_position.z - ppos.z)
 				var pt = center + rel.limit_length((radius - 5.0) / world_scale) * world_scale
 				draw_circle(pt, 5.0, Color(0.15, 0.88, 0.96))
+				if wp != null and wp.can_hop(child.target_region):
+					var pulse_r = 7.5 + 2.0 * sin(Time.get_ticks_msec() * 0.008)
+					draw_arc(pt, pulse_r, 0.0, TAU, 16, Color(0.25, 0.98, 0.55, 0.85), 1.5)
 	
 	# Enemies
 	for e in get_tree().get_nodes_in_group("enemy"):

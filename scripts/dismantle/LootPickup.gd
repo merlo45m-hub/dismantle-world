@@ -42,10 +42,10 @@ static func spawn_loot(parent: Node, pos: Vector3, id: String, qty: int = 1) -> 
 	
 	var mesh_inst = MeshInstance3D.new()
 	var box = BoxMesh.new()
-	var is_rare = id in ["induction_motor", "ceramic_turbine", "fusion_cell", "overcharge"]
+	var is_rare = ItemCatalog.is_rare(id)
 	box.size = Vector3(0.42, 0.42, 0.42) if is_rare else Vector3(0.28, 0.28, 0.28)
 	var mat = StandardMaterial3D.new()
-	var c = ITEM_COLORS.get(id, Color(0.9, 0.9, 0.9))
+	var c = ItemCatalog.get_color(id)
 	mat.albedo_color = c
 	mat.roughness = 0.35
 	if is_rare:
@@ -107,8 +107,8 @@ func _collect() -> void:
 		var inv = get_node_or_null("/root/InventoryManager")
 		if inv != null:
 			inv.add_item(item_id, amount)
-		var c = ITEM_COLORS.get(item_id, Color(0.95, 0.95, 0.95))
-		FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.0, 0), "+%d %s" % [amount, item_id.replace("_", " ").capitalize()], c.lightened(0.25), 32)
+		var c = ItemCatalog.get_color(item_id)
+		FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.0, 0), "+%d %s" % [amount, ItemCatalog.get_display_name(item_id)], c.lightened(0.25), 32)
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play("pickup", 0.10, -6.0)
