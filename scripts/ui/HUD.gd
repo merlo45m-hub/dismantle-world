@@ -10,7 +10,7 @@ extends CanvasLayer
 @onready var repair_button: Button = $TransportPrompt/Margin/VBox/RepairButton
 @onready var travel_button: Button = $TransportPrompt/Margin/VBox/TravelButton
 @onready var attack_button: Button = $SafeMargin/Controls/AttackButton
-@onready var joystick: VirtualJoystick = $SafeMargin/Controls/VirtualJoystick
+@onready var joystick: TouchVirtualJoystick = $SafeMargin/Controls/VirtualJoystick
 
 var _active_hub: TransportHub = null
 var _notice_tween: Tween = null

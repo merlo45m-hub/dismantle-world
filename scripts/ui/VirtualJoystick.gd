@@ -1,4 +1,4 @@
-class_name VirtualJoystick
+class_name TouchVirtualJoystick
 extends Control
 
 signal analog_moved(vector: Vector2)
