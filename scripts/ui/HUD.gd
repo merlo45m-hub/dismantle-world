@@ -111,6 +111,39 @@ func _ready() -> void:
 	var whm = get_node_or_null("/root/WorldHopManager")
 	if whm != null:
 		whm.hop_completed.connect(_on_hop_completed)
+	_apply_display_safe_area()
+
+func _apply_display_safe_area() -> void:
+	var safe_margin: MarginContainer = get_node_or_null("SafeMargin") as MarginContainer
+	if safe_margin == null:
+		return
+	var safe_rect: Rect2i = DisplayServer.get_display_safe_area()
+	var win_size: Vector2i = DisplayServer.window_get_size()
+	if safe_rect.size.x <= 0 or win_size.x <= 0:
+		return
+	var left_pad: int = max(44, safe_rect.position.x + 12)
+	var right_pad: int = max(44, (win_size.x - (safe_rect.position.x + safe_rect.size.x)) + 12)
+	var top_pad: int = max(20, safe_rect.position.y + 8)
+	safe_margin.add_theme_constant_override("margin_left", left_pad)
+	safe_margin.add_theme_constant_override("margin_right", right_pad)
+	safe_margin.add_theme_constant_override("margin_top", top_pad)
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
+			var save = get_node_or_null("/root/SaveSystem")
+			if save != null:
+				save.save_all()
+			if pause_overlay != null and not victory_overlay.visible:
+				pause_overlay.visible = true
+				_refresh_pause_menu()
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			if transport_prompt != null and transport_prompt.visible:
+				transport_prompt.visible = false
+			elif bench_prompt != null and bench_prompt.visible:
+				bench_prompt.visible = false
+			elif pause_overlay != null:
+				_toggle_pause_menu()
 
 func setup_player(player: PlayerController) -> void:
 	if player == null:

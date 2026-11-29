@@ -146,6 +146,7 @@ func update_tool_visual(tier: int) -> void:
 	var tool_mesh = pivot.get_node_or_null("ToolMesh") as MeshInstance3D
 	if tool_mesh == null:
 		return
+	tool_head = tool_mesh
 	
 	var c: Color
 	var emit = false
