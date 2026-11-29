@@ -247,6 +247,10 @@ func _run_suite() -> void:
 	inv.add_item("scrap_metal", 2)
 	_expect(inv.try_craft_medkit() and player.current_health > pre_patch_hp, "Workbench Field Patch heals player")
 	_expect(not player.throw_grenade() or not player.throw_grenade(), "Grenade throw cooldown prevents instant double-throw")
+	player.visual.set_overcharge_glow(true)
+	_expect(player.visual.tool_head.material_override != null, "Overcharge glow sets tool_head material_override")
+	player.visual.set_overcharge_glow(false)
+	_expect(player.visual.tool_head.material_override == null, "Overcharge glow clears cleanly")
 	
 	# Clean up test save so real play starts fresh
 	save.reset_save()

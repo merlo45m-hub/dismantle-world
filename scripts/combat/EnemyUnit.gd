@@ -21,6 +21,7 @@ var _spawn_origin: Vector3 = Vector3.ZERO
 var _attack_timer: float = 0.0
 var _telegraph_timer: float = 0.0
 var _is_telegraphing: bool = false
+var _enraged: bool = false
 var _mesh_node: MeshInstance3D = null
 var _hp_bar: WorldHealthBar = null
 var _warn_ring: MeshInstance3D = null
@@ -164,6 +165,10 @@ func _execute_strike(player: Node3D) -> void:
 
 func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 	current_health = max(0.0, current_health - damage)
+	if is_boss and not _enraged and current_health > 0.0 and current_health <= max_health * 0.5:
+		_enraged = true
+		move_speed *= 1.25
+		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.3, 0), "ENRAGED!", Color(1.0, 0.25, 0.15), 42)
 	if _hp_bar != null:
 		_hp_bar.set_ratio(current_health / max(max_health, 1.0))
 	var audio = get_node_or_null("/root/AudioManager")

@@ -50,7 +50,8 @@ func activate() -> void:
 	if audio != null:
 		audio.play("upgrade", 0.02)
 	
-	FloatingText.spawn(get_parent(), global_position + Vector3(0, 3.2, 0), "LINK TOWER ONLINE!\n+2 GRENADES", Color(0.25, 0.98, 0.50), 42)
+	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 2.5, 0), Color(0.25, 0.98, 0.55), 14, 5.2, 0.9)
+	FloatingText.spawn(get_parent(), global_position + Vector3(0, 3.2, 0), "LINK TOWER ONLINE!\nRADAR 24m +2 GRENADES", Color(0.25, 0.98, 0.50), 42)
 	
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:

@@ -55,6 +55,9 @@ func _refresh_status() -> void:
 		play_button.text = "START EXPEDITION"
 
 func _on_play_pressed() -> void:
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("upgrade", 0.02)
 	get_tree().change_scene_to_file("res://scenes/main/main.tscn")
 
 func _on_reset_pressed() -> void:

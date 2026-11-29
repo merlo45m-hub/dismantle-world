@@ -137,6 +137,7 @@ func setup_player(player: PlayerController) -> void:
 	player.overcharge_changed.connect(_on_overcharge_changed)
 	player.dodge_cooldown_changed.connect(_on_dodge_cooldown_changed)
 	player.rifle_cooldown_changed.connect(_on_rifle_cooldown_changed)
+	player.grenade_cooldown_changed.connect(_on_grenade_cooldown_changed)
 	player.damage_taken.connect(_on_player_damaged)
 	player.player_respawned.connect(func(): show_banner("RESPAWNED AT REGIONAL CAMP", Color(1.0, 0.7, 0.25)))
 	_on_player_health_changed(player.current_health, player.max_health)
@@ -180,6 +181,10 @@ func _on_rifle_cooldown_changed(ready: bool) -> void:
 		return
 	fire_button.disabled = not ready
 	fire_button.text = "FIRE" if ready else "..."
+
+func _on_grenade_cooldown_changed(ready: bool) -> void:
+	if grenade_button != null:
+		grenade_button.disabled = not ready
 
 func _on_player_damaged(_amount: float) -> void:
 	if damage_flash == null:
@@ -441,7 +446,8 @@ func _refresh_pause_menu() -> void:
 		var d_cnt = save.stat_objects_dismantled if save != null else 0
 		var e_cnt = save.stat_enemies_defeated if save != null else 0
 		var b_cnt = wp.get_bosses_defeated_count()
-		build_summary_label.text = "Perks: %s  |  Ranged: %s\nDismantled: %d  |  Defeated: %d  |  Bosses: %d/3" % [perks_str, rifle_str, d_cnt, e_cnt, b_cnt]
+		var tier_n = inv.equipped_tool_tier if inv != null else 1
+		build_summary_label.text = "Region %d  |  Tool T%d\nPerks: %s  |  Ranged: %s\nDismantled: %d  |  Defeated: %d  |  Bosses: %d/3" % [wp.current_region, tier_n, perks_str, rifle_str, d_cnt, e_cnt, b_cnt]
 	if mute_button != null:
 		var audio = get_node_or_null("/root/AudioManager")
 		var muted = audio != null and audio.is_muted
@@ -526,7 +532,10 @@ func _update_inventory_display() -> void:
 		smelt_button.disabled = not inv.can_afford(inv.SMELT_COST)
 	if craft_medkit_button != null:
 		craft_medkit_button.disabled = not inv.can_afford(inv.MEDKIT_CRAFT_COST)
-	var text = "Scrap:\n"
+	var total_items := 0
+	for k in inv.inventory:
+		total_items += int(inv.inventory[k])
+	var text = "Scrap (%d):\n" % total_items
 	if inv.inventory.is_empty():
 		text += "(empty)"
 	else:

@@ -53,6 +53,24 @@ func _detonate() -> void:
 	
 	DebrisBurst.spawn(parent, pos + Vector3(0, 0.4, 0), Color(1.0, 0.55, 0.12), 14, 6.0, 0.95)
 	FloatingText.spawn(parent, pos + Vector3(0, 1.5, 0), "BOOM!", Color(1.0, 0.65, 0.15), 48)
+	if parent != null:
+		var ring = MeshInstance3D.new()
+		var torus = TorusMesh.new()
+		torus.inner_radius = 0.75
+		torus.outer_radius = 1.0
+		var rmat = StandardMaterial3D.new()
+		rmat.albedo_color = Color(1.0, 0.55, 0.15, 0.9)
+		rmat.emission_enabled = true
+		rmat.emission = Color(1.0, 0.45, 0.10)
+		rmat.emission_energy_multiplier = 2.2
+		rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		torus.material = rmat
+		ring.mesh = torus
+		parent.add_child(ring)
+		ring.global_position = Vector3(pos.x, 0.15, pos.z)
+		var rt = ring.create_tween()
+		rt.tween_property(ring, "scale", Vector3(4.8, 1.0, 4.8), 0.24)
+		rt.tween_callback(ring.queue_free)
 	if is_inside_tree():
 		for host in get_tree().get_nodes_in_group("camera_host"):
 			if host.has_method("shake_camera"):

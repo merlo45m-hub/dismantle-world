@@ -9,6 +9,7 @@ signal combo_changed(step: int)
 signal overcharge_changed(remaining: float)
 signal dodge_cooldown_changed(ready: bool)
 signal rifle_cooldown_changed(ready: bool)
+signal grenade_cooldown_changed(ready: bool)
 signal damage_taken(amount: float)
 
 @export var move_speed: float = 6.5
@@ -23,6 +24,7 @@ var _attack_held: bool = false
 var _attack_cooldown: float = 0.0
 var _rifle_cooldown: float = 0.0
 var _grenade_cooldown: float = 0.0
+var _grenade_ready_notified: bool = true
 var _rifle_ready_notified: bool = true
 var _combo_step: int = 0
 var _combo_decay_timer: float = 0.0
@@ -92,6 +94,8 @@ func throw_grenade() -> bool:
 	if inv == null or inv.get_item_count("scrap_grenade") <= 0:
 		return false
 	_grenade_cooldown = 0.45
+	_grenade_ready_notified = false
+	grenade_cooldown_changed.emit(false)
 	inv.remove_item("scrap_grenade", 1)
 	var forward = Vector3(sin(rotation.y), 0.0, cos(rotation.y)).normalized()
 	var effective_tier = min(6, inv.equipped_tool_tier + 1)
@@ -150,6 +154,8 @@ func dodge() -> void:
 
 func activate_overcharge(duration: float = 8.0) -> void:
 	_overcharge_timer = max(_overcharge_timer, duration)
+	if visual != null and visual.has_method("set_overcharge_glow"):
+		visual.set_overcharge_glow(true)
 	overcharge_changed.emit(_overcharge_timer)
 
 func take_damage(amount: float) -> void:
@@ -200,6 +206,7 @@ func _respawn() -> void:
 			spawn_pos = marker.global_position
 	global_position = spawn_pos
 	velocity = Vector3.ZERO
+	_invuln_timer = 1.5
 	player_respawned.emit()
 
 func _get_effective_input_dir() -> Vector3:
@@ -228,6 +235,9 @@ func _physics_process(delta: float) -> void:
 			rifle_cooldown_changed.emit(true)
 	if _grenade_cooldown > 0.0:
 		_grenade_cooldown = max(0.0, _grenade_cooldown - delta)
+		if _grenade_cooldown <= 0.0 and not _grenade_ready_notified:
+			_grenade_ready_notified = true
+			grenade_cooldown_changed.emit(true)
 	if _combo_decay_timer > 0.0:
 		_combo_decay_timer = max(0.0, _combo_decay_timer - delta)
 		if _combo_decay_timer <= 0.0 and _combo_step != 0:
@@ -240,6 +250,8 @@ func _physics_process(delta: float) -> void:
 			dodge_cooldown_changed.emit(true)
 	if _overcharge_timer > 0.0:
 		_overcharge_timer = max(0.0, _overcharge_timer - delta)
+		if _overcharge_timer <= 0.0 and visual != null and visual.has_method("set_overcharge_glow"):
+			visual.set_overcharge_glow(false)
 		overcharge_changed.emit(_overcharge_timer)
 	if _invuln_timer > 0.0:
 		_invuln_timer = max(0.0, _invuln_timer - delta)

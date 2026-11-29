@@ -48,3 +48,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **37** | Rest & Save 3D Floating Feedback (`+FULL HP & SAVED!`) | `scripts/crafting/CraftingBench.gd` | Done |
 | **38** | Heavy Boss Strike Camera Shake Scaling | `scripts/player/PlayerController.gd` | Done |
 | **39** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |
+
+---
+
+# Dismantle World — Iterations 40–49 Execution Plan
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **40** | Publish Iterations 40–49 roadmap & GitHub tracking issue | `docs/ROADMAP.md`, GitHub Issue #9 | Done |
+| **41** | Overcharge 3D Tool Glow (`set_overcharge_glow`) | `ScavengerVisual.gd`, `PlayerController.gd` | Done |
+| **42** | Grenade Cooldown HUD State & Blast Shockwave VFX | `ScrapGrenade.gd`, `PlayerController.gd`, `HUD.gd` | Done |
+| **43** | Boss Phase-2 Enrage (`<50% HP` speed boost + `ENRAGED!` text) | `EnemyUnit.gd` | Done |
+| **44** | Inventory Panel Total Scrap Header | `HUD.gd` | Done |
+| **45** | Link Tower Activation Burst & Radar Expansion Text | `LinkTower.gd` | Done |
+| **46** | Title Screen Version Footer & Launch SFX | `title_screen.tscn`, `title_screen.gd` | Done |
+| **47** | Player Respawn `1.5s` Invulnerability Grace | `PlayerController.gd` | Done |
+| **48** | Pause Menu Region & Tool Tier Header | `HUD.gd` | Done |
+| **49** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |

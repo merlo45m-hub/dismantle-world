@@ -39,6 +39,11 @@ func flash_hit() -> void:
 			torso.material_override = null
 	)
 
+func set_overcharge_glow(active: bool) -> void:
+	if tool_head == null:
+		return
+	tool_head.material_override = _mat(Color(1.0, 0.85, 0.15), 0.2, 0.4, true) if active else null
+
 func _build_character() -> void:
 	var boot_mat = _mat(Color(0.18, 0.16, 0.15), 0.85, 0.05)
 	var jacket_mat = _mat(Color(0.78, 0.42, 0.16), 0.72, 0.05)
