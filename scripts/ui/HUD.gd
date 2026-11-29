@@ -31,17 +31,19 @@ extends CanvasLayer
 @onready var transport_label: Label = $TransportPrompt/Margin/VBox/PromptLabel
 @onready var repair_button: Button = $TransportPrompt/Margin/VBox/RepairButton
 @onready var travel_button: Button = $TransportPrompt/Margin/VBox/TravelButton
+@onready var close_transport_button: Button = $TransportPrompt/Margin/VBox/CloseTransportButton
 
 @onready var bench_prompt: PanelContainer = $CraftingPrompt
 @onready var bench_label: Label = $CraftingPrompt/Margin/VBox/BenchLabel
 @onready var upgrade_button: Button = $CraftingPrompt/Margin/VBox/UpgradeButton
 @onready var craft_perk_button: Button = $CraftingPrompt/Margin/VBox/CraftPerkButton
-@onready var craft_grenade_button: Button = $CraftingPrompt/Margin/VBox/CraftGrenadeButton
-@onready var craft_rifle_button: Button = $CraftingPrompt/Margin/VBox/CraftRifleButton
-@onready var smelt_button: Button = $CraftingPrompt/Margin/VBox/SmeltButton
-@onready var craft_medkit_button: Button = $CraftingPrompt/Margin/VBox/CraftMedkitButton
-@onready var cook_button: Button = $CraftingPrompt/Margin/VBox/CookButton
-@onready var rest_button: Button = $CraftingPrompt/Margin/VBox/RestButton
+@onready var craft_grenade_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/CraftGrenadeButton
+@onready var craft_rifle_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/CraftRifleButton
+@onready var smelt_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/SmeltButton
+@onready var craft_medkit_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/CraftMedkitButton
+@onready var cook_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/CookButton
+@onready var rest_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/RestButton
+@onready var close_bench_button: Button = $CraftingPrompt/Margin/VBox/CloseBenchButton
 
 @onready var boss_panel: PanelContainer = $BossBarPanel
 @onready var boss_name_label: Label = $BossBarPanel/VBox/BossNameLabel
@@ -98,6 +100,10 @@ func _ready() -> void:
 	if cook_button != null:
 		cook_button.pressed.connect(_on_cook_stat_pressed)
 	rest_button.pressed.connect(_on_rest_pressed)
+	if close_transport_button != null:
+		close_transport_button.pressed.connect(func(): transport_prompt.visible = false)
+	if close_bench_button != null:
+		close_bench_button.pressed.connect(func(): bench_prompt.visible = false)
 	continue_button.pressed.connect(func(): victory_overlay.visible = false)
 	new_game_button.pressed.connect(_on_new_game_pressed)
 	
@@ -115,7 +121,11 @@ func _ready() -> void:
 	if wp != null:
 		wp.region_unlocked.connect(_on_region_unlocked)
 		wp.transport_repaired.connect(_on_transport_repaired)
-		wp.milestone_completed.connect(func(_r, _m): _update_objective())
+		wp.milestone_completed.connect(func(_r, m):
+			_update_objective()
+			if m == "boss_defeated":
+				show_banner("BOSS DEFEATED! OVERCHARGE CORE DROPPED!", Color(1.0, 0.86, 0.22))
+		)
 		wp.extraction_completed.connect(_on_extraction_completed)
 		_update_region_display(wp.current_region)
 		_update_objective()
@@ -621,14 +631,14 @@ func _update_objective() -> void:
 func _update_tool_display(tier: int) -> void:
 	var tool_name = HardnessData.get_tool_name(tier)
 	var wp = get_node_or_null("/root/WorldProgression")
-	var vet_tag = " [VET +25%]" if (wp != null and wp.game_completed) else ""
+	var vet_tag = " [VET]" if (wp != null and wp.game_completed) else ""
 	var inv = get_node_or_null("/root/InventoryManager")
 	var up_tag = ""
 	if inv != null:
 		var next_up = inv.get_next_upgrade()
 		if not next_up.is_empty() and inv.can_afford(next_up.get("cost", {})):
-			up_tag = " [UPGRADE READY]"
-	tool_label.text = "Tool: %s (T%d)%s%s" % [tool_name, tier, vet_tag, up_tag]
+			up_tag = " [UP!]"
+	tool_label.text = "T%d %s%s%s" % [tier, tool_name, vet_tag, up_tag]
 	var col = Color(0.92, 0.72, 0.45)
 	match tier:
 		2: col = Color(0.84, 0.88, 0.94)

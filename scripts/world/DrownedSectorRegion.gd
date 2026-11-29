@@ -67,3 +67,7 @@ func _ready() -> void:
 	add_scrap_pile(Vector3(-4.0, 0, 5.0), "scrap_metal")
 	add_scrap_pile(Vector3(4.0, 0, 5.0), "scrap_wood")
 	set_region_atmosphere(Color(0.14, 0.26, 0.34), Color(0.30, 0.52, 0.58), Color(0.22, 0.42, 0.48), 0.014)
+	add_zone_sign(Vector3(-4.5, 0, -17.0), "Flooded Pumpyard", Color(0.32, 0.92, 1.0))
+	add_jersey_barrier(Vector3(-14.5, 0, 1.5), 90.0)
+	add_boulder(Vector3(-20.0, 0, -12.0), 1.6, Color(0.24, 0.32, 0.36))
+	add_boulder(Vector3(20.0, 0, -12.0), 1.6, Color(0.24, 0.32, 0.36))

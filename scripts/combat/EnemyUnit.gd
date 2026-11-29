@@ -22,6 +22,7 @@ var current_health: float = 75.0
 var _spawn_origin: Vector3 = Vector3.ZERO
 var _attack_timer: float = 0.0
 var _telegraph_timer: float = 0.0
+var _stagger_timer: float = 0.0
 var _is_telegraphing: bool = false
 var _enraged: bool = false
 var _mesh_node: MeshInstance3D = null
@@ -84,6 +85,12 @@ func _setup_boss_ring() -> void:
 func _physics_process(delta: float) -> void:
 	if _attack_timer > 0.0:
 		_attack_timer = max(0.0, _attack_timer - delta)
+	if _stagger_timer > 0.0:
+		_stagger_timer = max(0.0, _stagger_timer - delta)
+		velocity.x = 0.0
+		velocity.z = 0.0
+		move_and_slide()
+		return
 	
 	if not is_on_floor():
 		velocity.y -= 9.8 * delta
@@ -191,6 +198,13 @@ func _execute_strike(player: Node3D) -> void:
 
 func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 	current_health = max(0.0, current_health - damage)
+	if not is_boss and current_health > 0.0:
+		_stagger_timer = 0.14
+		if _is_telegraphing:
+			_is_telegraphing = false
+			if _warn_ring != null:
+				_warn_ring.visible = false
+				_warn_ring.scale = Vector3.ONE
 	if is_boss and not _enraged and current_health > 0.0 and current_health <= max_health * 0.5:
 		_enraged = true
 		move_speed *= 1.25

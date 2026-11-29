@@ -184,3 +184,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **117** | Live `[UPGRADE READY]` HUD Cue on Tool/Perk Affordability | `HUD.gd` | Done |
 | **118** | Production `v1.1.0` (`version/code=2`) Export & Title Branding | `export_presets.cfg`, `title_screen.tscn` | Done |
 | **119** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |
+
+---
+
+# Dismantle World — Iterations 120–129 Execution Plan (v1.2.0 Scenery, AI & UX Overhaul)
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **120** | Publish Iterations 120–129 roadmap & GitHub issues (#24–#26) | `docs/ROADMAP.md`, GitHub Issues | Done |
+| **121** | 2-Column `CraftingPrompt` ActionGrid & Close Buttons on Popups | `HUD.tscn`, `HUD.gd` | Done |
+| **122** | Concise `TopBar` `ToolLabel` Formatting (`[UP!]` / `[VET]`) | `HUD.gd` | Done |
+| **123** | Non-Boss Enemy Hit-Stagger (`0.14s`) | `EnemyUnit.gd` | Done |
+| **124** | 3D Glowing Campfire Prop Beside Workbenches | `RegionBuilder.gd` | Done |
+| **125** | Wasteland Boulders, Concrete Barriers & Crater Crystals in Regions 1–3 | `RegionBuilder.gd`, Regions 1–3 | Done |
+| **126** | Sub-Zone 3D Sector Signs Across Regions 1–3 | `RegionBuilder.gd`, Regions 1–3 | Done |
+| **127** | Boss Defeat Celebration HUD Banner & Trophy Cue | `HUD.gd` | Done |
+| **128** | Production `v1.2.0` (`version/code=3`) Export & Title Branding | `export_presets.cfg`, `title_screen.tscn` | Done |
+| **129** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |

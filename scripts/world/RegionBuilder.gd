@@ -298,6 +298,7 @@ func add_crafting_bench(pos: Vector3, title: String) -> CraftingBench:
 	
 	bench.add_child(_make_world_label("WORKBENCH\n[UPGRADE / REST]", 2.4, Color(1.0, 0.85, 0.35)))
 	add_child(bench)
+	add_campfire(pos + Vector3(-1.8, 0.0, 0.85))
 	return bench
 
 func add_transport_hub(pos: Vector3, target_region: int, title: String, beacon_color: Color) -> TransportHub:
@@ -725,3 +726,125 @@ func add_ambient_particles(color: Color, speed: float = 0.8) -> CPUParticles3D:
 	
 	add_child(p)
 	return p
+
+func add_campfire(pos: Vector3) -> Node3D:
+	var cf: Node3D = Node3D.new()
+	cf.name = "Campfire"
+	cf.position = pos
+	var log_mat: StandardMaterial3D = StandardMaterial3D.new()
+	log_mat.albedo_color = Color(0.38, 0.22, 0.12)
+	log_mat.roughness = 0.9
+	for rot_y in [-0.6, 0.6]:
+		var lg: MeshInstance3D = MeshInstance3D.new()
+		var cm: CylinderMesh = CylinderMesh.new()
+		cm.top_radius = 0.10
+		cm.bottom_radius = 0.12
+		cm.height = 0.95
+		cm.material = log_mat
+		lg.mesh = cm
+		lg.rotation_degrees = Vector3(78, rad_to_deg(rot_y), 0)
+		lg.position = Vector3(0, 0.14, 0)
+		cf.add_child(lg)
+	var ember: MeshInstance3D = MeshInstance3D.new()
+	var sm: SphereMesh = SphereMesh.new()
+	sm.radius = 0.24
+	var emat: StandardMaterial3D = StandardMaterial3D.new()
+	emat.albedo_color = Color(1.0, 0.48, 0.10)
+	emat.emission_enabled = true
+	emat.emission = Color(1.0, 0.42, 0.08)
+	emat.emission_energy_multiplier = 2.6
+	sm.material = emat
+	ember.mesh = sm
+	ember.position = Vector3(0, 0.22, 0)
+	cf.add_child(ember)
+	add_child(cf)
+	return cf
+
+func add_boulder(pos: Vector3, scale_f: float = 1.4, col: Color = Color(0.36, 0.36, 0.38)) -> StaticBody3D:
+	var body: StaticBody3D = StaticBody3D.new()
+	body.position = pos
+	var cs: CollisionShape3D = CollisionShape3D.new()
+	var ss: SphereShape3D = SphereShape3D.new()
+	ss.radius = 0.75 * scale_f
+	cs.shape = ss
+	cs.position = Vector3(0, 0.5 * scale_f, 0)
+	body.add_child(cs)
+	var mi: MeshInstance3D = MeshInstance3D.new()
+	var sp: SphereMesh = SphereMesh.new()
+	sp.radius = 0.8 * scale_f
+	sp.height = 1.15 * scale_f
+	sp.radial_segments = 7
+	sp.rings = 4
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.albedo_color = col
+	mat.roughness = 0.92
+	sp.material = mat
+	mi.mesh = sp
+	mi.position = Vector3(0, 0.45 * scale_f, 0)
+	body.add_child(mi)
+	add_child(body)
+	return body
+
+func add_jersey_barrier(pos: Vector3, rot_y_deg: float = 0.0) -> StaticBody3D:
+	var body: StaticBody3D = StaticBody3D.new()
+	body.position = pos
+	body.rotation_degrees.y = rot_y_deg
+	var cs: CollisionShape3D = CollisionShape3D.new()
+	var bs: BoxShape3D = BoxShape3D.new()
+	bs.size = Vector3(2.8, 0.95, 0.65)
+	cs.shape = bs
+	cs.position = Vector3(0, 0.47, 0)
+	body.add_child(cs)
+	var mi: MeshInstance3D = MeshInstance3D.new()
+	var bm: BoxMesh = BoxMesh.new()
+	bm.size = Vector3(2.8, 0.95, 0.65)
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.albedo_color = Color(0.45, 0.46, 0.48)
+	mat.roughness = 0.88
+	bm.material = mat
+	mi.mesh = bm
+	mi.position = Vector3(0, 0.47, 0)
+	body.add_child(mi)
+	add_child(body)
+	return body
+
+func add_crystal_cluster(pos: Vector3, col: Color = Color(0.65, 0.25, 0.98)) -> Node3D:
+	var root_n: Node3D = Node3D.new()
+	root_n.position = pos
+	var cmat: StandardMaterial3D = StandardMaterial3D.new()
+	cmat.albedo_color = col
+	cmat.emission_enabled = true
+	cmat.emission = col
+	cmat.emission_energy_multiplier = 1.8
+	cmat.roughness = 0.25
+	for i in range(3):
+		var spike: MeshInstance3D = MeshInstance3D.new()
+		var pm: CylinderMesh = CylinderMesh.new()
+		pm.top_radius = 0.02
+		pm.bottom_radius = 0.24
+		pm.height = 1.3 + float(i) * 0.35
+		pm.material = cmat
+		spike.mesh = pm
+		spike.position = Vector3((float(i) - 1.0) * 0.32, 0.65, 0.0)
+		spike.rotation_degrees.z = (float(i) - 1.0) * 16.0
+		root_n.add_child(spike)
+	add_child(root_n)
+	return root_n
+
+func add_zone_sign(pos: Vector3, title: String, col: Color = Color(0.95, 0.72, 0.25)) -> Node3D:
+	var s: Node3D = Node3D.new()
+	s.position = pos
+	var post: MeshInstance3D = MeshInstance3D.new()
+	var pm: CylinderMesh = CylinderMesh.new()
+	pm.top_radius = 0.06
+	pm.bottom_radius = 0.08
+	pm.height = 2.0
+	var pmat: StandardMaterial3D = StandardMaterial3D.new()
+	pmat.albedo_color = Color(0.28, 0.30, 0.34)
+	pm.material = pmat
+	post.mesh = pm
+	post.position = Vector3(0, 1.0, 0)
+	s.add_child(post)
+	s.add_child(_make_world_label(title.to_upper(), 2.35, col))
+	add_child(s)
+	return s

@@ -64,3 +64,7 @@ func _ready() -> void:
 	add_scrap_pile(Vector3(-4.5, 0, 5.5), "scrap_metal")
 	add_scrap_pile(Vector3(4.5, 0, 5.5), "scrap_wood")
 	set_region_atmosphere(Color(0.18, 0.12, 0.28), Color(0.45, 0.28, 0.58), Color(0.34, 0.20, 0.46), 0.012)
+	add_zone_sign(Vector3(-4.8, 0, -18.5), "Orbital Shuttle Pad", Color(0.85, 0.52, 1.0))
+	add_crystal_cluster(Vector3(-19.5, 0, -13.5), Color(0.68, 0.28, 0.98))
+	add_crystal_cluster(Vector3(19.5, 0, -13.5), Color(0.25, 0.92, 0.95))
+	add_boulder(Vector3(-20.0, 0, 8.5), 1.7, Color(0.26, 0.24, 0.30))

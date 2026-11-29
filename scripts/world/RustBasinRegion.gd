@@ -68,6 +68,11 @@ func _ready() -> void:
 	add_scrap_pile(Vector3(5.0, 0, 5.5), "scrap_metal")
 	add_ambient_particles(Color(0.85, 0.56, 0.30), 0.7)
 	set_region_atmosphere(Color(0.32, 0.24, 0.18), Color(0.68, 0.48, 0.32), Color(0.58, 0.42, 0.28), 0.010)
+	add_zone_sign(Vector3(-4.2, 0, -16.5), "Rail Loading Dock", Color(1.0, 0.78, 0.25))
+	add_jersey_barrier(Vector3(-15.5, 0, -1.5), 90.0)
+	add_jersey_barrier(Vector3(15.5, 0, -1.5), 90.0)
+	add_boulder(Vector3(-19.5, 0, 4.5), 1.5, Color(0.38, 0.32, 0.28))
+	add_boulder(Vector3(19.5, 0, 4.5), 1.5, Color(0.38, 0.32, 0.28))
 	
 	# East Salvage Annex (gated by Tier 3 Barricade)
 	add_breakable(21, "fence", Vector3(16.0, 0, -2.0), 3, 105.0, "scrap_metal", 4, 6, Vector3(0.8, 1.4, 2.4), 1.4)

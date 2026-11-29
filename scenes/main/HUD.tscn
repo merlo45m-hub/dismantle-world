@@ -369,6 +369,10 @@ visible = false
 layout_mode = 2
 text = "Travel to Next Region"
 
+[node name="CloseTransportButton" type="Button" parent="TransportPrompt/Margin/VBox"]
+layout_mode = 2
+text = "Close"
+
 [node name="CraftingPrompt" type="PanelContainer" parent="."]
 visible = false
 anchors_preset = 8
@@ -376,23 +380,23 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -240.0
-offset_top = -155.0
-offset_right = 240.0
-offset_bottom = 155.0
+offset_left = -275.0
+offset_top = -195.0
+offset_right = 275.0
+offset_bottom = 195.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Margin" type="MarginContainer" parent="CraftingPrompt"]
 layout_mode = 2
 theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
+theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_bottom = 14
 
 [node name="VBox" type="VBoxContainer" parent="CraftingPrompt/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="BenchLabel" type="Label" parent="CraftingPrompt/Margin/VBox"]
 layout_mode = 2
@@ -407,29 +411,45 @@ text = "Upgrade Dismantle Tool"
 layout_mode = 2
 text = "Craft Perk"
 
-[node name="CraftGrenadeButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
+[node name="ActionGrid" type="GridContainer" parent="CraftingPrompt/Margin/VBox"]
 layout_mode = 2
-text = "Craft 2x Scrap Grenade (4 Metal, 1 Wire)"
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 2
 
-[node name="CraftRifleButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
+[node name="CraftGrenadeButton" type="Button" parent="CraftingPrompt/Margin/VBox/ActionGrid"]
 layout_mode = 2
-text = "Craft Scrap Rifle (12 Metal, 4 Wire)"
+size_flags_horizontal = 3
+text = "Craft 2x Grenade (4M, 1W)"
 
-[node name="SmeltButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
+[node name="CraftRifleButton" type="Button" parent="CraftingPrompt/Margin/VBox/ActionGrid"]
 layout_mode = 2
-text = "Smelt 4 Wood -> 2 Scrap Metal"
+size_flags_horizontal = 3
+text = "Scrap Rifle (12M, 4W)"
 
-[node name="CraftMedkitButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
+[node name="SmeltButton" type="Button" parent="CraftingPrompt/Margin/VBox/ActionGrid"]
 layout_mode = 2
-text = "Field Patch (+45 HP: 3 Wood, 2 Metal)"
+size_flags_horizontal = 3
+text = "Smelt 4 Wood -> 2 Metal"
 
-[node name="CookButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
+[node name="CraftMedkitButton" type="Button" parent="CraftingPrompt/Margin/VBox/ActionGrid"]
 layout_mode = 2
+size_flags_horizontal = 3
+text = "Field Patch (+45 HP)"
+
+[node name="CookButton" type="Button" parent="CraftingPrompt/Margin/VBox/ActionGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Cook / Upgrade Stat"
 
-[node name="RestButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
+[node name="RestButton" type="Button" parent="CraftingPrompt/Margin/VBox/ActionGrid"]
 layout_mode = 2
-text = "Rest & Save (Restore HP)"
+size_flags_horizontal = 3
+text = "Rest & Save (Full HP)"
+
+[node name="CloseBenchButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
+layout_mode = 2
+text = "Close Workbench"
 
 [node name="VictoryOverlay" type="PanelContainer" parent="."]
 visible = false

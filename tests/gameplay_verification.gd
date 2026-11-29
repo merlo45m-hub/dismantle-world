@@ -280,6 +280,8 @@ func _run_suite() -> void:
 	_expect(hud.find_child("HopFade", true, false) != null, "HUD has HopFade transition curtain")
 	_expect(hud.find_child("HapticsButton", true, false) != null, "PauseOverlay has HapticsButton")
 	_expect(hud.find_child("ShakeButton", true, false) != null, "PauseOverlay has ShakeButton")
+	_expect(hud.find_child("CloseBenchButton", true, false) != null, "CraftingPrompt has CloseBenchButton")
+	_expect(hud.find_child("CloseTransportButton", true, false) != null, "TransportPrompt has CloseTransportButton")
 	_expect(not inv.get_cook_summary().is_empty(), "InventoryManager get_cook_summary returns formatted string")
 	
 	# Clean up test save & pooled VFX so real play starts fresh with zero leaks
