@@ -469,7 +469,7 @@ func _on_extraction_completed() -> void:
 		var d_cnt = save.stat_objects_dismantled if save != null else 0
 		var e_cnt = save.stat_enemies_defeated if save != null else 0
 		var b_cnt = wp.get_bosses_defeated_count() if wp != null else 0
-		victory_summary.text = "You dismantled Rust Basin, crossed the Drowned Sector, and launched the Orbital Shuttle from Crater Colony.\nVeteran Scavenger (+25% DMG) Unlocked — Continue Exploring!\nObjects Dismantled: %d  |  Enemies Defeated: %d  |  Bosses: %d/3" % [d_cnt, e_cnt, b_cnt]
+		victory_summary.text = "You dismantled Rust Basin, crossed the Drowned Sector, and launched the Orbital Shuttle from Crater Colony.\nVeteran Scavenger (+25%% DMG) Unlocked — Continue Exploring!\nObjects Dismantled: %d  |  Enemies Defeated: %d  |  Bosses: %d/3" % [d_cnt, e_cnt, b_cnt]
 	victory_overlay.visible = true
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
