@@ -490,3 +490,33 @@ func add_perimeter_walls(half_w: float, half_d: float, center_z: float, wall_col
 		mi.mesh = bm
 		body.add_child(mi)
 		add_child(body)
+
+func add_medkit(pos: Vector3) -> void:
+	LootPickup.spawn_loot(self, Vector3(pos.x, 0.55, pos.z), "medkit", 1)
+
+func add_ambient_particles(color: Color, speed: float = 0.8) -> CPUParticles3D:
+	var p = CPUParticles3D.new()
+	p.name = "AmbientParticles"
+	p.position = Vector3(0, 3.2, -3.0)
+	p.amount = 28
+	p.lifetime = 4.5
+	p.preprocess = 2.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(22.0, 2.2, 22.0)
+	p.gravity = Vector3(0.15, -0.12, 0.08)
+	p.initial_velocity_min = speed * 0.4
+	p.initial_velocity_max = speed
+	
+	var mesh = BoxMesh.new()
+	mesh.size = Vector3(0.10, 0.10, 0.10)
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 1.4
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mesh.material = mat
+	p.mesh = mesh
+	
+	add_child(p)
+	return p

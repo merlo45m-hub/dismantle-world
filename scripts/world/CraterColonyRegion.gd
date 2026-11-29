@@ -45,3 +45,8 @@ func _ready() -> void:
 	add_enemy("Colony Security Bot", Vector3(-8.0, 0.2, -8.0), 210.0, 3.8, 20.0, Color(0.55, 0.22, 0.92), "superconductor", 3)
 	add_enemy("Colony Security Bot B", Vector3(8.0, 0.2, -8.0), 210.0, 3.8, 20.0, Color(0.55, 0.22, 0.92), "superconductor", 3)
 	add_enemy("Reactor Core Guardian", Vector3(0.0, 0.2, -15.5), 340.0, 3.4, 24.0, Color(0.0, 0.85, 0.95), "superconductor", 4, "fusion_cell", 1, true)
+	
+	# Regional Medkits & Ion Spark Atmosphere
+	add_medkit(Vector3(-9.5, 0, -1.0))
+	add_medkit(Vector3(9.5, 0, -1.0))
+	add_ambient_particles(Color(0.55, 0.35, 0.98), 1.1)

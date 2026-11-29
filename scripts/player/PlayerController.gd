@@ -104,13 +104,28 @@ func take_damage(amount: float) -> void:
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play("hurt", 0.08)
+	_trigger_camera_shake(0.28, 0.18)
 	
 	if current_health <= 0.0:
 		_respawn()
 
+func heal(amount: float) -> void:
+	if amount <= 0.0:
+		return
+	current_health = min(max_health, current_health + amount)
+	health_changed.emit(current_health, max_health)
+
 func heal_full() -> void:
 	current_health = max_health
 	health_changed.emit(current_health, max_health)
+
+func _trigger_camera_shake(intensity: float, duration: float) -> void:
+	if not is_inside_tree():
+		return
+	for host in get_tree().get_nodes_in_group("camera_host"):
+		if host.has_method("shake_camera"):
+			host.shake_camera(intensity, duration)
+			break
 
 func _respawn() -> void:
 	current_health = max_health
@@ -228,6 +243,14 @@ func _play_swing_anim() -> void:
 	tween.tween_property(tool_pivot, "rotation_degrees:y", 55.0, 0.12)
 	tween.tween_property(tool_pivot, "rotation_degrees:y", 0.0, 0.10)
 
+func _face_target(target: Node3D) -> void:
+	if target == null or not is_instance_valid(target):
+		return
+	var to_t = target.global_position - global_position
+	to_t.y = 0.0
+	if to_t.length_squared() > 0.001:
+		rotation.y = atan2(to_t.x, to_t.z)
+
 func attack() -> Dictionary:
 	if _attack_cooldown > 0.0:
 		return {"success": false, "reason": "cooldown"}
@@ -250,6 +273,7 @@ func attack() -> Dictionary:
 				best_enemy = e
 	
 	if best_enemy != null:
+		_face_target(best_enemy)
 		var res = best_enemy.hit(damage, tier)
 		attack_performed.emit(res)
 		return res
@@ -258,6 +282,7 @@ func attack() -> Dictionary:
 	if interact_ray != null and interact_ray.is_colliding():
 		var collider = interact_ray.get_collider()
 		if collider is BreakableObject:
+			_face_target(collider)
 			var res = collider.hit(damage, tier)
 			attack_performed.emit(res)
 			return res
@@ -275,6 +300,7 @@ func attack() -> Dictionary:
 				closest_target = b
 	
 	if closest_target != null:
+		_face_target(closest_target)
 		var res = closest_target.hit(damage, tier)
 		attack_performed.emit(res)
 		return res

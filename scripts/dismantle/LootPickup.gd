@@ -16,7 +16,8 @@ const ITEM_COLORS: Dictionary = {
 	"hydraulic_pump": Color(0.20, 0.72, 0.90),
 	"ceramic_turbine": Color(1.0, 0.55, 0.10),
 	"superconductor": Color(0.55, 0.25, 0.95),
-	"fusion_cell": Color(0.0, 0.95, 0.88)
+	"fusion_cell": Color(0.0, 0.95, 0.88),
+	"medkit": Color(0.22, 0.96, 0.44)
 }
 
 var _target: Node3D = null
@@ -90,11 +91,18 @@ func _collect() -> void:
 	if _collected:
 		return
 	_collected = true
-	var inv = get_node_or_null("/root/InventoryManager")
-	if inv != null:
-		inv.add_item(item_id, amount)
-	var c = ITEM_COLORS.get(item_id, Color(0.95, 0.95, 0.95))
-	FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.0, 0), "+%d %s" % [amount, item_id.replace("_", " ").capitalize()], c.lightened(0.25), 32)
+	if item_id == "medkit":
+		var heal_amt = 35.0 * float(max(1, amount))
+		var players = get_tree().get_nodes_in_group("player")
+		if players.size() > 0 and players[0].has_method("heal"):
+			players[0].heal(heal_amt)
+		FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.1, 0), "+%d HP" % int(heal_amt), Color(0.28, 0.98, 0.48), 36)
+	else:
+		var inv = get_node_or_null("/root/InventoryManager")
+		if inv != null:
+			inv.add_item(item_id, amount)
+		var c = ITEM_COLORS.get(item_id, Color(0.95, 0.95, 0.95))
+		FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.0, 0), "+%d %s" % [amount, item_id.replace("_", " ").capitalize()], c.lightened(0.25), 32)
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play("pickup", 0.10, -6.0)

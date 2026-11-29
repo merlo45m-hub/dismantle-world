@@ -120,6 +120,19 @@ func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 	
 	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.8, 0), Color(0.95, 0.25, 0.2), 5, 3.0, 0.45)
 	
+	# Apply knockback away from player + hit squash
+	var player = _get_player()
+	if player != null:
+		var push = global_position - player.global_position
+		push.y = 0.0
+		if push.length_squared() > 0.001:
+			var kb = 0.28 if is_boss else 0.55
+			global_position += push.normalized() * kb
+	if _mesh_node != null:
+		var t = create_tween()
+		t.tween_property(_mesh_node, "scale", Vector3(1.18, 0.85, 1.18), 0.05)
+		t.tween_property(_mesh_node, "scale", Vector3.ONE, 0.08)
+	
 	if current_health <= 0.0:
 		if audio != null:
 			audio.play("break", 0.08)

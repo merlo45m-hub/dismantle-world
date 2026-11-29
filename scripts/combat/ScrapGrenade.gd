@@ -53,6 +53,11 @@ func _detonate() -> void:
 	
 	DebrisBurst.spawn(parent, pos + Vector3(0, 0.4, 0), Color(1.0, 0.55, 0.12), 14, 6.0, 0.95)
 	FloatingText.spawn(parent, pos + Vector3(0, 1.5, 0), "BOOM!", Color(1.0, 0.65, 0.15), 48)
+	if is_inside_tree():
+		for host in get_tree().get_nodes_in_group("camera_host"):
+			if host.has_method("shake_camera"):
+				host.shake_camera(0.38, 0.24)
+				break
 	
 	# Damage enemies in blast radius
 	for e in get_tree().get_nodes_in_group("enemy"):

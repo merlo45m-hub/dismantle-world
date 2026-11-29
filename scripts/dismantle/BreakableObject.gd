@@ -103,6 +103,11 @@ func _play_deflect_effect() -> void:
 
 func _break_down() -> void:
 	broken.emit()
+	if is_inside_tree():
+		for host in get_tree().get_nodes_in_group("camera_host"):
+			if host.has_method("shake_camera"):
+				host.shake_camera(0.14, 0.12)
+				break
 	
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:

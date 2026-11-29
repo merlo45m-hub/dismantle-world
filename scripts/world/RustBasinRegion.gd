@@ -56,3 +56,8 @@ func _ready() -> void:
 	# Hostile Patrol Drones
 	add_enemy("Rusted Scrap Drone", Vector3(-6.5, 0.2, -11.5), 75.0, 3.1, 10.0, Color(0.85, 0.25, 0.18), "scrap_metal", 4)
 	add_enemy("Heavy Tram Warden", Vector3(6.5, 0.2, -12.5), 140.0, 2.8, 14.0, Color(0.95, 0.45, 0.12), "copper_wire", 3, "induction_motor", 1, true)
+	
+	# Regional Medkits & Rust Dust Atmosphere
+	add_medkit(Vector3(-9.5, 0, -6.0))
+	add_medkit(Vector3(9.5, 0, -6.0))
+	add_ambient_particles(Color(0.85, 0.56, 0.30), 0.7)

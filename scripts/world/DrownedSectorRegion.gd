@@ -48,3 +48,8 @@ func _ready() -> void:
 	# Hostile Flooded Stalkers
 	add_enemy("Flooded Stalker", Vector3(-7.0, 0.2, -5.0), 135.0, 3.6, 15.0, Color(0.18, 0.85, 0.65), "titanium_plate", 4)
 	add_enemy("Drydock Sentinel", Vector3(7.0, 0.2, -13.0), 210.0, 3.2, 18.0, Color(0.15, 0.65, 0.95), "hydraulic_pump", 2, "ceramic_turbine", 1, true)
+	
+	# Regional Medkits & Sea Mist Atmosphere
+	add_medkit(Vector3(-8.0, 0, 1.0))
+	add_medkit(Vector3(8.5, 0, -9.0))
+	add_ambient_particles(Color(0.35, 0.88, 0.92), 0.9)

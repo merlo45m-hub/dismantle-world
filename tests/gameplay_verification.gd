@@ -71,6 +71,9 @@ func _run_suite() -> void:
 	_expect(hud.find_child("ObjectivePanel", true, false) != null, "HUD has ObjectivePanel")
 	_expect(hud.find_child("BossBarPanel", true, false) != null, "HUD has BossBarPanel")
 	_expect(get_nodes_in_group("boss").size() == 1, "RustBasin spawned 1 regional boss")
+	_expect(whm.current_region_node.find_child("AmbientParticles", true, false) != null, "RustBasin spawned AmbientParticles")
+	_expect(main_inst.has_method("shake_camera"), "Main scene supports camera shake")
+	main_inst.shake_camera(0.2, 0.1)
 	
 	# 3c. Verify Passive Perks (Turbo Boots, Plated Vest, Magnet Coil)
 	inv.add_item("scrap_wood", 6)
@@ -125,14 +128,16 @@ func _run_suite() -> void:
 		_expect(save.is_object_destroyed(broken_chunk, broken_id, 1), "Bitset recorded Region 1 destroyed object")
 		_expect(not save.is_object_destroyed(broken_chunk, broken_id, 2), "Region 2 bitset remains isolated")
 	
-	# 6. Verify player damage, dodge i-frames, and bench healing
+	# 6. Verify player damage, dodge i-frames, medkit heal, and bench healing
 	if player != null:
 		var expected_hp = player.max_health - 30.0
 		player.take_damage(30.0)
 		_expect(player.current_health == expected_hp, "Player takes damage cleanly (HP=%d)" % int(expected_hp))
+		player.heal(15.0)
+		_expect(player.current_health == expected_hp + 15.0, "Medkit heal restores partial HP cleanly")
 		player.dodge()
 		player.take_damage(30.0)
-		_expect(player.current_health == expected_hp, "Dodge invulnerability frames block damage")
+		_expect(player.current_health == expected_hp + 15.0, "Dodge invulnerability frames block damage")
 		var bench = whm.current_region_node.find_child("CraftingBench", true, false) as CraftingBench
 		if bench != null:
 			bench.rest_and_save()
