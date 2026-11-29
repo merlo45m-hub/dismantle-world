@@ -16,6 +16,7 @@ var move_input: Vector2 = Vector2.ZERO
 var _attack_held: bool = false
 var _attack_cooldown: float = 0.0
 var _rifle_cooldown: float = 0.0
+var _combo_step: int = 0
 var _dodge_timer: float = 0.0
 var _dodge_cooldown: float = 0.0
 var _invuln_timer: float = 0.0
@@ -289,11 +290,16 @@ func attack() -> Dictionary:
 		return {"success": false, "reason": "cooldown"}
 	
 	_attack_cooldown = 0.34
+	_combo_step = (_combo_step % 3) + 1
+	var is_crit = (_combo_step == 3)
 	_play_swing_anim()
 	
 	var inv = get_node_or_null("/root/InventoryManager")
 	var tier = inv.equipped_tool_tier if inv != null else 1
-	var damage = inv.equipped_tool_damage if inv != null else 25.0
+	var base_damage = inv.equipped_tool_damage if inv != null else 25.0
+	var damage = round(base_damage * 1.5) if is_crit else base_damage
+	if is_crit:
+		_trigger_camera_shake(0.14, 0.10)
 	
 	# 1. Prioritize enemies within strike arc
 	var best_enemy: EnemyUnit = null

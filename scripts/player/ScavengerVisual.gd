@@ -5,6 +5,7 @@ var left_leg: MeshInstance3D = null
 var right_leg: MeshInstance3D = null
 var torso: MeshInstance3D = null
 var tool_head: MeshInstance3D = null
+var rifle_mesh: MeshInstance3D = null
 var _walk_phase: float = 0.0
 
 func _ready() -> void:
@@ -12,7 +13,9 @@ func _ready() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
 		inv.tool_upgraded.connect(update_tool_visual)
+		inv.rifle_unlocked.connect(update_rifle_visual)
 		update_tool_visual(inv.equipped_tool_tier)
+		update_rifle_visual()
 
 func _mat(c: Color, rough: float = 0.65, metal: float = 0.1, emit: bool = false) -> StandardMaterial3D:
 	var m = StandardMaterial3D.new()
@@ -83,6 +86,23 @@ func _build_character() -> void:
 	visor.mesh = vmesh
 	visor.position = Vector3(0.0, 0.02, 0.23)
 	head.add_child(visor)
+	
+	# Scrap Rifle (visible once unlocked at Workbench)
+	rifle_mesh = MeshInstance3D.new()
+	rifle_mesh.name = "RifleMesh"
+	var rmesh = BoxMesh.new()
+	rmesh.size = Vector3(0.12, 0.16, 0.88)
+	rmesh.material = _mat(Color(0.22, 0.84, 0.96), 0.3, 0.65, true)
+	rifle_mesh.mesh = rmesh
+	rifle_mesh.position = Vector3(-0.46, 0.05, 0.25)
+	rifle_mesh.visible = false
+	torso.add_child(rifle_mesh)
+
+func update_rifle_visual() -> void:
+	if rifle_mesh == null:
+		return
+	var inv = get_node_or_null("/root/InventoryManager")
+	rifle_mesh.visible = (inv != null and inv.has_rifle)
 
 func animate_walk(speed_ratio: float, delta: float) -> void:
 	if left_leg == null or right_leg == null:

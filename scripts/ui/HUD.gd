@@ -11,6 +11,7 @@ extends CanvasLayer
 @onready var notice_banner: Label = $NoticeBanner
 
 @onready var pause_overlay: PanelContainer = $PauseOverlay
+@onready var build_summary_label: Label = $PauseOverlay/Margin/VBox/BuildSummaryLabel
 @onready var resume_button: Button = $PauseOverlay/Margin/VBox/ResumeButton
 @onready var save_button: Button = $PauseOverlay/Margin/VBox/SaveButton
 @onready var travel_r1_btn: Button = $PauseOverlay/Margin/VBox/TravelR1
@@ -323,6 +324,19 @@ func _refresh_pause_menu() -> void:
 	travel_r3_btn.disabled = (not r3_open) or (wp.current_region == 3)
 	travel_r2_btn.text = "Fast-Travel: Drowned Sector" if r2_open else "Fast-Travel: Drowned Sector [LOCKED]"
 	travel_r3_btn.text = "Fast-Travel: Crater Colony" if r3_open else "Fast-Travel: Crater Colony [LOCKED]"
+	if build_summary_label != null:
+		var inv = get_node_or_null("/root/InventoryManager")
+		var perks_str = "None"
+		var rifle_str = "Locked"
+		if inv != null:
+			if not inv.unlocked_perks.is_empty():
+				var names: Array[String] = []
+				for p in inv.unlocked_perks:
+					names.append(str(p).replace("_", " ").capitalize())
+				perks_str = ", ".join(names)
+			if inv.has_rifle:
+				rifle_str = "Scrap Rifle"
+		build_summary_label.text = "Perks: %s  |  Ranged: %s" % [perks_str, rifle_str]
 
 func _on_quick_save_pressed() -> void:
 	var save = get_node_or_null("/root/SaveSystem")

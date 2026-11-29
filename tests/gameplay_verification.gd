@@ -193,11 +193,13 @@ func _run_suite() -> void:
 	await process_frame
 	_expect(wp.game_completed == true, "Orbital Extraction completed victory state")
 	
-	# 3d. Verify Scrap Rifle craft & ranged fire
+	# 3d. Verify Scrap Rifle craft, visual, Pause build summary & ranged fire
+	_expect(hud.find_child("BuildSummaryLabel", true, false) != null, "PauseOverlay has BuildSummaryLabel")
 	_expect(not player.fire_rifle(), "Scrap Rifle locked before crafting")
 	inv.add_item("scrap_metal", 12)
 	inv.add_item("copper_wire", 4)
 	_expect(inv.try_craft_rifle() and inv.has_rifle, "Crafted Scrap Rifle at Workbench")
+	_expect(player.visual != null and player.visual.rifle_mesh != null and player.visual.rifle_mesh.visible, "ScavengerVisual displays RifleMesh after unlock")
 	_expect(player.fire_rifle(), "Player fires BoltProjectile cleanly")
 	
 	# 9. Verify Region 1 reload respects destroyed bitset (22 breakables instead of 23)
