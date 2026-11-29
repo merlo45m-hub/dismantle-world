@@ -4,8 +4,19 @@ extends CanvasLayer
 @onready var region_label: Label = $SafeMargin/TopBarPanel/TopBar/RegionLabel
 @onready var hp_bar: ProgressBar = $SafeMargin/TopBarPanel/TopBar/HPBar
 @onready var tool_label: Label = $SafeMargin/TopBarPanel/TopBar/ToolLabel
+@onready var menu_button: Button = $SafeMargin/TopBarPanel/TopBar/MenuButton
+@onready var objective_panel: PanelContainer = $ObjectivePanel
+@onready var objective_label: Label = $ObjectivePanel/ObjectiveLabel
 @onready var inventory_label: Label = $SafeMargin/InventoryPanel/InventoryLabel
 @onready var notice_banner: Label = $NoticeBanner
+
+@onready var pause_overlay: PanelContainer = $PauseOverlay
+@onready var resume_button: Button = $PauseOverlay/Margin/VBox/ResumeButton
+@onready var save_button: Button = $PauseOverlay/Margin/VBox/SaveButton
+@onready var travel_r1_btn: Button = $PauseOverlay/Margin/VBox/TravelR1
+@onready var travel_r2_btn: Button = $PauseOverlay/Margin/VBox/TravelR2
+@onready var travel_r3_btn: Button = $PauseOverlay/Margin/VBox/TravelR3
+@onready var reset_button: Button = $PauseOverlay/Margin/VBox/ResetButton
 
 @onready var transport_prompt: PanelContainer = $TransportPrompt
 @onready var transport_label: Label = $TransportPrompt/Margin/VBox/PromptLabel
@@ -37,6 +48,15 @@ func _ready() -> void:
 	transport_prompt.visible = false
 	bench_prompt.visible = false
 	victory_overlay.visible = false
+	pause_overlay.visible = false
+	
+	menu_button.pressed.connect(_toggle_pause_menu)
+	resume_button.pressed.connect(func(): pause_overlay.visible = false)
+	save_button.pressed.connect(_on_quick_save_pressed)
+	travel_r1_btn.pressed.connect(func(): _fast_travel(1))
+	travel_r2_btn.pressed.connect(func(): _fast_travel(2))
+	travel_r3_btn.pressed.connect(func(): _fast_travel(3))
+	reset_button.pressed.connect(_on_new_game_pressed)
 	
 	repair_button.pressed.connect(_on_repair_pressed)
 	travel_button.pressed.connect(_on_travel_pressed)
@@ -58,8 +78,10 @@ func _ready() -> void:
 	if wp != null:
 		wp.region_unlocked.connect(_on_region_unlocked)
 		wp.transport_repaired.connect(_on_transport_repaired)
+		wp.milestone_completed.connect(func(_r, _m): _update_objective())
 		wp.extraction_completed.connect(_on_extraction_completed)
 		_update_region_display(wp.current_region)
+		_update_objective()
 	
 	var whm = get_node_or_null("/root/WorldHopManager")
 	if whm != null:
@@ -221,11 +243,66 @@ func _on_new_game_pressed() -> void:
 	if wp != null:
 		wp.reset_state()
 	victory_overlay.visible = false
+	pause_overlay.visible = false
 	var whm = get_node_or_null("/root/WorldHopManager")
 	if whm != null:
 		whm.load_initial_region(1)
+	if inv != null:
+		inv.add_item("scrap_grenade", 2)
 	_update_inventory_display()
+	_update_objective()
 	show_banner("NEW EXPEDITION STARTED", Color(0.95, 0.85, 0.3))
+
+func _toggle_pause_menu() -> void:
+	pause_overlay.visible = not pause_overlay.visible
+	if pause_overlay.visible:
+		_refresh_pause_menu()
+
+func _refresh_pause_menu() -> void:
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp == null:
+		return
+	var r2_open = wp.can_hop(2)
+	var r3_open = wp.can_hop(3)
+	travel_r1_btn.disabled = (wp.current_region == 1)
+	travel_r2_btn.disabled = (not r2_open) or (wp.current_region == 2)
+	travel_r3_btn.disabled = (not r3_open) or (wp.current_region == 3)
+	travel_r2_btn.text = "Fast-Travel: Drowned Sector" if r2_open else "Fast-Travel: Drowned Sector [LOCKED]"
+	travel_r3_btn.text = "Fast-Travel: Crater Colony" if r3_open else "Fast-Travel: Crater Colony [LOCKED]"
+
+func _on_quick_save_pressed() -> void:
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.save_all()
+	pause_overlay.visible = false
+	show_banner("PROGRESS SAVED", Color(0.35, 0.88, 1.0))
+
+func _fast_travel(region_id: int) -> void:
+	pause_overlay.visible = false
+	var whm = get_node_or_null("/root/WorldHopManager")
+	if whm != null:
+		whm.request_hop(region_id)
+
+func _update_objective() -> void:
+	if objective_label == null:
+		return
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp == null:
+		return
+	var linked = wp.has_milestone(wp.current_region, "link_tower_active")
+	var link_str = "Link Tower: ONLINE" if linked else "Link Tower: OFFLINE"
+	match wp.current_region:
+		1:
+			var goal = "Board Armored Rail Tram" if wp.can_hop(2) else "Upgrade Tool & Repair Armored Rail Tram"
+			objective_label.text = "OBJECTIVE: %s  |  %s" % [goal, link_str]
+		2:
+			var goal = "Board Cargo Submersible" if wp.can_hop(3) else "Scavenge Titanium & Repair Submersible"
+			objective_label.text = "OBJECTIVE: %s  |  %s" % [goal, link_str]
+		3:
+			var goal = "Launch Orbital Shuttle!" if wp.can_hop(4) else "Gather Fusion Cells & Repair Orbital Shuttle"
+			objective_label.text = "OBJECTIVE: %s  |  %s" % [goal, link_str]
+		_:
+			objective_label.text = "OBJECTIVE: Explore & Dismantle"
 
 func _update_tool_display(tier: int) -> void:
 	var tool_name = HardnessData.get_tool_name(tier)
@@ -275,8 +352,10 @@ func _on_transport_repaired(_region_id: int) -> void:
 
 func _on_hop_completed(region_id: int) -> void:
 	_update_region_display(region_id)
+	_update_objective()
 	transport_prompt.visible = false
 	bench_prompt.visible = false
+	pause_overlay.visible = false
 	_active_hub = null
 	_active_bench = null
 	show_banner("ARRIVED: %s" % region_label.text.to_upper(), Color(0.35, 0.88, 1.0))
@@ -295,9 +374,11 @@ func _make_box(bg: Color, border: Color, radius: int = 10, border_w: int = 2) ->
 
 func _apply_industrial_style() -> void:
 	var panel_sb = _make_box(Color(0.08, 0.10, 0.13, 0.88), Color(0.85, 0.50, 0.16, 0.9), 10, 2)
-	for p in [transport_prompt, bench_prompt, victory_overlay, $SafeMargin/InventoryPanel, $SafeMargin/TopBarPanel]:
+	for p in [transport_prompt, bench_prompt, victory_overlay, pause_overlay, $SafeMargin/InventoryPanel, $SafeMargin/TopBarPanel]:
 		if p is PanelContainer:
 			p.add_theme_stylebox_override("panel", panel_sb)
+	if objective_panel != null:
+		objective_panel.add_theme_stylebox_override("panel", _make_box(Color(0.06, 0.08, 0.11, 0.80), Color(0.75, 0.55, 0.22, 0.65), 8, 1))
 	
 	if hp_bar != null:
 		hp_bar.add_theme_stylebox_override("background", _make_box(Color(0.12, 0.14, 0.16, 0.92), Color(0.4, 0.44, 0.5, 0.8), 6, 2))

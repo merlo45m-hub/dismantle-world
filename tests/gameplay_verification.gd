@@ -64,6 +64,8 @@ func _run_suite() -> void:
 	var link_tower = whm.current_region_node.find_child("LinkTower", true, false) as LinkTower
 	_expect(link_tower != null, "RustBasin has LinkTower")
 	_expect(hud.find_child("MinimapRadar", true, false) != null, "HUD has MinimapRadar")
+	_expect(hud.find_child("PauseOverlay", true, false) != null, "HUD has PauseOverlay")
+	_expect(hud.find_child("ObjectivePanel", true, false) != null, "HUD has ObjectivePanel")
 	
 	# 3b. Verify LinkTower activation + Scrap Grenade crafting & throw
 	if link_tower != null:

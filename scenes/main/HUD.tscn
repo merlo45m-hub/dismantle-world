@@ -44,6 +44,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Tool: Crude Crowbar (T1)"
 
+[node name="MenuButton" type="Button" parent="SafeMargin/TopBarPanel/TopBar"]
+custom_minimum_size = Vector2(88, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "MENU"
+
 [node name="InventoryPanel" type="PanelContainer" parent="SafeMargin"]
 layout_mode = 2
 size_flags_horizontal = 8
@@ -128,14 +134,87 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -360.0
-offset_top = 80.0
+offset_top = 114.0
 offset_right = 360.0
-offset_bottom = 120.0
+offset_bottom = 154.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
 theme_override_font_sizes/font_size = 18
 text = "HARDNESS TOO HIGH"
 horizontal_alignment = 1
+
+[node name="ObjectivePanel" type="PanelContainer" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 74.0
+offset_right = 280.0
+offset_bottom = 108.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="ObjectiveLabel" type="Label" parent="ObjectivePanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.55, 1)
+theme_override_font_sizes/font_size = 13
+text = "OBJECTIVE: Smash crates, upgrade tool & repair Armored Rail Tram"
+horizontal_alignment = 1
+
+[node name="PauseOverlay" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -185.0
+offset_right = 240.0
+offset_bottom = 185.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="PauseOverlay"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="PauseOverlay/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="PauseOverlay/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "EXPEDITION MENU"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="PauseOverlay/Margin/VBox"]
+layout_mode = 2
+text = "Resume Game"
+
+[node name="SaveButton" type="Button" parent="PauseOverlay/Margin/VBox"]
+layout_mode = 2
+text = "Save Progress Now"
+
+[node name="TravelR1" type="Button" parent="PauseOverlay/Margin/VBox"]
+layout_mode = 2
+text = "Fast-Travel: Rust Basin"
+
+[node name="TravelR2" type="Button" parent="PauseOverlay/Margin/VBox"]
+layout_mode = 2
+text = "Fast-Travel: Drowned Sector [LOCKED]"
+
+[node name="TravelR3" type="Button" parent="PauseOverlay/Margin/VBox"]
+layout_mode = 2
+text = "Fast-Travel: Crater Colony [LOCKED]"
+
+[node name="ResetButton" type="Button" parent="PauseOverlay/Margin/VBox"]
+layout_mode = 2
+text = "New Expedition (Reset Save)"
 
 [node name="TransportPrompt" type="PanelContainer" parent="."]
 visible = false

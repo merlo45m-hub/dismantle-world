@@ -390,10 +390,10 @@ func add_link_tower(pos: Vector3, region_id: int, title: String) -> LinkTower:
 	var omesh = SphereMesh.new()
 	omesh.radius = 0.42
 	var bmat = StandardMaterial3D.new()
-	bmat.albedo_color = Color(0.95, 0.25, 0.25)
+	bmat.albedo_color = Color(0.95, 0.20, 0.20)
 	bmat.emission_enabled = true
-	bmat.emission = Color(0.95, 0.25, 0.25)
-	bmat.emission_energy_multiplier = 2.5
+	bmat.emission = Color(0.95, 0.20, 0.20)
+	bmat.emission_energy_multiplier = 1.25
 	omesh.material = bmat
 	orb.mesh = omesh
 	orb.position = Vector3(0, 4.8, 0)
