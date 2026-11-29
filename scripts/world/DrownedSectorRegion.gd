@@ -63,3 +63,6 @@ func _ready() -> void:
 	add_medkit(Vector3(-17.5, 0, 3.5))
 	add_enemy("Drydock Bruiser", Vector3(-17.5, 0.2, -2.0), 165.0, 3.4, 16.0, Color(0.12, 0.78, 0.88), "hydraulic_pump", 2)
 	add_enemy("Plasma Watcher", Vector3(14.5, 0.2, -8.5), 110.0, 2.4, 12.0, Color(1.0, 0.35, 0.25), "electronic_board", 2, "", 0, false, true)
+	add_enemy("Rust Exploder", Vector3(6.5, 0.2, -5.0), 45.0, 3.6, 22.0, Color(1.0, 0.45, 0.12), "scrap_metal", 3, "", 0, false, false, true)
+	add_scrap_pile(Vector3(-4.0, 0, 5.0), "scrap_metal")
+	add_scrap_pile(Vector3(4.0, 0, 5.0), "scrap_wood")

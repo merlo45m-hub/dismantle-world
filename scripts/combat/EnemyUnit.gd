@@ -16,6 +16,7 @@ signal enemy_defeated(enemy_name: String)
 @export var bonus_drop_amount: int = 0
 @export var is_boss: bool = false
 @export var is_ranged: bool = false
+@export var is_exploder: bool = false
 
 var current_health: float = 75.0
 var _spawn_origin: Vector3 = Vector3.ZERO
@@ -163,6 +164,18 @@ func _execute_strike(player: Node3D) -> void:
 		_warn_ring.visible = false
 	_attack_timer = attack_cooldown
 	if player != null and is_instance_valid(player):
+		if is_exploder:
+			var pos: Vector3 = global_position
+			var parent: Node = get_parent()
+			DebrisBurst.spawn(parent, pos + Vector3(0, 0.6, 0), Color(1.0, 0.42, 0.10), 14, 5.2, 0.85)
+			FloatingText.spawn(parent, pos + Vector3(0, 1.8, 0), "DRONE BOOM!", Color(1.0, 0.52, 0.15), 42)
+			if pos.distance_to(player.global_position) <= 4.2 and player.has_method("take_damage"):
+				player.take_damage(attack_damage)
+			for b in get_tree().get_nodes_in_group("breakable"):
+				if b is BreakableObject and is_instance_valid(b) and pos.distance_to(b.global_position) <= 4.2:
+					b.hit(100.0, 4)
+			queue_free()
+			return
 		if is_ranged:
 			var aim: Vector3 = player.global_position - global_position
 			aim.y = 0.0

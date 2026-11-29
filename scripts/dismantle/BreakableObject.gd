@@ -15,6 +15,7 @@ signal broken()
 @export var bonus_drop_amount: int = 0
 @export var explosive_on_break: bool = false
 @export var drops_medkit_on_break: bool = false
+@export var regrow_on_hop: bool = false
 @export var mesh_path: NodePath
 
 var current_health: float = 50.0
@@ -38,7 +39,7 @@ func _ready() -> void:
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		chunk_coord = save.get_chunk_coord(global_position)
-		if save.is_object_destroyed(chunk_coord, object_id, _region_id):
+		if not regrow_on_hop and save.is_object_destroyed(chunk_coord, object_id, _region_id):
 			queue_free()
 			return
 	_hp_bar = WorldHealthBar.attach(self, 2.2, Color(0.95, 0.72, 0.18), 1.15)
@@ -127,16 +128,16 @@ func _break_down() -> void:
 				host.shake_camera(0.32 if explosive_on_break else 0.14, 0.22 if explosive_on_break else 0.12)
 				break
 	
-	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		save.stat_objects_dismantled += 1
-		save.mark_object_destroyed(chunk_coord, object_id, _region_id)
-		var req_total: int = int(SaveSystem.REGION_TOTAL_BREAKABLES.get(_region_id, 999))
-		if save.get_region_destroyed_count(_region_id) >= req_total:
-			var wp = get_node_or_null("/root/WorldProgression")
-			if wp != null and not wp.has_milestone(_region_id, "region_mastered"):
-				wp.complete_milestone(_region_id, "region_mastered")
-				FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), "REGION 100% MASTERED!\n+10% DMG", Color(1.0, 0.88, 0.22), 42)
+		if not regrow_on_hop:
+			save.mark_object_destroyed(chunk_coord, object_id, _region_id)
+			var req_total: int = int(SaveSystem.REGION_TOTAL_BREAKABLES.get(_region_id, 999))
+			if save.get_region_destroyed_count(_region_id) >= req_total:
+				var wp = get_node_or_null("/root/WorldProgression")
+				if wp != null and not wp.has_milestone(_region_id, "region_mastered"):
+					wp.complete_milestone(_region_id, "region_mastered")
+					FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), "REGION 100% MASTERED!\n+10% DMG", Color(1.0, 0.88, 0.22), 42)
 		save.save_all()
 	
 	if explosive_on_break:

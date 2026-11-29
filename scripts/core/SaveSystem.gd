@@ -1,5 +1,7 @@
 extends Node
 
+signal game_saved()
+
 const CHUNK_SIZE: float = 64.0
 const SAVE_PATH: String = "user://save_game.json"
 const REGION_TOTAL_BREAKABLES: Dictionary = {1: 25, 2: 13, 3: 13}
@@ -116,6 +118,7 @@ func save_to_disk() -> void:
 	if file != null:
 		file.store_string(JSON.stringify(data))
 		file.close()
+		game_saved.emit()
 
 func load_from_disk() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):

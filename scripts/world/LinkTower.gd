@@ -58,6 +58,9 @@ func activate() -> void:
 		save.save_all()
 	
 	_update_visuals()
+	var parent = get_parent()
+	if parent != null and parent.has_method("add_enemy"):
+		parent.add_enemy("Relay Guard", global_position + Vector3(3.5, 0.2, 0.0), 65.0, 2.8, 10.0, Color(0.95, 0.45, 0.18), "electronic_board", 2)
 	tower_activated.emit(region_id)
 
 func _update_visuals() -> void:

@@ -116,3 +116,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **77** | Title Screen `v0.79` & Mastery Count (`Mastered: X/3`) | `title_screen.tscn`, `title_screen.gd` | Done |
 | **78** | Pause Menu POI & Region Completion Breakdown | `WorldProgression.gd`, `HUD.gd` | Done |
 | **79** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |
+
+---
+
+# Dismantle World — Iterations 80–89 Execution Plan
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **80** | Publish Iterations 80–89 roadmap & GitHub tracking issue | `docs/ROADMAP.md`, GitHub Issue #13 | Done |
+| **81** | Exploder Drone Enemy Archetype (`is_exploder` AoE) | `EnemyUnit.gd`, `RegionBuilder.gd`, Regions 2–3 | Done |
+| **82** | Regrowing Scrap Piles (`regrow_on_hop`, anti-softlock) | `BreakableObject.gd`, `RegionBuilder.gd`, Regions 1–3 | Done |
+| **83** | Link Tower Activation Guard Spawn | `LinkTower.gd`, `RegionBuilder.gd` | Done |
+| **84** | `"EVADED!"` Floating Text on i-Frame Bolt Dodge | `EnemyBolt.gd`, `PlayerController.gd` | Done |
+| **85** | `SaveSystem.game_saved` Signal & HUD Save Feedback | `SaveSystem.gd`, `HUD.gd` | Done |
+| **86** | Boss HP Bar `[ENRAGED]` Visual State (`<50% HP`) | `HUD.gd` | Done |
+| **87** | Title Screen `v0.89` & Controls Legend | `title_screen.tscn` | Done |
+| **88** | Victory Screen Veteran Bonus Callout | `HUD.gd` | Done |
+| **89** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |

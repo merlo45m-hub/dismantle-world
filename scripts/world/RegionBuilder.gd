@@ -349,7 +349,8 @@ func add_enemy(
 	bonus_id: String = "",
 	bonus_amt: int = 0,
 	is_boss: bool = false,
-	is_ranged: bool = false
+	is_ranged: bool = false,
+	is_exploder: bool = false
 ) -> EnemyUnit:
 	var e = EnemyUnit.new()
 	e.name = e_name.replace(" ", "_")
@@ -363,6 +364,7 @@ func add_enemy(
 	e.bonus_drop_amount = bonus_amt
 	e.is_boss = is_boss
 	e.is_ranged = is_ranged
+	e.is_exploder = is_exploder
 	e.position = pos
 	if is_boss:
 		e.scale = Vector3(1.28, 1.28, 1.28)
@@ -497,6 +499,42 @@ func add_perimeter_walls(half_w: float, half_d: float, center_z: float, wall_col
 
 func add_medkit(pos: Vector3) -> void:
 	LootPickup.spawn_loot(self, Vector3(pos.x, 0.55, pos.z), "medkit", 1)
+
+func add_scrap_pile(pos: Vector3, drop_id: String = "scrap_metal") -> BreakableObject:
+	var b = BreakableObject.new()
+	b.name = "ScrapPile"
+	b.hardness_tier = 1
+	b.max_health = 18.0
+	b.drop_item_id = drop_id
+	b.drop_amount_min = 2
+	b.drop_amount_max = 3
+	b.regrow_on_hop = true
+	b.position = pos
+	
+	var col = CollisionShape3D.new()
+	var bs = BoxShape3D.new()
+	bs.size = Vector3(1.1, 0.7, 1.1)
+	col.shape = bs
+	col.position = Vector3(0, 0.35, 0)
+	b.add_child(col)
+	
+	var holder = Node3D.new()
+	holder.name = "Model"
+	var mi = MeshInstance3D.new()
+	var pm = PrismMesh.new()
+	pm.size = Vector3(1.0, 0.6, 1.0)
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = Color(0.55, 0.48, 0.36)
+	mat.roughness = 0.85
+	pm.material = mat
+	mi.mesh = pm
+	mi.position = Vector3(0, 0.3, 0)
+	holder.add_child(mi)
+	b.add_child(holder)
+	b.mesh_path = NodePath("Model")
+	
+	add_child(b)
+	return b
 
 func add_poi(poi_id: String, pos: Vector3, title: String, reward_id: String, reward_amt: int) -> PointOfInterest:
 	var poi = PointOfInterest.new()

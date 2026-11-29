@@ -116,7 +116,17 @@ func _ready() -> void:
 	var whm = get_node_or_null("/root/WorldHopManager")
 	if whm != null:
 		whm.hop_completed.connect(_on_hop_completed)
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.game_saved.connect(_on_game_saved)
 	_apply_display_safe_area()
+
+func _on_game_saved() -> void:
+	if menu_button == null:
+		return
+	menu_button.modulate = Color(0.35, 0.96, 0.65)
+	var t = create_tween()
+	t.tween_property(menu_button, "modulate", Color.WHITE, 0.55)
 
 func _apply_display_safe_area() -> void:
 	var safe_margin: MarginContainer = get_node_or_null("SafeMargin") as MarginContainer
@@ -459,7 +469,7 @@ func _on_extraction_completed() -> void:
 		var d_cnt = save.stat_objects_dismantled if save != null else 0
 		var e_cnt = save.stat_enemies_defeated if save != null else 0
 		var b_cnt = wp.get_bosses_defeated_count() if wp != null else 0
-		victory_summary.text = "You dismantled Rust Basin, crossed the Drowned Sector, and launched the Orbital Shuttle from Crater Colony.\nObjects Dismantled: %d  |  Enemies Defeated: %d  |  Bosses: %d/3" % [d_cnt, e_cnt, b_cnt]
+		victory_summary.text = "You dismantled Rust Basin, crossed the Drowned Sector, and launched the Orbital Shuttle from Crater Colony.\nVeteran Scavenger (+25% DMG) Unlocked — Continue Exploring!\nObjects Dismantled: %d  |  Enemies Defeated: %d  |  Bosses: %d/3" % [d_cnt, e_cnt, b_cnt]
 	victory_overlay.visible = true
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
@@ -732,7 +742,10 @@ func _process(_delta: float) -> void:
 				break
 	if active_boss != null:
 		boss_panel.visible = true
-		boss_name_label.text = "BOSS: %s (%d / %d)" % [active_boss.enemy_name.to_upper(), int(active_boss.current_health), int(active_boss.max_health)]
+		var enraged: bool = active_boss.current_health <= active_boss.max_health * 0.5
+		var tag: String = "BOSS [ENRAGED]" if enraged else "BOSS"
+		boss_name_label.text = "%s: %s (%d / %d)" % [tag, active_boss.enemy_name.to_upper(), int(active_boss.current_health), int(active_boss.max_health)]
+		boss_hp_bar.modulate = Color(1.0, 0.55, 0.20) if enraged else Color.WHITE
 		boss_hp_bar.max_value = active_boss.max_health
 		boss_hp_bar.value = active_boss.current_health
 	else:

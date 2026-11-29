@@ -61,7 +61,7 @@ func _run_suite() -> void:
 	# 3. Verify Region 1 (Rust Basin) layout & breakable invariants
 	var r1_breakables = get_nodes_in_group("breakable")
 	var r1_enemies = get_nodes_in_group("enemy")
-	_expect(r1_breakables.size() == 25, "RustBasin spawned all 25 breakables (got %d)" % r1_breakables.size())
+	_expect(r1_breakables.size() == 27, "RustBasin spawned all 27 breakables (got %d)" % r1_breakables.size())
 	var found_barrel = false
 	for b in r1_breakables:
 		if b is BreakableObject and b.explosive_on_break:
@@ -184,7 +184,7 @@ func _run_suite() -> void:
 	await process_frame
 	_expect(wp.current_region == 2, "Hopped to Region 2 (Drowned Sector)")
 	_expect(whm.current_region_node.name == "DrownedSector", "DrownedSector scene mounted")
-	_expect(get_nodes_in_group("breakable").size() == 13, "DrownedSector spawned all 13 breakables (incl. West Drydock Vault)")
+	_expect(get_nodes_in_group("breakable").size() == 15, "DrownedSector spawned all 15 breakables (incl. West Drydock Vault)")
 	
 	_expect(not wp.can_hop(3), "Region 3 locked before Submersible repair")
 	inv.add_item("titanium_plate", 16)
@@ -196,7 +196,7 @@ func _run_suite() -> void:
 	await process_frame
 	_expect(wp.current_region == 3, "Hopped to Region 3 (Crater Colony)")
 	_expect(whm.current_region_node.name == "CraterColony", "CraterColony scene mounted")
-	_expect(get_nodes_in_group("breakable").size() == 13, "CraterColony spawned all 13 breakables (incl. East Reactor Bunker)")
+	_expect(get_nodes_in_group("breakable").size() == 15, "CraterColony spawned all 15 breakables (incl. East Reactor Bunker)")
 	
 	# Verify Extraction Victory
 	_expect(not wp.can_hop(4), "Orbital Extraction locked before Shuttle repair")
@@ -216,12 +216,12 @@ func _run_suite() -> void:
 	_expect(player.visual != null and player.visual.rifle_mesh != null and player.visual.rifle_mesh.visible, "ScavengerVisual displays RifleMesh after unlock")
 	_expect(player.fire_rifle(), "Player fires BoltProjectile cleanly")
 	
-	# 9. Verify Region 1 reload respects destroyed bitset (24 breakables instead of 25)
+	# 9. Verify Region 1 reload respects destroyed bitset (26 breakables instead of 27)
 	whm.request_hop(1)
 	await process_frame
 	await process_frame
 	var r1_reloaded = get_nodes_in_group("breakable")
-	_expect(r1_reloaded.size() == 24, "RustBasin reload persisted destroyed crate (24 remaining, got %d)" % r1_reloaded.size())
+	_expect(r1_reloaded.size() == 26, "RustBasin reload persisted destroyed crate (26 remaining, got %d)" % r1_reloaded.size())
 	_expect(hud.find_child("TargetPanel", true, false) != null, "HUD has TargetPanel")
 	_expect(hud.find_child("MuteButton", true, false) != null, "PauseOverlay has MuteButton")
 	_expect(hud.find_child("DamageFlash", true, false) != null, "HUD has DamageFlash vignette")
