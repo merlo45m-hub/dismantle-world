@@ -1,8 +1,9 @@
 extends RegionBuilder
 
 func _ready() -> void:
-	# Concrete industrial yard floor
+	# Concrete industrial yard floor + compound perimeter walls
 	add_floor(Vector3(70, 1, 70), Vector3(0, -0.5, 0), Color(0.22, 0.23, 0.24))
+	add_perimeter_walls(26.0, 24.0, -2.0, Color(0.32, 0.30, 0.28), 1.8)
 	
 	# Framing landmarks (non-breakable scenery)
 	add_landmark("depot", Vector3(-18, 0, -16), 0.0, 3.2)
@@ -14,7 +15,7 @@ func _ready() -> void:
 	add_crafting_bench(Vector3(4.5, 0, 2.5), "Rust Basin Workbench")
 	
 	# Regional Link Tower (clears radar fog + rewards grenades)
-	add_link_tower(Vector3(-12.5, 0, 1.0), 1, "Rust Basin Link Tower")
+	add_link_tower(Vector3(-12.5, 0, 5.5), 1, "Rust Basin Link Tower")
 	
 	# Armored Rail Tram to Region 2 (Drowned Sector)
 	add_transport_hub(Vector3(0, 0, -18), 2, "Armored Rail Tram -> Drowned Sector", Color(0.95, 0.72, 0.10))

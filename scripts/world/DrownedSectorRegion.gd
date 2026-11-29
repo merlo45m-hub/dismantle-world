@@ -4,8 +4,9 @@ func _ready() -> void:
 	# Deep ocean teal water surface beneath platforms
 	add_water_plane(Vector2(180, 180), -1.1, Color(0.08, 0.28, 0.34))
 	
-	# Main raised rusted steel dock platforms
+	# Main raised rusted steel dock platforms + perimeter safety curb
 	add_floor(Vector3(46, 1, 50), Vector3(0, -0.5, -2), Color(0.16, 0.22, 0.27))
+	add_perimeter_walls(22.5, 24.5, -2.0, Color(0.28, 0.34, 0.38), 1.1)
 	
 	# Submerged corporate towers & cranes
 	add_landmark("tower", Vector3(-24, -4.0, -18), 30.0, 4.2)

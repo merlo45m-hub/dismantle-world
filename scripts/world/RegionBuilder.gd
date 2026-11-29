@@ -405,3 +405,31 @@ func add_link_tower(pos: Vector3, region_id: int, title: String) -> LinkTower:
 	
 	add_child(tower)
 	return tower
+
+func add_perimeter_walls(half_w: float, half_d: float, center_z: float, wall_color: Color, height: float = 1.6) -> void:
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = wall_color
+	mat.roughness = 0.85
+	mat.metallic = 0.2
+	
+	var segments = [
+		{"pos": Vector3(0, height * 0.5, center_z - half_d), "size": Vector3(half_w * 2.0, height, 0.8)},
+		{"pos": Vector3(0, height * 0.5, center_z + half_d), "size": Vector3(half_w * 2.0, height, 0.8)},
+		{"pos": Vector3(-half_w, height * 0.5, center_z), "size": Vector3(0.8, height, half_d * 2.0)},
+		{"pos": Vector3(half_w, height * 0.5, center_z), "size": Vector3(0.8, height, half_d * 2.0)}
+	]
+	for seg in segments:
+		var body = StaticBody3D.new()
+		body.position = seg["pos"]
+		var col = CollisionShape3D.new()
+		var bs = BoxShape3D.new()
+		bs.size = seg["size"]
+		col.shape = bs
+		body.add_child(col)
+		var mi = MeshInstance3D.new()
+		var bm = BoxMesh.new()
+		bm.size = seg["size"]
+		bm.material = mat
+		mi.mesh = bm
+		body.add_child(mi)
+		add_child(body)

@@ -1,0 +1,69 @@
+extends Control
+
+@onready var status_label: Label = $CenterBox/Card/Margin/VBox/StatusLabel
+@onready var play_button: Button = $CenterBox/Card/Margin/VBox/PlayButton
+@onready var reset_button: Button = $CenterBox/Card/Margin/VBox/ResetButton
+@onready var card: PanelContainer = $CenterBox/Card
+
+func _ready() -> void:
+	_apply_style()
+	play_button.pressed.connect(_on_play_pressed)
+	reset_button.pressed.connect(_on_reset_pressed)
+	_refresh_status()
+
+func _make_box(bg: Color, border: Color, radius: int = 12, border_w: int = 2) -> StyleBoxFlat:
+	var sb = StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(border_w)
+	sb.set_corner_radius_all(radius)
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 12
+	return sb
+
+func _apply_style() -> void:
+	if card != null:
+		card.add_theme_stylebox_override("panel", _make_box(Color(0.08, 0.10, 0.13, 0.94), Color(0.88, 0.50, 0.16, 0.95), 14, 3))
+	if play_button != null:
+		play_button.add_theme_stylebox_override("normal", _make_box(Color(0.84, 0.40, 0.10, 0.96), Color(1.0, 0.76, 0.32, 1.0), 12, 2))
+		play_button.add_theme_stylebox_override("pressed", _make_box(Color(0.62, 0.26, 0.06, 1.0), Color(1.0, 0.88, 0.50, 1.0), 12, 2))
+		play_button.add_theme_stylebox_override("hover", _make_box(Color(0.92, 0.48, 0.14, 1.0), Color(1.0, 0.80, 0.40, 1.0), 12, 2))
+	if reset_button != null:
+		reset_button.add_theme_stylebox_override("normal", _make_box(Color(0.14, 0.26, 0.38, 0.92), Color(0.42, 0.72, 0.92, 0.9), 12, 2))
+		reset_button.add_theme_stylebox_override("pressed", _make_box(Color(0.09, 0.18, 0.28, 1.0), Color(0.60, 0.84, 1.0, 1.0), 12, 2))
+
+func _refresh_status() -> void:
+	var wp = get_node_or_null("/root/WorldProgression")
+	var inv = get_node_or_null("/root/InventoryManager")
+	var reg = wp.current_region if wp != null else 1
+	var tier = inv.equipped_tool_tier if inv != null else 1
+	var reg_name = "Rust Basin"
+	match reg:
+		2: reg_name = "Drowned Sector"
+		3: reg_name = "Crater Colony"
+	var has_save = FileAccess.file_exists(SaveSystem.SAVE_PATH)
+	if has_save:
+		status_label.text = "Saved Expedition: Region %d (%s)  |  Tool Tier %d" % [reg, reg_name, tier]
+		play_button.text = "CONTINUE EXPEDITION"
+	else:
+		status_label.text = "3 Regions: Rust Basin  ->  Drowned Sector  ->  Crater Colony"
+		play_button.text = "START EXPEDITION"
+
+func _on_play_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/main/main.tscn")
+
+func _on_reset_pressed() -> void:
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.reset_save()
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null:
+		inv.inventory.clear()
+		inv.inventory["scrap_grenade"] = 2
+		inv.upgrade_tool(1, 25.0)
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp != null:
+		wp.reset_state()
+	get_tree().change_scene_to_file("res://scenes/main/main.tscn")

@@ -1,8 +1,9 @@
 extends RegionBuilder
 
 func _ready() -> void:
-	# Dark lunar regolith terrain
+	# Dark lunar regolith terrain + colony containment perimeter
 	add_floor(Vector3(74, 1, 74), Vector3(0, -0.5, 0), Color(0.15, 0.16, 0.18))
+	add_perimeter_walls(26.0, 26.0, -3.0, Color(0.42, 0.45, 0.50), 1.8)
 	
 	# Derelict exo-habitat reactor complexes
 	add_landmark("reactor", Vector3(-22, 0, -18), 45.0, 3.6)

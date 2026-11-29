@@ -40,7 +40,9 @@ func _run_suite() -> void:
 	inv.upgrade_tool(1, 25.0)
 	wp.reset_state()
 	
-	# 2. Boot main.tscn into live SceneTree
+	# 2. Verify title_screen.tscn and boot main.tscn into live SceneTree
+	var title_packed = load("res://scenes/main/title_screen.tscn") as PackedScene
+	_expect(title_packed != null, "Load title_screen.tscn PackedScene")
 	var main_packed = load("res://scenes/main/main.tscn") as PackedScene
 	_expect(main_packed != null, "Load main.tscn PackedScene")
 	var main_inst = main_packed.instantiate()
