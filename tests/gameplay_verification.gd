@@ -167,8 +167,10 @@ func _run_suite() -> void:
 	
 	whm.request_hop(2)
 	await process_frame
+	await process_frame
 	_expect(wp.current_region == 2, "Hopped to Region 2 (Drowned Sector)")
 	_expect(whm.current_region_node.name == "DrownedSector", "DrownedSector scene mounted")
+	_expect(get_nodes_in_group("breakable").size() == 12, "DrownedSector spawned all 12 breakables (incl. West Drydock Vault)")
 	
 	_expect(not wp.can_hop(3), "Region 3 locked before Submersible repair")
 	inv.add_item("titanium_plate", 16)
@@ -177,8 +179,10 @@ func _run_suite() -> void:
 	_expect(wp.repair_transport(3), "Cargo Submersible repaired")
 	whm.request_hop(3)
 	await process_frame
+	await process_frame
 	_expect(wp.current_region == 3, "Hopped to Region 3 (Crater Colony)")
 	_expect(whm.current_region_node.name == "CraterColony", "CraterColony scene mounted")
+	_expect(get_nodes_in_group("breakable").size() == 12, "CraterColony spawned all 12 breakables (incl. East Reactor Bunker)")
 	
 	# Verify Extraction Victory
 	_expect(not wp.can_hop(4), "Orbital Extraction locked before Shuttle repair")

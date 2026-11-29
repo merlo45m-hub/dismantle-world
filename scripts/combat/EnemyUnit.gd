@@ -23,6 +23,7 @@ var _telegraph_timer: float = 0.0
 var _is_telegraphing: bool = false
 var _mesh_node: MeshInstance3D = null
 var _hp_bar: WorldHealthBar = null
+var _warn_ring: MeshInstance3D = null
 
 func _ready() -> void:
 	current_health = max_health
@@ -34,6 +35,26 @@ func _ready() -> void:
 	collision_mask = 1 | 2
 	_mesh_node = find_child("MeshInstance3D", true, false) as MeshInstance3D
 	_hp_bar = WorldHealthBar.attach(self, 2.2, Color(0.95, 0.24, 0.22), 1.3)
+	_setup_warn_ring()
+
+func _setup_warn_ring() -> void:
+	_warn_ring = MeshInstance3D.new()
+	var torus = TorusMesh.new()
+	torus.inner_radius = attack_range * 0.85
+	torus.outer_radius = attack_range
+	torus.rings = 18
+	torus.ring_segments = 6
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.18, 0.14)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.15, 0.12)
+	mat.emission_energy_multiplier = 2.4
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	torus.material = mat
+	_warn_ring.mesh = torus
+	_warn_ring.position = Vector3(0, 0.08, 0)
+	_warn_ring.visible = false
+	add_child(_warn_ring)
 
 func _physics_process(delta: float) -> void:
 	if _attack_timer > 0.0:
@@ -98,6 +119,8 @@ func _get_player() -> Node3D:
 	return null
 
 func _play_telegraph_flash() -> void:
+	if _warn_ring != null:
+		_warn_ring.visible = true
 	if _mesh_node == null:
 		return
 	var tween = create_tween()
@@ -105,6 +128,8 @@ func _play_telegraph_flash() -> void:
 	tween.tween_property(_mesh_node, "scale", Vector3.ONE, 0.16)
 
 func _execute_strike(player: Node3D) -> void:
+	if _warn_ring != null:
+		_warn_ring.visible = false
 	_attack_timer = attack_cooldown
 	if player != null and is_instance_valid(player):
 		var dist = global_position.distance_to(player.global_position)

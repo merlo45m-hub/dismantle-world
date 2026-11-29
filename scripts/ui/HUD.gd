@@ -361,6 +361,14 @@ func _update_objective() -> void:
 func _update_tool_display(tier: int) -> void:
 	var tool_name = HardnessData.get_tool_name(tier)
 	tool_label.text = "Tool: %s (T%d)" % [tool_name, tier]
+	var col = Color(0.92, 0.72, 0.45)
+	match tier:
+		2: col = Color(0.84, 0.88, 0.94)
+		3: col = Color(0.65, 0.78, 0.96)
+		4: col = Color(0.28, 0.86, 0.98)
+		5: col = Color(1.0, 0.56, 0.16)
+		6: col = Color(0.15, 1.0, 0.92)
+	tool_label.add_theme_color_override("font_color", col)
 
 func _update_region_display(region_id: int) -> void:
 	match region_id:
