@@ -17,6 +17,47 @@ const MODELS: Dictionary = {
 	"tower": "res://assets/models/props/building_tower.glb"
 }
 
+const PROP_PALETTE: Dictionary = {
+	"crate_small": Color(0.66, 0.44, 0.24),
+	"crate_large": Color(0.56, 0.37, 0.20),
+	"fence": Color(0.48, 0.40, 0.36),
+	"chimney": Color(0.64, 0.32, 0.24),
+	"tank": Color(0.26, 0.47, 0.56),
+	"truck": Color(0.76, 0.54, 0.18),
+	"tire": Color(0.22, 0.23, 0.25),
+	"catwalk": Color(0.38, 0.44, 0.49),
+	"catwalk_cross": Color(0.36, 0.42, 0.47),
+	"conveyor": Color(0.34, 0.39, 0.44),
+	"depot": Color(0.42, 0.38, 0.35),
+	"reactor": Color(0.72, 0.76, 0.80),
+	"tower": Color(0.33, 0.37, 0.42)
+}
+
+var _mat_cache: Dictionary = {}
+
+func _get_prop_material(model_key: String, metallic_override: float = -1.0) -> StandardMaterial3D:
+	var cache_key = "%s_%.2f" % [model_key, metallic_override]
+	if _mat_cache.has(cache_key):
+		return _mat_cache[cache_key]
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = PROP_PALETTE.get(model_key, Color(0.55, 0.55, 0.58))
+	mat.roughness = 0.72
+	if metallic_override >= 0.0:
+		mat.metallic = metallic_override
+	elif model_key in ["tank", "fence", "conveyor", "catwalk", "catwalk_cross"]:
+		mat.metallic = 0.35
+	else:
+		mat.metallic = 0.08
+	_mat_cache[cache_key] = mat
+	return mat
+
+func _apply_prop_palette(root_node: Node, model_key: String) -> void:
+	var mat = _get_prop_material(model_key)
+	for child in root_node.find_children("*", "MeshInstance3D", true, false):
+		var mi = child as MeshInstance3D
+		if mi != null:
+			mi.material_override = mat
+
 func add_floor(size: Vector3, pos: Vector3, color: Color) -> StaticBody3D:
 	var body = StaticBody3D.new()
 	body.position = pos
@@ -29,10 +70,20 @@ func add_floor(size: Vector3, pos: Vector3, color: Color) -> StaticBody3D:
 	var mi = MeshInstance3D.new()
 	var box_m = BoxMesh.new()
 	box_m.size = size
-	var mat = StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.88
-	box_m.material = mat
+	
+	if ResourceLoader.exists("res://assets/shaders/ground_grid.gdshader"):
+		var smat = ShaderMaterial.new()
+		smat.shader = load("res://assets/shaders/ground_grid.gdshader")
+		smat.set_shader_parameter("base_color", color)
+		smat.set_shader_parameter("alt_color", color.darkened(0.14))
+		smat.set_shader_parameter("line_color", color.darkened(0.42))
+		smat.set_shader_parameter("tile_size", 3.5)
+		box_m.material = smat
+	else:
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = color
+		mat.roughness = 0.88
+		box_m.material = mat
 	mi.mesh = box_m
 	body.add_child(mi)
 	add_child(body)
@@ -45,8 +96,8 @@ func add_water_plane(size: Vector2, y_level: float, color: Color) -> MeshInstanc
 	plane.size = size
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = color
-	mat.roughness = 0.25
-	mat.metallic = 0.15
+	mat.roughness = 0.22
+	mat.metallic = 0.18
 	plane.material = mat
 	mi.mesh = plane
 	add_child(mi)
@@ -63,6 +114,7 @@ func add_landmark(model_key: String, pos: Vector3, rot_y_deg: float = 0.0, scale
 	inst.position = pos
 	inst.rotation_degrees.y = rot_y_deg
 	inst.scale = Vector3.ONE * scale_f
+	_apply_prop_palette(inst, model_key)
 	add_child(inst)
 	return inst
 
@@ -107,12 +159,24 @@ func add_breakable(
 		if packed != null:
 			var inst = packed.instantiate() as Node3D
 			inst.scale = Vector3.ONE * model_scale
+			_apply_prop_palette(inst, model_key)
 			holder.add_child(inst)
 	b.add_child(holder)
 	b.mesh_path = NodePath("Model")
 	
 	add_child(b)
 	return b
+
+func _make_world_label(text: String, y_offset: float, color: Color) -> Label3D:
+	var lbl = Label3D.new()
+	lbl.text = text
+	lbl.position = Vector3(0, y_offset, 0)
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.font_size = 36
+	lbl.outline_size = 10
+	lbl.modulate = color
+	lbl.no_depth_test = true
+	return lbl
 
 func add_crafting_bench(pos: Vector3, title: String) -> CraftingBench:
 	var bench = CraftingBench.new()
@@ -128,12 +192,25 @@ func add_crafting_bench(pos: Vector3, title: String) -> CraftingBench:
 	col.position = Vector3(0, 1.0, 0)
 	bench.add_child(col)
 	
-	# Visual workbench table + glowing amber forge beacon
+	# Ground safety pad
+	var pad = MeshInstance3D.new()
+	var pmesh = CylinderMesh.new()
+	pmesh.top_radius = 2.1
+	pmesh.bottom_radius = 2.2
+	pmesh.height = 0.12
+	var pmat = StandardMaterial3D.new()
+	pmat.albedo_color = Color(0.32, 0.25, 0.16)
+	pmesh.material = pmat
+	pad.mesh = pmesh
+	pad.position = Vector3(0, 0.06, 0)
+	bench.add_child(pad)
+	
+	# Workbench table + anvil top
 	var base_m = MeshInstance3D.new()
 	var box = BoxMesh.new()
 	box.size = Vector3(1.8, 0.9, 1.1)
 	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.28, 0.24, 0.20)
+	mat.albedo_color = Color(0.42, 0.30, 0.20)
 	box.material = mat
 	base_m.mesh = box
 	base_m.position = Vector3(0, 0.45, 0)
@@ -152,6 +229,7 @@ func add_crafting_bench(pos: Vector3, title: String) -> CraftingBench:
 	beacon.position = Vector3(0, 1.35, 0)
 	bench.add_child(beacon)
 	
+	bench.add_child(_make_world_label("WORKBENCH\n[UPGRADE / REST]", 2.4, Color(1.0, 0.85, 0.35)))
 	add_child(bench)
 	return bench
 
@@ -172,25 +250,24 @@ func add_transport_hub(pos: Vector3, target_region: int, title: String, beacon_c
 	col.position = Vector3(0, 1.1, 0)
 	hub.add_child(col)
 	
-	# Pad visual
 	var pad = MeshInstance3D.new()
 	var pmesh = CylinderMesh.new()
 	pmesh.top_radius = 2.8
-	pmesh.bottom_radius = 3.0
-	pmesh.height = 0.25
+	pmesh.bottom_radius = 3.1
+	pmesh.height = 0.28
 	var pmat = StandardMaterial3D.new()
-	pmat.albedo_color = Color(0.22, 0.25, 0.28)
+	pmat.albedo_color = Color(0.25, 0.28, 0.32)
+	pmat.metallic = 0.3
 	pmesh.material = pmat
 	pad.mesh = pmesh
-	pad.position = Vector3(0, 0.12, 0)
+	pad.position = Vector3(0, 0.14, 0)
 	hub.add_child(pad)
 	
-	# Glowing pillar beacon
 	var pillar = MeshInstance3D.new()
 	var cmesh = CylinderMesh.new()
-	cmesh.top_radius = 0.25
-	cmesh.bottom_radius = 0.35
-	cmesh.height = 3.2
+	cmesh.top_radius = 0.24
+	cmesh.bottom_radius = 0.38
+	cmesh.height = 3.4
 	var bmat = StandardMaterial3D.new()
 	bmat.albedo_color = beacon_color
 	bmat.emission_enabled = true
@@ -198,9 +275,10 @@ func add_transport_hub(pos: Vector3, target_region: int, title: String, beacon_c
 	bmat.emission_energy_multiplier = 2.2
 	cmesh.material = bmat
 	pillar.mesh = cmesh
-	pillar.position = Vector3(0, 1.6, 0)
+	pillar.position = Vector3(0, 1.7, 0)
 	hub.add_child(pillar)
 	
+	hub.add_child(_make_world_label(title.to_upper(), 4.1, beacon_color.lightened(0.25)))
 	add_child(hub)
 	return hub
 
@@ -230,25 +308,50 @@ func add_enemy(
 	
 	var col = CollisionShape3D.new()
 	var cap = CapsuleShape3D.new()
-	cap.radius = 0.45
+	cap.radius = 0.48
 	cap.height = 1.5
 	col.shape = cap
 	col.position = Vector3(0, 0.75, 0)
 	e.add_child(col)
 	
-	var mi = MeshInstance3D.new()
-	mi.name = "MeshInstance3D"
-	var mesh = BoxMesh.new()
-	mesh.size = Vector3(0.95, 1.2, 0.95)
-	var mat = StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.4
-	mat.emission_enabled = true
-	mat.emission = color * 0.4
-	mesh.material = mat
-	mi.mesh = mesh
-	mi.position = Vector3(0, 0.85, 0)
-	e.add_child(mi)
+	# Stylized multi-part Scrap Bot chassis + glowing visor
+	var body_root = MeshInstance3D.new()
+	body_root.name = "MeshInstance3D"
+	var hull = BoxMesh.new()
+	hull.size = Vector3(0.95, 0.85, 0.85)
+	var hull_mat = StandardMaterial3D.new()
+	hull_mat.albedo_color = color.darkened(0.25)
+	hull_mat.metallic = 0.5
+	hull_mat.roughness = 0.45
+	hull.material = hull_mat
+	body_root.mesh = hull
+	body_root.position = Vector3(0, 0.95, 0)
+	e.add_child(body_root)
+	
+	var visor = MeshInstance3D.new()
+	var vmesh = BoxMesh.new()
+	vmesh.size = Vector3(0.72, 0.22, 0.14)
+	var vmat = StandardMaterial3D.new()
+	vmat.albedo_color = color.lightened(0.3)
+	vmat.emission_enabled = true
+	vmat.emission = color
+	vmat.emission_energy_multiplier = 2.4
+	vmesh.material = vmat
+	visor.mesh = vmesh
+	visor.position = Vector3(0, 0.15, 0.42)
+	body_root.add_child(visor)
+	
+	# Legs
+	for x_off in [-0.28, 0.28]:
+		var leg = MeshInstance3D.new()
+		var lmesh = CylinderMesh.new()
+		lmesh.top_radius = 0.12
+		lmesh.bottom_radius = 0.14
+		lmesh.height = 0.55
+		lmesh.material = hull_mat
+		leg.mesh = lmesh
+		leg.position = Vector3(x_off, -0.62, 0)
+		body_root.add_child(leg)
 	
 	add_child(e)
 	return e

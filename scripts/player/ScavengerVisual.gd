@@ -1,0 +1,140 @@
+class_name ScavengerVisual
+extends Node3D
+
+var left_leg: MeshInstance3D = null
+var right_leg: MeshInstance3D = null
+var torso: MeshInstance3D = null
+var tool_head: MeshInstance3D = null
+var _walk_phase: float = 0.0
+
+func _ready() -> void:
+	_build_character()
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null:
+		inv.tool_upgraded.connect(update_tool_visual)
+		update_tool_visual(inv.equipped_tool_tier)
+
+func _mat(c: Color, rough: float = 0.65, metal: float = 0.1, emit: bool = false) -> StandardMaterial3D:
+	var m = StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = rough
+	m.metallic = metal
+	if emit:
+		m.emission_enabled = true
+		m.emission = c
+		m.emission_energy_multiplier = 2.0
+	return m
+
+func _build_character() -> void:
+	var boot_mat = _mat(Color(0.18, 0.16, 0.15), 0.85, 0.05)
+	var jacket_mat = _mat(Color(0.78, 0.42, 0.16), 0.72, 0.05)
+	var pack_mat = _mat(Color(0.28, 0.31, 0.26), 0.85, 0.05)
+	var helmet_mat = _mat(Color(0.24, 0.27, 0.30), 0.45, 0.45)
+	var visor_mat = _mat(Color(0.98, 0.76, 0.22), 0.2, 0.1, true)
+	
+	# Legs
+	var leg_mesh = BoxMesh.new()
+	leg_mesh.size = Vector3(0.24, 0.62, 0.26)
+	leg_mesh.material = boot_mat
+	
+	left_leg = MeshInstance3D.new()
+	left_leg.mesh = leg_mesh
+	left_leg.position = Vector3(-0.18, -0.58, 0.0)
+	add_child(left_leg)
+	
+	right_leg = MeshInstance3D.new()
+	right_leg.mesh = leg_mesh
+	right_leg.position = Vector3(0.18, -0.58, 0.0)
+	add_child(right_leg)
+	
+	# Torso jacket
+	torso = MeshInstance3D.new()
+	var tmesh = BoxMesh.new()
+	tmesh.size = Vector3(0.68, 0.72, 0.42)
+	tmesh.material = jacket_mat
+	torso.mesh = tmesh
+	torso.position = Vector3(0.0, 0.02, 0.0)
+	add_child(torso)
+	
+	# Backpack
+	var pack = MeshInstance3D.new()
+	var pmesh = BoxMesh.new()
+	pmesh.size = Vector3(0.50, 0.56, 0.28)
+	pmesh.material = pack_mat
+	pack.mesh = pmesh
+	pack.position = Vector3(0.0, 0.05, -0.32)
+	torso.add_child(pack)
+	
+	# Head + Helmet
+	var head = MeshInstance3D.new()
+	var hmesh = SphereMesh.new()
+	hmesh.radius = 0.28
+	hmesh.height = 0.52
+	hmesh.material = helmet_mat
+	head.mesh = hmesh
+	head.position = Vector3(0.0, 0.58, 0.0)
+	torso.add_child(head)
+	
+	# Glowing visor facing forward (+Z in local player orientation)
+	var visor = MeshInstance3D.new()
+	var vmesh = BoxMesh.new()
+	vmesh.size = Vector3(0.42, 0.16, 0.12)
+	vmesh.material = visor_mat
+	visor.mesh = vmesh
+	visor.position = Vector3(0.0, 0.02, 0.23)
+	head.add_child(visor)
+
+func animate_walk(speed_ratio: float, delta: float) -> void:
+	if left_leg == null or right_leg == null:
+		return
+	if speed_ratio > 0.08:
+		_walk_phase += delta * 12.0 * clamp(speed_ratio, 0.4, 1.5)
+		var swing = sin(_walk_phase) * 28.0
+		left_leg.rotation_degrees.x = swing
+		right_leg.rotation_degrees.x = -swing
+		if torso != null:
+			torso.position.y = 0.02 + abs(sin(_walk_phase)) * 0.05
+	else:
+		left_leg.rotation_degrees.x = lerp(left_leg.rotation_degrees.x, 0.0, 12.0 * delta)
+		right_leg.rotation_degrees.x = lerp(right_leg.rotation_degrees.x, 0.0, 12.0 * delta)
+		if torso != null:
+			torso.position.y = lerp(torso.position.y, 0.02, 12.0 * delta)
+
+func update_tool_visual(tier: int) -> void:
+	var parent = get_parent()
+	if parent == null:
+		return
+	var pivot = parent.get_node_or_null("ToolPivot")
+	if pivot == null:
+		return
+	var tool_mesh = pivot.get_node_or_null("ToolMesh") as MeshInstance3D
+	if tool_mesh == null:
+		return
+	
+	var c: Color
+	var emit = false
+	var head_size = Vector3(0.14, 0.14, 1.15)
+	match tier:
+		1:
+			c = Color(0.55, 0.36, 0.28) # Rusty crowbar
+		2:
+			c = Color(0.75, 0.78, 0.82) # Iron crowbar
+		3:
+			c = Color(0.48, 0.52, 0.58) # Reinforced sledge
+			head_size = Vector3(0.32, 0.22, 1.25)
+		4:
+			c = Color(0.22, 0.62, 0.88) # Pneumatic cutter
+			head_size = Vector3(0.24, 0.24, 1.30)
+		5:
+			c = Color(1.0, 0.52, 0.12) # Plasma torch
+			emit = true
+			head_size = Vector3(0.22, 0.22, 1.35)
+		_:
+			c = Color(0.0, 0.92, 0.96) # Thermal lance
+			emit = true
+			head_size = Vector3(0.20, 0.20, 1.55)
+	
+	var bm = BoxMesh.new()
+	bm.size = head_size
+	bm.material = _mat(c, 0.3, 0.65, emit)
+	tool_mesh.mesh = bm

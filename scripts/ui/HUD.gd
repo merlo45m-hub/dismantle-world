@@ -30,6 +30,7 @@ var _active_bench: CraftingBench = null
 var _notice_tween: Tween = null
 
 func _ready() -> void:
+	_apply_industrial_style()
 	notice_banner.modulate.a = 0.0
 	transport_prompt.visible = false
 	bench_prompt.visible = false
@@ -258,3 +259,35 @@ func _on_hop_completed(region_id: int) -> void:
 	_active_hub = null
 	_active_bench = null
 	show_banner("ARRIVED: %s" % region_label.text.to_upper(), Color(0.35, 0.88, 1.0))
+
+func _make_box(bg: Color, border: Color, radius: int = 10, border_w: int = 2) -> StyleBoxFlat:
+	var sb = StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(border_w)
+	sb.set_corner_radius_all(radius)
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	return sb
+
+func _apply_industrial_style() -> void:
+	var panel_sb = _make_box(Color(0.08, 0.10, 0.13, 0.88), Color(0.85, 0.50, 0.16, 0.9), 10, 2)
+	for p in [transport_prompt, bench_prompt, victory_overlay, $SafeMargin/InventoryPanel]:
+		if p is PanelContainer:
+			p.add_theme_stylebox_override("panel", panel_sb)
+	
+	if hp_bar != null:
+		hp_bar.add_theme_stylebox_override("background", _make_box(Color(0.12, 0.14, 0.16, 0.92), Color(0.4, 0.44, 0.5, 0.8), 6, 2))
+		hp_bar.add_theme_stylebox_override("fill", _make_box(Color(0.20, 0.78, 0.36, 1.0), Color(0.35, 0.95, 0.50, 1.0), 6, 1))
+	
+	if attack_button != null:
+		attack_button.add_theme_stylebox_override("normal", _make_box(Color(0.84, 0.40, 0.10, 0.94), Color(1.0, 0.76, 0.32, 1.0), 28, 3))
+		attack_button.add_theme_stylebox_override("pressed", _make_box(Color(0.62, 0.26, 0.06, 1.0), Color(1.0, 0.88, 0.50, 1.0), 28, 3))
+		attack_button.add_theme_stylebox_override("hover", _make_box(Color(0.92, 0.48, 0.14, 0.96), Color(1.0, 0.80, 0.40, 1.0), 28, 3))
+	
+	if dodge_button != null:
+		dodge_button.add_theme_stylebox_override("normal", _make_box(Color(0.14, 0.36, 0.54, 0.92), Color(0.45, 0.78, 0.98, 1.0), 20, 2))
+		dodge_button.add_theme_stylebox_override("pressed", _make_box(Color(0.09, 0.24, 0.38, 1.0), Color(0.65, 0.88, 1.0, 1.0), 20, 2))
+		dodge_button.add_theme_stylebox_override("hover", _make_box(Color(0.18, 0.44, 0.64, 0.96), Color(0.55, 0.82, 1.0, 1.0), 20, 2))

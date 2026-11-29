@@ -22,11 +22,34 @@ var _dodge_dir: Vector3 = Vector3.FORWARD
 
 @onready var interact_ray: RayCast3D = $InteractRay
 @onready var tool_pivot: Node3D = get_node_or_null("ToolPivot")
+@onready var visual: ScavengerVisual = get_node_or_null("ScavengerVisual")
+
+var _target_ring: MeshInstance3D = null
+var _target_ring_mat: StandardMaterial3D = null
 
 func _ready() -> void:
 	current_health = max_health
 	add_to_group("player")
 	health_changed.emit(current_health, max_health)
+	_setup_target_ring()
+
+func _setup_target_ring() -> void:
+	_target_ring = MeshInstance3D.new()
+	var torus = TorusMesh.new()
+	torus.inner_radius = 0.72
+	torus.outer_radius = 0.92
+	torus.rings = 16
+	torus.ring_segments = 8
+	_target_ring_mat = StandardMaterial3D.new()
+	_target_ring_mat.albedo_color = Color(0.95, 0.75, 0.2)
+	_target_ring_mat.emission_enabled = true
+	_target_ring_mat.emission = Color(0.95, 0.75, 0.2)
+	_target_ring_mat.emission_energy_multiplier = 2.0
+	torus.material = _target_ring_mat
+	_target_ring.mesh = torus
+	_target_ring.top_level = true
+	_target_ring.visible = false
+	add_child(_target_ring)
 
 func set_attack_held(held: bool) -> void:
 	_attack_held = held
@@ -127,6 +150,49 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	
 	move_and_slide()
+	
+	if visual != null:
+		var horiz_speed = Vector2(velocity.x, velocity.z).length()
+		visual.animate_walk(horiz_speed / max(move_speed, 0.1), delta)
+	_update_target_ring()
+
+func _update_target_ring() -> void:
+	if _target_ring == null or not is_inside_tree():
+		return
+	var inv = get_node_or_null("/root/InventoryManager")
+	var tier = inv.equipped_tool_tier if inv != null else 1
+	
+	var best_node: Node3D = null
+	var best_dist: float = attack_range + 0.5
+	var can_hit: bool = true
+	
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is EnemyUnit and is_instance_valid(e):
+			var d = global_position.distance_to(e.global_position)
+			if d <= best_dist:
+				best_dist = d
+				best_node = e
+				can_hit = true
+	
+	if best_node == null:
+		for b in get_tree().get_nodes_in_group("breakable"):
+			if b is BreakableObject and is_instance_valid(b):
+				var to_obj = b.global_position - global_position
+				to_obj.y = 0.0
+				var d = to_obj.length()
+				if d <= best_dist:
+					best_dist = d
+					best_node = b
+					can_hit = tier >= b.hardness_tier
+	
+	if best_node != null:
+		_target_ring.visible = true
+		_target_ring.global_position = Vector3(best_node.global_position.x, 0.08, best_node.global_position.z)
+		var c = Color(0.25, 0.95, 0.45) if can_hit else Color(1.0, 0.22, 0.22)
+		_target_ring_mat.albedo_color = c
+		_target_ring_mat.emission = c
+	else:
+		_target_ring.visible = false
 
 func _play_swing_anim() -> void:
 	if tool_pivot == null:
