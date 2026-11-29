@@ -9,6 +9,7 @@ var saved_inventory: Dictionary = {}
 var saved_tool_tier: int = 1
 var saved_tool_damage: float = 25.0
 var saved_perks: Array[String] = []
+var saved_has_rifle: bool = false
 var saved_world_state: Dictionary = {}
 
 func _ready() -> void:
@@ -58,6 +59,7 @@ func save_all() -> void:
 		saved_tool_tier = inv.equipped_tool_tier
 		saved_tool_damage = inv.equipped_tool_damage
 		saved_perks.assign(inv.unlocked_perks)
+		saved_has_rifle = inv.has_rifle
 	
 	var wp = get_node_or_null("/root/WorldProgression")
 	if wp != null and wp.has_method("serialize"):
@@ -77,6 +79,7 @@ func save_to_disk() -> void:
 		"tool_tier": saved_tool_tier,
 		"tool_damage": saved_tool_damage,
 		"perks": saved_perks,
+		"has_rifle": saved_has_rifle,
 		"world": saved_world_state
 	}
 	
@@ -111,6 +114,7 @@ func load_from_disk() -> void:
 	saved_perks.clear()
 	for p in parsed.get("perks", []):
 		saved_perks.append(str(p))
+	saved_has_rifle = bool(parsed.get("has_rifle", false))
 	
 	var w_data = parsed.get("world", {})
 	if w_data is Dictionary:
@@ -122,6 +126,7 @@ func reset_save() -> void:
 	saved_tool_tier = 1
 	saved_tool_damage = 25.0
 	saved_perks.clear()
+	saved_has_rifle = false
 	saved_world_state.clear()
 	if FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(SAVE_PATH)

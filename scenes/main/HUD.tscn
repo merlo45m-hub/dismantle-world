@@ -129,6 +129,22 @@ grow_vertical = 0
 theme_override_font_sizes/font_size = 22
 text = "SMASH"
 
+[node name="FireButton" type="Button" parent="SafeMargin/Controls"]
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -140.0
+offset_top = -230.0
+offset_bottom = -152.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 18
+text = "FIRE"
+
 [node name="NoticeBanner" type="Label" parent="."]
 anchors_preset = 5
 anchor_left = 0.5
@@ -328,6 +344,10 @@ text = "Craft Perk"
 [node name="CraftGrenadeButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
 layout_mode = 2
 text = "Craft 2x Scrap Grenade (4 Metal, 1 Wire)"
+
+[node name="CraftRifleButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
+layout_mode = 2
+text = "Craft Scrap Rifle (12 Metal, 4 Wire)"
 
 [node name="RestButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
 layout_mode = 2

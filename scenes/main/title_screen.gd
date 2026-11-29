@@ -61,6 +61,8 @@ func _on_reset_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
 		inv.inventory.clear()
+		inv.unlocked_perks.clear()
+		inv.has_rifle = false
 		inv.inventory["scrap_grenade"] = 2
 		inv.upgrade_tool(1, 25.0)
 	var wp = get_node_or_null("/root/WorldProgression")

@@ -28,6 +28,7 @@ extends CanvasLayer
 @onready var upgrade_button: Button = $CraftingPrompt/Margin/VBox/UpgradeButton
 @onready var craft_perk_button: Button = $CraftingPrompt/Margin/VBox/CraftPerkButton
 @onready var craft_grenade_button: Button = $CraftingPrompt/Margin/VBox/CraftGrenadeButton
+@onready var craft_rifle_button: Button = $CraftingPrompt/Margin/VBox/CraftRifleButton
 @onready var rest_button: Button = $CraftingPrompt/Margin/VBox/RestButton
 
 @onready var boss_panel: PanelContainer = $BossBarPanel
@@ -39,6 +40,7 @@ extends CanvasLayer
 @onready var new_game_button: Button = $VictoryOverlay/Margin/VBox/NewGameButton
 
 @onready var attack_button: Button = $SafeMargin/Controls/AttackButton
+@onready var fire_button: Button = $SafeMargin/Controls/FireButton
 @onready var dodge_button: Button = $SafeMargin/Controls/DodgeButton
 @onready var grenade_button: Button = $SafeMargin/Controls/GrenadeButton
 @onready var joystick: TouchVirtualJoystick = $SafeMargin/Controls/VirtualJoystick
@@ -68,6 +70,7 @@ func _ready() -> void:
 	upgrade_button.pressed.connect(_on_upgrade_pressed)
 	craft_perk_button.pressed.connect(_on_craft_perk_pressed)
 	craft_grenade_button.pressed.connect(_on_craft_grenade_pressed)
+	craft_rifle_button.pressed.connect(_on_craft_rifle_pressed)
 	rest_button.pressed.connect(_on_rest_pressed)
 	continue_button.pressed.connect(func(): victory_overlay.visible = false)
 	new_game_button.pressed.connect(_on_new_game_pressed)
@@ -77,8 +80,10 @@ func _ready() -> void:
 		inv.item_added.connect(_on_inventory_changed)
 		inv.item_removed.connect(_on_inventory_changed)
 		inv.tool_upgraded.connect(_on_tool_upgraded)
+		inv.rifle_unlocked.connect(_refresh_rifle_ui)
 		_update_tool_display(inv.equipped_tool_tier)
 		_update_inventory_display()
+		_refresh_rifle_ui()
 	
 	var wp = get_node_or_null("/root/WorldProgression")
 	if wp != null:
@@ -108,6 +113,8 @@ func setup_player(player: PlayerController) -> void:
 			if not player.throw_grenade():
 				show_banner("NO SCRAP GRENADES - CRAFT AT WORKBENCH", Color(1.0, 0.5, 0.25))
 		)
+	if fire_button != null:
+		fire_button.pressed.connect(func(): player.fire_rifle())
 	
 	player.attack_performed.connect(_on_player_attack)
 	player.health_changed.connect(_on_player_health_changed)
@@ -215,6 +222,25 @@ func _on_craft_grenade_pressed() -> void:
 	else:
 		show_banner("NEED 4 SCRAP METAL & 1 COPPER WIRE", Color(1.0, 0.35, 0.35))
 
+func _on_craft_rifle_pressed() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null and inv.try_craft_rifle():
+		_refresh_rifle_ui()
+		_refresh_bench_ui()
+		show_banner("SCRAP RIFLE UNLOCKED! USE FIRE BUTTON", Color(0.25, 0.92, 1.0))
+	else:
+		show_banner("NEED 12 SCRAP METAL & 4 COPPER WIRE", Color(1.0, 0.35, 0.35))
+
+func _refresh_rifle_ui() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	var unlocked = inv != null and inv.has_rifle
+	if fire_button != null:
+		fire_button.visible = unlocked
+	if craft_rifle_button != null:
+		craft_rifle_button.visible = not unlocked
+		if not unlocked and inv != null:
+			craft_rifle_button.disabled = not inv.can_afford(inv.RIFLE_COST)
+
 func _on_rest_pressed() -> void:
 	if _active_bench != null:
 		_active_bench.rest_and_save()
@@ -263,6 +289,8 @@ func _on_new_game_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
 		inv.inventory.clear()
+		inv.unlocked_perks.clear()
+		inv.has_rifle = false
 		inv.upgrade_tool(1, 25.0)
 	var wp = get_node_or_null("/root/WorldProgression")
 	if wp != null:
@@ -274,6 +302,7 @@ func _on_new_game_pressed() -> void:
 		whm.load_initial_region(1)
 	if inv != null:
 		inv.add_item("scrap_grenade", 2)
+	_refresh_rifle_ui()
 	_update_inventory_display()
 	_update_objective()
 	show_banner("NEW EXPEDITION STARTED", Color(0.95, 0.85, 0.3))
@@ -349,6 +378,8 @@ func _update_inventory_display() -> void:
 		grenade_button.text = "BOMB (%d)" % gcount
 	if craft_grenade_button != null:
 		craft_grenade_button.disabled = not inv.can_afford(inv.GRENADE_COST)
+	if craft_rifle_button != null and not inv.has_rifle:
+		craft_rifle_button.disabled = not inv.can_afford(inv.RIFLE_COST)
 	var text = "Scrap:\n"
 	if inv.inventory.is_empty():
 		text += "(empty)"
@@ -409,6 +440,30 @@ func _apply_industrial_style() -> void:
 	if boss_hp_bar != null:
 		boss_hp_bar.add_theme_stylebox_override("background", _make_box(Color(0.14, 0.08, 0.08, 0.92), Color(0.5, 0.2, 0.2, 0.8), 6, 1))
 		boss_hp_bar.add_theme_stylebox_override("fill", _make_box(Color(0.92, 0.20, 0.18, 1.0), Color(1.0, 0.45, 0.35, 1.0), 6, 1))
+	
+	if hp_bar != null:
+		hp_bar.add_theme_stylebox_override("background", _make_box(Color(0.12, 0.14, 0.16, 0.92), Color(0.4, 0.44, 0.5, 0.8), 6, 2))
+		hp_bar.add_theme_stylebox_override("fill", _make_box(Color(0.20, 0.78, 0.36, 1.0), Color(0.35, 0.95, 0.50, 1.0), 6, 1))
+	
+	if attack_button != null:
+		attack_button.add_theme_stylebox_override("normal", _make_box(Color(0.84, 0.40, 0.10, 0.94), Color(1.0, 0.76, 0.32, 1.0), 28, 3))
+		attack_button.add_theme_stylebox_override("pressed", _make_box(Color(0.62, 0.26, 0.06, 1.0), Color(1.0, 0.88, 0.50, 1.0), 28, 3))
+		attack_button.add_theme_stylebox_override("hover", _make_box(Color(0.92, 0.48, 0.14, 0.96), Color(1.0, 0.80, 0.40, 1.0), 28, 3))
+	
+	if fire_button != null:
+		fire_button.add_theme_stylebox_override("normal", _make_box(Color(0.10, 0.48, 0.62, 0.94), Color(0.30, 0.90, 1.0, 1.0), 20, 2))
+		fire_button.add_theme_stylebox_override("pressed", _make_box(Color(0.06, 0.32, 0.44, 1.0), Color(0.55, 0.95, 1.0, 1.0), 20, 2))
+		fire_button.add_theme_stylebox_override("hover", _make_box(Color(0.14, 0.56, 0.72, 0.96), Color(0.40, 0.92, 1.0, 1.0), 20, 2))
+	
+	if dodge_button != null:
+		dodge_button.add_theme_stylebox_override("normal", _make_box(Color(0.14, 0.36, 0.54, 0.92), Color(0.45, 0.78, 0.98, 1.0), 20, 2))
+		dodge_button.add_theme_stylebox_override("pressed", _make_box(Color(0.09, 0.24, 0.38, 1.0), Color(0.65, 0.88, 1.0, 1.0), 20, 2))
+		dodge_button.add_theme_stylebox_override("hover", _make_box(Color(0.18, 0.44, 0.64, 0.96), Color(0.55, 0.82, 1.0, 1.0), 20, 2))
+	
+	if grenade_button != null:
+		grenade_button.add_theme_stylebox_override("normal", _make_box(Color(0.64, 0.16, 0.16, 0.92), Color(1.0, 0.45, 0.35, 1.0), 18, 2))
+		grenade_button.add_theme_stylebox_override("pressed", _make_box(Color(0.44, 0.10, 0.10, 1.0), Color(1.0, 0.65, 0.45, 1.0), 18, 2))
+		grenade_button.add_theme_stylebox_override("hover", _make_box(Color(0.75, 0.22, 0.20, 0.96), Color(1.0, 0.55, 0.40, 1.0), 18, 2))
 
 func _process(_delta: float) -> void:
 	if boss_panel == null:
@@ -431,22 +486,3 @@ func _process(_delta: float) -> void:
 		boss_hp_bar.value = active_boss.current_health
 	else:
 		boss_panel.visible = false
-	
-	if hp_bar != null:
-		hp_bar.add_theme_stylebox_override("background", _make_box(Color(0.12, 0.14, 0.16, 0.92), Color(0.4, 0.44, 0.5, 0.8), 6, 2))
-		hp_bar.add_theme_stylebox_override("fill", _make_box(Color(0.20, 0.78, 0.36, 1.0), Color(0.35, 0.95, 0.50, 1.0), 6, 1))
-	
-	if attack_button != null:
-		attack_button.add_theme_stylebox_override("normal", _make_box(Color(0.84, 0.40, 0.10, 0.94), Color(1.0, 0.76, 0.32, 1.0), 28, 3))
-		attack_button.add_theme_stylebox_override("pressed", _make_box(Color(0.62, 0.26, 0.06, 1.0), Color(1.0, 0.88, 0.50, 1.0), 28, 3))
-		attack_button.add_theme_stylebox_override("hover", _make_box(Color(0.92, 0.48, 0.14, 0.96), Color(1.0, 0.80, 0.40, 1.0), 28, 3))
-	
-	if dodge_button != null:
-		dodge_button.add_theme_stylebox_override("normal", _make_box(Color(0.14, 0.36, 0.54, 0.92), Color(0.45, 0.78, 0.98, 1.0), 20, 2))
-		dodge_button.add_theme_stylebox_override("pressed", _make_box(Color(0.09, 0.24, 0.38, 1.0), Color(0.65, 0.88, 1.0, 1.0), 20, 2))
-		dodge_button.add_theme_stylebox_override("hover", _make_box(Color(0.18, 0.44, 0.64, 0.96), Color(0.55, 0.82, 1.0, 1.0), 20, 2))
-	
-	if grenade_button != null:
-		grenade_button.add_theme_stylebox_override("normal", _make_box(Color(0.64, 0.16, 0.16, 0.92), Color(1.0, 0.45, 0.35, 1.0), 18, 2))
-		grenade_button.add_theme_stylebox_override("pressed", _make_box(Color(0.44, 0.10, 0.10, 1.0), Color(1.0, 0.65, 0.45, 1.0), 18, 2))
-		grenade_button.add_theme_stylebox_override("hover", _make_box(Color(0.75, 0.22, 0.20, 0.96), Color(1.0, 0.55, 0.40, 1.0), 18, 2))

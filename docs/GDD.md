@@ -84,19 +84,27 @@ Android systems kill processes exceeding memory ceilings. The world uses chunk-b
 
 ---
 
-## 5. Mobile Touch Controls
+## 5. Mobile Touch Controls & HUD
 
-* **Left Screen Area:** Floating virtual analog stick (8-way movement).
+* **Left Screen Area:** Virtual analog stick (360-degree movement) + live `MinimapRadar` (expands from 13m to 24m scan radius when the regional **Link Tower** is activated).
 * **Right Screen Area:**
-  * **Primary Strike Button:** Tap to swing equipped dismantle tool once; hold to continuously attack the nearest locked target.
-  * **Dodge / Sprint Button:** Quick tap initiates roll (invulnerability frames: 0.25s); hold triggers sprint.
-  * **Tool Swap Carousel:** Fast thumb swipe switches between primary melee tool, secondary cutting tool, and throwable/explosive.
-* **Auto-Magnetic Pickup:** Materials dropped on destruction gravitate toward the player within a 3.5m radius.
+  * **SMASH Button:** Tap or hold to continuously swing the equipped dismantle tool; auto-faces the highlighted target within range.
+  * **DODGE Button:** Initiates a 0.24s dash with 0.28s invulnerability frames.
+  * **BOMB Button:** Throws a `ScrapGrenade` (AoE 4.8m blast, +1 effective hardness tier).
+  * **FIRE Button:** Unlocked after crafting the **Scrap Rifle** at a Workbench; fires high-velocity scrap bolts at the nearest enemy.
+* **Auto-Magnetic Pickup:** Dropped materials gravitate toward the player within 3.8m (7.5m with `Magnet Coil`). Medkits restore `+35 HP` on contact.
 
 ---
 
-## 6. Rendering Pipeline
+## 6. Workbench Upgrades, Perks & Combat
+* **Tool Tiers (1–6):** Crude Crowbar -> Iron Crowbar -> Reinforced Sledge -> Pneumatic Cutter -> Plasma Torch -> Thermal Lance.
+* **Passive Perks:** `Turbo Boots` (+25% move speed), `Plated Vest` (+50 Max HP), `Magnet Coil` (2x loot pickup radius).
+* **Regional Link Towers:** Walking up to a Link Tower activates it permanently, expanding MinimapRadar range and awarding `+2 Scrap Grenades` and `+6 Scrap Metal`.
+* **Regional Bosses:** Each region guards its transport hub or rare tech with a scaled Boss unit (`Heavy Tram Warden`, `Drydock Sentinel`, `Reactor Core Guardian`) tracked by a bottom-center Boss HP Bar.
+
+---
+
+## 7. Rendering Pipeline
 * **Renderer:** Godot 4 Compatibility Renderer (OpenGL ES 3.0).
-* **Lighting:** DirectionalLight3D with simple baked shadows or orthographic depth shadows. No real-time omni-light shadows on mobile.
-* **Meshes:** Low-poly models sharing 2-3 master texture palettes (atlas textures) to minimize GPU draw calls.
-* **Debris:** GPU particles with fixed lifetime (1.2s max), no CPU RigidBody physics for rubble debris.
+* **Lighting:** Single `DirectionalLight3D` with soft `WorldEnvironment` sky ambient light. Zero point-light shadows on mobile.
+* **Shaders & VFX:** Procedural ground tile shader (`ground_grid.gdshader`), animated ocean shimmer (`water_shimmer.gdshader`), `DebrisBurst` timed chunk pops, and lightweight `CPUParticles3D` regional atmosphere.

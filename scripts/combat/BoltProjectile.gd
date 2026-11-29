@@ -1,0 +1,52 @@
+class_name BoltProjectile
+extends Node3D
+
+var _dir: Vector3 = Vector3.FORWARD
+var _speed: float = 24.0
+var _damage: float = 38.0
+var _traveled: float = 0.0
+var _max_range: float = 16.0
+
+static func spawn(parent: Node, origin: Vector3, direction: Vector3, damage: float = 38.0) -> BoltProjectile:
+	if parent == null:
+		return null
+	var b = BoltProjectile.new()
+	b._dir = Vector3(direction.x, 0.0, direction.z).normalized()
+	if b._dir.length_squared() < 0.001:
+		b._dir = Vector3.FORWARD
+	b._damage = damage
+	parent.add_child(b)
+	b.global_position = origin + Vector3(0, 0.95, 0) + b._dir * 0.65
+	b.rotation.y = atan2(b._dir.x, b._dir.z)
+	
+	var mi = MeshInstance3D.new()
+	var bm = BoxMesh.new()
+	bm.size = Vector3(0.14, 0.14, 0.55)
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = Color(0.25, 0.92, 1.0)
+	mat.emission_enabled = true
+	mat.emission = Color(0.20, 0.88, 1.0)
+	mat.emission_energy_multiplier = 2.6
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bm.material = mat
+	mi.mesh = bm
+	b.add_child(mi)
+	return b
+
+func _process(delta: float) -> void:
+	var step = _speed * delta
+	global_position += _dir * step
+	_traveled += step
+	
+	if is_inside_tree():
+		for e in get_tree().get_nodes_in_group("enemy"):
+			if e is EnemyUnit and is_instance_valid(e):
+				var d = Vector2(global_position.x - e.global_position.x, global_position.z - e.global_position.z).length()
+				if d <= 0.95:
+					e.hit(_damage, 1)
+					DebrisBurst.spawn(get_parent(), global_position, Color(0.25, 0.92, 1.0), 4, 2.5, 0.35)
+					queue_free()
+					return
+	
+	if _traveled >= _max_range:
+		queue_free()

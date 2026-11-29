@@ -4,11 +4,18 @@ signal item_added(item_id: String, amount: int, total: int)
 signal item_removed(item_id: String, amount: int, total: int)
 signal tool_upgraded(new_tier: int)
 signal perk_unlocked(perk_id: String)
+signal rifle_unlocked()
 
 var inventory: Dictionary = {}
 var equipped_tool_tier: int = 1
 var equipped_tool_damage: float = 25.0
 var unlocked_perks: Array[String] = []
+var has_rifle: bool = false
+
+const RIFLE_COST: Dictionary = {
+	"scrap_metal": 12,
+	"copper_wire": 4
+}
 
 const PERK_ORDER: Array[String] = ["speed_boots", "reinforced_vest", "magnet_coil"]
 const PERK_CATALOG: Dictionary = {
@@ -71,8 +78,24 @@ func _ready() -> void:
 		equipped_tool_tier = max(1, int(save.saved_tool_tier))
 		equipped_tool_damage = max(25.0, float(save.saved_tool_damage))
 		unlocked_perks.assign(save.saved_perks)
+		has_rifle = bool(save.saved_has_rifle)
 	else:
 		inventory["scrap_grenade"] = 2
+
+func try_craft_rifle() -> bool:
+	if has_rifle:
+		return true
+	if not spend_resources(RIFLE_COST):
+		return false
+	has_rifle = true
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("upgrade", 0.03)
+	rifle_unlocked.emit()
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.save_all()
+	return true
 
 func has_perk(perk_id: String) -> bool:
 	return perk_id in unlocked_perks

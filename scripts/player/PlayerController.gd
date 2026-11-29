@@ -15,6 +15,7 @@ var current_health: float = 100.0
 var move_input: Vector2 = Vector2.ZERO
 var _attack_held: bool = false
 var _attack_cooldown: float = 0.0
+var _rifle_cooldown: float = 0.0
 var _dodge_timer: float = 0.0
 var _dodge_cooldown: float = 0.0
 var _invuln_timer: float = 0.0
@@ -80,6 +81,36 @@ func throw_grenade() -> bool:
 	var forward = Vector3(sin(rotation.y), 0.0, cos(rotation.y)).normalized()
 	var effective_tier = min(6, inv.equipped_tool_tier + 1)
 	ScrapGrenade.launch(get_parent(), global_position, forward, effective_tier)
+	return true
+
+func fire_rifle() -> bool:
+	if _rifle_cooldown > 0.0:
+		return false
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv == null or not inv.has_rifle:
+		return false
+	_rifle_cooldown = 0.42
+	
+	# Auto-aim at nearest enemy within 16m if available
+	var aim_dir = Vector3(sin(rotation.y), 0.0, cos(rotation.y)).normalized()
+	var best_enemy: EnemyUnit = null
+	var best_dist: float = 16.0
+	if is_inside_tree():
+		for e in get_tree().get_nodes_in_group("enemy"):
+			if e is EnemyUnit and is_instance_valid(e):
+				var d = global_position.distance_to(e.global_position)
+				if d <= best_dist:
+					best_dist = d
+					best_enemy = e
+	if best_enemy != null:
+		_face_target(best_enemy)
+		aim_dir = Vector3(sin(rotation.y), 0.0, cos(rotation.y)).normalized()
+	
+	BoltProjectile.spawn(get_parent(), global_position, aim_dir, 38.0)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("hit_metal", 0.05, -3.0)
+	_trigger_camera_shake(0.10, 0.08)
 	return true
 
 func dodge() -> void:
@@ -160,6 +191,8 @@ func _get_effective_input_dir() -> Vector3:
 func _physics_process(delta: float) -> void:
 	if _attack_cooldown > 0.0:
 		_attack_cooldown = max(0.0, _attack_cooldown - delta)
+	if _rifle_cooldown > 0.0:
+		_rifle_cooldown = max(0.0, _rifle_cooldown - delta)
 	if _dodge_cooldown > 0.0:
 		_dodge_cooldown = max(0.0, _dodge_cooldown - delta)
 	if _invuln_timer > 0.0:

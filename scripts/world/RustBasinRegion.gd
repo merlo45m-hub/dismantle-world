@@ -61,3 +61,10 @@ func _ready() -> void:
 	add_medkit(Vector3(-9.5, 0, -6.0))
 	add_medkit(Vector3(9.5, 0, -6.0))
 	add_ambient_particles(Color(0.85, 0.56, 0.30), 0.7)
+	
+	# East Salvage Annex (gated by Tier 3 Barricade)
+	add_breakable(21, "fence", Vector3(16.0, 0, -2.0), 3, 105.0, "scrap_metal", 4, 6, Vector3(0.8, 1.4, 2.4), 1.4)
+	add_breakable(22, "crate_large", Vector3(20.5, 0, -4.5), 2, 70.0, "copper_wire", 3, 5, Vector3(1.4, 1.4, 1.4), 1.4)
+	add_breakable(23, "tank", Vector3(21.5, 0, 0.5), 4, 160.0, "copper_wire", 4, 6, Vector3(2.0, 2.8, 2.0), 1.4, "induction_motor", 1)
+	add_medkit(Vector3(19.5, 0, 2.5))
+	add_enemy("Salvage Marauder", Vector3(19.0, 0.2, -2.0), 95.0, 3.3, 12.0, Color(0.92, 0.32, 0.16), "copper_wire", 3)

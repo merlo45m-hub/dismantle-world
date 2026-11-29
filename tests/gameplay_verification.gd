@@ -38,6 +38,7 @@ func _run_suite() -> void:
 	save.reset_save()
 	inv.inventory.clear()
 	inv.unlocked_perks.clear()
+	inv.has_rifle = false
 	inv.upgrade_tool(1, 25.0)
 	wp.reset_state()
 	
@@ -60,8 +61,8 @@ func _run_suite() -> void:
 	# 3. Verify Region 1 (Rust Basin) layout & breakable invariants
 	var r1_breakables = get_nodes_in_group("breakable")
 	var r1_enemies = get_nodes_in_group("enemy")
-	_expect(r1_breakables.size() == 20, "RustBasin spawned all 20 breakables (got %d)" % r1_breakables.size())
-	_expect(r1_enemies.size() == 2, "RustBasin spawned 2 patrol enemies (got %d)" % r1_enemies.size())
+	_expect(r1_breakables.size() == 23, "RustBasin spawned all 23 breakables (got %d)" % r1_breakables.size())
+	_expect(r1_enemies.size() == 3, "RustBasin spawned 3 patrol enemies (got %d)" % r1_enemies.size())
 	_expect(whm.current_region_node.find_child("CraftingBench", true, false) != null, "RustBasin has CraftingBench")
 	_expect(whm.current_region_node.find_child("TransportHub_2", true, false) != null, "RustBasin has Tram TransportHub")
 	var link_tower = whm.current_region_node.find_child("LinkTower", true, false) as LinkTower
@@ -188,12 +189,19 @@ func _run_suite() -> void:
 	await process_frame
 	_expect(wp.game_completed == true, "Orbital Extraction completed victory state")
 	
-	# 9. Verify Region 1 reload respects destroyed bitset (19 breakables instead of 20)
+	# 3d. Verify Scrap Rifle craft & ranged fire
+	_expect(not player.fire_rifle(), "Scrap Rifle locked before crafting")
+	inv.add_item("scrap_metal", 12)
+	inv.add_item("copper_wire", 4)
+	_expect(inv.try_craft_rifle() and inv.has_rifle, "Crafted Scrap Rifle at Workbench")
+	_expect(player.fire_rifle(), "Player fires BoltProjectile cleanly")
+	
+	# 9. Verify Region 1 reload respects destroyed bitset (22 breakables instead of 23)
 	whm.request_hop(1)
 	await process_frame
 	await process_frame
 	var r1_reloaded = get_nodes_in_group("breakable")
-	_expect(r1_reloaded.size() == 19, "RustBasin reload persisted destroyed crate (19 remaining, got %d)" % r1_reloaded.size())
+	_expect(r1_reloaded.size() == 22, "RustBasin reload persisted destroyed crate (22 remaining, got %d)" % r1_reloaded.size())
 	
 	# Clean up test save so real play starts fresh
 	save.reset_save()
