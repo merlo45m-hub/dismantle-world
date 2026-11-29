@@ -35,8 +35,9 @@ func _ready() -> void:
 	# Tier 4 Breakables: Submerged Cargo, Pumps, Tanks (titanium_plate, copper_wire, hydraulic_pump)
 	add_breakable(1, "conveyor", Vector3(-5.0, 0, 2.0), 4, 130.0, "titanium_plate", 3, 5, Vector3(1.8, 1.2, 1.8), 1.4)
 	add_breakable(2, "conveyor", Vector3(5.0, 0, 2.0), 4, 130.0, "titanium_plate", 3, 5, Vector3(1.8, 1.2, 1.8), 1.4)
-	add_breakable(3, "truck", Vector3(-10.0, 0, -3.0), 4, 160.0, "copper_wire", 4, 6, Vector3(2.4, 2.0, 4.0), 1.1, "", 0, true)
-	add_breakable(4, "truck", Vector3(10.0, 0, -3.0), 4, 160.0, "copper_wire", 4, 6, Vector3(2.4, 2.0, 4.0), 1.1)
+	add_breakable(3, "truck", Vector3(-10.0, 0, -3.0), 4, 160.0, "copper_wire", 4, 6, Vector3(3.2, 2.2, 5.4), 1.6, "electronic_board", 2, true)
+	add_breakable(4, "truck", Vector3(10.0, 0, -3.0), 4, 160.0, "copper_wire", 4, 6, Vector3(3.2, 2.2, 5.4), 1.6, "electronic_board", 2)
+	add_poi("drowned_drydock", Vector3(-16.5, 0, -7.5), "Submerged Locker", "alloy_shard", 2)
 	add_breakable(5, "tank", Vector3(-6.5, 0, -8.5), 4, 175.0, "hydraulic_pump", 2, 3, Vector3(2.0, 2.8, 2.0), 1.4)
 	add_breakable(6, "tank", Vector3(6.5, 0, -8.5), 4, 175.0, "hydraulic_pump", 2, 3, Vector3(2.0, 2.8, 2.0), 1.4)
 	

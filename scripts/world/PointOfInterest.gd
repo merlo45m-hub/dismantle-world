@@ -1,0 +1,58 @@
+class_name PointOfInterest
+extends Area3D
+
+signal poi_discovered(poi_id: String)
+
+@export var poi_id: String = "cache_1"
+@export var poi_title: String = "Hidden Supply Cache"
+@export var reward_item_id: String = "electronic_board"
+@export var reward_amount: int = 2
+
+var discovered: bool = false
+var _region_id: int = 1
+var _beacon: MeshInstance3D = null
+
+func _ready() -> void:
+	add_to_group("poi")
+	collision_layer = 4
+	collision_mask = 2
+	body_entered.connect(_on_body_entered)
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp != null:
+		_region_id = wp.current_region
+		if wp.has_milestone(_region_id, "poi_" + poi_id):
+			discovered = true
+	_update_visual()
+
+func set_beacon(mesh_node: MeshInstance3D) -> void:
+	_beacon = mesh_node
+	_update_visual()
+
+func _on_body_entered(body: Node) -> void:
+	if not discovered and body.is_in_group("player"):
+		discover()
+
+func discover() -> void:
+	if discovered:
+		return
+	discovered = true
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp != null:
+		wp.complete_milestone(_region_id, "poi_" + poi_id)
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null:
+		inv.add_item(reward_item_id, reward_amount)
+		inv.add_item("scrap_metal", 4)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("upgrade", 0.04)
+	FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), "POI FOUND: %s!\n+%d %s" % [poi_title.to_upper(), reward_amount, ItemCatalog.get_display_name(reward_item_id)], Color(0.95, 0.45, 0.98), 38)
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.save_all()
+	_update_visual()
+	poi_discovered.emit(poi_id)
+
+func _update_visual() -> void:
+	if _beacon != null:
+		_beacon.visible = not discovered

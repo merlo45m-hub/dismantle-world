@@ -3,6 +3,7 @@ extends CharacterBody3D
 
 signal attack_performed(hit_result: Dictionary)
 signal health_changed(current: float, max_hp: float)
+signal stamina_changed(current: float, max_stam: float)
 signal player_respawned()
 signal target_changed(info: Dictionary)
 signal combo_changed(step: int)
@@ -17,8 +18,11 @@ signal damage_taken(amount: float)
 @export var rotation_speed: float = 12.0
 @export var attack_range: float = 2.6
 @export var max_health: float = 100.0
+@export var max_stamina: float = 100.0
 
 var current_health: float = 100.0
+var current_stamina: float = 100.0
+var _stamina_regen_delay: float = 0.0
 var move_input: Vector2 = Vector2.ZERO
 var _attack_held: bool = false
 var _attack_cooldown: float = 0.0
@@ -46,23 +50,34 @@ func _ready() -> void:
 	add_to_group("player")
 	_apply_perks()
 	current_health = max_health
+	current_stamina = max_stamina
 	health_changed.emit(current_health, max_health)
+	stamina_changed.emit(current_stamina, max_stamina)
 	_setup_target_ring()
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
 		inv.perk_unlocked.connect(func(_pid): _apply_perks())
+		inv.stats_upgraded.connect(_apply_perks)
 
 func _apply_perks() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv == null:
 		return
 	move_speed = 8.2 if inv.has_perk("speed_boots") else 6.5
-	var new_max = 150.0 if inv.has_perk("reinforced_vest") else 100.0
+	var hp_bonus: float = float(inv.stat_upgrades.get("hp_lv", 0)) * 15.0
+	var new_max = (150.0 if inv.has_perk("reinforced_vest") else 100.0) + hp_bonus
 	if new_max > max_health:
 		current_health += (new_max - max_health)
 	max_health = new_max
 	current_health = min(current_health, max_health)
 	health_changed.emit(current_health, max_health)
+	var stam_bonus: float = float(inv.stat_upgrades.get("stam_lv", 0)) * 20.0
+	var new_max_s = 100.0 + stam_bonus
+	if new_max_s > max_stamina:
+		current_stamina += (new_max_s - max_stamina)
+	max_stamina = new_max_s
+	current_stamina = min(current_stamina, max_stamina)
+	stamina_changed.emit(current_stamina, max_stamina)
 
 func _setup_target_ring() -> void:
 	_target_ring = MeshInstance3D.new()
@@ -140,6 +155,12 @@ func fire_rifle() -> bool:
 func dodge() -> void:
 	if _dodge_cooldown > 0.0 or _dodge_timer > 0.0:
 		return
+	if current_stamina < 28.0:
+		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.0, 0), "LOW STAMINA", Color(0.95, 0.80, 0.25), 32)
+		return
+	current_stamina = max(0.0, current_stamina - 28.0)
+	_stamina_regen_delay = 0.45
+	stamina_changed.emit(current_stamina, max_stamina)
 	_dodge_timer = 0.24
 	_invuln_timer = 0.28
 	_dodge_cooldown = 0.85
@@ -259,6 +280,11 @@ func _physics_process(delta: float) -> void:
 		overcharge_changed.emit(_overcharge_timer)
 	if _invuln_timer > 0.0:
 		_invuln_timer = max(0.0, _invuln_timer - delta)
+	if _stamina_regen_delay > 0.0:
+		_stamina_regen_delay = max(0.0, _stamina_regen_delay - delta)
+	elif current_stamina < max_stamina:
+		current_stamina = min(max_stamina, current_stamina + 24.0 * delta)
+		stamina_changed.emit(current_stamina, max_stamina)
 	
 	if Input.is_key_pressed(KEY_SHIFT):
 		dodge()
@@ -370,6 +396,10 @@ func attack() -> Dictionary:
 		return {"success": false, "reason": "cooldown"}
 	
 	_attack_cooldown = 0.21 if _overcharge_timer > 0.0 else 0.34
+	if current_stamina > 0.0:
+		current_stamina = max(0.0, current_stamina - 8.0)
+		_stamina_regen_delay = 0.35
+		stamina_changed.emit(current_stamina, max_stamina)
 	_combo_step = (_combo_step % 3) + 1
 	_combo_decay_timer = 1.8
 	combo_changed.emit(_combo_step)
@@ -379,7 +409,8 @@ func attack() -> Dictionary:
 	var inv = get_node_or_null("/root/InventoryManager")
 	var tier = inv.equipped_tool_tier if inv != null else 1
 	var base_damage = inv.equipped_tool_damage if inv != null else 25.0
-	var damage = round(base_damage * 1.5) if is_crit else base_damage
+	var dmg_mult = 1.0 + 0.10 * float(inv.stat_upgrades.get("dmg_lv", 0)) if inv != null else 1.0
+	var damage = round((base_damage * dmg_mult) * (1.5 if is_crit else 1.0))
 	var wp = get_node_or_null("/root/WorldProgression")
 	if wp != null and wp.game_completed:
 		damage = round(damage * 1.25)

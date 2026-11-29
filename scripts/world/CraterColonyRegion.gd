@@ -36,8 +36,9 @@ func _ready() -> void:
 	add_breakable(5, "tank", Vector3(0.0, 0, -4.5), 5, 240.0, "superconductor", 3, 4, Vector3(2.0, 2.8, 2.0), 1.4)
 	
 	# Tier 6 Breakables: Reactor Shielding Cores (superconductor + fusion_cell)
-	add_breakable(6, "reactor", Vector3(-11.0, 0, -13.5), 6, 360.0, "superconductor", 4, 5, Vector3(3.0, 3.0, 3.0), 1.2, "fusion_cell", 1)
-	add_breakable(7, "reactor", Vector3(11.0, 0, -13.5), 6, 360.0, "superconductor", 4, 5, Vector3(3.0, 3.0, 3.0), 1.2, "fusion_cell", 1)
+	add_breakable(6, "reactor", Vector3(-11.0, 0, -13.5), 6, 360.0, "superconductor", 4, 5, Vector3(3.4, 3.4, 3.4), 1.5, "fusion_cell", 1)
+	add_breakable(7, "reactor", Vector3(11.0, 0, -13.5), 6, 360.0, "superconductor", 4, 5, Vector3(3.4, 3.4, 3.4), 1.5, "fusion_cell", 1)
+	add_poi("crater_bunker", Vector3(16.5, 0, -7.5), "Orbital Supply Pod", "alloy_shard", 3)
 	add_breakable(8, "chimney", Vector3(-5.0, 0, -16.0), 6, 320.0, "superconductor", 3, 5, Vector3(1.6, 3.2, 1.6), 1.7)
 	add_breakable(9, "chimney", Vector3(5.0, 0, -16.0), 6, 320.0, "superconductor", 3, 5, Vector3(1.6, 3.2, 1.6), 1.7)
 	

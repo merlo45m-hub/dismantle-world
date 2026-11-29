@@ -496,6 +496,40 @@ func add_perimeter_walls(half_w: float, half_d: float, center_z: float, wall_col
 func add_medkit(pos: Vector3) -> void:
 	LootPickup.spawn_loot(self, Vector3(pos.x, 0.55, pos.z), "medkit", 1)
 
+func add_poi(poi_id: String, pos: Vector3, title: String, reward_id: String, reward_amt: int) -> PointOfInterest:
+	var poi = PointOfInterest.new()
+	poi.name = "POI_%s" % poi_id
+	poi.poi_id = poi_id
+	poi.poi_title = title
+	poi.reward_item_id = reward_id
+	poi.reward_amount = reward_amt
+	poi.position = pos
+	
+	var col = CollisionShape3D.new()
+	var cyl = CylinderShape3D.new()
+	cyl.radius = 2.4
+	cyl.height = 2.0
+	col.shape = cyl
+	col.position = Vector3(0, 1.0, 0)
+	poi.add_child(col)
+	
+	var orb = MeshInstance3D.new()
+	var sm = SphereMesh.new()
+	sm.radius = 0.35
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = Color(0.95, 0.45, 0.98)
+	mat.emission_enabled = true
+	mat.emission = Color(0.95, 0.45, 0.98)
+	mat.emission_energy_multiplier = 2.0
+	sm.material = mat
+	orb.mesh = sm
+	orb.position = Vector3(0, 1.1, 0)
+	poi.add_child(orb)
+	poi.set_beacon(orb)
+	
+	add_child(poi)
+	return poi
+
 func add_explosive_barrel(obj_id: int, pos: Vector3) -> BreakableObject:
 	var b = BreakableObject.new()
 	b.name = "ExplosiveBarrel_%d" % obj_id

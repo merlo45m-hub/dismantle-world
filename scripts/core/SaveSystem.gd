@@ -14,6 +14,8 @@ var saved_world_state: Dictionary = {}
 var saved_muted: bool = false
 var stat_objects_dismantled: int = 0
 var stat_enemies_defeated: int = 0
+var saved_stat_upgrades: Dictionary = {"hp_lv": 0, "stam_lv": 0, "dmg_lv": 0}
+var explored_cells: Dictionary = {}
 
 func _ready() -> void:
 	load_from_disk()
@@ -63,6 +65,7 @@ func save_all() -> void:
 		saved_tool_damage = inv.equipped_tool_damage
 		saved_perks.assign(inv.unlocked_perks)
 		saved_has_rifle = inv.has_rifle
+		saved_stat_upgrades = inv.stat_upgrades.duplicate(true)
 	
 	var wp = get_node_or_null("/root/WorldProgression")
 	if wp != null and wp.has_method("serialize"):
@@ -80,7 +83,7 @@ func save_to_disk() -> void:
 		serializable_chunks[k] = Marshalls.raw_to_base64(destroyed_bitsets[k])
 	
 	var data: Dictionary = {
-		"version": 4,
+		"version": 5,
 		"chunks": serializable_chunks,
 		"inventory": saved_inventory,
 		"tool_tier": saved_tool_tier,
@@ -90,7 +93,9 @@ func save_to_disk() -> void:
 		"world": saved_world_state,
 		"muted": saved_muted,
 		"stat_objects_dismantled": stat_objects_dismantled,
-		"stat_enemies_defeated": stat_enemies_defeated
+		"stat_enemies_defeated": stat_enemies_defeated,
+		"stat_upgrades": saved_stat_upgrades,
+		"explored_cells": explored_cells
 	}
 	
 	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -132,6 +137,12 @@ func load_from_disk() -> void:
 	saved_muted = bool(parsed.get("muted", false))
 	stat_objects_dismantled = int(parsed.get("stat_objects_dismantled", 0))
 	stat_enemies_defeated = int(parsed.get("stat_enemies_defeated", 0))
+	var su_data = parsed.get("stat_upgrades", {})
+	if su_data is Dictionary and not su_data.is_empty():
+		saved_stat_upgrades = su_data.duplicate(true)
+	var ec_data = parsed.get("explored_cells", {})
+	if ec_data is Dictionary:
+		explored_cells = ec_data.duplicate(true)
 
 func reset_save() -> void:
 	destroyed_bitsets.clear()
@@ -143,5 +154,7 @@ func reset_save() -> void:
 	saved_world_state.clear()
 	stat_objects_dismantled = 0
 	stat_enemies_defeated = 0
+	saved_stat_upgrades = {"hp_lv": 0, "stam_lv": 0, "dmg_lv": 0}
+	explored_cells.clear()
 	if FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(SAVE_PATH)

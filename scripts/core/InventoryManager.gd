@@ -5,12 +5,14 @@ signal item_removed(item_id: String, amount: int, total: int)
 signal tool_upgraded(new_tier: int)
 signal perk_unlocked(perk_id: String)
 signal rifle_unlocked()
+signal stats_upgraded()
 
 var inventory: Dictionary = {}
 var equipped_tool_tier: int = 1
 var equipped_tool_damage: float = 25.0
 var unlocked_perks: Array[String] = []
 var has_rifle: bool = false
+var stat_upgrades: Dictionary = {"hp_lv": 0, "stam_lv": 0, "dmg_lv": 0}
 
 const RIFLE_COST: Dictionary = {
 	"scrap_metal": 12,
@@ -76,6 +78,24 @@ const MEDKIT_CRAFT_COST: Dictionary = {
 	"scrap_metal": 2
 }
 
+const STAT_RECIPES: Array[Dictionary] = [
+	{
+		"key": "hp_lv",
+		"name": "Cook Iron Ration (+15 Max HP)",
+		"cost": {"scrap_wood": 3, "rubber_scrap": 2}
+	},
+	{
+		"key": "stam_lv",
+		"name": "Brew Stamina Tonic (+20 Stamina)",
+		"cost": {"scrap_metal": 3, "brick_fragment": 2}
+	},
+	{
+		"key": "dmg_lv",
+		"name": "Forge Scrap Whetstone (+10% DMG)",
+		"cost": {"copper_wire": 2, "electronic_board": 2}
+	}
+]
+
 func _ready() -> void:
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
@@ -88,6 +108,8 @@ func _ready() -> void:
 		equipped_tool_damage = max(25.0, float(save.saved_tool_damage))
 		unlocked_perks.assign(save.saved_perks)
 		has_rifle = bool(save.saved_has_rifle)
+		if not save.saved_stat_upgrades.is_empty():
+			stat_upgrades = save.saved_stat_upgrades.duplicate(true)
 	else:
 		inventory["scrap_grenade"] = 2
 
@@ -168,6 +190,33 @@ func try_craft_medkit() -> bool:
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play("pickup", 0.04)
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.save_all()
+	return true
+
+func get_next_stat_recipe() -> Dictionary:
+	var best_idx: int = 0
+	var min_lv: int = 999
+	for i in range(STAT_RECIPES.size()):
+		var k: String = str(STAT_RECIPES[i]["key"])
+		var lv: int = int(stat_upgrades.get(k, 0))
+		if lv < min_lv:
+			min_lv = lv
+			best_idx = i
+	return STAT_RECIPES[best_idx]
+
+func try_cook_next_stat() -> bool:
+	var recipe: Dictionary = get_next_stat_recipe()
+	var cost: Dictionary = recipe.get("cost", {})
+	if not spend_resources(cost):
+		return false
+	var k: String = str(recipe["key"])
+	stat_upgrades[k] = int(stat_upgrades.get(k, 0)) + 1
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("upgrade", 0.05)
+	stats_upgraded.emit()
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		save.save_all()

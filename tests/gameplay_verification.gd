@@ -253,6 +253,22 @@ func _run_suite() -> void:
 	_expect(player.visual.tool_head.material_override == null, "Overcharge glow clears cleanly")
 	_expect(ItemCatalog.is_rare("fusion_cell") and not ItemCatalog.is_rare("scrap_wood"), "ItemCatalog classifies rare items")
 	_expect(ItemCatalog.get_display_name("scrap_metal") == "Scrap Metal", "ItemCatalog formats display names")
+	_expect(hud.find_child("StaminaBar", true, false) != null, "HUD has StaminaBar")
+	_expect(hud.find_child("CookButton", true, false) != null, "CraftingPrompt has CookButton")
+	var pre_max_hp = player.max_health
+	inv.add_item("scrap_wood", 3)
+	inv.add_item("rubber_scrap", 2)
+	_expect(inv.try_cook_next_stat() and player.max_health == pre_max_hp + 15.0, "Workbench Cook Iron Ration permanently increases Max HP")
+	var pois = get_nodes_in_group("poi")
+	_expect(pois.size() == 2, "RustBasin spawned 2 hidden POIs (got %d)" % pois.size())
+	if pois.size() > 0 and pois[0] is PointOfInterest:
+		pois[0].discover()
+		_expect(pois[0].discovered, "PointOfInterest discover() marks discovered and awards loot")
+	player.current_stamina = player.max_stamina
+	player._dodge_cooldown = 0.0
+	player._dodge_timer = 0.0
+	player.dodge()
+	_expect(player.current_stamina < player.max_stamina, "Dodge consumes stamina")
 	
 	# Clean up test save so real play starts fresh
 	save.reset_save()

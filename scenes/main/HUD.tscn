@@ -48,6 +48,13 @@ layout_mode = 2
 size_flags_vertical = 4
 value = 100.0
 
+[node name="StaminaBar" type="ProgressBar" parent="SafeMargin/TopBarPanel/TopBar"]
+custom_minimum_size = Vector2(130, 20)
+layout_mode = 2
+size_flags_vertical = 4
+value = 100.0
+show_percentage = false
+
 [node name="ToolLabel" type="Label" parent="SafeMargin/TopBarPanel/TopBar"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
@@ -398,6 +405,10 @@ text = "Smelt 4 Wood -> 2 Scrap Metal"
 [node name="CraftMedkitButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
 layout_mode = 2
 text = "Field Patch (+45 HP: 3 Wood, 2 Metal)"
+
+[node name="CookButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
+layout_mode = 2
+text = "Cook / Upgrade Stat"
 
 [node name="RestButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
 layout_mode = 2

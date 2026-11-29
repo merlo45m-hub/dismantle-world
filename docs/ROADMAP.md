@@ -82,3 +82,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **57** | MinimapRadar Pulsing Ring on Repaired TransportHub | `scripts/ui/MinimapRadar.gd` | Done |
 | **58** | Title Screen Version Bump (`v0.59`) & Rifle Status | `title_screen.tscn`, `title_screen.gd` | Done |
 | **59** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |
+
+---
+
+# Dismantle World — Iterations 60–69 Execution Plan
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **60** | Publish Iterations 60–69 roadmap & GitHub tracking issue | `docs/ROADMAP.md`, GitHub Issue #11 | Done |
+| **61** | Unique Material Drops per Breakable (`rubber_scrap`, `electronic_board`, `brick_fragment`, `alloy_shard`) | `ItemCatalog.gd`, Regions 1–3 | Done |
+| **62** | Stamina System (`PlayerController.gd`) & `StaminaBar` (`HUD.tscn`, `HUD.gd`) | `PlayerController.gd`, `HUD.tscn`, `HUD.gd` | Done |
+| **63** | Permanent Stat Upgrades via Workbench Cooking/Crafting (`Iron Ration`, `Stamina Brew`, `Whetstone`) | `InventoryManager.gd`, `SaveSystem.gd`, `HUD.gd`, `HUD.tscn` | Done |
+| **64** | MinimapRadar Fog of War (chunked reveal around player & LinkTower) | `MinimapRadar.gd`, `SaveSystem.gd` | Done |
+| **65** | Hidden Points of Interest (POIs) revealed from Fog of War | `PointOfInterest.gd`, `RegionBuilder.gd`, Regions 1–3 | Done |
+| **66** | Proportional Vehicle & Building Asset Scaling (`truck`, `depot`, `tower`, `tank`, `reactor`) | `RegionBuilder.gd`, Regions 1–3 | Done |
+| **67** | Consistent Obstacle Collider & Obstacle Proportions Audit | `RegionBuilder.gd`, Regions 1–3 | Done |
+| **68** | HUD & Title Screen Integration (`v0.69`, permanent bonus display) | `HUD.gd`, `title_screen.tscn` | Done |
+| **69** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |

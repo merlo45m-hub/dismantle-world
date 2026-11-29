@@ -37,6 +37,32 @@ func _draw() -> void:
 	var linked = wp != null and wp.has_milestone(cur_region, "link_tower_active")
 	var scan_range = 24.0 if linked else 13.0
 	
+	# Fog of War: reveal 6m cells around player & draw shroud on unrevealed cells
+	var save = get_node_or_null("/root/SaveSystem")
+	var rkey: String = str(cur_region)
+	if save != null:
+		if not save.explored_cells.has(rkey):
+			save.explored_cells[rkey] = []
+		var cells: Array = save.explored_cells[rkey]
+		var pcx: int = int(floor(ppos.x / 6.0))
+		var pcz: int = int(floor(ppos.z / 6.0))
+		var rad_cells: int = 3 if linked else 1
+		for dx in range(-rad_cells, rad_cells + 1):
+			for dz in range(-rad_cells, rad_cells + 1):
+				var ck: String = "%d_%d" % [pcx + dx, pcz + dz]
+				if not (ck in cells):
+					cells.append(ck)
+		if not linked:
+			var step_px: float = 6.0 * world_scale
+			for gx in range(-4, 5):
+				for gz in range(-4, 5):
+					var ck: String = "%d_%d" % [pcx + gx, pcz + gz]
+					if not (ck in cells):
+						var world_cell = Vector2((pcx + gx) * 6.0 + 3.0 - ppos.x, (pcz + gz) * 6.0 + 3.0 - ppos.z)
+						var cpt = center + world_cell * world_scale
+						if cpt.distance_to(center) <= radius - 4.0:
+							draw_rect(Rect2(cpt - Vector2(step_px * 0.5, step_px * 0.5), Vector2(step_px, step_px)), Color(0.02, 0.03, 0.05, 0.72))
+	
 	if not linked:
 		draw_arc(center, scan_range * world_scale, 0.0, TAU, 28, Color(0.95, 0.35, 0.25, 0.25), 1.0)
 	
@@ -82,6 +108,17 @@ func _draw() -> void:
 			var pt = center + rel * world_scale
 			if pt.distance_to(center) <= radius - 4.0:
 				draw_circle(pt, 3.8, Color(1.0, 0.22, 0.22))
+	
+	# Hidden Points of Interest (shown once their cell is revealed or LinkTower active)
+	for poi in get_tree().get_nodes_in_group("poi"):
+		if poi is PointOfInterest and is_instance_valid(poi) and not poi.discovered:
+			var ck_p: String = "%d_%d" % [int(floor(poi.global_position.x / 6.0)), int(floor(poi.global_position.z / 6.0))]
+			var cell_seen: bool = linked or (save != null and ck_p in save.explored_cells.get(rkey, []))
+			if cell_seen:
+				var rel = Vector2(poi.global_position.x - ppos.x, poi.global_position.z - ppos.z)
+				var pt = center + rel * world_scale
+				if pt.distance_to(center) <= radius - 4.0:
+					draw_circle(pt, 4.2, Color(0.95, 0.45, 0.98))
 	
 	# Player center arrow
 	draw_circle(center, 4.0, Color.WHITE)

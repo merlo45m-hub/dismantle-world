@@ -14,14 +14,19 @@ const ITEM_COLORS: Dictionary = {
 	"fusion_cell": Color(0.0, 0.95, 0.88),
 	"medkit": Color(0.22, 0.96, 0.44),
 	"overcharge": Color(1.0, 0.78, 0.08),
-	"scrap_grenade": Color(1.0, 0.42, 0.18)
+	"scrap_grenade": Color(1.0, 0.42, 0.18),
+	"rubber_scrap": Color(0.28, 0.30, 0.34),
+	"electronic_board": Color(0.18, 0.82, 0.42),
+	"brick_fragment": Color(0.82, 0.34, 0.24),
+	"alloy_shard": Color(0.68, 0.82, 0.98)
 }
 
 const RARE_ITEMS: Array[String] = [
 	"induction_motor",
 	"ceramic_turbine",
 	"fusion_cell",
-	"overcharge"
+	"overcharge",
+	"alloy_shard"
 ]
 
 static func get_color(item_id: String) -> Color:

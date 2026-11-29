@@ -3,6 +3,7 @@ extends CanvasLayer
 
 @onready var region_label: Label = $SafeMargin/TopBarPanel/TopBar/RegionLabel
 @onready var hp_bar: ProgressBar = $SafeMargin/TopBarPanel/TopBar/HPBar
+@onready var stamina_bar: ProgressBar = $SafeMargin/TopBarPanel/TopBar/StaminaBar
 @onready var tool_label: Label = $SafeMargin/TopBarPanel/TopBar/ToolLabel
 @onready var menu_button: Button = $SafeMargin/TopBarPanel/TopBar/MenuButton
 @onready var objective_panel: PanelContainer = $ObjectivePanel
@@ -36,6 +37,7 @@ extends CanvasLayer
 @onready var craft_rifle_button: Button = $CraftingPrompt/Margin/VBox/CraftRifleButton
 @onready var smelt_button: Button = $CraftingPrompt/Margin/VBox/SmeltButton
 @onready var craft_medkit_button: Button = $CraftingPrompt/Margin/VBox/CraftMedkitButton
+@onready var cook_button: Button = $CraftingPrompt/Margin/VBox/CookButton
 @onready var rest_button: Button = $CraftingPrompt/Margin/VBox/RestButton
 
 @onready var boss_panel: PanelContainer = $BossBarPanel
@@ -86,6 +88,8 @@ func _ready() -> void:
 		smelt_button.pressed.connect(_on_smelt_pressed)
 	if craft_medkit_button != null:
 		craft_medkit_button.pressed.connect(_on_craft_medkit_pressed)
+	if cook_button != null:
+		cook_button.pressed.connect(_on_cook_stat_pressed)
 	rest_button.pressed.connect(_on_rest_pressed)
 	continue_button.pressed.connect(func(): victory_overlay.visible = false)
 	new_game_button.pressed.connect(_on_new_game_pressed)
@@ -166,6 +170,7 @@ func setup_player(player: PlayerController) -> void:
 	
 	player.attack_performed.connect(_on_player_attack)
 	player.health_changed.connect(_on_player_health_changed)
+	player.stamina_changed.connect(_on_player_stamina_changed)
 	player.target_changed.connect(_on_target_changed)
 	player.combo_changed.connect(_on_combo_changed)
 	player.overcharge_changed.connect(_on_overcharge_changed)
@@ -175,6 +180,7 @@ func setup_player(player: PlayerController) -> void:
 	player.damage_taken.connect(_on_player_damaged)
 	player.player_respawned.connect(func(): show_banner("RESPAWNED AT REGIONAL CAMP", Color(1.0, 0.7, 0.25)))
 	_on_player_health_changed(player.current_health, player.max_health)
+	_on_player_stamina_changed(player.current_stamina, player.max_stamina)
 
 func _on_target_changed(info: Dictionary) -> void:
 	if target_panel == null or target_label == null:
@@ -253,6 +259,11 @@ func _on_player_health_changed(current: float, max_hp: float) -> void:
 			hp_bar.modulate = Color.WHITE
 			_low_hp_warned = false
 
+func _on_player_stamina_changed(current: float, max_stam: float) -> void:
+	if stamina_bar != null:
+		stamina_bar.max_value = max_stam
+		stamina_bar.value = current
+
 func show_banner(msg: String, color: Color = Color(1.0, 0.35, 0.35)) -> void:
 	notice_banner.text = msg
 	notice_banner.add_theme_color_override("font_color", color)
@@ -330,6 +341,14 @@ func _refresh_bench_ui() -> void:
 		smelt_button.disabled = not inv.can_afford(inv.SMELT_COST)
 	if craft_medkit_button != null:
 		craft_medkit_button.disabled = not inv.can_afford(inv.MEDKIT_CRAFT_COST)
+	if cook_button != null:
+		var rec: Dictionary = inv.get_next_stat_recipe()
+		var rcost: Dictionary = rec.get("cost", {})
+		var rparts: Array[String] = []
+		for k in rcost:
+			rparts.append("%d %s" % [int(rcost[k]), ItemCatalog.get_display_name(str(k))])
+		cook_button.text = "%s (%s)" % [str(rec["name"]), ", ".join(rparts)]
+		cook_button.disabled = not inv.can_afford(rcost)
 
 func _on_craft_perk_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -375,6 +394,14 @@ func _on_craft_medkit_pressed() -> void:
 		show_banner("FIELD PATCH APPLIED (+45 HP)", Color(0.32, 0.96, 0.50))
 	else:
 		show_banner("NEED 3 SCRAP WOOD & 2 SCRAP METAL", Color(1.0, 0.35, 0.35))
+
+func _on_cook_stat_pressed() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null and inv.try_cook_next_stat():
+		_refresh_bench_ui()
+		show_banner("PERMANENT STAT UPGRADED!", Color(0.35, 0.96, 0.65))
+	else:
+		show_banner("INSUFFICIENT MATERIALS TO COOK", Color(1.0, 0.35, 0.35))
 
 func _refresh_rifle_ui() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -495,7 +522,10 @@ func _refresh_pause_menu() -> void:
 		var e_cnt = save.stat_enemies_defeated if save != null else 0
 		var b_cnt = wp.get_bosses_defeated_count()
 		var tier_n = inv.equipped_tool_tier if inv != null else 1
-		build_summary_label.text = "Region %d  |  Tool T%d\nPerks: %s  |  Ranged: %s\nDismantled: %d  |  Defeated: %d  |  Bosses: %d/3" % [wp.current_region, tier_n, perks_str, rifle_str, d_cnt, e_cnt, b_cnt]
+		var hp_lv = int(inv.stat_upgrades.get("hp_lv", 0)) if inv != null else 0
+		var st_lv = int(inv.stat_upgrades.get("stam_lv", 0)) if inv != null else 0
+		var dm_lv = int(inv.stat_upgrades.get("dmg_lv", 0)) if inv != null else 0
+		build_summary_label.text = "Region %d  |  Tool T%d  |  Cooked: +%dHP +%dStam +%d%%DMG\nPerks: %s  |  Ranged: %s\nDismantled: %d  |  Defeated: %d  |  Bosses: %d/3" % [wp.current_region, tier_n, hp_lv * 15, st_lv * 20, dm_lv * 10, perks_str, rifle_str, d_cnt, e_cnt, b_cnt]
 	if mute_button != null:
 		var audio = get_node_or_null("/root/AudioManager")
 		var muted = audio != null and audio.is_muted
@@ -580,6 +610,14 @@ func _update_inventory_display() -> void:
 		smelt_button.disabled = not inv.can_afford(inv.SMELT_COST)
 	if craft_medkit_button != null:
 		craft_medkit_button.disabled = not inv.can_afford(inv.MEDKIT_CRAFT_COST)
+	if cook_button != null:
+		var rec: Dictionary = inv.get_next_stat_recipe()
+		var rcost: Dictionary = rec.get("cost", {})
+		var rparts: Array[String] = []
+		for k in rcost:
+			rparts.append("%d %s" % [int(rcost[k]), ItemCatalog.get_display_name(str(k))])
+		cook_button.text = "%s (%s)" % [str(rec["name"]), ", ".join(rparts)]
+		cook_button.disabled = not inv.can_afford(rcost)
 	var total_items := 0
 	for k in inv.inventory:
 		total_items += int(inv.inventory[k])
@@ -649,6 +687,9 @@ func _apply_industrial_style() -> void:
 	if hp_bar != null:
 		hp_bar.add_theme_stylebox_override("background", _make_box(Color(0.12, 0.14, 0.16, 0.92), Color(0.4, 0.44, 0.5, 0.8), 6, 2))
 		hp_bar.add_theme_stylebox_override("fill", _make_box(Color(0.20, 0.78, 0.36, 1.0), Color(0.35, 0.95, 0.50, 1.0), 6, 1))
+	if stamina_bar != null:
+		stamina_bar.add_theme_stylebox_override("background", _make_box(Color(0.10, 0.14, 0.18, 0.92), Color(0.35, 0.44, 0.54, 0.8), 5, 1))
+		stamina_bar.add_theme_stylebox_override("fill", _make_box(Color(0.18, 0.74, 0.92, 1.0), Color(0.45, 0.92, 1.0, 1.0), 5, 1))
 	
 	if attack_button != null:
 		attack_button.add_theme_stylebox_override("normal", _make_box(Color(0.84, 0.40, 0.10, 0.94), Color(1.0, 0.76, 0.32, 1.0), 28, 3))
