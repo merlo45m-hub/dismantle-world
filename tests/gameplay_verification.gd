@@ -269,6 +269,10 @@ func _run_suite() -> void:
 	player._dodge_timer = 0.0
 	player.dodge()
 	_expect(player.current_stamina < player.max_stamina, "Dodge consumes stamina")
+	_expect(save.get_region_destroyed_count(1) >= 1, "SaveSystem counts region destroyed breakables")
+	wp.complete_milestone(1, "region_mastered")
+	_expect(wp.get_mastered_regions_count() == 1, "WorldProgression tracks mastered regions")
+	_expect(wp.get_discovered_pois_count() >= 1, "WorldProgression tracks discovered POIs")
 	
 	# Clean up test save so real play starts fresh
 	save.reset_save()

@@ -348,7 +348,8 @@ func add_enemy(
 	drop_amt: int,
 	bonus_id: String = "",
 	bonus_amt: int = 0,
-	is_boss: bool = false
+	is_boss: bool = false,
+	is_ranged: bool = false
 ) -> EnemyUnit:
 	var e = EnemyUnit.new()
 	e.name = e_name.replace(" ", "_")
@@ -361,6 +362,7 @@ func add_enemy(
 	e.bonus_drop_item_id = bonus_id
 	e.bonus_drop_amount = bonus_amt
 	e.is_boss = is_boss
+	e.is_ranged = is_ranged
 	e.position = pos
 	if is_boss:
 		e.scale = Vector3(1.28, 1.28, 1.28)

@@ -99,3 +99,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **67** | Consistent Obstacle Collider & Obstacle Proportions Audit | `RegionBuilder.gd`, Regions 1–3 | Done |
 | **68** | HUD & Title Screen Integration (`v0.69`, permanent bonus display) | `HUD.gd`, `title_screen.tscn` | Done |
 | **69** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |
+
+---
+
+# Dismantle World — Iterations 70–79 Execution Plan
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **70** | Publish Iterations 70–79 roadmap & GitHub tracking issue | `docs/ROADMAP.md`, GitHub Issue #12 | Done |
+| **71** | Regional Dismantle Completion Tracker (`X / Y` per region) | `SaveSystem.gd`, `HUD.gd` | Done |
+| **72** | 100% Region Mastery Bonus (`+10% DMG` per mastered region) | `BreakableObject.gd`, `WorldProgression.gd`, `PlayerController.gd` | Done |
+| **73** | Pulsing POI Marker on MinimapRadar when revealed | `MinimapRadar.gd` | Done |
+| **74** | Ranged Turret/Watcher Enemy Archetype (`is_ranged`) | `EnemyUnit.gd`, `RegionBuilder.gd`, Regions 2–3 | Done |
+| **75** | Melee Target Micro-Step Lunge on Touch `SMASH` | `PlayerController.gd` | Done |
+| **76** | StaminaBar Dodge-Threshold Tint (`< 28` stamina) | `HUD.gd` | Done |
+| **77** | Title Screen `v0.79` & Mastery Count (`Mastered: X/3`) | `title_screen.tscn`, `title_screen.gd` | Done |
+| **78** | Pause Menu POI & Region Completion Breakdown | `WorldProgression.gd`, `HUD.gd` | Done |
+| **79** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |

@@ -131,6 +131,12 @@ func _break_down() -> void:
 	if save != null:
 		save.stat_objects_dismantled += 1
 		save.mark_object_destroyed(chunk_coord, object_id, _region_id)
+		var req_total: int = int(SaveSystem.REGION_TOTAL_BREAKABLES.get(_region_id, 999))
+		if save.get_region_destroyed_count(_region_id) >= req_total:
+			var wp = get_node_or_null("/root/WorldProgression")
+			if wp != null and not wp.has_milestone(_region_id, "region_mastered"):
+				wp.complete_milestone(_region_id, "region_mastered")
+				FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), "REGION 100% MASTERED!\n+10% DMG", Color(1.0, 0.88, 0.22), 42)
 		save.save_all()
 	
 	if explosive_on_break:

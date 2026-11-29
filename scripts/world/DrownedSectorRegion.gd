@@ -62,3 +62,4 @@ func _ready() -> void:
 	add_explosive_barrel(13, Vector3(-4.0, 0, -5.0))
 	add_medkit(Vector3(-17.5, 0, 3.5))
 	add_enemy("Drydock Bruiser", Vector3(-17.5, 0.2, -2.0), 165.0, 3.4, 16.0, Color(0.12, 0.78, 0.88), "hydraulic_pump", 2)
+	add_enemy("Plasma Watcher", Vector3(14.5, 0.2, -8.5), 110.0, 2.4, 12.0, Color(1.0, 0.35, 0.25), "electronic_board", 2, "", 0, false, true)

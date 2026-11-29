@@ -263,6 +263,7 @@ func _on_player_stamina_changed(current: float, max_stam: float) -> void:
 	if stamina_bar != null:
 		stamina_bar.max_value = max_stam
 		stamina_bar.value = current
+		stamina_bar.modulate = Color(1.0, 0.45, 0.30) if current < 28.0 else Color.WHITE
 
 func show_banner(msg: String, color: Color = Color(1.0, 0.35, 0.35)) -> void:
 	notice_banner.text = msg
@@ -521,11 +522,15 @@ func _refresh_pause_menu() -> void:
 		var d_cnt = save.stat_objects_dismantled if save != null else 0
 		var e_cnt = save.stat_enemies_defeated if save != null else 0
 		var b_cnt = wp.get_bosses_defeated_count()
+		var m_cnt = wp.get_mastered_regions_count()
+		var p_cnt = wp.get_discovered_pois_count()
+		var reg_done = save.get_region_destroyed_count(wp.current_region) if save != null else 0
+		var reg_tot = int(SaveSystem.REGION_TOTAL_BREAKABLES.get(wp.current_region, 0))
 		var tier_n = inv.equipped_tool_tier if inv != null else 1
 		var hp_lv = int(inv.stat_upgrades.get("hp_lv", 0)) if inv != null else 0
 		var st_lv = int(inv.stat_upgrades.get("stam_lv", 0)) if inv != null else 0
 		var dm_lv = int(inv.stat_upgrades.get("dmg_lv", 0)) if inv != null else 0
-		build_summary_label.text = "Region %d  |  Tool T%d  |  Cooked: +%dHP +%dStam +%d%%DMG\nPerks: %s  |  Ranged: %s\nDismantled: %d  |  Defeated: %d  |  Bosses: %d/3" % [wp.current_region, tier_n, hp_lv * 15, st_lv * 20, dm_lv * 10, perks_str, rifle_str, d_cnt, e_cnt, b_cnt]
+		build_summary_label.text = "Region %d (%d/%d)  |  Tool T%d  |  Cooked: +%dHP +%dStam +%d%%DMG\nPerks: %s  |  Ranged: %s\nDismantled: %d  |  Defeated: %d  |  Bosses: %d/3  |  Mastery: %d/3  |  POIs: %d/4" % [wp.current_region, reg_done, reg_tot, tier_n, hp_lv * 15, st_lv * 20, dm_lv * 10, perks_str, rifle_str, d_cnt, e_cnt, b_cnt, m_cnt, p_cnt]
 	if mute_button != null:
 		var audio = get_node_or_null("/root/AudioManager")
 		var muted = audio != null and audio.is_muted

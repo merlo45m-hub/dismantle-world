@@ -2,6 +2,7 @@ extends Node
 
 const CHUNK_SIZE: float = 64.0
 const SAVE_PATH: String = "user://save_game.json"
+const REGION_TOTAL_BREAKABLES: Dictionary = {1: 25, 2: 13, 3: 13}
 
 ## Map of "region_chunkX_chunkZ" to PackedByteArray bitset
 var destroyed_bitsets: Dictionary = {}
@@ -56,6 +57,19 @@ func mark_object_destroyed(chunk_coord: Vector2i, object_id: int, region_id: int
 	
 	bytes[byte_index] = bytes[byte_index] | (1 << bit_index)
 	destroyed_bitsets[key] = bytes
+
+func get_region_destroyed_count(region_id: int) -> int:
+	var prefix: String = "%d_" % region_id
+	var total: int = 0
+	for k in destroyed_bitsets:
+		if str(k).begins_with(prefix):
+			var bytes: PackedByteArray = destroyed_bitsets[k]
+			for b in bytes:
+				var v: int = int(b)
+				while v > 0:
+					total += v & 1
+					v >>= 1
+	return total
 
 func save_all() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")

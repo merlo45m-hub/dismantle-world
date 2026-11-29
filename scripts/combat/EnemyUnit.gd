@@ -15,6 +15,7 @@ signal enemy_defeated(enemy_name: String)
 @export var bonus_drop_item_id: String = ""
 @export var bonus_drop_amount: int = 0
 @export var is_boss: bool = false
+@export var is_ranged: bool = false
 
 var current_health: float = 75.0
 var _spawn_origin: Vector3 = Vector3.ZERO
@@ -33,6 +34,9 @@ func _ready() -> void:
 	if is_boss:
 		add_to_group("boss")
 		_setup_boss_ring()
+	if is_ranged:
+		attack_range = max(attack_range, 7.5)
+		aggro_range = max(aggro_range, 11.5)
 	collision_layer = 8
 	collision_mask = 1 | 2
 	_mesh_node = find_child("MeshInstance3D", true, false) as MeshInstance3D
@@ -159,9 +163,15 @@ func _execute_strike(player: Node3D) -> void:
 		_warn_ring.visible = false
 	_attack_timer = attack_cooldown
 	if player != null and is_instance_valid(player):
-		var dist = global_position.distance_to(player.global_position)
-		if dist <= attack_range + 0.6 and player.has_method("take_damage"):
-			player.take_damage(attack_damage)
+		if is_ranged:
+			var aim: Vector3 = player.global_position - global_position
+			aim.y = 0.0
+			if aim.length_squared() > 0.001:
+				EnemyBolt.spawn(get_parent(), global_position, aim.normalized(), attack_damage)
+		else:
+			var dist = global_position.distance_to(player.global_position)
+			if dist <= attack_range + 0.6 and player.has_method("take_damage"):
+				player.take_damage(attack_damage)
 
 func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 	current_health = max(0.0, current_health - damage)

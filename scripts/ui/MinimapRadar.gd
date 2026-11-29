@@ -119,6 +119,8 @@ func _draw() -> void:
 				var pt = center + rel * world_scale
 				if pt.distance_to(center) <= radius - 4.0:
 					draw_circle(pt, 4.2, Color(0.95, 0.45, 0.98))
+					var poi_pulse: float = 6.5 + 1.8 * sin(Time.get_ticks_msec() * 0.009)
+					draw_arc(pt, poi_pulse, 0.0, TAU, 16, Color(0.95, 0.45, 0.98, 0.85), 1.4)
 	
 	# Player center arrow
 	draw_circle(center, 4.0, Color.WHITE)

@@ -143,7 +143,7 @@ func fire_rifle() -> bool:
 		aim_dir = Vector3(sin(rotation.y), 0.0, cos(rotation.y)).normalized()
 	
 	var wp = get_node_or_null("/root/WorldProgression")
-	var bolt_dmg = 47.5 if (wp != null and wp.game_completed) else 38.0
+	var bolt_dmg = round(38.0 * _get_damage_multiplier())
 	BoltProjectile.spawn(get_parent(), global_position, aim_dir, bolt_dmg)
 	DebrisBurst.spawn(get_parent(), global_position + aim_dir * 0.9 + Vector3(0, 1.0, 0), Color(0.25, 0.95, 1.0), 4, 1.8, 0.25)
 	var audio = get_node_or_null("/root/AudioManager")
@@ -391,6 +391,28 @@ func _face_target(target: Node3D) -> void:
 	if to_t.length_squared() > 0.001:
 		rotation.y = atan2(to_t.x, to_t.z)
 
+func _lunge_toward(target: Node3D) -> void:
+	if target == null or not is_instance_valid(target):
+		return
+	var to_t: Vector3 = target.global_position - global_position
+	to_t.y = 0.0
+	if to_t.length() > 1.6:
+		global_position += to_t.normalized() * 0.32
+
+func _get_damage_multiplier() -> float:
+	var inv = get_node_or_null("/root/InventoryManager")
+	var wp = get_node_or_null("/root/WorldProgression")
+	var mult: float = 1.0
+	if inv != null:
+		mult += 0.10 * float(inv.stat_upgrades.get("dmg_lv", 0))
+	if wp != null:
+		if wp.game_completed:
+			mult *= 1.25
+		mult += 0.10 * float(wp.get_mastered_regions_count())
+	if _overcharge_timer > 0.0:
+		mult *= 2.0
+	return mult
+
 func attack() -> Dictionary:
 	if _attack_cooldown > 0.0:
 		return {"success": false, "reason": "cooldown"}
@@ -409,13 +431,7 @@ func attack() -> Dictionary:
 	var inv = get_node_or_null("/root/InventoryManager")
 	var tier = inv.equipped_tool_tier if inv != null else 1
 	var base_damage = inv.equipped_tool_damage if inv != null else 25.0
-	var dmg_mult = 1.0 + 0.10 * float(inv.stat_upgrades.get("dmg_lv", 0)) if inv != null else 1.0
-	var damage = round((base_damage * dmg_mult) * (1.5 if is_crit else 1.0))
-	var wp = get_node_or_null("/root/WorldProgression")
-	if wp != null and wp.game_completed:
-		damage = round(damage * 1.25)
-	if _overcharge_timer > 0.0:
-		damage *= 2.0
+	var damage = round(base_damage * _get_damage_multiplier() * (1.5 if is_crit else 1.0))
 	if is_crit:
 		_trigger_camera_shake(0.14, 0.10)
 		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), "CRIT!", Color(1.0, 0.55, 0.12), 40)
@@ -432,6 +448,7 @@ func attack() -> Dictionary:
 	
 	if best_enemy != null:
 		_face_target(best_enemy)
+		_lunge_toward(best_enemy)
 		DebrisBurst.spawn(get_parent(), global_position + Vector3(sin(rotation.y), 0.9, cos(rotation.y)) * 1.1, Color(1.0, 0.78, 0.28), 3, 1.5, 0.22)
 		var res = best_enemy.hit(damage, tier)
 		attack_performed.emit(res)
@@ -461,6 +478,7 @@ func attack() -> Dictionary:
 	
 	if closest_target != null:
 		_face_target(closest_target)
+		_lunge_toward(closest_target)
 		var res = closest_target.hit(damage, tier)
 		attack_performed.emit(res)
 		return res

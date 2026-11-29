@@ -48,8 +48,9 @@ func _refresh_status() -> void:
 		var save = get_node_or_null("/root/SaveSystem")
 		var d_cnt = save.stat_objects_dismantled if save != null else 0
 		var b_cnt = wp.get_bosses_defeated_count() if wp != null else 0
+		var m_cnt = wp.get_mastered_regions_count() if wp != null else 0
 		var rifle_tag = "  |  Rifle" if (inv != null and inv.has_rifle) else ""
-		status_label.text = "Saved: R%d (%s)  |  Tool T%d%s  |  Dismantled: %d  |  Bosses: %d/3" % [reg, reg_name, tier, rifle_tag, d_cnt, b_cnt]
+		status_label.text = "Saved: R%d (%s)  |  Tool T%d%s\nDismantled: %d  |  Bosses: %d/3  |  Mastered: %d/3" % [reg, reg_name, tier, rifle_tag, d_cnt, b_cnt, m_cnt]
 		play_button.text = "CONTINUE EXPEDITION"
 	else:
 		status_label.text = "3 Regions: Rust Basin  ->  Drowned Sector  ->  Crater Colony"

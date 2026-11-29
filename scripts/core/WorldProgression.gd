@@ -147,3 +147,20 @@ func get_bosses_defeated_count() -> int:
 		if has_milestone(r, "boss_defeated"):
 			count += 1
 	return count
+
+func get_mastered_regions_count() -> int:
+	var count := 0
+	for r in [1, 2, 3]:
+		if has_milestone(r, "region_mastered"):
+			count += 1
+	return count
+
+func get_discovered_pois_count() -> int:
+	var count := 0
+	for r in [1, 2, 3]:
+		var arr = completed_milestones.get(r, completed_milestones.get(str(r), []))
+		if arr is Array:
+			for m in arr:
+				if str(m).begins_with("poi_"):
+					count += 1
+	return count

@@ -1,0 +1,44 @@
+class_name EnemyBolt
+extends Node3D
+
+var _dir: Vector3 = Vector3.FORWARD
+var _speed: float = 11.5
+var _damage: float = 12.0
+var _life: float = 2.2
+
+static func spawn(parent: Node, origin: Vector3, dir: Vector3, dmg: float = 12.0) -> void:
+	if parent == null:
+		return
+	var b: EnemyBolt = EnemyBolt.new()
+	b._dir = Vector3(dir.x, 0.0, dir.z).normalized()
+	b._damage = dmg
+	parent.add_child(b)
+	b.global_position = Vector3(origin.x, 1.0, origin.z) + b._dir * 0.7
+	
+	var mi: MeshInstance3D = MeshInstance3D.new()
+	var sm: SphereMesh = SphereMesh.new()
+	sm.radius = 0.18
+	sm.height = 0.36
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.22, 0.18)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.25, 0.15)
+	mat.emission_energy_multiplier = 2.4
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.material = mat
+	mi.mesh = sm
+	b.add_child(mi)
+
+func _process(delta: float) -> void:
+	_life -= delta
+	if _life <= 0.0:
+		queue_free()
+		return
+	global_position += _dir * (_speed * delta)
+	var players: Array[Node] = get_tree().get_nodes_in_group("player")
+	if players.size() > 0 and is_instance_valid(players[0]):
+		var p: Node3D = players[0] as Node3D
+		if p != null and Vector2(global_position.x - p.global_position.x, global_position.z - p.global_position.z).length() <= 0.9:
+			if p.has_method("take_damage"):
+				p.take_damage(_damage)
+			queue_free()
