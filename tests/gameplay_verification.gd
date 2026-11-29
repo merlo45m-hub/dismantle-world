@@ -148,7 +148,6 @@ func _run_suite() -> void:
 		_expect(player.current_health == expected_hp + 15.0, "Dodge invulnerability frames block damage")
 		player.activate_overcharge(8.0)
 		_expect(player._overcharge_timer > 0.0, "Overcharge power-up activates 2x timer")
-		var audio = root.get_node_or_null("AudioManager")
 		if audio != null:
 			audio.set_muted(true)
 			_expect(audio.is_muted and AudioServer.is_bus_mute(0), "AudioManager mute toggle mutes Master bus")
