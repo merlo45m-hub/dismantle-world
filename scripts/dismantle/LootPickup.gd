@@ -17,7 +17,8 @@ const ITEM_COLORS: Dictionary = {
 	"ceramic_turbine": Color(1.0, 0.55, 0.10),
 	"superconductor": Color(0.55, 0.25, 0.95),
 	"fusion_cell": Color(0.0, 0.95, 0.88),
-	"medkit": Color(0.22, 0.96, 0.44)
+	"medkit": Color(0.22, 0.96, 0.44),
+	"overcharge": Color(1.0, 0.78, 0.08)
 }
 
 var _target: Node3D = null
@@ -41,7 +42,7 @@ static func spawn_loot(parent: Node, pos: Vector3, id: String, qty: int = 1) -> 
 	
 	var mesh_inst = MeshInstance3D.new()
 	var box = BoxMesh.new()
-	var is_rare = id in ["induction_motor", "ceramic_turbine", "fusion_cell"]
+	var is_rare = id in ["induction_motor", "ceramic_turbine", "fusion_cell", "overcharge"]
 	box.size = Vector3(0.42, 0.42, 0.42) if is_rare else Vector3(0.28, 0.28, 0.28)
 	var mat = StandardMaterial3D.new()
 	var c = ITEM_COLORS.get(id, Color(0.9, 0.9, 0.9))
@@ -97,6 +98,11 @@ func _collect() -> void:
 		if players.size() > 0 and players[0].has_method("heal"):
 			players[0].heal(heal_amt)
 		FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.1, 0), "+%d HP" % int(heal_amt), Color(0.28, 0.98, 0.48), 36)
+	elif item_id == "overcharge":
+		var players = get_tree().get_nodes_in_group("player")
+		if players.size() > 0 and players[0].has_method("activate_overcharge"):
+			players[0].activate_overcharge(8.0)
+		FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.2, 0), "OVERCHARGE! 8s", Color(1.0, 0.82, 0.12), 40)
 	else:
 		var inv = get_node_or_null("/root/InventoryManager")
 		if inv != null:

@@ -55,5 +55,6 @@ func _ready() -> void:
 	add_breakable(10, "fence", Vector3(15.5, 0, -3.5), 5, 220.0, "titanium_plate", 4, 6, Vector3(0.8, 1.4, 2.4), 1.4)
 	add_breakable(11, "conveyor", Vector3(19.5, 0, -6.0), 5, 230.0, "superconductor", 3, 5, Vector3(1.8, 1.3, 1.8), 1.4)
 	add_breakable(12, "reactor", Vector3(20.5, 0, 0.0), 6, 340.0, "superconductor", 4, 6, Vector3(3.0, 3.0, 3.0), 1.2, "fusion_cell", 1)
+	add_explosive_barrel(13, Vector3(0.0, 0, -9.0))
 	add_medkit(Vector3(18.5, 0, 3.0))
 	add_enemy("Reactor Drone", Vector3(18.5, 0.2, -3.5), 230.0, 3.9, 22.0, Color(0.75, 0.25, 0.98), "superconductor", 3)

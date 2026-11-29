@@ -100,7 +100,10 @@ Android systems kill processes exceeding memory ceilings. The world uses chunk-b
 * **Tool Tiers (1–6):** Crude Crowbar -> Iron Crowbar -> Reinforced Sledge -> Pneumatic Cutter -> Plasma Torch -> Thermal Lance.
 * **Passive Perks:** `Turbo Boots` (+25% move speed), `Plated Vest` (+50 Max HP), `Magnet Coil` (2x loot pickup radius).
 * **Regional Link Towers:** Walking up to a Link Tower activates it permanently, expanding MinimapRadar range and awarding `+2 Scrap Grenades` and `+6 Scrap Metal`.
-* **Regional Bosses:** Each region guards its transport hub or rare tech with a scaled Boss unit (`Heavy Tram Warden`, `Drydock Sentinel`, `Reactor Core Guardian`) tracked by a bottom-center Boss HP Bar.
+* **Regional Bosses:** Each region guards its transport hub or rare tech with a scaled Boss unit (`Heavy Tram Warden`, `Drydock Sentinel`, `Reactor Core Guardian`) tracked by a bottom-center Boss HP Bar, and drops an `Overcharge` core (`2x` attack speed & damage for `8s`).
+* **3-Hit Melee Combo & Target Inspector:** Every 3rd consecutive swing lands a `1.5x` critical hit (`CRIT!` 3D text). A bottom-center Target Inspector pill displays the locked target's name, hardness tier, and HP.
+* **Explosive Red Barrels:** Volatile barrels detonate in a `4.8m` AoE (`120` damage) when broken, chaining into nearby breakables and enemies.
+* **Waypoints, Audio & Stats:** `MinimapRadar` displays a perimeter directional arrow toward the active regional objective (`LinkTower` or `TransportHub`). The Expedition Menu provides an `Audio: ON/MUTED` toggle and tracks `Objects Dismantled` and `Enemies Defeated` in `SaveSystem` JSON v4.
 
 ---
 

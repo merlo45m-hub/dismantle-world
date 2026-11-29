@@ -162,6 +162,9 @@ func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 		if audio != null:
 			audio.play("break", 0.08)
 		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.7, 0), Color(0.95, 0.5, 0.15), 12, 4.5, 0.9)
+		var save = get_node_or_null("/root/SaveSystem")
+		if save != null:
+			save.stat_enemies_defeated += 1
 		_drop_loot()
 		enemy_defeated.emit(enemy_name)
 		queue_free()
@@ -179,3 +182,5 @@ func _drop_loot() -> void:
 		for i in range(bonus_drop_amount):
 			var jitter = Vector3(randf_range(-0.4, 0.4), 0.75, randf_range(-0.4, 0.4))
 			LootPickup.spawn_loot(get_parent(), global_position + jitter, bonus_drop_item_id, 1)
+	if is_boss:
+		LootPickup.spawn_loot(get_parent(), global_position + Vector3(0.0, 0.8, 0.0), "overcharge", 1)

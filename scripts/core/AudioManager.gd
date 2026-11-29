@@ -13,6 +13,7 @@ const SFX_FILES: Dictionary = {
 
 const POOL_SIZE: int = 6
 
+var is_muted: bool = false
 var _streams: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
 var _next_player: int = 0
@@ -28,6 +29,14 @@ func _ready() -> void:
 		p.bus = "Master"
 		add_child(p)
 		_players.append(p)
+	
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		set_muted(save.saved_muted)
+
+func set_muted(muted: bool) -> void:
+	is_muted = muted
+	AudioServer.set_bus_mute(0, is_muted)
 
 func play(sfx_name: String, pitch_jitter: float = 0.08, volume_db: float = -4.0) -> void:
 	if not _streams.has(sfx_name) or _players.is_empty():

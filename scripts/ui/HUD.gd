@@ -7,6 +7,8 @@ extends CanvasLayer
 @onready var menu_button: Button = $SafeMargin/TopBarPanel/TopBar/MenuButton
 @onready var objective_panel: PanelContainer = $ObjectivePanel
 @onready var objective_label: Label = $ObjectivePanel/ObjectiveLabel
+@onready var target_panel: PanelContainer = $TargetPanel
+@onready var target_label: Label = $TargetPanel/TargetLabel
 @onready var inventory_label: Label = $SafeMargin/InventoryPanel/InventoryLabel
 @onready var notice_banner: Label = $NoticeBanner
 
@@ -14,6 +16,7 @@ extends CanvasLayer
 @onready var build_summary_label: Label = $PauseOverlay/Margin/VBox/BuildSummaryLabel
 @onready var resume_button: Button = $PauseOverlay/Margin/VBox/ResumeButton
 @onready var save_button: Button = $PauseOverlay/Margin/VBox/SaveButton
+@onready var mute_button: Button = $PauseOverlay/Margin/VBox/MuteButton
 @onready var travel_r1_btn: Button = $PauseOverlay/Margin/VBox/TravelR1
 @onready var travel_r2_btn: Button = $PauseOverlay/Margin/VBox/TravelR2
 @onready var travel_r3_btn: Button = $PauseOverlay/Margin/VBox/TravelR3
@@ -37,6 +40,7 @@ extends CanvasLayer
 @onready var boss_hp_bar: ProgressBar = $BossBarPanel/VBox/BossHPBar
 
 @onready var victory_overlay: PanelContainer = $VictoryOverlay
+@onready var victory_summary: Label = $VictoryOverlay/Margin/VBox/Summary
 @onready var continue_button: Button = $VictoryOverlay/Margin/VBox/ContinueButton
 @onready var new_game_button: Button = $VictoryOverlay/Margin/VBox/NewGameButton
 
@@ -61,6 +65,8 @@ func _ready() -> void:
 	menu_button.pressed.connect(_toggle_pause_menu)
 	resume_button.pressed.connect(func(): pause_overlay.visible = false)
 	save_button.pressed.connect(_on_quick_save_pressed)
+	if mute_button != null:
+		mute_button.pressed.connect(_on_mute_pressed)
 	travel_r1_btn.pressed.connect(func(): _fast_travel(1))
 	travel_r2_btn.pressed.connect(func(): _fast_travel(2))
 	travel_r3_btn.pressed.connect(func(): _fast_travel(3))
@@ -119,8 +125,51 @@ func setup_player(player: PlayerController) -> void:
 	
 	player.attack_performed.connect(_on_player_attack)
 	player.health_changed.connect(_on_player_health_changed)
+	player.target_changed.connect(_on_target_changed)
+	player.combo_changed.connect(_on_combo_changed)
+	player.overcharge_changed.connect(_on_overcharge_changed)
+	player.dodge_cooldown_changed.connect(_on_dodge_cooldown_changed)
 	player.player_respawned.connect(func(): show_banner("RESPAWNED AT REGIONAL CAMP", Color(1.0, 0.7, 0.25)))
 	_on_player_health_changed(player.current_health, player.max_health)
+
+func _on_target_changed(info: Dictionary) -> void:
+	if target_panel == null or target_label == null:
+		return
+	if not info.get("active", false):
+		target_panel.visible = false
+		return
+	target_panel.visible = true
+	var t_name = str(info.get("name", "Target"))
+	var tier = int(info.get("tier", 0))
+	var hp = int(info.get("hp", 0))
+	var max_hp = int(info.get("max_hp", 0))
+	var can_hit = bool(info.get("can_hit", true))
+	if tier > 0:
+		target_label.text = "%s (T%d)  |  HP %d/%d" % [t_name, tier, hp, max_hp]
+	else:
+		target_label.text = "%s  |  HP %d/%d" % [t_name, hp, max_hp]
+	target_label.add_theme_color_override("font_color", Color(0.35, 0.96, 0.52) if can_hit else Color(1.0, 0.32, 0.30))
+
+func _on_overcharge_changed(remaining: float) -> void:
+	if notice_banner == null:
+		return
+	if remaining > 0.0:
+		notice_banner.text = "OVERCHARGE: %.1fs (2x DMG)" % remaining
+		notice_banner.modulate = Color(1.0, 0.85, 0.15)
+		notice_banner.visible = true
+	else:
+		notice_banner.visible = false
+
+func _on_dodge_cooldown_changed(ready: bool) -> void:
+	if dodge_button == null:
+		return
+	dodge_button.disabled = not ready
+	dodge_button.text = "DODGE" if ready else "WAIT"
+
+func _on_combo_changed(step: int) -> void:
+	if attack_button == null:
+		return
+	attack_button.text = "SMASH\n[CRIT!]" if step == 2 else "SMASH"
 
 func _on_player_attack(res: Dictionary) -> void:
 	if res.get("deflected", false):
@@ -281,6 +330,11 @@ func _on_travel_pressed() -> void:
 func _on_extraction_completed() -> void:
 	transport_prompt.visible = false
 	bench_prompt.visible = false
+	if victory_summary != null:
+		var save = get_node_or_null("/root/SaveSystem")
+		var d_cnt = save.stat_objects_dismantled if save != null else 0
+		var e_cnt = save.stat_enemies_defeated if save != null else 0
+		victory_summary.text = "You dismantled Rust Basin, crossed the Drowned Sector, and launched the Orbital Shuttle from Crater Colony.\nObjects Dismantled: %d  |  Enemies Defeated: %d" % [d_cnt, e_cnt]
 	victory_overlay.visible = true
 
 func _on_new_game_pressed() -> void:
@@ -336,7 +390,23 @@ func _refresh_pause_menu() -> void:
 				perks_str = ", ".join(names)
 			if inv.has_rifle:
 				rifle_str = "Scrap Rifle"
-		build_summary_label.text = "Perks: %s  |  Ranged: %s" % [perks_str, rifle_str]
+		var save = get_node_or_null("/root/SaveSystem")
+		var d_cnt = save.stat_objects_dismantled if save != null else 0
+		var e_cnt = save.stat_enemies_defeated if save != null else 0
+		build_summary_label.text = "Perks: %s  |  Ranged: %s\nDismantled: %d  |  Defeated: %d" % [perks_str, rifle_str, d_cnt, e_cnt]
+	if mute_button != null:
+		var audio = get_node_or_null("/root/AudioManager")
+		var muted = audio != null and audio.is_muted
+		mute_button.text = "Audio: MUTED" if muted else "Audio: ON"
+
+func _on_mute_pressed() -> void:
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.set_muted(not audio.is_muted)
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.save_all()
+	_refresh_pause_menu()
 
 func _on_quick_save_pressed() -> void:
 	var save = get_node_or_null("/root/SaveSystem")
@@ -457,6 +527,8 @@ func _apply_industrial_style() -> void:
 			p.add_theme_stylebox_override("panel", panel_sb)
 	if objective_panel != null:
 		objective_panel.add_theme_stylebox_override("panel", _make_box(Color(0.06, 0.08, 0.11, 0.80), Color(0.75, 0.55, 0.22, 0.65), 8, 1))
+	if target_panel != null:
+		target_panel.add_theme_stylebox_override("panel", _make_box(Color(0.06, 0.08, 0.11, 0.85), Color(0.45, 0.72, 0.88, 0.75), 8, 1))
 	if boss_panel != null:
 		boss_panel.add_theme_stylebox_override("panel", _make_box(Color(0.12, 0.05, 0.06, 0.90), Color(0.95, 0.25, 0.22, 0.95), 10, 2))
 	if boss_hp_bar != null:

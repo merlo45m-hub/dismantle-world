@@ -4,6 +4,10 @@ extends CharacterBody3D
 signal attack_performed(hit_result: Dictionary)
 signal health_changed(current: float, max_hp: float)
 signal player_respawned()
+signal target_changed(info: Dictionary)
+signal combo_changed(step: int)
+signal overcharge_changed(remaining: float)
+signal dodge_cooldown_changed(ready: bool)
 
 @export var move_speed: float = 6.5
 @export var dodge_speed: float = 13.5
@@ -17,8 +21,10 @@ var _attack_held: bool = false
 var _attack_cooldown: float = 0.0
 var _rifle_cooldown: float = 0.0
 var _combo_step: int = 0
+var _overcharge_timer: float = 0.0
 var _dodge_timer: float = 0.0
 var _dodge_cooldown: float = 0.0
+var _dodge_ready_notified: bool = true
 var _invuln_timer: float = 0.0
 var _dodge_dir: Vector3 = Vector3.FORWARD
 
@@ -120,11 +126,18 @@ func dodge() -> void:
 	_dodge_timer = 0.24
 	_invuln_timer = 0.28
 	_dodge_cooldown = 0.85
+	_dodge_ready_notified = false
+	dodge_cooldown_changed.emit(false)
+	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.25, 0), Color(0.75, 0.72, 0.65), 6, 2.2, 0.4)
 	var input_dir = _get_effective_input_dir()
 	if input_dir.length() > 0.1:
 		_dodge_dir = input_dir.normalized()
 	else:
 		_dodge_dir = Vector3(sin(rotation.y), 0.0, cos(rotation.y)).normalized()
+
+func activate_overcharge(duration: float = 8.0) -> void:
+	_overcharge_timer = max(_overcharge_timer, duration)
+	overcharge_changed.emit(_overcharge_timer)
 
 func take_damage(amount: float) -> void:
 	if _invuln_timer > 0.0:
@@ -196,6 +209,12 @@ func _physics_process(delta: float) -> void:
 		_rifle_cooldown = max(0.0, _rifle_cooldown - delta)
 	if _dodge_cooldown > 0.0:
 		_dodge_cooldown = max(0.0, _dodge_cooldown - delta)
+		if _dodge_cooldown <= 0.0 and not _dodge_ready_notified:
+			_dodge_ready_notified = true
+			dodge_cooldown_changed.emit(true)
+	if _overcharge_timer > 0.0:
+		_overcharge_timer = max(0.0, _overcharge_timer - delta)
+		overcharge_changed.emit(_overcharge_timer)
 	if _invuln_timer > 0.0:
 		_invuln_timer = max(0.0, _invuln_timer - delta)
 	
@@ -266,8 +285,27 @@ func _update_target_ring() -> void:
 		var c = Color(0.25, 0.95, 0.45) if can_hit else Color(1.0, 0.22, 0.22)
 		_target_ring_mat.albedo_color = c
 		_target_ring_mat.emission = c
+		if best_node is EnemyUnit:
+			target_changed.emit({
+				"active": true,
+				"name": best_node.enemy_name,
+				"tier": 0,
+				"hp": int(best_node.current_health),
+				"max_hp": int(best_node.max_health),
+				"can_hit": true
+			})
+		elif best_node is BreakableObject:
+			target_changed.emit({
+				"active": true,
+				"name": HardnessData.get_tier_name(best_node.hardness_tier),
+				"tier": best_node.hardness_tier,
+				"hp": int(best_node.current_health),
+				"max_hp": int(best_node.max_health),
+				"can_hit": can_hit
+			})
 	else:
 		_target_ring.visible = false
+		target_changed.emit({"active": false})
 
 func _play_swing_anim() -> void:
 	if tool_pivot == null:
@@ -289,8 +327,9 @@ func attack() -> Dictionary:
 	if _attack_cooldown > 0.0:
 		return {"success": false, "reason": "cooldown"}
 	
-	_attack_cooldown = 0.34
+	_attack_cooldown = 0.21 if _overcharge_timer > 0.0 else 0.34
 	_combo_step = (_combo_step % 3) + 1
+	combo_changed.emit(_combo_step)
 	var is_crit = (_combo_step == 3)
 	_play_swing_anim()
 	
@@ -298,8 +337,11 @@ func attack() -> Dictionary:
 	var tier = inv.equipped_tool_tier if inv != null else 1
 	var base_damage = inv.equipped_tool_damage if inv != null else 25.0
 	var damage = round(base_damage * 1.5) if is_crit else base_damage
+	if _overcharge_timer > 0.0:
+		damage *= 2.0
 	if is_crit:
 		_trigger_camera_shake(0.14, 0.10)
+		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), "CRIT!", Color(1.0, 0.55, 0.12), 40)
 	
 	# 1. Prioritize enemies within strike arc
 	var best_enemy: EnemyUnit = null

@@ -72,3 +72,31 @@ func _draw() -> void:
 	
 	# Player center arrow
 	draw_circle(center, 4.0, Color.WHITE)
+	
+	# Regional Waypoint Compass on perimeter
+	var waypoint_pos: Vector3 = Vector3.ZERO
+	var has_waypoint: bool = false
+	var wp_color: Color = Color(1.0, 0.85, 0.15)
+	if not linked:
+		for t in get_tree().get_nodes_in_group("link_tower"):
+			if t is LinkTower and is_instance_valid(t) and not t.is_active:
+				waypoint_pos = t.global_position
+				has_waypoint = true
+				wp_color = Color(1.0, 0.35, 0.25)
+				break
+	if not has_waypoint and whm != null and whm.current_region_node != null and is_instance_valid(whm.current_region_node):
+		for child in whm.current_region_node.get_children():
+			if child is TransportHub:
+				waypoint_pos = child.global_position
+				has_waypoint = true
+				wp_color = Color(0.15, 0.92, 1.0)
+				break
+	if has_waypoint:
+		var rel_wp = Vector2(waypoint_pos.x - ppos.x, waypoint_pos.z - ppos.z)
+		if rel_wp.length() > 2.5:
+			var dir = rel_wp.normalized()
+			var perp = Vector2(-dir.y, dir.x)
+			var tip = center + dir * (radius + 2.0)
+			var base_l = center + dir * (radius - 7.0) + perp * 5.0
+			var base_r = center + dir * (radius - 7.0) - perp * 5.0
+			draw_colored_polygon(PackedVector2Array([tip, base_l, base_r]), wp_color)

@@ -61,7 +61,13 @@ func _run_suite() -> void:
 	# 3. Verify Region 1 (Rust Basin) layout & breakable invariants
 	var r1_breakables = get_nodes_in_group("breakable")
 	var r1_enemies = get_nodes_in_group("enemy")
-	_expect(r1_breakables.size() == 23, "RustBasin spawned all 23 breakables (got %d)" % r1_breakables.size())
+	_expect(r1_breakables.size() == 25, "RustBasin spawned all 25 breakables (got %d)" % r1_breakables.size())
+	var found_barrel = false
+	for b in r1_breakables:
+		if b is BreakableObject and b.explosive_on_break:
+			found_barrel = true
+			break
+	_expect(found_barrel, "RustBasin includes explosive red barrels")
 	_expect(r1_enemies.size() == 3, "RustBasin spawned 3 patrol enemies (got %d)" % r1_enemies.size())
 	_expect(whm.current_region_node.find_child("CraftingBench", true, false) != null, "RustBasin has CraftingBench")
 	_expect(whm.current_region_node.find_child("TransportHub_2", true, false) != null, "RustBasin has Tram TransportHub")
@@ -128,6 +134,7 @@ func _run_suite() -> void:
 		_expect(hit2.get("destroyed", false) == true, "Tier 1 crate destroyed on second hit")
 		_expect(save.is_object_destroyed(broken_chunk, broken_id, 1), "Bitset recorded Region 1 destroyed object")
 		_expect(not save.is_object_destroyed(broken_chunk, broken_id, 2), "Region 2 bitset remains isolated")
+		_expect(save.stat_objects_dismantled >= 1, "SaveSystem tracks stat_objects_dismantled")
 	
 	# 6. Verify player damage, dodge i-frames, medkit heal, and bench healing
 	if player != null:
@@ -139,6 +146,14 @@ func _run_suite() -> void:
 		player.dodge()
 		player.take_damage(30.0)
 		_expect(player.current_health == expected_hp + 15.0, "Dodge invulnerability frames block damage")
+		player.activate_overcharge(8.0)
+		_expect(player._overcharge_timer > 0.0, "Overcharge power-up activates 2x timer")
+		var audio = root.get_node_or_null("AudioManager")
+		if audio != null:
+			audio.set_muted(true)
+			_expect(audio.is_muted and AudioServer.is_bus_mute(0), "AudioManager mute toggle mutes Master bus")
+			audio.set_muted(false)
+			_expect(not audio.is_muted and not AudioServer.is_bus_mute(0), "AudioManager unmute restores Master bus")
 		var bench = whm.current_region_node.find_child("CraftingBench", true, false) as CraftingBench
 		if bench != null:
 			bench.rest_and_save()
@@ -170,7 +185,7 @@ func _run_suite() -> void:
 	await process_frame
 	_expect(wp.current_region == 2, "Hopped to Region 2 (Drowned Sector)")
 	_expect(whm.current_region_node.name == "DrownedSector", "DrownedSector scene mounted")
-	_expect(get_nodes_in_group("breakable").size() == 12, "DrownedSector spawned all 12 breakables (incl. West Drydock Vault)")
+	_expect(get_nodes_in_group("breakable").size() == 13, "DrownedSector spawned all 13 breakables (incl. West Drydock Vault)")
 	
 	_expect(not wp.can_hop(3), "Region 3 locked before Submersible repair")
 	inv.add_item("titanium_plate", 16)
@@ -182,7 +197,7 @@ func _run_suite() -> void:
 	await process_frame
 	_expect(wp.current_region == 3, "Hopped to Region 3 (Crater Colony)")
 	_expect(whm.current_region_node.name == "CraterColony", "CraterColony scene mounted")
-	_expect(get_nodes_in_group("breakable").size() == 12, "CraterColony spawned all 12 breakables (incl. East Reactor Bunker)")
+	_expect(get_nodes_in_group("breakable").size() == 13, "CraterColony spawned all 13 breakables (incl. East Reactor Bunker)")
 	
 	# Verify Extraction Victory
 	_expect(not wp.can_hop(4), "Orbital Extraction locked before Shuttle repair")
@@ -202,15 +217,18 @@ func _run_suite() -> void:
 	_expect(player.visual != null and player.visual.rifle_mesh != null and player.visual.rifle_mesh.visible, "ScavengerVisual displays RifleMesh after unlock")
 	_expect(player.fire_rifle(), "Player fires BoltProjectile cleanly")
 	
-	# 9. Verify Region 1 reload respects destroyed bitset (22 breakables instead of 23)
+	# 9. Verify Region 1 reload respects destroyed bitset (24 breakables instead of 25)
 	whm.request_hop(1)
 	await process_frame
 	await process_frame
 	var r1_reloaded = get_nodes_in_group("breakable")
-	_expect(r1_reloaded.size() == 22, "RustBasin reload persisted destroyed crate (22 remaining, got %d)" % r1_reloaded.size())
+	_expect(r1_reloaded.size() == 24, "RustBasin reload persisted destroyed crate (24 remaining, got %d)" % r1_reloaded.size())
+	_expect(hud.find_child("TargetPanel", true, false) != null, "HUD has TargetPanel")
+	_expect(hud.find_child("MuteButton", true, false) != null, "PauseOverlay has MuteButton")
 	
 	# Clean up test save so real play starts fresh
 	save.reset_save()
+	_expect(save.stat_objects_dismantled == 0, "SaveSystem reset clears expedition stats")
 	main_inst.queue_free()
 	await process_frame
 	_finish()

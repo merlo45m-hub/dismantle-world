@@ -68,3 +68,7 @@ func _ready() -> void:
 	add_breakable(23, "tank", Vector3(21.5, 0, 0.5), 4, 160.0, "copper_wire", 4, 6, Vector3(2.0, 2.8, 2.0), 1.4, "induction_motor", 1)
 	add_medkit(Vector3(19.5, 0, 2.5))
 	add_enemy("Salvage Marauder", Vector3(19.0, 0.2, -2.0), 95.0, 3.3, 12.0, Color(0.92, 0.32, 0.16), "copper_wire", 3)
+	
+	# Explosive Red Barrels near enemy patrols
+	add_explosive_barrel(24, Vector3(-5.0, 0, -11.5))
+	add_explosive_barrel(25, Vector3(5.0, 0, -11.5))

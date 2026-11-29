@@ -13,6 +13,7 @@ signal broken()
 @export var drop_amount_max: int = 4
 @export var bonus_drop_item_id: String = ""
 @export var bonus_drop_amount: int = 0
+@export var explosive_on_break: bool = false
 @export var mesh_path: NodePath
 
 var current_health: float = 50.0
@@ -20,6 +21,7 @@ var chunk_coord: Vector2i = Vector2i.ZERO
 var _region_id: int = 1
 var _mesh_node: Node3D = null
 var _hp_bar: WorldHealthBar = null
+var _broken_started: bool = false
 
 func _ready() -> void:
 	current_health = max_health
@@ -102,20 +104,43 @@ func _play_deflect_effect() -> void:
 	tween.tween_property(_mesh_node, "position", orig_pos, 0.03)
 
 func _break_down() -> void:
+	if _broken_started:
+		return
+	_broken_started = true
 	broken.emit()
 	if is_inside_tree():
 		for host in get_tree().get_nodes_in_group("camera_host"):
 			if host.has_method("shake_camera"):
-				host.shake_camera(0.14, 0.12)
+				host.shake_camera(0.32 if explosive_on_break else 0.14, 0.22 if explosive_on_break else 0.12)
 				break
 	
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
+		save.stat_objects_dismantled += 1
 		save.mark_object_destroyed(chunk_coord, object_id, _region_id)
 		save.save_all()
 	
+	if explosive_on_break:
+		_detonate_barrel()
+	
 	_spawn_drops()
 	queue_free()
+
+func _detonate_barrel() -> void:
+	var pos = global_position
+	var parent = get_parent()
+	DebrisBurst.spawn(parent, pos + Vector3(0, 0.6, 0), Color(1.0, 0.42, 0.10), 14, 5.5, 0.9)
+	FloatingText.spawn(parent, pos + Vector3(0, 1.8, 0), "BARREL BOOM!", Color(1.0, 0.55, 0.15), 44)
+	if not is_inside_tree():
+		return
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is EnemyUnit and is_instance_valid(e):
+			if pos.distance_to(e.global_position) <= 4.8:
+				e.hit(120.0, 6)
+	for b in get_tree().get_nodes_in_group("breakable"):
+		if b is BreakableObject and b != self and is_instance_valid(b) and not b._broken_started:
+			if pos.distance_to(b.global_position) <= 4.8:
+				b.hit(120.0, 4)
 
 func _spawn_drops() -> void:
 	var count = randi_range(drop_amount_min, drop_amount_max)

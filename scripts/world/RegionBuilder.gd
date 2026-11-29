@@ -494,6 +494,47 @@ func add_perimeter_walls(half_w: float, half_d: float, center_z: float, wall_col
 func add_medkit(pos: Vector3) -> void:
 	LootPickup.spawn_loot(self, Vector3(pos.x, 0.55, pos.z), "medkit", 1)
 
+func add_explosive_barrel(obj_id: int, pos: Vector3) -> BreakableObject:
+	var b = BreakableObject.new()
+	b.name = "ExplosiveBarrel_%d" % obj_id
+	b.object_id = obj_id
+	b.hardness_tier = 1
+	b.max_health = 25.0
+	b.drop_item_id = "scrap_metal"
+	b.drop_amount_min = 1
+	b.drop_amount_max = 2
+	b.explosive_on_break = true
+	b.position = pos
+	
+	var col = CollisionShape3D.new()
+	var cyl = CylinderShape3D.new()
+	cyl.radius = 0.55
+	cyl.height = 1.3
+	col.shape = cyl
+	col.position = Vector3(0, 0.65, 0)
+	b.add_child(col)
+	
+	var holder = Node3D.new()
+	holder.name = "Model"
+	var mi = MeshInstance3D.new()
+	var cm = CylinderMesh.new()
+	cm.top_radius = 0.45
+	cm.bottom_radius = 0.45
+	cm.height = 1.2
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = Color(0.88, 0.18, 0.14)
+	mat.roughness = 0.45
+	mat.metallic = 0.35
+	cm.material = mat
+	mi.mesh = cm
+	mi.position = Vector3(0, 0.6, 0)
+	holder.add_child(mi)
+	b.add_child(holder)
+	b.mesh_path = NodePath("Model")
+	
+	add_child(b)
+	return b
+
 func add_ambient_particles(color: Color, speed: float = 0.8) -> CPUParticles3D:
 	var p = CPUParticles3D.new()
 	p.name = "AmbientParticles"

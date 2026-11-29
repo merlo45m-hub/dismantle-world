@@ -11,6 +11,9 @@ var saved_tool_damage: float = 25.0
 var saved_perks: Array[String] = []
 var saved_has_rifle: bool = false
 var saved_world_state: Dictionary = {}
+var saved_muted: bool = false
+var stat_objects_dismantled: int = 0
+var stat_enemies_defeated: int = 0
 
 func _ready() -> void:
 	load_from_disk()
@@ -65,6 +68,10 @@ func save_all() -> void:
 	if wp != null and wp.has_method("serialize"):
 		saved_world_state = wp.serialize()
 	
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		saved_muted = audio.is_muted
+	
 	save_to_disk()
 
 func save_to_disk() -> void:
@@ -73,14 +80,17 @@ func save_to_disk() -> void:
 		serializable_chunks[k] = Marshalls.raw_to_base64(destroyed_bitsets[k])
 	
 	var data: Dictionary = {
-		"version": 3,
+		"version": 4,
 		"chunks": serializable_chunks,
 		"inventory": saved_inventory,
 		"tool_tier": saved_tool_tier,
 		"tool_damage": saved_tool_damage,
 		"perks": saved_perks,
 		"has_rifle": saved_has_rifle,
-		"world": saved_world_state
+		"world": saved_world_state,
+		"muted": saved_muted,
+		"stat_objects_dismantled": stat_objects_dismantled,
+		"stat_enemies_defeated": stat_enemies_defeated
 	}
 	
 	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -119,6 +129,9 @@ func load_from_disk() -> void:
 	var w_data = parsed.get("world", {})
 	if w_data is Dictionary:
 		saved_world_state = w_data.duplicate(true)
+	saved_muted = bool(parsed.get("muted", false))
+	stat_objects_dismantled = int(parsed.get("stat_objects_dismantled", 0))
+	stat_enemies_defeated = int(parsed.get("stat_enemies_defeated", 0))
 
 func reset_save() -> void:
 	destroyed_bitsets.clear()
@@ -128,5 +141,7 @@ func reset_save() -> void:
 	saved_perks.clear()
 	saved_has_rifle = false
 	saved_world_state.clear()
+	stat_objects_dismantled = 0
+	stat_enemies_defeated = 0
 	if FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(SAVE_PATH)
