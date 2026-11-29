@@ -11,7 +11,6 @@ var _shake_timer: float = 0.0
 
 func _ready() -> void:
 	add_to_group("camera_host")
-	DisplayServer.screen_set_keep_screen_on(true)
 	if hud != null and player != null:
 		hud.setup_player(player)
 	
