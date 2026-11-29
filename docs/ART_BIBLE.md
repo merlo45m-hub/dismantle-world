@@ -1,0 +1,82 @@
+# Dismantle World — Art Bible & Technical Specification
+
+## 1. Art Direction & Philosophy
+* **Aesthetic:** Stylized low-poly post-collapse. Clear silhouettes, readable geometry, saturated focal accents against muted environmental tones.
+* **Camera Perspective:** Fixed 55-degree isometric top-down camera with subtle orthographic-style framing. Every prop must read clearly from high angles.
+* **Core Rule:** Form follows destruction. Objects with higher hardness tiers feature heavier visual geometry (thick steel flanges, reinforced rivets, dense concrete footings) to communicate resistance before the player strikes.
+
+---
+
+## 2. Regional Visual Palettes
+
+### Region 1: Rust Basin (Retro-Industrial)
+* **Theme:** Abandoned rail spurs, rusted fabrication sheds, brutalist concrete yards.
+* **Color Palette:**
+  * Dominant: Weathered Iron (`#3A3D40`), Raw Concrete (`#6B7275`).
+  * Secondary: Rust Orange (`#B85D19`), Corrugated Tin (`#8E979D`).
+  * Accent / Interactive: Industrial Safety Yellow (`#E5A912`), Hydraulic Blue (`#2A6F97`).
+
+### Region 2: Drowned Sector (Flooded Sci-Fi Ruins)
+* **Theme:** Sunken corporate towers, rusted crane docks, flooded laboratory barges.
+* **Color Palette:**
+  * Dominant: Deep Ocean Navy (`#102236`), Murky Water Teal (`#1C4E5B`).
+  * Secondary: Oxidized Copper (`#3D8B7A`), Wet Asphalt (`#23282E`).
+  * Accent / Interactive: High-Visibility Emergency Orange (`#FF5E13`), Neon Buoy Green (`#39E58C`).
+
+### Region 3: Crater Colony (Derelict Exo-Habitat)
+* **Theme:** Shattered geodesic biospheres, automated rover depots, cold lunar dust.
+* **Color Palette:**
+  * Dominant: Regolith Ash (`#25282A`), Ceramic White (`#DCE1E3`).
+  * Secondary: Titanium Slate (`#4A525A`), Carbon Fiber Black (`#121416`).
+  * Accent / Interactive: Warning Violet (`#8B3AE2`), Reactor Plasma Cyan (`#00D9E1`).
+
+---
+
+## 3. Technical Constraints & Mesh Budgets (Android Target)
+
+Android thermal and memory ceilings require strict limits on geometry, materials, and draw calls.
+
+| Asset Type | Maximum Triangles | Texture Allocation | Collision Primitive |
+|---|---|---|---|
+| Small Prop (Crate, tool, debris) | 80 – 350 tris | Shared 256x256 Palette | BoxShape3D / SphereShape3D |
+| Medium Prop (Fence, tank, workbench) | 350 – 1,100 tris | Shared 256x256 Palette | ConvexPolygonShape3D or Compound Box |
+| Vehicle / Machine (Tram, car, sub) | 1,100 – 2,800 tris | 512x512 Regional Atlas | Compound Primitive Collision |
+| Player Character | 1,200 – 2,200 tris | 512x512 Character Atlas | CapsuleShape3D (radius=0.4m, height=1.8m) |
+| Active Screen Budget | < 45,000 tris total | Maximum 6 Material Draw Calls | Simple StaticBody3D / CharacterBody3D |
+
+---
+
+## 4. Texturing & Material Pipeline
+* **Palette UV Mapping:** Meshes use untextured low-poly color palettes rather than bespoke UV wraps. Each face collapses into a single pixel coordinate on a 256x256 color palette PNG.
+* **Shader Rules:**
+  * Engine Renderer: Godot 4 Compatibility (OpenGL ES 3.0).
+  * Material Type: StandardMaterial3D with `roughness = 0.75`, `metallic = 0.1` (or `0.8` for metals).
+  * No normal maps, height maps, or subsurface scattering on mobile runtime props.
+  * Shared materials across props allow Godot's batching system to draw multiple meshes in a single GPU call.
+
+---
+
+## 5. Lighting & Environmental Shading
+* **Sunlight:** Single `DirectionalLight3D` angled at 45 degrees pitch, 35 degrees yaw.
+* **Shadows:** Orthographic directional shadow map with 1024x1024 resolution and tight camera frustum fit.
+* **Ambient Lighting:** Procedural background clear color with soft sky contribution (`Color(0.12, 0.14, 0.18)`). Point lights and spot lights cast **zero dynamic shadows** to protect mobile fill rate.
+
+---
+
+## 6. Destruction Feedback & Visual Cues
+1. **Anticipation (Hover/Aim):** Nearest breakable within player swing arc displays a subtle high-contrast outline or ground cursor.
+2. **Impact Shake:** Target node executes a 0.08s positional jitter Tween upon taking damage.
+3. **Deflection Ping:** Striking an object with insufficient hardness triggers a high-frequency spark burst (6 particles, 0.25s lifetime) and an on-screen warning banner.
+4. **Breakdown Particle Pop:** On zero health, spawn 8-12 low-poly debris chunks that pop upward with slight radial velocity, fall under gravity, and fade out at 1.0s.
+5. **Drop Collection:** Smashed loot spawns with 0.4s floating hover, then lerps along a bezier arc toward the player when within the 3.5m magnetic radius.
+
+---
+
+## 7. Asset Grabber & Pipeline Automation
+* **Source Repositories:** CC0 libraries (Kenney, Polygonal Mind / os3a, Quaternius).
+* **Automated Processing:**
+  1. Retrieve raw GLB/FBX via Asset Grabber MCP.
+  2. Run headless Blender decimate modifier if model exceeds triangle budget.
+  3. Re-map UV islands to project color palette.
+  4. Export optimized GLB into `assets/models/props/`.
+  5. Assign `BreakableObject` metadata and collision shapes in Godot.
