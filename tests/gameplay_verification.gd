@@ -224,6 +224,21 @@ func _run_suite() -> void:
 	_expect(r1_reloaded.size() == 24, "RustBasin reload persisted destroyed crate (24 remaining, got %d)" % r1_reloaded.size())
 	_expect(hud.find_child("TargetPanel", true, false) != null, "HUD has TargetPanel")
 	_expect(hud.find_child("MuteButton", true, false) != null, "PauseOverlay has MuteButton")
+	_expect(hud.find_child("DamageFlash", true, false) != null, "HUD has DamageFlash vignette")
+	_expect(hud.find_child("SmeltButton", true, false) != null, "CraftingPrompt has SmeltButton")
+	
+	# Verify Wood-to-Metal Smelter, Radar Zoom, and Boss Milestone tracking
+	inv.add_item("scrap_wood", 4)
+	var before_metal = inv.get_item_count("scrap_metal")
+	_expect(inv.try_smelt_wood_to_metal() and inv.get_item_count("scrap_metal") == before_metal + 2, "Workbench Smelter converts 4 wood to 2 metal")
+	var radar = hud.find_child("MinimapRadar", true, false) as MinimapRadar
+	if radar != null:
+		var init_scale = radar.world_scale
+		radar.toggle_zoom()
+		_expect(radar.world_scale != init_scale, "MinimapRadar toggle_zoom switches scale")
+		radar.toggle_zoom()
+	wp.complete_milestone(1, "boss_defeated")
+	_expect(wp.get_bosses_defeated_count() == 1, "WorldProgression tracks bosses defeated milestone")
 	
 	# Clean up test save so real play starts fresh
 	save.reset_save()

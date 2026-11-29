@@ -3,6 +3,16 @@ extends Control
 
 @export var world_scale: float = 2.6 # pixels per meter
 
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		toggle_zoom()
+	elif event is InputEventScreenTouch and event.pressed:
+		toggle_zoom()
+
+func toggle_zoom() -> void:
+	world_scale = 1.6 if world_scale > 2.0 else 2.6
+	queue_redraw()
+
 func _process(_delta: float) -> void:
 	queue_redraw()
 
@@ -100,3 +110,7 @@ func _draw() -> void:
 			var base_l = center + dir * (radius - 7.0) + perp * 5.0
 			var base_r = center + dir * (radius - 7.0) - perp * 5.0
 			draw_colored_polygon(PackedVector2Array([tip, base_l, base_r]), wp_color)
+	
+	# Zoom level indicator
+	var zoom_lbl = "2.6x" if world_scale > 2.0 else "1.6x"
+	draw_string(ThemeDB.fallback_font, Vector2(center.x - 12.0, size.y - 6.0), zoom_lbl, HORIZONTAL_ALIGNMENT_CENTER, -1, 11, Color(0.85, 0.88, 0.92, 0.75))

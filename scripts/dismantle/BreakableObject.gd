@@ -14,6 +14,7 @@ signal broken()
 @export var bonus_drop_item_id: String = ""
 @export var bonus_drop_amount: int = 0
 @export var explosive_on_break: bool = false
+@export var drops_medkit_on_break: bool = false
 @export var mesh_path: NodePath
 
 var current_health: float = 50.0
@@ -152,3 +153,5 @@ func _spawn_drops() -> void:
 		for i in range(bonus_drop_amount):
 			var jitter = Vector3(randf_range(-0.5, 0.5), 0.75, randf_range(-0.5, 0.5))
 			LootPickup.spawn_loot(get_parent(), global_position + jitter, bonus_drop_item_id, 1)
+	if drops_medkit_on_break:
+		LootPickup.spawn_loot(get_parent(), global_position + Vector3(0.0, 0.65, 0.0), "medkit", 1)

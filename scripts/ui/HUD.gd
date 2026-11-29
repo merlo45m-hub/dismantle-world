@@ -11,6 +11,7 @@ extends CanvasLayer
 @onready var target_label: Label = $TargetPanel/TargetLabel
 @onready var inventory_label: Label = $SafeMargin/InventoryPanel/InventoryLabel
 @onready var notice_banner: Label = $NoticeBanner
+@onready var damage_flash: ColorRect = $DamageFlash
 
 @onready var pause_overlay: PanelContainer = $PauseOverlay
 @onready var build_summary_label: Label = $PauseOverlay/Margin/VBox/BuildSummaryLabel
@@ -33,6 +34,7 @@ extends CanvasLayer
 @onready var craft_perk_button: Button = $CraftingPrompt/Margin/VBox/CraftPerkButton
 @onready var craft_grenade_button: Button = $CraftingPrompt/Margin/VBox/CraftGrenadeButton
 @onready var craft_rifle_button: Button = $CraftingPrompt/Margin/VBox/CraftRifleButton
+@onready var smelt_button: Button = $CraftingPrompt/Margin/VBox/SmeltButton
 @onready var rest_button: Button = $CraftingPrompt/Margin/VBox/RestButton
 
 @onready var boss_panel: PanelContainer = $BossBarPanel
@@ -78,6 +80,8 @@ func _ready() -> void:
 	craft_perk_button.pressed.connect(_on_craft_perk_pressed)
 	craft_grenade_button.pressed.connect(_on_craft_grenade_pressed)
 	craft_rifle_button.pressed.connect(_on_craft_rifle_pressed)
+	if smelt_button != null:
+		smelt_button.pressed.connect(_on_smelt_pressed)
 	rest_button.pressed.connect(_on_rest_pressed)
 	continue_button.pressed.connect(func(): victory_overlay.visible = false)
 	new_game_button.pressed.connect(_on_new_game_pressed)
@@ -129,6 +133,8 @@ func setup_player(player: PlayerController) -> void:
 	player.combo_changed.connect(_on_combo_changed)
 	player.overcharge_changed.connect(_on_overcharge_changed)
 	player.dodge_cooldown_changed.connect(_on_dodge_cooldown_changed)
+	player.rifle_cooldown_changed.connect(_on_rifle_cooldown_changed)
+	player.damage_taken.connect(_on_player_damaged)
 	player.player_respawned.connect(func(): show_banner("RESPAWNED AT REGIONAL CAMP", Color(1.0, 0.7, 0.25)))
 	_on_player_health_changed(player.current_health, player.max_health)
 
@@ -165,6 +171,19 @@ func _on_dodge_cooldown_changed(ready: bool) -> void:
 		return
 	dodge_button.disabled = not ready
 	dodge_button.text = "DODGE" if ready else "WAIT"
+
+func _on_rifle_cooldown_changed(ready: bool) -> void:
+	if fire_button == null:
+		return
+	fire_button.disabled = not ready
+	fire_button.text = "FIRE" if ready else "..."
+
+func _on_player_damaged(_amount: float) -> void:
+	if damage_flash == null:
+		return
+	damage_flash.color.a = 0.34
+	var t = create_tween()
+	t.tween_property(damage_flash, "color:a", 0.0, 0.28)
 
 func _on_combo_changed(step: int) -> void:
 	if attack_button == null:
@@ -251,6 +270,8 @@ func _refresh_bench_ui() -> void:
 				parts.append("%d %s" % [int(pcost[k]), str(k).replace("_", " ").capitalize()])
 			craft_perk_button.text = "Craft %s (%s)" % [str(next_p["name"]), ", ".join(parts)]
 			craft_perk_button.disabled = not inv.can_afford(pcost)
+	if smelt_button != null:
+		smelt_button.disabled = not inv.can_afford(inv.SMELT_COST)
 
 func _on_craft_perk_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -280,6 +301,14 @@ func _on_craft_rifle_pressed() -> void:
 		show_banner("SCRAP RIFLE UNLOCKED! USE FIRE BUTTON", Color(0.25, 0.92, 1.0))
 	else:
 		show_banner("NEED 12 SCRAP METAL & 4 COPPER WIRE", Color(1.0, 0.35, 0.35))
+
+func _on_smelt_pressed() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null and inv.try_smelt_wood_to_metal():
+		_refresh_bench_ui()
+		show_banner("SMELTED +2 SCRAP METAL", Color(0.85, 0.72, 0.35))
+	else:
+		show_banner("NEED 4 SCRAP WOOD", Color(1.0, 0.35, 0.35))
 
 func _refresh_rifle_ui() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -332,9 +361,11 @@ func _on_extraction_completed() -> void:
 	bench_prompt.visible = false
 	if victory_summary != null:
 		var save = get_node_or_null("/root/SaveSystem")
+		var wp = get_node_or_null("/root/WorldProgression")
 		var d_cnt = save.stat_objects_dismantled if save != null else 0
 		var e_cnt = save.stat_enemies_defeated if save != null else 0
-		victory_summary.text = "You dismantled Rust Basin, crossed the Drowned Sector, and launched the Orbital Shuttle from Crater Colony.\nObjects Dismantled: %d  |  Enemies Defeated: %d" % [d_cnt, e_cnt]
+		var b_cnt = wp.get_bosses_defeated_count() if wp != null else 0
+		victory_summary.text = "You dismantled Rust Basin, crossed the Drowned Sector, and launched the Orbital Shuttle from Crater Colony.\nObjects Dismantled: %d  |  Enemies Defeated: %d  |  Bosses: %d/3" % [d_cnt, e_cnt, b_cnt]
 	victory_overlay.visible = true
 
 func _on_new_game_pressed() -> void:
@@ -393,7 +424,8 @@ func _refresh_pause_menu() -> void:
 		var save = get_node_or_null("/root/SaveSystem")
 		var d_cnt = save.stat_objects_dismantled if save != null else 0
 		var e_cnt = save.stat_enemies_defeated if save != null else 0
-		build_summary_label.text = "Perks: %s  |  Ranged: %s\nDismantled: %d  |  Defeated: %d" % [perks_str, rifle_str, d_cnt, e_cnt]
+		var b_cnt = wp.get_bosses_defeated_count()
+		build_summary_label.text = "Perks: %s  |  Ranged: %s\nDismantled: %d  |  Defeated: %d  |  Bosses: %d/3" % [perks_str, rifle_str, d_cnt, e_cnt, b_cnt]
 	if mute_button != null:
 		var audio = get_node_or_null("/root/AudioManager")
 		var muted = audio != null and audio.is_muted
@@ -472,6 +504,8 @@ func _update_inventory_display() -> void:
 		craft_grenade_button.disabled = not inv.can_afford(inv.GRENADE_COST)
 	if craft_rifle_button != null and not inv.has_rifle:
 		craft_rifle_button.disabled = not inv.can_afford(inv.RIFLE_COST)
+	if smelt_button != null:
+		smelt_button.disabled = not inv.can_afford(inv.SMELT_COST)
 	var text = "Scrap:\n"
 	if inv.inventory.is_empty():
 		text += "(empty)"

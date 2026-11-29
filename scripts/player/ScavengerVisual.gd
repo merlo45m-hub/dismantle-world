@@ -28,6 +28,17 @@ func _mat(c: Color, rough: float = 0.65, metal: float = 0.1, emit: bool = false)
 		m.emission_energy_multiplier = 2.0
 	return m
 
+func flash_hit() -> void:
+	if torso == null:
+		return
+	torso.material_override = _mat(Color(1.0, 0.25, 0.20), 0.3, 0.0, true)
+	var t = create_tween()
+	t.tween_interval(0.12)
+	t.tween_callback(func():
+		if is_instance_valid(torso):
+			torso.material_override = null
+	)
+
 func _build_character() -> void:
 	var boot_mat = _mat(Color(0.18, 0.16, 0.15), 0.85, 0.05)
 	var jacket_mat = _mat(Color(0.78, 0.42, 0.16), 0.72, 0.05)

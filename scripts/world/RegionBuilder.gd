@@ -183,7 +183,8 @@ func add_breakable(
 	col_size: Vector3 = Vector3(1.2, 1.2, 1.2),
 	model_scale: float = 1.2,
 	bonus_id: String = "",
-	bonus_amt: int = 0
+	bonus_amt: int = 0,
+	medkit_drop: bool = false
 ) -> BreakableObject:
 	var b = BreakableObject.new()
 	b.name = "Breakable_%d" % obj_id
@@ -195,6 +196,7 @@ func add_breakable(
 	b.drop_amount_max = max_amt
 	b.bonus_drop_item_id = bonus_id
 	b.bonus_drop_amount = bonus_amt
+	b.drops_medkit_on_break = medkit_drop
 	b.position = pos
 	
 	var col = CollisionShape3D.new()

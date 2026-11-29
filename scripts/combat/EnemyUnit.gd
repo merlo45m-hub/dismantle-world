@@ -79,9 +79,14 @@ func _physics_process(delta: float) -> void:
 	if _is_telegraphing:
 		velocity.x = 0.0
 		velocity.z = 0.0
+		if _warn_ring != null:
+			var pulse = 1.0 + 0.14 * sin(Time.get_ticks_msec() * 0.028)
+			_warn_ring.scale = Vector3(pulse, 1.0, pulse)
 		_telegraph_timer -= delta
 		if _telegraph_timer <= 0.0:
 			_is_telegraphing = false
+			if _warn_ring != null:
+				_warn_ring.scale = Vector3.ONE
 			_execute_strike(player)
 		move_and_slide()
 		return
@@ -109,6 +114,8 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, move_speed)
 			velocity.z = move_toward(velocity.z, 0.0, move_speed)
+			if _mesh_node != null:
+				_mesh_node.position.y = 0.05 * sin(Time.get_ticks_msec() * 0.004)
 	
 	move_and_slide()
 
@@ -165,6 +172,11 @@ func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 		var save = get_node_or_null("/root/SaveSystem")
 		if save != null:
 			save.stat_enemies_defeated += 1
+		if is_boss:
+			var wp = get_node_or_null("/root/WorldProgression")
+			if wp != null:
+				wp.complete_milestone(wp.current_region, "boss_defeated")
+			FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), "BOSS DEFEATED!", Color(1.0, 0.86, 0.20), 46)
 		_drop_loot()
 		enemy_defeated.emit(enemy_name)
 		queue_free()

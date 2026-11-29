@@ -31,7 +31,7 @@ func _ready() -> void:
 	# Tier 5 Breakables: Dome Struts & Solar Conduits (superconductor, titanium_plate, hydraulic_pump)
 	add_breakable(1, "conveyor", Vector3(-6.0, 0, 2.5), 5, 220.0, "superconductor", 2, 3, Vector3(1.8, 1.3, 1.8), 1.4)
 	add_breakable(2, "conveyor", Vector3(6.0, 0, 2.5), 5, 220.0, "superconductor", 2, 3, Vector3(1.8, 1.3, 1.8), 1.4)
-	add_breakable(3, "fence", Vector3(-10.0, 0, -3.5), 5, 210.0, "titanium_plate", 5, 7, Vector3(2.2, 1.3, 0.6), 1.4)
+	add_breakable(3, "fence", Vector3(-10.0, 0, -3.5), 5, 210.0, "titanium_plate", 5, 7, Vector3(2.2, 1.3, 0.6), 1.4, "", 0, true)
 	add_breakable(4, "fence", Vector3(10.0, 0, -3.5), 5, 210.0, "hydraulic_pump", 3, 4, Vector3(2.2, 1.3, 0.6), 1.4)
 	add_breakable(5, "tank", Vector3(0.0, 0, -4.5), 5, 240.0, "superconductor", 3, 4, Vector3(2.0, 2.8, 2.0), 1.4)
 	

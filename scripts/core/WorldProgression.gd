@@ -140,3 +140,10 @@ func complete_milestone(region_id: int, milestone_id: String) -> void:
 	if not milestone_id in completed_milestones[region_id]:
 		completed_milestones[region_id].append(milestone_id)
 		milestone_completed.emit(region_id, milestone_id)
+
+func get_bosses_defeated_count() -> int:
+	var count := 0
+	for r in [1, 2, 3]:
+		if has_milestone(r, "boss_defeated"):
+			count += 1
+	return count

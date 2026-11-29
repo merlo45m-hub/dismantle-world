@@ -28,7 +28,7 @@ func _ready() -> void:
 	# Tier 1: Wooden Crates (scrap_wood) - yields ~20 wood
 	add_breakable(1, "crate_small", Vector3(-3.5, 0, 1.5), 1, 40.0, "scrap_wood", 3, 4, Vector3(1.1, 1.1, 1.1), 1.3)
 	add_breakable(2, "crate_large", Vector3(-5.5, 0, -0.5), 1, 55.0, "scrap_wood", 4, 5, Vector3(1.4, 1.4, 1.4), 1.4)
-	add_breakable(3, "crate_small", Vector3(-2.5, 0, -4.0), 1, 40.0, "scrap_wood", 3, 4, Vector3(1.1, 1.1, 1.1), 1.3)
+	add_breakable(3, "crate_small", Vector3(-2.5, 0, -4.0), 1, 40.0, "scrap_wood", 3, 4, Vector3(1.1, 1.1, 1.1), 1.3, "", 0, true)
 	add_breakable(4, "crate_large", Vector3(3.5, 0, -4.5), 1, 55.0, "scrap_wood", 4, 5, Vector3(1.4, 1.4, 1.4), 1.4)
 	add_breakable(5, "crate_small", Vector3(-7.5, 0, 4.5), 1, 40.0, "scrap_wood", 3, 4, Vector3(1.1, 1.1, 1.1), 1.3)
 	add_breakable(6, "crate_large", Vector3(7.0, 0, 5.5), 1, 55.0, "scrap_wood", 4, 5, Vector3(1.4, 1.4, 1.4), 1.4)

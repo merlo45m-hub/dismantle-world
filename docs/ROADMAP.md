@@ -14,3 +14,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **17** | Audio Mute toggle in Pause Menu + SaveSystem persistence | `AudioManager.gd`, `SaveSystem.gd`, `HUD.gd` | Done |
 | **18** | Expedition Stats (Objects Dismantled, Enemies Defeated) | `SaveSystem.gd`, `HUD.gd`, `HUD.tscn` | Done |
 | **19** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |
+
+---
+
+# Dismantle World — Iterations 20–29 Execution Plan
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **20** | Publish Iterations 20–29 roadmap & GitHub tracking issue | `docs/ROADMAP.md`, GitHub Issue #7 | Done |
+| **21** | Workbench Wood-to-Metal Smelter (`4 Wood -> 2 Metal`) | `InventoryManager.gd`, `HUD.gd`, `HUD.tscn` | Done |
+| **22** | Player Hit-Flash & HUD Red Damage Vignette Flash | `PlayerController.gd`, `HUD.gd`, `HUD.tscn` | Done |
+| **23** | Enemy Telegraph Pulse Animation & Patrol Idle Motion | `EnemyUnit.gd` | Done |
+| **24** | Supply Medkit Crates (`drops_medkit_on_break`) in Regions 1–3 | `BreakableObject.gd`, `RegionBuilder.gd`, Regions 1–3 | Done |
+| **25** | Scrap Rifle Muzzle Spark & `FIRE` Cooldown HUD State | `PlayerController.gd`, `HUD.gd` | Done |
+| **26** | Melee Combo 1.8s Decay Timer & Contact Spark VFX | `PlayerController.gd` | Done |
+| **27** | MinimapRadar Tap-to-Zoom (`2.6x` / `1.6x`) Toggle | `MinimapRadar.gd` | Done |
+| **28** | Regional Boss Milestones & `Bosses: X/3` Expedition Tracker | `EnemyUnit.gd`, `WorldProgression.gd`, `HUD.gd` | Done |
+| **29** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |

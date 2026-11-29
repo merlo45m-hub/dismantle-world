@@ -67,6 +67,10 @@ const GRENADE_COST: Dictionary = {
 	"copper_wire": 1
 }
 
+const SMELT_COST: Dictionary = {
+	"scrap_wood": 4
+}
+
 func _ready() -> void:
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
@@ -133,6 +137,18 @@ func try_craft_grenade() -> bool:
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play("upgrade", 0.05)
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.save_all()
+	return true
+
+func try_smelt_wood_to_metal() -> bool:
+	if not spend_resources(SMELT_COST):
+		return false
+	add_item("scrap_metal", 2)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("upgrade", 0.06)
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		save.save_all()

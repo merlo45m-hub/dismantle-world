@@ -8,6 +8,8 @@ signal target_changed(info: Dictionary)
 signal combo_changed(step: int)
 signal overcharge_changed(remaining: float)
 signal dodge_cooldown_changed(ready: bool)
+signal rifle_cooldown_changed(ready: bool)
+signal damage_taken(amount: float)
 
 @export var move_speed: float = 6.5
 @export var dodge_speed: float = 13.5
@@ -20,7 +22,9 @@ var move_input: Vector2 = Vector2.ZERO
 var _attack_held: bool = false
 var _attack_cooldown: float = 0.0
 var _rifle_cooldown: float = 0.0
+var _rifle_ready_notified: bool = true
 var _combo_step: int = 0
+var _combo_decay_timer: float = 0.0
 var _overcharge_timer: float = 0.0
 var _dodge_timer: float = 0.0
 var _dodge_cooldown: float = 0.0
@@ -97,6 +101,8 @@ func fire_rifle() -> bool:
 	if inv == null or not inv.has_rifle:
 		return false
 	_rifle_cooldown = 0.42
+	_rifle_ready_notified = false
+	rifle_cooldown_changed.emit(false)
 	
 	# Auto-aim at nearest enemy within 16m if available
 	var aim_dir = Vector3(sin(rotation.y), 0.0, cos(rotation.y)).normalized()
@@ -114,6 +120,7 @@ func fire_rifle() -> bool:
 		aim_dir = Vector3(sin(rotation.y), 0.0, cos(rotation.y)).normalized()
 	
 	BoltProjectile.spawn(get_parent(), global_position, aim_dir, 38.0)
+	DebrisBurst.spawn(get_parent(), global_position + aim_dir * 0.9 + Vector3(0, 1.0, 0), Color(0.25, 0.95, 1.0), 4, 1.8, 0.25)
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play("hit_metal", 0.05, -3.0)
@@ -145,6 +152,9 @@ func take_damage(amount: float) -> void:
 	current_health = max(0.0, current_health - amount)
 	_invuln_timer = 0.35
 	health_changed.emit(current_health, max_health)
+	damage_taken.emit(amount)
+	if visual != null and visual.has_method("flash_hit"):
+		visual.flash_hit()
 	
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
@@ -207,6 +217,14 @@ func _physics_process(delta: float) -> void:
 		_attack_cooldown = max(0.0, _attack_cooldown - delta)
 	if _rifle_cooldown > 0.0:
 		_rifle_cooldown = max(0.0, _rifle_cooldown - delta)
+		if _rifle_cooldown <= 0.0 and not _rifle_ready_notified:
+			_rifle_ready_notified = true
+			rifle_cooldown_changed.emit(true)
+	if _combo_decay_timer > 0.0:
+		_combo_decay_timer = max(0.0, _combo_decay_timer - delta)
+		if _combo_decay_timer <= 0.0 and _combo_step != 0:
+			_combo_step = 0
+			combo_changed.emit(0)
 	if _dodge_cooldown > 0.0:
 		_dodge_cooldown = max(0.0, _dodge_cooldown - delta)
 		if _dodge_cooldown <= 0.0 and not _dodge_ready_notified:
@@ -329,6 +347,7 @@ func attack() -> Dictionary:
 	
 	_attack_cooldown = 0.21 if _overcharge_timer > 0.0 else 0.34
 	_combo_step = (_combo_step % 3) + 1
+	_combo_decay_timer = 1.8
 	combo_changed.emit(_combo_step)
 	var is_crit = (_combo_step == 3)
 	_play_swing_anim()
@@ -355,6 +374,7 @@ func attack() -> Dictionary:
 	
 	if best_enemy != null:
 		_face_target(best_enemy)
+		DebrisBurst.spawn(get_parent(), global_position + Vector3(sin(rotation.y), 0.9, cos(rotation.y)) * 1.1, Color(1.0, 0.78, 0.28), 3, 1.5, 0.22)
 		var res = best_enemy.hit(damage, tier)
 		attack_performed.emit(res)
 		return res
@@ -364,6 +384,7 @@ func attack() -> Dictionary:
 		var collider = interact_ray.get_collider()
 		if collider is BreakableObject:
 			_face_target(collider)
+			DebrisBurst.spawn(get_parent(), global_position + Vector3(sin(rotation.y), 0.9, cos(rotation.y)) * 1.1, Color(1.0, 0.78, 0.28), 3, 1.5, 0.22)
 			var res = collider.hit(damage, tier)
 			attack_performed.emit(res)
 			return res
