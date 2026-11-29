@@ -35,6 +35,7 @@ extends CanvasLayer
 @onready var craft_grenade_button: Button = $CraftingPrompt/Margin/VBox/CraftGrenadeButton
 @onready var craft_rifle_button: Button = $CraftingPrompt/Margin/VBox/CraftRifleButton
 @onready var smelt_button: Button = $CraftingPrompt/Margin/VBox/SmeltButton
+@onready var craft_medkit_button: Button = $CraftingPrompt/Margin/VBox/CraftMedkitButton
 @onready var rest_button: Button = $CraftingPrompt/Margin/VBox/RestButton
 
 @onready var boss_panel: PanelContainer = $BossBarPanel
@@ -82,6 +83,8 @@ func _ready() -> void:
 	craft_rifle_button.pressed.connect(_on_craft_rifle_pressed)
 	if smelt_button != null:
 		smelt_button.pressed.connect(_on_smelt_pressed)
+	if craft_medkit_button != null:
+		craft_medkit_button.pressed.connect(_on_craft_medkit_pressed)
 	rest_button.pressed.connect(_on_rest_pressed)
 	continue_button.pressed.connect(func(): victory_overlay.visible = false)
 	new_game_button.pressed.connect(_on_new_game_pressed)
@@ -272,6 +275,8 @@ func _refresh_bench_ui() -> void:
 			craft_perk_button.disabled = not inv.can_afford(pcost)
 	if smelt_button != null:
 		smelt_button.disabled = not inv.can_afford(inv.SMELT_COST)
+	if craft_medkit_button != null:
+		craft_medkit_button.disabled = not inv.can_afford(inv.MEDKIT_CRAFT_COST)
 
 func _on_craft_perk_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -309,6 +314,14 @@ func _on_smelt_pressed() -> void:
 		show_banner("SMELTED +2 SCRAP METAL", Color(0.85, 0.72, 0.35))
 	else:
 		show_banner("NEED 4 SCRAP WOOD", Color(1.0, 0.35, 0.35))
+
+func _on_craft_medkit_pressed() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null and inv.try_craft_medkit():
+		_refresh_bench_ui()
+		show_banner("FIELD PATCH APPLIED (+45 HP)", Color(0.32, 0.96, 0.50))
+	else:
+		show_banner("NEED 3 SCRAP WOOD & 2 SCRAP METAL", Color(1.0, 0.35, 0.35))
 
 func _refresh_rifle_ui() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -367,6 +380,9 @@ func _on_extraction_completed() -> void:
 		var b_cnt = wp.get_bosses_defeated_count() if wp != null else 0
 		victory_summary.text = "You dismantled Rust Basin, crossed the Drowned Sector, and launched the Orbital Shuttle from Crater Colony.\nObjects Dismantled: %d  |  Enemies Defeated: %d  |  Bosses: %d/3" % [d_cnt, e_cnt, b_cnt]
 	victory_overlay.visible = true
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null:
+		_update_tool_display(inv.equipped_tool_tier)
 
 func _on_new_game_pressed() -> void:
 	var save = get_node_or_null("/root/SaveSystem")
@@ -476,7 +492,9 @@ func _update_objective() -> void:
 
 func _update_tool_display(tier: int) -> void:
 	var tool_name = HardnessData.get_tool_name(tier)
-	tool_label.text = "Tool: %s (T%d)" % [tool_name, tier]
+	var wp = get_node_or_null("/root/WorldProgression")
+	var vet_tag = " [VET +25%]" if (wp != null and wp.game_completed) else ""
+	tool_label.text = "Tool: %s (T%d)%s" % [tool_name, tier, vet_tag]
 	var col = Color(0.92, 0.72, 0.45)
 	match tier:
 		2: col = Color(0.84, 0.88, 0.94)
@@ -506,6 +524,8 @@ func _update_inventory_display() -> void:
 		craft_rifle_button.disabled = not inv.can_afford(inv.RIFLE_COST)
 	if smelt_button != null:
 		smelt_button.disabled = not inv.can_afford(inv.SMELT_COST)
+	if craft_medkit_button != null:
+		craft_medkit_button.disabled = not inv.can_afford(inv.MEDKIT_CRAFT_COST)
 	var text = "Scrap:\n"
 	if inv.inventory.is_empty():
 		text += "(empty)"

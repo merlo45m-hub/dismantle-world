@@ -71,6 +71,11 @@ const SMELT_COST: Dictionary = {
 	"scrap_wood": 4
 }
 
+const MEDKIT_CRAFT_COST: Dictionary = {
+	"scrap_wood": 3,
+	"scrap_metal": 2
+}
+
 func _ready() -> void:
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
@@ -149,6 +154,20 @@ func try_smelt_wood_to_metal() -> bool:
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play("upgrade", 0.06)
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.save_all()
+	return true
+
+func try_craft_medkit() -> bool:
+	if not spend_resources(MEDKIT_CRAFT_COST):
+		return false
+	var players = get_tree().get_nodes_in_group("player")
+	if players.size() > 0 and players[0].has_method("heal"):
+		players[0].heal(45.0)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("pickup", 0.04)
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		save.save_all()

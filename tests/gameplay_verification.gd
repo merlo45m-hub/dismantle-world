@@ -239,6 +239,13 @@ func _run_suite() -> void:
 		radar.toggle_zoom()
 	wp.complete_milestone(1, "boss_defeated")
 	_expect(wp.get_bosses_defeated_count() == 1, "WorldProgression tracks bosses defeated milestone")
+	_expect(hud.find_child("CraftMedkitButton", true, false) != null, "CraftingPrompt has CraftMedkitButton")
+	player.take_damage(20.0)
+	var pre_patch_hp = player.current_health
+	inv.add_item("scrap_wood", 3)
+	inv.add_item("scrap_metal", 2)
+	_expect(inv.try_craft_medkit() and player.current_health > pre_patch_hp, "Workbench Field Patch heals player")
+	_expect(not player.throw_grenade() or not player.throw_grenade(), "Grenade throw cooldown prevents instant double-throw")
 	
 	# Clean up test save so real play starts fresh
 	save.reset_save()

@@ -31,3 +31,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **27** | MinimapRadar Tap-to-Zoom (`2.6x` / `1.6x`) Toggle | `MinimapRadar.gd` | Done |
 | **28** | Regional Boss Milestones & `Bosses: X/3` Expedition Tracker | `EnemyUnit.gd`, `WorldProgression.gd`, `HUD.gd` | Done |
 | **29** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |
+
+---
+
+# Dismantle World — Iterations 30–39 Execution Plan
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **30** | Publish Iterations 30–39 roadmap & GitHub tracking issue | `docs/ROADMAP.md`, GitHub Issue #8 | Done |
+| **31** | Title Screen Live Expedition Stats (`Dismantled` & `Bosses: X/3`) | `scenes/main/title_screen.gd` | Done |
+| **32** | Boss Ground Aura Ring (`_boss_ring`) in 3D space | `scripts/combat/EnemyUnit.gd` | Done |
+| **33** | Grenade Throw 0.45s Cooldown Guard | `scripts/player/PlayerController.gd` | Done |
+| **34** | Tier-Coded Breakable World HP Bars (Breakable vs Locked) | `scripts/dismantle/BreakableObject.gd` | Done |
+| **35** | Workbench Field Medkit Craft (`3 Wood, 2 Metal -> +45 HP`) | `InventoryManager.gd`, `HUD.gd`, `HUD.tscn` | Done |
+| **36** | Veteran Scavenger Post-Extraction Bonus (`+25% DMG`) | `PlayerController.gd`, `HUD.gd` | Done |
+| **37** | Rest & Save 3D Floating Feedback (`+FULL HP & SAVED!`) | `scripts/crafting/CraftingBench.gd` | Done |
+| **38** | Heavy Boss Strike Camera Shake Scaling | `scripts/player/PlayerController.gd` | Done |
+| **39** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |

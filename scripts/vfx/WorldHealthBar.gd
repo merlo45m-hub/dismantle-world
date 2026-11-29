@@ -44,3 +44,9 @@ func set_ratio(ratio: float) -> void:
 	visible = r < 0.999 and r > 0.0
 	if _fill != null:
 		_fill.scale.x = max(0.01, r)
+
+func set_color(c: Color) -> void:
+	if _fill != null and _fill.mesh is QuadMesh:
+		var mat = (_fill.mesh as QuadMesh).material as StandardMaterial3D
+		if mat != null:
+			mat.albedo_color = c

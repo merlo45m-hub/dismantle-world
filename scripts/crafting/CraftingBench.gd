@@ -34,3 +34,4 @@ func rest_and_save() -> void:
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play("pickup", 0.02)
+	FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), "+FULL HP & SAVED!", Color(0.35, 0.96, 0.55), 36)

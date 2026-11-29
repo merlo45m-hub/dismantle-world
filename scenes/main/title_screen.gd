@@ -45,7 +45,10 @@ func _refresh_status() -> void:
 		3: reg_name = "Crater Colony"
 	var has_save = FileAccess.file_exists(SaveSystem.SAVE_PATH)
 	if has_save:
-		status_label.text = "Saved Expedition: Region %d (%s)  |  Tool Tier %d" % [reg, reg_name, tier]
+		var save = get_node_or_null("/root/SaveSystem")
+		var d_cnt = save.stat_objects_dismantled if save != null else 0
+		var b_cnt = wp.get_bosses_defeated_count() if wp != null else 0
+		status_label.text = "Saved: R%d (%s)  |  Tool T%d  |  Dismantled: %d  |  Bosses: %d/3" % [reg, reg_name, tier, d_cnt, b_cnt]
 		play_button.text = "CONTINUE EXPEDITION"
 	else:
 		status_label.text = "3 Regions: Rust Basin  ->  Drowned Sector  ->  Crater Colony"

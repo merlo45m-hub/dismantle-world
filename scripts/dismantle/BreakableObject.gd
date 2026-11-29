@@ -42,6 +42,18 @@ func _ready() -> void:
 			queue_free()
 			return
 	_hp_bar = WorldHealthBar.attach(self, 2.2, Color(0.95, 0.72, 0.18), 1.15)
+	_refresh_hp_bar_color()
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null:
+		inv.tool_upgraded.connect(func(_t): _refresh_hp_bar_color())
+
+func _refresh_hp_bar_color() -> void:
+	if _hp_bar == null:
+		return
+	var inv = get_node_or_null("/root/InventoryManager")
+	var tier = inv.equipped_tool_tier if inv != null else 1
+	var c = Color(0.28, 0.92, 0.42) if tier >= hardness_tier else Color(0.95, 0.25, 0.22)
+	_hp_bar.set_color(c)
 
 func hit(damage: float, attacker_hardness: int) -> Dictionary:
 	var audio = get_node_or_null("/root/AudioManager")

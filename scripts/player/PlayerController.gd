@@ -22,6 +22,7 @@ var move_input: Vector2 = Vector2.ZERO
 var _attack_held: bool = false
 var _attack_cooldown: float = 0.0
 var _rifle_cooldown: float = 0.0
+var _grenade_cooldown: float = 0.0
 var _rifle_ready_notified: bool = true
 var _combo_step: int = 0
 var _combo_decay_timer: float = 0.0
@@ -85,9 +86,12 @@ func set_attack_held(held: bool) -> void:
 		attack()
 
 func throw_grenade() -> bool:
+	if _grenade_cooldown > 0.0:
+		return false
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv == null or inv.get_item_count("scrap_grenade") <= 0:
 		return false
+	_grenade_cooldown = 0.45
 	inv.remove_item("scrap_grenade", 1)
 	var forward = Vector3(sin(rotation.y), 0.0, cos(rotation.y)).normalized()
 	var effective_tier = min(6, inv.equipped_tool_tier + 1)
@@ -119,7 +123,9 @@ func fire_rifle() -> bool:
 		_face_target(best_enemy)
 		aim_dir = Vector3(sin(rotation.y), 0.0, cos(rotation.y)).normalized()
 	
-	BoltProjectile.spawn(get_parent(), global_position, aim_dir, 38.0)
+	var wp = get_node_or_null("/root/WorldProgression")
+	var bolt_dmg = 47.5 if (wp != null and wp.game_completed) else 38.0
+	BoltProjectile.spawn(get_parent(), global_position, aim_dir, bolt_dmg)
 	DebrisBurst.spawn(get_parent(), global_position + aim_dir * 0.9 + Vector3(0, 1.0, 0), Color(0.25, 0.95, 1.0), 4, 1.8, 0.25)
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
@@ -159,7 +165,7 @@ func take_damage(amount: float) -> void:
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play("hurt", 0.08)
-	_trigger_camera_shake(0.28, 0.18)
+	_trigger_camera_shake(0.42 if amount >= 18.0 else 0.26, 0.22 if amount >= 18.0 else 0.16)
 	
 	if current_health <= 0.0:
 		_respawn()
@@ -220,6 +226,8 @@ func _physics_process(delta: float) -> void:
 		if _rifle_cooldown <= 0.0 and not _rifle_ready_notified:
 			_rifle_ready_notified = true
 			rifle_cooldown_changed.emit(true)
+	if _grenade_cooldown > 0.0:
+		_grenade_cooldown = max(0.0, _grenade_cooldown - delta)
 	if _combo_decay_timer > 0.0:
 		_combo_decay_timer = max(0.0, _combo_decay_timer - delta)
 		if _combo_decay_timer <= 0.0 and _combo_step != 0:
@@ -356,6 +364,9 @@ func attack() -> Dictionary:
 	var tier = inv.equipped_tool_tier if inv != null else 1
 	var base_damage = inv.equipped_tool_damage if inv != null else 25.0
 	var damage = round(base_damage * 1.5) if is_crit else base_damage
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp != null and wp.game_completed:
+		damage = round(damage * 1.25)
 	if _overcharge_timer > 0.0:
 		damage *= 2.0
 	if is_crit:

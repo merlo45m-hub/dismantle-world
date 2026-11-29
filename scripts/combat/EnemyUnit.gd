@@ -31,6 +31,7 @@ func _ready() -> void:
 	add_to_group("enemy")
 	if is_boss:
 		add_to_group("boss")
+		_setup_boss_ring()
 	collision_layer = 8
 	collision_mask = 1 | 2
 	_mesh_node = find_child("MeshInstance3D", true, false) as MeshInstance3D
@@ -55,6 +56,24 @@ func _setup_warn_ring() -> void:
 	_warn_ring.position = Vector3(0, 0.08, 0)
 	_warn_ring.visible = false
 	add_child(_warn_ring)
+
+func _setup_boss_ring() -> void:
+	var ring = MeshInstance3D.new()
+	var torus = TorusMesh.new()
+	torus.inner_radius = 1.05
+	torus.outer_radius = 1.24
+	torus.rings = 20
+	torus.ring_segments = 6
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.65, 0.12)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.45, 0.10)
+	mat.emission_energy_multiplier = 2.0
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	torus.material = mat
+	ring.mesh = torus
+	ring.position = Vector3(0, 0.06, 0)
+	add_child(ring)
 
 func _physics_process(delta: float) -> void:
 	if _attack_timer > 0.0:

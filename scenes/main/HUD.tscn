@@ -395,6 +395,10 @@ text = "Craft Scrap Rifle (12 Metal, 4 Wire)"
 layout_mode = 2
 text = "Smelt 4 Wood -> 2 Scrap Metal"
 
+[node name="CraftMedkitButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
+layout_mode = 2
+text = "Field Patch (+45 HP: 3 Wood, 2 Metal)"
+
 [node name="RestButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
 layout_mode = 2
 text = "Rest & Save (Restore HP)"
