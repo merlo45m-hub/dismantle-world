@@ -1,9 +1,14 @@
 extends RegionBuilder
 
 func _ready() -> void:
-	# Concrete industrial yard floor + compound perimeter walls
+	# Concrete industrial yard floor + compound perimeter walls + access road & lamps
 	add_floor(Vector3(70, 1, 70), Vector3(0, -0.5, 0), Color(0.22, 0.23, 0.24))
 	add_perimeter_walls(26.0, 24.0, -2.0, Color(0.32, 0.30, 0.28), 1.8)
+	add_road_strip(Vector3(0, 0, -4.0), Vector2(4.2, 34.0), Color(0.14, 0.14, 0.16))
+	add_streetlamp(Vector3(-3.2, 0, -7.5), Color(1.0, 0.80, 0.38))
+	add_streetlamp(Vector3(3.2, 0, -7.5), Color(1.0, 0.80, 0.38))
+	add_streetlamp(Vector3(-3.2, 0, 5.5), Color(1.0, 0.80, 0.38))
+	add_streetlamp(Vector3(3.2, 0, 5.5), Color(1.0, 0.80, 0.38))
 	
 	# Framing landmarks (non-breakable scenery)
 	add_landmark("depot", Vector3(-18, 0, -16), 0.0, 3.2)
@@ -50,4 +55,4 @@ func _ready() -> void:
 	
 	# Hostile Patrol Drones
 	add_enemy("Rusted Scrap Drone", Vector3(-6.5, 0.2, -11.5), 75.0, 3.1, 10.0, Color(0.85, 0.25, 0.18), "scrap_metal", 4)
-	add_enemy("Heavy Tram Warden", Vector3(6.5, 0.2, -12.5), 120.0, 2.8, 14.0, Color(0.95, 0.45, 0.12), "copper_wire", 3, "induction_motor", 1)
+	add_enemy("Heavy Tram Warden", Vector3(6.5, 0.2, -12.5), 140.0, 2.8, 14.0, Color(0.95, 0.45, 0.12), "copper_wire", 3, "induction_motor", 1, true)

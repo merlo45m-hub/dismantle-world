@@ -67,10 +67,12 @@ func _physics_process(delta: float) -> void:
 	rotate_y(2.4 * delta)
 	
 	if _target == null:
+		var inv = get_node_or_null("/root/InventoryManager")
+		var eff_radius = 7.5 if (inv != null and inv.has_perk("magnet_coil")) else magnet_radius
 		var players = get_tree().get_nodes_in_group("player")
 		if players.size() > 0:
 			var p = players[0] as Node3D
-			if global_position.distance_to(p.global_position) <= magnet_radius:
+			if global_position.distance_to(p.global_position) <= eff_radius:
 				_target = p
 	else:
 		var dir = (_target.global_position + Vector3(0, 0.8, 0)) - global_position

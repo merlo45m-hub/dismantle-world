@@ -94,14 +94,67 @@ func add_water_plane(size: Vector2, y_level: float, color: Color) -> MeshInstanc
 	mi.position = Vector3(0, y_level, 0)
 	var plane = PlaneMesh.new()
 	plane.size = size
+	if ResourceLoader.exists("res://assets/shaders/water_shimmer.gdshader"):
+		var smat = ShaderMaterial.new()
+		smat.shader = load("res://assets/shaders/water_shimmer.gdshader")
+		smat.set_shader_parameter("deep_color", color.darkened(0.18))
+		smat.set_shader_parameter("foam_color", color.lightened(0.28))
+		plane.material = smat
+	else:
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = color
+		mat.roughness = 0.22
+		mat.metallic = 0.18
+		plane.material = mat
+	mi.mesh = plane
+	add_child(mi)
+	return mi
+
+func add_road_strip(pos: Vector3, size: Vector2, color: Color = Color(0.14, 0.15, 0.17)) -> MeshInstance3D:
+	var mi = MeshInstance3D.new()
+	mi.position = Vector3(pos.x, 0.02, pos.z)
+	var plane = PlaneMesh.new()
+	plane.size = size
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = color
-	mat.roughness = 0.22
-	mat.metallic = 0.18
+	mat.roughness = 0.92
 	plane.material = mat
 	mi.mesh = plane
 	add_child(mi)
 	return mi
+
+func add_streetlamp(pos: Vector3, glow_color: Color = Color(1.0, 0.82, 0.42)) -> Node3D:
+	var root = Node3D.new()
+	root.position = pos
+	
+	var pole = MeshInstance3D.new()
+	var pm = CylinderMesh.new()
+	pm.top_radius = 0.07
+	pm.bottom_radius = 0.12
+	pm.height = 4.0
+	var pmat = StandardMaterial3D.new()
+	pmat.albedo_color = Color(0.22, 0.24, 0.27)
+	pmat.metallic = 0.5
+	pm.material = pmat
+	pole.mesh = pm
+	pole.position = Vector3(0, 2.0, 0)
+	root.add_child(pole)
+	
+	var bulb = MeshInstance3D.new()
+	var bm = BoxMesh.new()
+	bm.size = Vector3(0.55, 0.16, 0.30)
+	var bmat = StandardMaterial3D.new()
+	bmat.albedo_color = glow_color
+	bmat.emission_enabled = true
+	bmat.emission = glow_color
+	bmat.emission_energy_multiplier = 1.6
+	bm.material = bmat
+	bulb.mesh = bm
+	bulb.position = Vector3(0, 4.05, 0)
+	root.add_child(bulb)
+	
+	add_child(root)
+	return root
 
 func add_landmark(model_key: String, pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 2.5) -> Node3D:
 	var path: String = MODELS.get(model_key, "")
@@ -292,7 +345,8 @@ func add_enemy(
 	drop_id: String,
 	drop_amt: int,
 	bonus_id: String = "",
-	bonus_amt: int = 0
+	bonus_amt: int = 0,
+	is_boss: bool = false
 ) -> EnemyUnit:
 	var e = EnemyUnit.new()
 	e.name = e_name.replace(" ", "_")
@@ -304,7 +358,10 @@ func add_enemy(
 	e.drop_amount = drop_amt
 	e.bonus_drop_item_id = bonus_id
 	e.bonus_drop_amount = bonus_amt
+	e.is_boss = is_boss
 	e.position = pos
+	if is_boss:
+		e.scale = Vector3(1.28, 1.28, 1.28)
 	
 	var col = CollisionShape3D.new()
 	var cap = CapsuleShape3D.new()

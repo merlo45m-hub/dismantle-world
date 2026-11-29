@@ -14,6 +14,7 @@ signal enemy_defeated(enemy_name: String)
 @export var drop_amount: int = 3
 @export var bonus_drop_item_id: String = ""
 @export var bonus_drop_amount: int = 0
+@export var is_boss: bool = false
 
 var current_health: float = 75.0
 var _spawn_origin: Vector3 = Vector3.ZERO
@@ -27,6 +28,8 @@ func _ready() -> void:
 	current_health = max_health
 	_spawn_origin = global_position
 	add_to_group("enemy")
+	if is_boss:
+		add_to_group("boss")
 	collision_layer = 8
 	collision_mask = 1 | 2
 	_mesh_node = find_child("MeshInstance3D", true, false) as MeshInstance3D

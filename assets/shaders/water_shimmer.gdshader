@@ -1,0 +1,21 @@
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx;
+
+uniform vec4 deep_color : source_color = vec4(0.06, 0.22, 0.29, 1.0);
+uniform vec4 foam_color : source_color = vec4(0.18, 0.48, 0.56, 1.0);
+uniform float wave_speed = 0.85;
+
+varying vec3 wpos;
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	float w1 = sin(wpos.x * 0.45 + TIME * wave_speed) * cos(wpos.z * 0.35 - TIME * wave_speed * 0.7);
+	float w2 = sin((wpos.x + wpos.z) * 0.25 - TIME * wave_speed * 1.2);
+	float shimmer = smoothstep(0.35, 0.95, (w1 + w2) * 0.5 + 0.5);
+	ALBEDO = mix(deep_color.rgb, foam_color.rgb, shimmer * 0.55);
+	ROUGHNESS = 0.22;
+	METALLIC = 0.15;
+}

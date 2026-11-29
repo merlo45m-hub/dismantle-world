@@ -7,6 +7,11 @@ func _ready() -> void:
 	# Main raised rusted steel dock platforms + perimeter safety curb
 	add_floor(Vector3(46, 1, 50), Vector3(0, -0.5, -2), Color(0.16, 0.22, 0.27))
 	add_perimeter_walls(22.5, 24.5, -2.0, Color(0.28, 0.34, 0.38), 1.1)
+	add_road_strip(Vector3(0, 0, -4.0), Vector2(3.8, 34.0), Color(0.11, 0.17, 0.22))
+	add_streetlamp(Vector3(-3.0, 0, 2.0), Color(0.25, 0.92, 0.78))
+	add_streetlamp(Vector3(3.0, 0, 2.0), Color(0.25, 0.92, 0.78))
+	add_streetlamp(Vector3(-3.0, 0, -10.0), Color(0.25, 0.92, 0.78))
+	add_streetlamp(Vector3(3.0, 0, -10.0), Color(0.25, 0.92, 0.78))
 	
 	# Submerged corporate towers & cranes
 	add_landmark("tower", Vector3(-24, -4.0, -18), 30.0, 4.2)
@@ -42,4 +47,4 @@ func _ready() -> void:
 	
 	# Hostile Flooded Stalkers
 	add_enemy("Flooded Stalker", Vector3(-7.0, 0.2, -5.0), 135.0, 3.6, 15.0, Color(0.18, 0.85, 0.65), "titanium_plate", 4)
-	add_enemy("Drydock Sentinel", Vector3(7.0, 0.2, -13.0), 185.0, 3.2, 18.0, Color(0.15, 0.65, 0.95), "hydraulic_pump", 2, "ceramic_turbine", 1)
+	add_enemy("Drydock Sentinel", Vector3(7.0, 0.2, -13.0), 210.0, 3.2, 18.0, Color(0.15, 0.65, 0.95), "hydraulic_pump", 2, "ceramic_turbine", 1, true)

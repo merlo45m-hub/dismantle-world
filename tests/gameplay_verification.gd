@@ -37,6 +37,7 @@ func _run_suite() -> void:
 	# Clean state before test run
 	save.reset_save()
 	inv.inventory.clear()
+	inv.unlocked_perks.clear()
 	inv.upgrade_tool(1, 25.0)
 	wp.reset_state()
 	
@@ -68,6 +69,20 @@ func _run_suite() -> void:
 	_expect(hud.find_child("MinimapRadar", true, false) != null, "HUD has MinimapRadar")
 	_expect(hud.find_child("PauseOverlay", true, false) != null, "HUD has PauseOverlay")
 	_expect(hud.find_child("ObjectivePanel", true, false) != null, "HUD has ObjectivePanel")
+	_expect(hud.find_child("BossBarPanel", true, false) != null, "HUD has BossBarPanel")
+	_expect(get_nodes_in_group("boss").size() == 1, "RustBasin spawned 1 regional boss")
+	
+	# 3c. Verify Passive Perks (Turbo Boots, Plated Vest, Magnet Coil)
+	inv.add_item("scrap_wood", 6)
+	inv.add_item("scrap_metal", 24)
+	inv.add_item("stone_chunk", 4)
+	inv.add_item("copper_wire", 6)
+	_expect(inv.try_craft_next_perk() and inv.has_perk("speed_boots"), "Crafted Turbo Boots perk")
+	_expect(player.move_speed > 7.5, "Turbo Boots boosted player move_speed")
+	_expect(inv.try_craft_next_perk() and inv.has_perk("reinforced_vest"), "Crafted Plated Vest perk")
+	_expect(player.max_health == 150.0, "Plated Vest raised max_health to 150")
+	_expect(inv.try_craft_next_perk() and inv.has_perk("magnet_coil"), "Crafted Magnet Coil perk")
+	_expect(inv.get_next_perk().is_empty(), "All 3 passive perks unlocked")
 	
 	# 3b. Verify LinkTower activation + Scrap Grenade crafting & throw
 	if link_tower != null:
@@ -112,11 +127,12 @@ func _run_suite() -> void:
 	
 	# 6. Verify player damage, dodge i-frames, and bench healing
 	if player != null:
+		var expected_hp = player.max_health - 30.0
 		player.take_damage(30.0)
-		_expect(player.current_health == 70.0, "Player takes damage cleanly (HP=70)")
+		_expect(player.current_health == expected_hp, "Player takes damage cleanly (HP=%d)" % int(expected_hp))
 		player.dodge()
 		player.take_damage(30.0)
-		_expect(player.current_health == 70.0, "Dodge invulnerability frames block damage")
+		_expect(player.current_health == expected_hp, "Dodge invulnerability frames block damage")
 		var bench = whm.current_region_node.find_child("CraftingBench", true, false) as CraftingBench
 		if bench != null:
 			bench.rest_and_save()

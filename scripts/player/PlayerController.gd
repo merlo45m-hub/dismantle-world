@@ -28,10 +28,26 @@ var _target_ring: MeshInstance3D = null
 var _target_ring_mat: StandardMaterial3D = null
 
 func _ready() -> void:
-	current_health = max_health
 	add_to_group("player")
+	_apply_perks()
+	current_health = max_health
 	health_changed.emit(current_health, max_health)
 	_setup_target_ring()
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null:
+		inv.perk_unlocked.connect(func(_pid): _apply_perks())
+
+func _apply_perks() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv == null:
+		return
+	move_speed = 8.2 if inv.has_perk("speed_boots") else 6.5
+	var new_max = 150.0 if inv.has_perk("reinforced_vest") else 100.0
+	if new_max > max_health:
+		current_health += (new_max - max_health)
+	max_health = new_max
+	current_health = min(current_health, max_health)
+	health_changed.emit(current_health, max_health)
 
 func _setup_target_ring() -> void:
 	_target_ring = MeshInstance3D.new()

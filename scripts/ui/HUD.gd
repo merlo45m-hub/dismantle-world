@@ -26,8 +26,13 @@ extends CanvasLayer
 @onready var bench_prompt: PanelContainer = $CraftingPrompt
 @onready var bench_label: Label = $CraftingPrompt/Margin/VBox/BenchLabel
 @onready var upgrade_button: Button = $CraftingPrompt/Margin/VBox/UpgradeButton
+@onready var craft_perk_button: Button = $CraftingPrompt/Margin/VBox/CraftPerkButton
 @onready var craft_grenade_button: Button = $CraftingPrompt/Margin/VBox/CraftGrenadeButton
 @onready var rest_button: Button = $CraftingPrompt/Margin/VBox/RestButton
+
+@onready var boss_panel: PanelContainer = $BossBarPanel
+@onready var boss_name_label: Label = $BossBarPanel/VBox/BossNameLabel
+@onready var boss_hp_bar: ProgressBar = $BossBarPanel/VBox/BossHPBar
 
 @onready var victory_overlay: PanelContainer = $VictoryOverlay
 @onready var continue_button: Button = $VictoryOverlay/Margin/VBox/ContinueButton
@@ -61,6 +66,7 @@ func _ready() -> void:
 	repair_button.pressed.connect(_on_repair_pressed)
 	travel_button.pressed.connect(_on_travel_pressed)
 	upgrade_button.pressed.connect(_on_upgrade_pressed)
+	craft_perk_button.pressed.connect(_on_craft_perk_pressed)
 	craft_grenade_button.pressed.connect(_on_craft_grenade_pressed)
 	rest_button.pressed.connect(_on_rest_pressed)
 	continue_button.pressed.connect(func(): victory_overlay.visible = false)
@@ -175,6 +181,25 @@ func _refresh_bench_ui() -> void:
 		bench_label.text = text
 		upgrade_button.visible = true
 		upgrade_button.disabled = not inv.can_afford(cost)
+	
+	if craft_perk_button != null:
+		var next_p = inv.get_next_perk()
+		if next_p.is_empty():
+			craft_perk_button.visible = false
+		else:
+			craft_perk_button.visible = true
+			var pcost: Dictionary = next_p.get("cost", {})
+			var parts: Array[String] = []
+			for k in pcost:
+				parts.append("%d %s" % [int(pcost[k]), str(k).replace("_", " ").capitalize()])
+			craft_perk_button.text = "Craft %s (%s)" % [str(next_p["name"]), ", ".join(parts)]
+			craft_perk_button.disabled = not inv.can_afford(pcost)
+
+func _on_craft_perk_pressed() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null and inv.try_craft_next_perk():
+		_refresh_bench_ui()
+		show_banner("PASSIVE PERK UNLOCKED!", Color(0.35, 0.95, 0.55))
 
 func _on_upgrade_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -379,6 +404,33 @@ func _apply_industrial_style() -> void:
 			p.add_theme_stylebox_override("panel", panel_sb)
 	if objective_panel != null:
 		objective_panel.add_theme_stylebox_override("panel", _make_box(Color(0.06, 0.08, 0.11, 0.80), Color(0.75, 0.55, 0.22, 0.65), 8, 1))
+	if boss_panel != null:
+		boss_panel.add_theme_stylebox_override("panel", _make_box(Color(0.12, 0.05, 0.06, 0.90), Color(0.95, 0.25, 0.22, 0.95), 10, 2))
+	if boss_hp_bar != null:
+		boss_hp_bar.add_theme_stylebox_override("background", _make_box(Color(0.14, 0.08, 0.08, 0.92), Color(0.5, 0.2, 0.2, 0.8), 6, 1))
+		boss_hp_bar.add_theme_stylebox_override("fill", _make_box(Color(0.92, 0.20, 0.18, 1.0), Color(1.0, 0.45, 0.35, 1.0), 6, 1))
+
+func _process(_delta: float) -> void:
+	if boss_panel == null:
+		return
+	var players = get_tree().get_nodes_in_group("player")
+	if players.is_empty() or not (players[0] is Node3D):
+		boss_panel.visible = false
+		return
+	var ppos = (players[0] as Node3D).global_position
+	var active_boss: EnemyUnit = null
+	for b in get_tree().get_nodes_in_group("boss"):
+		if b is EnemyUnit and is_instance_valid(b):
+			if b.global_position.distance_to(ppos) <= 13.5 or b.current_health < b.max_health:
+				active_boss = b
+				break
+	if active_boss != null:
+		boss_panel.visible = true
+		boss_name_label.text = "BOSS: %s (%d / %d)" % [active_boss.enemy_name.to_upper(), int(active_boss.current_health), int(active_boss.max_health)]
+		boss_hp_bar.max_value = active_boss.max_health
+		boss_hp_bar.value = active_boss.current_health
+	else:
+		boss_panel.visible = false
 	
 	if hp_bar != null:
 		hp_bar.add_theme_stylebox_override("background", _make_box(Color(0.12, 0.14, 0.16, 0.92), Color(0.4, 0.44, 0.5, 0.8), 6, 2))

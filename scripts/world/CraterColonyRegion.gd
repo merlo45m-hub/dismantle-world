@@ -4,6 +4,11 @@ func _ready() -> void:
 	# Dark lunar regolith terrain + colony containment perimeter
 	add_floor(Vector3(74, 1, 74), Vector3(0, -0.5, 0), Color(0.15, 0.16, 0.18))
 	add_perimeter_walls(26.0, 26.0, -3.0, Color(0.42, 0.45, 0.50), 1.8)
+	add_road_strip(Vector3(0, 0, -5.0), Vector2(4.4, 36.0), Color(0.10, 0.11, 0.14))
+	add_streetlamp(Vector3(-3.4, 0, 2.5), Color(0.0, 0.88, 0.96))
+	add_streetlamp(Vector3(3.4, 0, 2.5), Color(0.0, 0.88, 0.96))
+	add_streetlamp(Vector3(-3.4, 0, -11.0), Color(0.68, 0.32, 0.96))
+	add_streetlamp(Vector3(3.4, 0, -11.0), Color(0.68, 0.32, 0.96))
 	
 	# Derelict exo-habitat reactor complexes
 	add_landmark("reactor", Vector3(-22, 0, -18), 45.0, 3.6)
@@ -39,4 +44,4 @@ func _ready() -> void:
 	# Rogue Colony Security Bots
 	add_enemy("Colony Security Bot", Vector3(-8.0, 0.2, -8.0), 210.0, 3.8, 20.0, Color(0.55, 0.22, 0.92), "superconductor", 3)
 	add_enemy("Colony Security Bot B", Vector3(8.0, 0.2, -8.0), 210.0, 3.8, 20.0, Color(0.55, 0.22, 0.92), "superconductor", 3)
-	add_enemy("Reactor Core Guardian", Vector3(0.0, 0.2, -15.5), 320.0, 3.4, 24.0, Color(0.0, 0.85, 0.95), "superconductor", 4, "fusion_cell", 1)
+	add_enemy("Reactor Core Guardian", Vector3(0.0, 0.2, -15.5), 340.0, 3.4, 24.0, Color(0.0, 0.85, 0.95), "superconductor", 4, "fusion_cell", 1, true)

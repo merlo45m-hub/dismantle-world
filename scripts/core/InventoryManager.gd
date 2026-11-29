@@ -3,10 +3,28 @@ extends Node
 signal item_added(item_id: String, amount: int, total: int)
 signal item_removed(item_id: String, amount: int, total: int)
 signal tool_upgraded(new_tier: int)
+signal perk_unlocked(perk_id: String)
 
 var inventory: Dictionary = {}
 var equipped_tool_tier: int = 1
 var equipped_tool_damage: float = 25.0
+var unlocked_perks: Array[String] = []
+
+const PERK_ORDER: Array[String] = ["speed_boots", "reinforced_vest", "magnet_coil"]
+const PERK_CATALOG: Dictionary = {
+	"speed_boots": {
+		"name": "Turbo Boots (+25% Speed)",
+		"cost": {"scrap_wood": 6, "scrap_metal": 8}
+	},
+	"reinforced_vest": {
+		"name": "Plated Vest (+50 Max HP)",
+		"cost": {"scrap_metal": 10, "stone_chunk": 4}
+	},
+	"magnet_coil": {
+		"name": "Magnet Coil (2x Loot Range)",
+		"cost": {"scrap_metal": 6, "copper_wire": 6}
+	}
+}
 
 ## Upgrade table from Tier 1 up to Tier 6 (Exotic Alloys)
 const TOOL_UPGRADES: Dictionary = {
@@ -52,8 +70,38 @@ func _ready() -> void:
 			inventory["scrap_grenade"] = 2
 		equipped_tool_tier = max(1, int(save.saved_tool_tier))
 		equipped_tool_damage = max(25.0, float(save.saved_tool_damage))
+		unlocked_perks.assign(save.saved_perks)
 	else:
 		inventory["scrap_grenade"] = 2
+
+func has_perk(perk_id: String) -> bool:
+	return perk_id in unlocked_perks
+
+func get_next_perk() -> Dictionary:
+	for pid in PERK_ORDER:
+		if not has_perk(pid):
+			var d = PERK_CATALOG[pid].duplicate(true)
+			d["id"] = pid
+			return d
+	return {}
+
+func try_craft_next_perk() -> bool:
+	var next_p = get_next_perk()
+	if next_p.is_empty():
+		return false
+	var cost: Dictionary = next_p.get("cost", {})
+	if not spend_resources(cost):
+		return false
+	var pid = str(next_p["id"])
+	unlocked_perks.append(pid)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("upgrade", 0.03)
+	perk_unlocked.emit(pid)
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.save_all()
+	return true
 
 func try_craft_grenade() -> bool:
 	if not spend_resources(GRENADE_COST):
