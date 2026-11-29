@@ -1,0 +1,175 @@
+extends SceneTree
+
+var _failures: Array[String] = []
+var _passed: int = 0
+
+func _initialize() -> void:
+	call_deferred("_run_suite")
+
+func _expect(cond: bool, label: String) -> void:
+	if cond:
+		_passed += 1
+		print("[PASS] %s" % label)
+	else:
+		_failures.append(label)
+		printerr("[FAIL] %s" % label)
+
+func _run_suite() -> void:
+	print("=== DISMANTLE WORLD: CONTINUOUS VERIFICATION LOOP ===")
+	
+	# 1. Verify all autoloads are live
+	var audio = root.get_node_or_null("AudioManager")
+	var save = root.get_node_or_null("SaveSystem")
+	var inv = root.get_node_or_null("InventoryManager")
+	var wp = root.get_node_or_null("WorldProgression")
+	var whm = root.get_node_or_null("WorldHopManager")
+	
+	_expect(audio != null, "Autoload AudioManager active")
+	_expect(save != null, "Autoload SaveSystem active")
+	_expect(inv != null, "Autoload InventoryManager active")
+	_expect(wp != null, "Autoload WorldProgression active")
+	_expect(whm != null, "Autoload WorldHopManager active")
+	
+	if save == null or inv == null or wp == null or whm == null:
+		_finish()
+		return
+	
+	# Clean state before test run
+	save.reset_save()
+	inv.inventory.clear()
+	inv.upgrade_tool(1, 25.0)
+	wp.unlocked_regions = [1]
+	wp.repaired_transports.clear()
+	wp.completed_milestones.clear()
+	wp.game_completed = false
+	wp.current_region = 1
+	
+	# 2. Boot main.tscn into live SceneTree
+	var main_packed = load("res://scenes/main/main.tscn") as PackedScene
+	_expect(main_packed != null, "Load main.tscn PackedScene")
+	var main_inst = main_packed.instantiate()
+	root.add_child(main_inst)
+	current_scene = main_inst
+	await process_frame
+	
+	var player = main_inst.find_child("Player", true, false) as PlayerController
+	var hud = main_inst.find_child("HUD", true, false) as HUD
+	_expect(player != null, "PlayerController mounted in main.tscn")
+	_expect(hud != null, "HUD mounted in main.tscn")
+	_expect(whm.current_region_node != null, "Region 1 (RustBasin) mounted on boot")
+	
+	# 3. Verify Region 1 (Rust Basin) layout & breakable invariants
+	var r1_breakables = get_nodes_in_group("breakable")
+	var r1_enemies = get_nodes_in_group("enemy")
+	_expect(r1_breakables.size() == 20, "RustBasin spawned all 20 breakables (got %d)" % r1_breakables.size())
+	_expect(r1_enemies.size() == 2, "RustBasin spawned 2 patrol enemies (got %d)" % r1_enemies.size())
+	_expect(whm.current_region_node.find_child("CraftingBench", true, false) != null, "RustBasin has CraftingBench")
+	_expect(whm.current_region_node.find_child("TransportHub_2", true, false) != null, "RustBasin has Tram TransportHub")
+	
+	# 4. Verify hardness deflection (Tier 1 tool vs Tier 4 tank)
+	var tier4_target: BreakableObject = null
+	var tier1_target: BreakableObject = null
+	for b in r1_breakables:
+		if b is BreakableObject:
+			if b.hardness_tier == 4 and tier4_target == null:
+				tier4_target = b
+			elif b.hardness_tier == 1 and tier1_target == null:
+				tier1_target = b
+	
+	_expect(tier4_target != null and tier1_target != null, "Found Tier 1 and Tier 4 targets in RustBasin")
+	if tier4_target != null:
+		var deflect_res = tier4_target.hit(25.0, 1)
+		_expect(deflect_res.get("deflected", false) == true, "Tier 1 strike deflects off Tier 4 tank")
+		_expect(tier4_target.current_health == tier4_target.max_health, "Deflected target takes 0 damage")
+	
+	# 5. Verify breaking Tier 1 crate + bitset persistence
+	var broken_id = -1
+	var broken_chunk = Vector2i.ZERO
+	if tier1_target != null:
+		broken_id = tier1_target.object_id
+		broken_chunk = tier1_target.chunk_coord
+		var hit1 = tier1_target.hit(25.0, 1)
+		_expect(hit1.get("success", false) == true and not hit1.get("destroyed", false), "Tier 1 crate damaged on first hit")
+		var hit2 = tier1_target.hit(25.0, 1)
+		_expect(hit2.get("destroyed", false) == true, "Tier 1 crate destroyed on second hit")
+		_expect(save.is_object_destroyed(broken_chunk, broken_id, 1), "Bitset recorded Region 1 destroyed object")
+		_expect(not save.is_object_destroyed(broken_chunk, broken_id, 2), "Region 2 bitset remains isolated")
+	
+	# 6. Verify player damage, dodge i-frames, and bench healing
+	if player != null:
+		player.take_damage(30.0)
+		_expect(player.current_health == 70.0, "Player takes damage cleanly (HP=70)")
+		player.dodge()
+		player.take_damage(30.0)
+		_expect(player.current_health == 70.0, "Dodge invulnerability frames block damage")
+		var bench = whm.current_region_node.find_child("CraftingBench", true, false) as CraftingBench
+		if bench != null:
+			bench.rest_and_save()
+			_expect(player.current_health == player.max_health, "CraftingBench Rest restores full HP")
+	
+	# 7. Verify full Tier 1 -> Tier 6 crafting upgrade ladder
+	inv.add_item("scrap_wood", 16)
+	inv.add_item("scrap_metal", 26)
+	inv.add_item("stone_chunk", 8)
+	inv.add_item("copper_wire", 10)
+	inv.add_item("titanium_plate", 24)
+	inv.add_item("hydraulic_pump", 6)
+	inv.add_item("superconductor", 4)
+	for expected_tier in [2, 3, 4, 5, 6]:
+		var ok = inv.try_upgrade_next_tool()
+		_expect(ok and inv.equipped_tool_tier == expected_tier, "Crafted tool upgrade to Tier %d" % expected_tier)
+	_expect(inv.get_next_upgrade().is_empty(), "Tier 6 is max tool tier")
+	
+	# 8. Verify World-Hopping Progression: Region 1 -> 2 -> 3 -> Extraction (4)
+	_expect(not wp.can_hop(2), "Region 2 locked before Tram repair")
+	inv.add_item("scrap_metal", 20)
+	inv.add_item("copper_wire", 8)
+	inv.add_item("induction_motor", 1)
+	_expect(wp.repair_transport(2), "Armored Rail Tram repaired")
+	_expect(wp.can_hop(2), "Region 2 unlocked after Tram repair")
+	
+	whm.request_hop(2)
+	await process_frame
+	_expect(wp.current_region == 2, "Hopped to Region 2 (Drowned Sector)")
+	_expect(whm.current_region_node.name == "DrownedSector", "DrownedSector scene mounted")
+	
+	_expect(not wp.can_hop(3), "Region 3 locked before Submersible repair")
+	inv.add_item("titanium_plate", 16)
+	inv.add_item("hydraulic_pump", 6)
+	inv.add_item("ceramic_turbine", 1)
+	_expect(wp.repair_transport(3), "Cargo Submersible repaired")
+	whm.request_hop(3)
+	await process_frame
+	_expect(wp.current_region == 3, "Hopped to Region 3 (Crater Colony)")
+	_expect(whm.current_region_node.name == "CraterColony", "CraterColony scene mounted")
+	
+	# Verify Extraction Victory
+	_expect(not wp.can_hop(4), "Orbital Extraction locked before Shuttle repair")
+	inv.add_item("superconductor", 10)
+	inv.add_item("fusion_cell", 2)
+	_expect(wp.repair_transport(4), "Orbital Shuttle Carrier repaired")
+	whm.request_hop(4)
+	await process_frame
+	_expect(wp.game_completed == true, "Orbital Extraction completed victory state")
+	
+	# 9. Verify Region 1 reload respects destroyed bitset (19 breakables instead of 20)
+	whm.request_hop(1)
+	await process_frame
+	await process_frame
+	var r1_reloaded = get_nodes_in_group("breakable")
+	_expect(r1_reloaded.size() == 19, "RustBasin reload persisted destroyed crate (19 remaining, got %d)" % r1_reloaded.size())
+	
+	# Clean up test save so real play starts fresh
+	save.reset_save()
+	main_inst.queue_free()
+	await process_frame
+	_finish()
+
+func _finish() -> void:
+	print("=== VERIFICATION SUMMARY: %d PASSED, %d FAILED ===" % [_passed, _failures.size()])
+	if not _failures.is_empty():
+		for f in _failures:
+			printerr("  FAILED: %s" % f)
+		quit(1)
+	else:
+		quit(0)

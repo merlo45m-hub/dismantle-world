@@ -19,6 +19,8 @@ Players explore fragmented regions, smash environmental structures for raw mater
 ## Documentation
 
 * [Game Design Document](docs/GDD.md)
+* [Art Bible & Technical Budgets](docs/ART_BIBLE.md)
+* [Continuous Verification Loop](docs/VERIFICATION_LOOP.md)
 * [Anti-Slop Reference Standards](docs/ANTI-SLOP.md)
 
 ---
