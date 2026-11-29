@@ -1,0 +1,69 @@
+class_name ScrapGrenade
+extends Node3D
+
+var _vel: Vector3 = Vector3.ZERO
+var _fuse: float = 0.60
+var _blast_radius: float = 4.8
+var _damage: float = 145.0
+var _hardness: int = 2
+
+static func launch(parent: Node, origin: Vector3, forward_dir: Vector3, hardness_tier: int) -> ScrapGrenade:
+	if parent == null:
+		return null
+	var g = ScrapGrenade.new()
+	g._vel = forward_dir.normalized() * 10.5 + Vector3(0, 5.2, 0)
+	g._hardness = hardness_tier
+	parent.add_child(g)
+	g.global_position = origin + Vector3(0, 1.1, 0)
+	
+	var mi = MeshInstance3D.new()
+	var sphere = SphereMesh.new()
+	sphere.radius = 0.22
+	sphere.height = 0.44
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.35, 0.12)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.45, 0.1)
+	mat.emission_energy_multiplier = 2.4
+	sphere.material = mat
+	mi.mesh = sphere
+	g.add_child(mi)
+	return g
+
+func _process(delta: float) -> void:
+	_fuse -= delta
+	_vel.y -= 14.5 * delta
+	global_position += _vel * delta
+	if global_position.y < 0.25:
+		global_position.y = 0.25
+		_vel.y = abs(_vel.y) * 0.35
+		_vel.x *= 0.7
+		_vel.z *= 0.7
+	
+	if _fuse <= 0.0:
+		_detonate()
+
+func _detonate() -> void:
+	var parent = get_parent()
+	var pos = global_position
+	
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("break", 0.05, 0.0)
+	
+	DebrisBurst.spawn(parent, pos + Vector3(0, 0.4, 0), Color(1.0, 0.55, 0.12), 14, 6.0, 0.95)
+	FloatingText.spawn(parent, pos + Vector3(0, 1.5, 0), "BOOM!", Color(1.0, 0.65, 0.15), 48)
+	
+	# Damage enemies in blast radius
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is EnemyUnit and is_instance_valid(e):
+			if pos.distance_to(e.global_position) <= _blast_radius:
+				e.hit(_damage, _hardness)
+	
+	# Damage breakables in blast radius
+	for b in get_tree().get_nodes_in_group("breakable"):
+		if b is BreakableObject and is_instance_valid(b):
+			if pos.distance_to(b.global_position) <= _blast_radius:
+				b.hit(_damage, _hardness)
+	
+	queue_free()

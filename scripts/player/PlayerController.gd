@@ -56,6 +56,16 @@ func set_attack_held(held: bool) -> void:
 	if held and _attack_cooldown <= 0.0:
 		attack()
 
+func throw_grenade() -> bool:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv == null or inv.get_item_count("scrap_grenade") <= 0:
+		return false
+	inv.remove_item("scrap_grenade", 1)
+	var forward = Vector3(sin(rotation.y), 0.0, cos(rotation.y)).normalized()
+	var effective_tier = min(6, inv.equipped_tool_tier + 1)
+	ScrapGrenade.launch(get_parent(), global_position, forward, effective_tier)
+	return true
+
 func dodge() -> void:
 	if _dodge_cooldown > 0.0 or _dodge_timer > 0.0:
 		return

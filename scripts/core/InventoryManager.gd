@@ -37,14 +37,35 @@ const TOOL_UPGRADES: Dictionary = {
 	}
 }
 
+const GRENADE_COST: Dictionary = {
+	"scrap_metal": 4,
+	"copper_wire": 1
+}
+
 func _ready() -> void:
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		if not save.saved_inventory.is_empty():
 			for k in save.saved_inventory:
 				inventory[str(k)] = int(save.saved_inventory[k])
+		else:
+			inventory["scrap_grenade"] = 2
 		equipped_tool_tier = max(1, int(save.saved_tool_tier))
 		equipped_tool_damage = max(25.0, float(save.saved_tool_damage))
+	else:
+		inventory["scrap_grenade"] = 2
+
+func try_craft_grenade() -> bool:
+	if not spend_resources(GRENADE_COST):
+		return false
+	add_item("scrap_grenade", 2)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("upgrade", 0.05)
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.save_all()
+	return true
 
 func add_item(item_id: String, amount: int) -> void:
 	if amount <= 0:

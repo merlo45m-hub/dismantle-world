@@ -13,6 +13,9 @@ func _ready() -> void:
 	# Salvage Workbench right near spawn
 	add_crafting_bench(Vector3(4.5, 0, 2.5), "Rust Basin Workbench")
 	
+	# Regional Link Tower (clears radar fog + rewards grenades)
+	add_link_tower(Vector3(-12.5, 0, 1.0), 1, "Rust Basin Link Tower")
+	
 	# Armored Rail Tram to Region 2 (Drowned Sector)
 	add_transport_hub(Vector3(0, 0, -18), 2, "Armored Rail Tram -> Drowned Sector", Color(0.95, 0.72, 0.10))
 	

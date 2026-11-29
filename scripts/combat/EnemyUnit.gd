@@ -21,6 +21,7 @@ var _attack_timer: float = 0.0
 var _telegraph_timer: float = 0.0
 var _is_telegraphing: bool = false
 var _mesh_node: MeshInstance3D = null
+var _hp_bar: WorldHealthBar = null
 
 func _ready() -> void:
 	current_health = max_health
@@ -29,6 +30,7 @@ func _ready() -> void:
 	collision_layer = 8
 	collision_mask = 1 | 2
 	_mesh_node = find_child("MeshInstance3D", true, false) as MeshInstance3D
+	_hp_bar = WorldHealthBar.attach(self, 2.2, Color(0.95, 0.24, 0.22), 1.3)
 
 func _physics_process(delta: float) -> void:
 	if _attack_timer > 0.0:
@@ -108,7 +110,10 @@ func _execute_strike(player: Node3D) -> void:
 
 func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 	current_health = max(0.0, current_health - damage)
+	if _hp_bar != null:
+		_hp_bar.set_ratio(current_health / max(max_health, 1.0))
 	var audio = get_node_or_null("/root/AudioManager")
+	FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.8, 0), "-%d" % int(damage), Color(1.0, 0.35, 0.30), 40)
 	
 	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.8, 0), Color(0.95, 0.25, 0.2), 5, 3.0, 0.45)
 	

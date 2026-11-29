@@ -61,6 +61,21 @@ func _run_suite() -> void:
 	_expect(r1_enemies.size() == 2, "RustBasin spawned 2 patrol enemies (got %d)" % r1_enemies.size())
 	_expect(whm.current_region_node.find_child("CraftingBench", true, false) != null, "RustBasin has CraftingBench")
 	_expect(whm.current_region_node.find_child("TransportHub_2", true, false) != null, "RustBasin has Tram TransportHub")
+	var link_tower = whm.current_region_node.find_child("LinkTower", true, false) as LinkTower
+	_expect(link_tower != null, "RustBasin has LinkTower")
+	_expect(hud.find_child("MinimapRadar", true, false) != null, "HUD has MinimapRadar")
+	
+	# 3b. Verify LinkTower activation + Scrap Grenade crafting & throw
+	if link_tower != null:
+		link_tower.activate()
+		_expect(wp.has_milestone(1, "link_tower_active"), "LinkTower sets link_tower_active milestone")
+		_expect(inv.get_item_count("scrap_grenade") >= 2, "LinkTower rewards scrap grenades")
+		if player != null:
+			var threw = player.throw_grenade()
+			_expect(threw, "Player throws ScrapGrenade cleanly")
+		inv.add_item("scrap_metal", 4)
+		inv.add_item("copper_wire", 1)
+		_expect(inv.try_craft_grenade(), "Crafted 2x ScrapGrenades at Workbench")
 	
 	# 4. Verify hardness deflection (Tier 1 tool vs Tier 4 tank)
 	var tier4_target: BreakableObject = null

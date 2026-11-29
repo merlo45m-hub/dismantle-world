@@ -91,6 +91,8 @@ func _collect() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
 		inv.add_item(item_id, amount)
+	var c = ITEM_COLORS.get(item_id, Color(0.95, 0.95, 0.95))
+	FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.0, 0), "+%d %s" % [amount, item_id.replace("_", " ").capitalize()], c.lightened(0.25), 32)
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play("pickup", 0.10, -6.0)

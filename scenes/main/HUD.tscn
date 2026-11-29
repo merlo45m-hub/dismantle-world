@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3 uid="uid://dm_hud_scene_01"]
+[gd_scene load_steps=4 format=3 uid="uid://dm_hud_scene_01"]
 
 [ext_resource type="Script" path="res://scripts/ui/HUD.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/ui/VirtualJoystick.gd" id="2_joy"]
+[ext_resource type="Script" path="res://scripts/ui/MinimapRadar.gd" id="3_radar"]
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -14,28 +15,31 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 44
-theme_override_constants/margin_top = 24
+theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 44
-theme_override_constants/margin_bottom = 28
+theme_override_constants/margin_bottom = 26
 
-[node name="TopBar" type="HBoxContainer" parent="SafeMargin"]
+[node name="TopBarPanel" type="PanelContainer" parent="SafeMargin"]
 layout_mode = 2
 size_flags_vertical = 0
+
+[node name="TopBar" type="HBoxContainer" parent="SafeMargin/TopBarPanel"]
+layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="RegionLabel" type="Label" parent="SafeMargin/TopBar"]
+[node name="RegionLabel" type="Label" parent="SafeMargin/TopBarPanel/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
 text = "Region 1: Rust Basin"
 
-[node name="HPBar" type="ProgressBar" parent="SafeMargin/TopBar"]
+[node name="HPBar" type="ProgressBar" parent="SafeMargin/TopBarPanel/TopBar"]
 custom_minimum_size = Vector2(180, 26)
 layout_mode = 2
 size_flags_vertical = 4
 value = 100.0
 
-[node name="ToolLabel" type="Label" parent="SafeMargin/TopBar"]
+[node name="ToolLabel" type="Label" parent="SafeMargin/TopBarPanel/TopBar"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Tool: Crude Crowbar (T1)"
@@ -55,6 +59,14 @@ text = "Scrap:
 layout_mode = 2
 mouse_filter = 2
 
+[node name="MinimapRadar" type="Control" parent="SafeMargin/Controls"]
+layout_mode = 0
+offset_top = 62.0
+offset_right = 132.0
+offset_bottom = 194.0
+mouse_filter = 2
+script = ExtResource("3_radar")
+
 [node name="VirtualJoystick" type="Control" parent="SafeMargin/Controls"]
 layout_mode = 1
 anchors_preset = 2
@@ -65,6 +77,22 @@ offset_right = 180.0
 grow_vertical = 0
 script = ExtResource("2_joy")
 
+[node name="GrenadeButton" type="Button" parent="SafeMargin/Controls"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -270.0
+offset_top = -195.0
+offset_right = -155.0
+offset_bottom = -120.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 15
+text = "BOMB (2)"
+
 [node name="DodgeButton" type="Button" parent="SafeMargin/Controls"]
 layout_mode = 1
 anchors_preset = 3
@@ -73,9 +101,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -270.0
-offset_top = -110.0
+offset_top = -105.0
 offset_right = -155.0
-offset_bottom = -20.0
+offset_bottom = -18.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_font_sizes/font_size = 18
@@ -100,9 +128,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -360.0
-offset_top = 64.0
+offset_top = 80.0
 offset_right = 360.0
-offset_bottom = 104.0
+offset_bottom = 120.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
 theme_override_font_sizes/font_size = 18
@@ -155,10 +183,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -230.0
-offset_top = -135.0
-offset_right = 230.0
-offset_bottom = 135.0
+offset_left = -240.0
+offset_top = -155.0
+offset_right = 240.0
+offset_bottom = 155.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -181,6 +209,10 @@ horizontal_alignment = 1
 [node name="UpgradeButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
 layout_mode = 2
 text = "Upgrade Dismantle Tool"
+
+[node name="CraftGrenadeButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
+layout_mode = 2
+text = "Craft 2x Scrap Grenade (4 Metal, 1 Wire)"
 
 [node name="RestButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
 layout_mode = 2

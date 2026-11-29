@@ -127,6 +127,13 @@ func trigger_extraction() -> void:
 		save.save_all()
 	extraction_completed.emit()
 
+func has_milestone(region_id: int, milestone_id: String) -> bool:
+	if completed_milestones.has(region_id):
+		return milestone_id in completed_milestones[region_id]
+	if completed_milestones.has(str(region_id)):
+		return milestone_id in completed_milestones[str(region_id)]
+	return false
+
 func complete_milestone(region_id: int, milestone_id: String) -> void:
 	if not completed_milestones.has(region_id):
 		completed_milestones[region_id] = []

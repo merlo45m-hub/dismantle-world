@@ -19,6 +19,7 @@ var current_health: float = 50.0
 var chunk_coord: Vector2i = Vector2i.ZERO
 var _region_id: int = 1
 var _mesh_node: Node3D = null
+var _hp_bar: WorldHealthBar = null
 
 func _ready() -> void:
 	current_health = max_health
@@ -36,6 +37,8 @@ func _ready() -> void:
 		chunk_coord = save.get_chunk_coord(global_position)
 		if save.is_object_destroyed(chunk_coord, object_id, _region_id):
 			queue_free()
+			return
+	_hp_bar = WorldHealthBar.attach(self, 2.2, Color(0.95, 0.72, 0.18), 1.15)
 
 func hit(damage: float, attacker_hardness: int) -> Dictionary:
 	var audio = get_node_or_null("/root/AudioManager")
@@ -45,6 +48,7 @@ func hit(damage: float, attacker_hardness: int) -> Dictionary:
 		if audio != null:
 			audio.play("deflect", 0.06)
 		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.7, 0), Color(1.0, 0.9, 0.4), 4, 2.2, 0.35)
+		FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.8, 0), "DEFLECT (T%d)" % hardness_tier, Color(1.0, 0.35, 0.30), 34)
 		return {
 			"success": false,
 			"deflected": true,
@@ -52,8 +56,11 @@ func hit(damage: float, attacker_hardness: int) -> Dictionary:
 		}
 	
 	current_health = max(0.0, current_health - damage)
+	if _hp_bar != null:
+		_hp_bar.set_ratio(current_health / max(max_health, 1.0))
 	hit_received.emit(damage, current_health)
 	_play_hit_shake()
+	FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.6, 0), "-%d" % int(damage), Color(1.0, 0.92, 0.45), 36)
 	
 	var debris_color = LootPickup.ITEM_COLORS.get(drop_item_id, Color(0.6, 0.6, 0.6))
 	if current_health <= 0.0:

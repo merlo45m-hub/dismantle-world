@@ -355,3 +355,53 @@ func add_enemy(
 	
 	add_child(e)
 	return e
+
+func add_link_tower(pos: Vector3, region_id: int, title: String) -> LinkTower:
+	var tower = LinkTower.new()
+	tower.name = "LinkTower"
+	tower.region_id = region_id
+	tower.tower_name = title
+	tower.position = pos
+	
+	var col = CollisionShape3D.new()
+	var cyl = CylinderShape3D.new()
+	cyl.radius = 2.8
+	cyl.height = 2.4
+	col.shape = cyl
+	col.position = Vector3(0, 1.2, 0)
+	tower.add_child(col)
+	
+	# Steel antenna spire
+	var spire = MeshInstance3D.new()
+	var smesh = CylinderMesh.new()
+	smesh.top_radius = 0.14
+	smesh.bottom_radius = 0.45
+	smesh.height = 4.6
+	var smat = StandardMaterial3D.new()
+	smat.albedo_color = Color(0.28, 0.32, 0.36)
+	smat.metallic = 0.55
+	smesh.material = smat
+	spire.mesh = smesh
+	spire.position = Vector3(0, 2.3, 0)
+	tower.add_child(spire)
+	
+	# Signal orb beacon
+	var orb = MeshInstance3D.new()
+	var omesh = SphereMesh.new()
+	omesh.radius = 0.42
+	var bmat = StandardMaterial3D.new()
+	bmat.albedo_color = Color(0.95, 0.25, 0.25)
+	bmat.emission_enabled = true
+	bmat.emission = Color(0.95, 0.25, 0.25)
+	bmat.emission_energy_multiplier = 2.5
+	omesh.material = bmat
+	orb.mesh = omesh
+	orb.position = Vector3(0, 4.8, 0)
+	tower.add_child(orb)
+	
+	var lbl = _make_world_label(title.to_upper(), 5.8, Color(1.0, 0.4, 0.4))
+	tower.add_child(lbl)
+	tower.setup_visual_refs(bmat, lbl)
+	
+	add_child(tower)
+	return tower

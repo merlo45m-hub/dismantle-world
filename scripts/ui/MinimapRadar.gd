@@ -1,0 +1,74 @@
+class_name MinimapRadar
+extends Control
+
+@export var world_scale: float = 2.6 # pixels per meter
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+func _draw() -> void:
+	var center = size * 0.5
+	var radius = min(size.x, size.y) * 0.5 - 3.0
+	
+	# Radar background disc + border
+	draw_circle(center, radius, Color(0.06, 0.08, 0.11, 0.84))
+	draw_arc(center, radius, 0.0, TAU, 36, Color(0.85, 0.50, 0.16, 0.85), 2.0)
+	draw_line(center - Vector2(radius * 0.8, 0), center + Vector2(radius * 0.8, 0), Color(1, 1, 1, 0.08), 1.0)
+	draw_line(center - Vector2(0, radius * 0.8), center + Vector2(0, radius * 0.8), Color(1, 1, 1, 0.08), 1.0)
+	
+	var players = get_tree().get_nodes_in_group("player")
+	if players.is_empty() or not (players[0] is Node3D):
+		return
+	var p = players[0] as Node3D
+	var ppos = p.global_position
+	
+	var wp = get_node_or_null("/root/WorldProgression")
+	var cur_region = wp.current_region if wp != null else 1
+	var linked = wp != null and wp.has_milestone(cur_region, "link_tower_active")
+	var scan_range = 24.0 if linked else 13.0
+	
+	if not linked:
+		draw_arc(center, scan_range * world_scale, 0.0, TAU, 28, Color(0.95, 0.35, 0.25, 0.25), 1.0)
+	
+	# Breakables (revealed further when Link Tower is online)
+	for b in get_tree().get_nodes_in_group("breakable"):
+		if b is BreakableObject and is_instance_valid(b):
+			var rel = Vector2(b.global_position.x - ppos.x, b.global_position.z - ppos.z)
+			if rel.length() <= scan_range:
+				var pt = center + rel * world_scale
+				if pt.distance_to(center) <= radius - 4.0:
+					var is_rare = not b.bonus_drop_item_id.is_empty()
+					var col = Color(1.0, 0.85, 0.20) if is_rare else Color(0.68, 0.58, 0.44, 0.75)
+					draw_circle(pt, 3.2 if is_rare else 2.2, col)
+	
+	# Link Towers
+	for t in get_tree().get_nodes_in_group("link_tower"):
+		if t is LinkTower and is_instance_valid(t):
+			var rel = Vector2(t.global_position.x - ppos.x, t.global_position.z - ppos.z)
+			var pt = center + rel.limit_length((radius - 5.0) / world_scale) * world_scale
+			var col = Color(0.25, 0.95, 0.45) if t.is_active else Color(1.0, 0.3, 0.3)
+			draw_circle(pt, 4.5, col)
+	
+	# Workbench & Transport Hubs inside current region
+	var whm = get_node_or_null("/root/WorldHopManager")
+	if whm != null and whm.current_region_node != null and is_instance_valid(whm.current_region_node):
+		for child in whm.current_region_node.get_children():
+			if child is CraftingBench:
+				var rel = Vector2(child.global_position.x - ppos.x, child.global_position.z - ppos.z)
+				var pt = center + rel.limit_length((radius - 5.0) / world_scale) * world_scale
+				draw_circle(pt, 4.2, Color(1.0, 0.72, 0.15))
+			elif child is TransportHub:
+				var rel = Vector2(child.global_position.x - ppos.x, child.global_position.z - ppos.z)
+				var pt = center + rel.limit_length((radius - 5.0) / world_scale) * world_scale
+				draw_circle(pt, 5.0, Color(0.15, 0.88, 0.96))
+	
+	# Enemies
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is EnemyUnit and is_instance_valid(e):
+			var rel = Vector2(e.global_position.x - ppos.x, e.global_position.z - ppos.z)
+			var pt = center + rel * world_scale
+			if pt.distance_to(center) <= radius - 4.0:
+				draw_circle(pt, 3.8, Color(1.0, 0.22, 0.22))
+	
+	# Player center arrow
+	draw_circle(center, 4.0, Color.WHITE)

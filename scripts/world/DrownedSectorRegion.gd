@@ -17,6 +17,9 @@ func _ready() -> void:
 	# Salvage Workbench near dock arrival
 	add_crafting_bench(Vector3(5.0, 0, 8.0), "Drydock Salvage Bench")
 	
+	# Regional Link Tower
+	add_link_tower(Vector3(-12.0, 0, 5.0), 2, "Drydock Relay Tower")
+	
 	# Return Tram -> Region 1 (Rust Basin)
 	add_transport_hub(Vector3(-8.0, 0, 13.0), 1, "Return Rail Tram -> Rust Basin", Color(0.95, 0.72, 0.10))
 	

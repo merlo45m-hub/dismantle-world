@@ -13,6 +13,9 @@ func _ready() -> void:
 	# Salvage Workbench near landing pad
 	add_crafting_bench(Vector3(5.5, 0, 9.0), "Colony Forge Bench")
 	
+	# Regional Link Tower
+	add_link_tower(Vector3(-12.5, 0, 5.5), 3, "Colony Comms Tower")
+	
 	# Return Submersible -> Region 2 (Drowned Sector)
 	add_transport_hub(Vector3(-8.5, 0, 13.0), 2, "Return Submersible -> Drowned Sector", Color(1.0, 0.38, 0.08))
 	

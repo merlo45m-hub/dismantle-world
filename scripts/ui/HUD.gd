@@ -1,9 +1,9 @@
 class_name HUD
 extends CanvasLayer
 
-@onready var region_label: Label = $SafeMargin/TopBar/RegionLabel
-@onready var hp_bar: ProgressBar = $SafeMargin/TopBar/HPBar
-@onready var tool_label: Label = $SafeMargin/TopBar/ToolLabel
+@onready var region_label: Label = $SafeMargin/TopBarPanel/TopBar/RegionLabel
+@onready var hp_bar: ProgressBar = $SafeMargin/TopBarPanel/TopBar/HPBar
+@onready var tool_label: Label = $SafeMargin/TopBarPanel/TopBar/ToolLabel
 @onready var inventory_label: Label = $SafeMargin/InventoryPanel/InventoryLabel
 @onready var notice_banner: Label = $NoticeBanner
 
@@ -15,6 +15,7 @@ extends CanvasLayer
 @onready var bench_prompt: PanelContainer = $CraftingPrompt
 @onready var bench_label: Label = $CraftingPrompt/Margin/VBox/BenchLabel
 @onready var upgrade_button: Button = $CraftingPrompt/Margin/VBox/UpgradeButton
+@onready var craft_grenade_button: Button = $CraftingPrompt/Margin/VBox/CraftGrenadeButton
 @onready var rest_button: Button = $CraftingPrompt/Margin/VBox/RestButton
 
 @onready var victory_overlay: PanelContainer = $VictoryOverlay
@@ -23,6 +24,7 @@ extends CanvasLayer
 
 @onready var attack_button: Button = $SafeMargin/Controls/AttackButton
 @onready var dodge_button: Button = $SafeMargin/Controls/DodgeButton
+@onready var grenade_button: Button = $SafeMargin/Controls/GrenadeButton
 @onready var joystick: TouchVirtualJoystick = $SafeMargin/Controls/VirtualJoystick
 
 var _active_hub: TransportHub = null
@@ -39,6 +41,7 @@ func _ready() -> void:
 	repair_button.pressed.connect(_on_repair_pressed)
 	travel_button.pressed.connect(_on_travel_pressed)
 	upgrade_button.pressed.connect(_on_upgrade_pressed)
+	craft_grenade_button.pressed.connect(_on_craft_grenade_pressed)
 	rest_button.pressed.connect(_on_rest_pressed)
 	continue_button.pressed.connect(func(): victory_overlay.visible = false)
 	new_game_button.pressed.connect(_on_new_game_pressed)
@@ -72,6 +75,11 @@ func setup_player(player: PlayerController) -> void:
 		attack_button.button_up.connect(func(): player.set_attack_held(false))
 	if dodge_button != null:
 		dodge_button.pressed.connect(func(): player.dodge())
+	if grenade_button != null:
+		grenade_button.pressed.connect(func():
+			if not player.throw_grenade():
+				show_banner("NO SCRAP GRENADES - CRAFT AT WORKBENCH", Color(1.0, 0.5, 0.25))
+		)
 	
 	player.attack_performed.connect(_on_player_attack)
 	player.health_changed.connect(_on_player_health_changed)
@@ -152,6 +160,14 @@ func _on_upgrade_pressed() -> void:
 		_refresh_bench_ui()
 		show_banner("TOOL UPGRADED TO TIER %d!" % inv.equipped_tool_tier, Color(0.3, 0.95, 0.45))
 
+func _on_craft_grenade_pressed() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null and inv.try_craft_grenade():
+		_refresh_bench_ui()
+		show_banner("CRAFTED +2 SCRAP GRENADES", Color(1.0, 0.65, 0.25))
+	else:
+		show_banner("NEED 4 SCRAP METAL & 1 COPPER WIRE", Color(1.0, 0.35, 0.35))
+
 func _on_rest_pressed() -> void:
 	if _active_bench != null:
 		_active_bench.rest_and_save()
@@ -226,6 +242,11 @@ func _update_inventory_display() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv == null:
 		return
+	if grenade_button != null:
+		var gcount = inv.get_item_count("scrap_grenade")
+		grenade_button.text = "BOMB (%d)" % gcount
+	if craft_grenade_button != null:
+		craft_grenade_button.disabled = not inv.can_afford(inv.GRENADE_COST)
 	var text = "Scrap:\n"
 	if inv.inventory.is_empty():
 		text += "(empty)"
@@ -274,7 +295,7 @@ func _make_box(bg: Color, border: Color, radius: int = 10, border_w: int = 2) ->
 
 func _apply_industrial_style() -> void:
 	var panel_sb = _make_box(Color(0.08, 0.10, 0.13, 0.88), Color(0.85, 0.50, 0.16, 0.9), 10, 2)
-	for p in [transport_prompt, bench_prompt, victory_overlay, $SafeMargin/InventoryPanel]:
+	for p in [transport_prompt, bench_prompt, victory_overlay, $SafeMargin/InventoryPanel, $SafeMargin/TopBarPanel]:
 		if p is PanelContainer:
 			p.add_theme_stylebox_override("panel", panel_sb)
 	
@@ -291,3 +312,8 @@ func _apply_industrial_style() -> void:
 		dodge_button.add_theme_stylebox_override("normal", _make_box(Color(0.14, 0.36, 0.54, 0.92), Color(0.45, 0.78, 0.98, 1.0), 20, 2))
 		dodge_button.add_theme_stylebox_override("pressed", _make_box(Color(0.09, 0.24, 0.38, 1.0), Color(0.65, 0.88, 1.0, 1.0), 20, 2))
 		dodge_button.add_theme_stylebox_override("hover", _make_box(Color(0.18, 0.44, 0.64, 0.96), Color(0.55, 0.82, 1.0, 1.0), 20, 2))
+	
+	if grenade_button != null:
+		grenade_button.add_theme_stylebox_override("normal", _make_box(Color(0.64, 0.16, 0.16, 0.92), Color(1.0, 0.45, 0.35, 1.0), 18, 2))
+		grenade_button.add_theme_stylebox_override("pressed", _make_box(Color(0.44, 0.10, 0.10, 1.0), Color(1.0, 0.65, 0.45, 1.0), 18, 2))
+		grenade_button.add_theme_stylebox_override("hover", _make_box(Color(0.75, 0.22, 0.20, 0.96), Color(1.0, 0.55, 0.40, 1.0), 18, 2))
