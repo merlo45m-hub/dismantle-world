@@ -1,0 +1,15 @@
+# Godot 4 .gitignore
+.godot/
+*.translation
+*.tmp
+*.log
+
+# Exported binaries
+*.apk
+*.aab
+*.exe
+*.zip
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
