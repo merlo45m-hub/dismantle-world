@@ -15,6 +15,8 @@ enum HopState {
 
 var state: HopState = HopState.IDLE
 var current_region_node: Node = null
+var _world_root: Node = null
+var _hud: Node = null
 
 const REGION_SCENES: Dictionary = {
 	1: "res://scenes/world/rust_basin.tscn",
@@ -30,6 +32,10 @@ const REGION_CLEAR_COLORS: Dictionary = {
 
 func is_busy() -> bool:
 	return state != HopState.IDLE and state != HopState.FAILED
+
+func register_host(world_root: Node, hud: Node) -> void:
+	_world_root = world_root
+	_hud = hud
 
 func load_initial_region(region_id: int) -> void:
 	_mount_region(region_id, false)
@@ -85,12 +91,18 @@ func _mount_region(target_region: int, save_after: bool) -> void:
 		return
 	
 	var inst = packed.instantiate()
-	var current_scene = get_tree().current_scene
-	var world_root = current_scene.find_child("WorldRoot", true, false) if current_scene != null else null
-	if world_root != null:
-		world_root.add_child(inst)
-	elif current_scene != null:
-		current_scene.add_child(inst)
+	var target_parent: Node = _world_root if (_world_root != null and is_instance_valid(_world_root)) else null
+	if target_parent == null:
+		var current_scene = get_tree().current_scene
+		if current_scene != null:
+			target_parent = current_scene.find_child("WorldRoot", true, false)
+			if target_parent == null:
+				target_parent = current_scene
+	if target_parent == null:
+		_fail("No WorldRoot available to mount region")
+		inst.queue_free()
+		return
+	target_parent.add_child(inst)
 	current_region_node = inst
 	
 	# Apply regional sky/clear color
@@ -102,7 +114,7 @@ func _mount_region(target_region: int, save_after: bool) -> void:
 	var spawn_pos = Vector3(0, 1.0, 0)
 	var spawn_marker = inst.find_child("SpawnPoint", true, false)
 	if spawn_marker is Node3D:
-		spawn_pos = spawn_marker.global_position
+		spawn_pos = spawn_marker.global_position if spawn_marker.is_inside_tree() else spawn_marker.position
 	
 	var players = get_tree().get_nodes_in_group("player")
 	if players.size() > 0 and players[0] is Node3D:
@@ -122,10 +134,11 @@ func _mount_region(target_region: int, save_after: bool) -> void:
 	hop_completed.emit(target_region)
 
 func _bind_region_interactables(region_root: Node) -> void:
-	var current_scene = get_tree().current_scene
-	if current_scene == null:
-		return
-	var hud = current_scene.find_child("HUD", true, false)
+	var hud: Node = _hud if (_hud != null and is_instance_valid(_hud)) else null
+	if hud == null:
+		var current_scene = get_tree().current_scene
+		if current_scene != null:
+			hud = current_scene.find_child("HUD", true, false)
 	if hud == null:
 		return
 	

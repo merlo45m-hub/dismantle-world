@@ -14,6 +14,7 @@ func _ready() -> void:
 	var whm = get_node_or_null("/root/WorldHopManager")
 	var start_region = wp.current_region if wp != null else 1
 	if whm != null:
+		whm.register_host($WorldRoot, hud)
 		whm.load_initial_region(start_region)
 	
 	if player != null and camera != null:
