@@ -15,6 +15,8 @@ var saved_perks: Array[String] = []
 var saved_has_rifle: bool = false
 var saved_world_state: Dictionary = {}
 var saved_muted: bool = false
+var saved_haptics: bool = true
+var saved_shake: bool = true
 var stat_objects_dismantled: int = 0
 var stat_enemies_defeated: int = 0
 var saved_stat_upgrades: Dictionary = {"hp_lv": 0, "stam_lv": 0, "dmg_lv": 0}
@@ -99,7 +101,7 @@ func save_to_disk() -> void:
 		serializable_chunks[k] = Marshalls.raw_to_base64(destroyed_bitsets[k])
 	
 	var data: Dictionary = {
-		"version": 5,
+		"version": 6,
 		"chunks": serializable_chunks,
 		"inventory": saved_inventory,
 		"tool_tier": saved_tool_tier,
@@ -108,6 +110,8 @@ func save_to_disk() -> void:
 		"has_rifle": saved_has_rifle,
 		"world": saved_world_state,
 		"muted": saved_muted,
+		"haptics": saved_haptics,
+		"shake": saved_shake,
 		"stat_objects_dismantled": stat_objects_dismantled,
 		"stat_enemies_defeated": stat_enemies_defeated,
 		"stat_upgrades": saved_stat_upgrades,
@@ -152,6 +156,8 @@ func load_from_disk() -> void:
 	if w_data is Dictionary:
 		saved_world_state = w_data.duplicate(true)
 	saved_muted = bool(parsed.get("muted", false))
+	saved_haptics = bool(parsed.get("haptics", true))
+	saved_shake = bool(parsed.get("shake", true))
 	stat_objects_dismantled = int(parsed.get("stat_objects_dismantled", 0))
 	stat_enemies_defeated = int(parsed.get("stat_enemies_defeated", 0))
 	var su_data = parsed.get("stat_upgrades", {})
@@ -175,3 +181,7 @@ func reset_save() -> void:
 	explored_cells.clear()
 	if FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(SAVE_PATH)
+
+func trigger_haptic(duration_ms: int = 20) -> void:
+	if saved_haptics:
+		Input.vibrate_handheld(duration_ms)

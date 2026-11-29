@@ -278,6 +278,8 @@ func _run_suite() -> void:
 		audio.play_cue("poi")
 		_expect(true, "AudioManager play_cue executes cleanly")
 	_expect(hud.find_child("HopFade", true, false) != null, "HUD has HopFade transition curtain")
+	_expect(hud.find_child("HapticsButton", true, false) != null, "PauseOverlay has HapticsButton")
+	_expect(hud.find_child("ShakeButton", true, false) != null, "PauseOverlay has ShakeButton")
 	_expect(not inv.get_cook_summary().is_empty(), "InventoryManager get_cook_summary returns formatted string")
 	
 	# Clean up test save & pooled VFX so real play starts fresh with zero leaks

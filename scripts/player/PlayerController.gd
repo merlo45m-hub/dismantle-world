@@ -199,6 +199,9 @@ func take_damage(amount: float) -> void:
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play("hurt", 0.08)
+	var save_h = get_node_or_null("/root/SaveSystem")
+	if save_h != null:
+		save_h.trigger_haptic(32)
 	_trigger_camera_shake(0.42 if amount >= 18.0 else 0.26, 0.22 if amount >= 18.0 else 0.16)
 	
 	if current_health <= 0.0:

@@ -136,6 +136,7 @@ func _break_down() -> void:
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		save.stat_objects_dismantled += 1
+		save.trigger_haptic(36 if explosive_on_break else 18)
 		if not regrow_on_hop:
 			save.mark_object_destroyed(chunk_coord, object_id, _region_id)
 			var req_total: int = int(SaveSystem.REGION_TOTAL_BREAKABLES.get(_region_id, 999))

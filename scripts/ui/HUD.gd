@@ -20,6 +20,8 @@ extends CanvasLayer
 @onready var resume_button: Button = $PauseOverlay/Margin/VBox/ResumeButton
 @onready var save_button: Button = $PauseOverlay/Margin/VBox/SaveButton
 @onready var mute_button: Button = $PauseOverlay/Margin/VBox/MuteButton
+@onready var haptics_button: Button = $PauseOverlay/Margin/VBox/HapticsButton
+@onready var shake_button: Button = $PauseOverlay/Margin/VBox/ShakeButton
 @onready var travel_r1_btn: Button = $PauseOverlay/Margin/VBox/TravelR1
 @onready var travel_r2_btn: Button = $PauseOverlay/Margin/VBox/TravelR2
 @onready var travel_r3_btn: Button = $PauseOverlay/Margin/VBox/TravelR3
@@ -74,6 +76,10 @@ func _ready() -> void:
 	save_button.pressed.connect(_on_quick_save_pressed)
 	if mute_button != null:
 		mute_button.pressed.connect(_on_mute_pressed)
+	if haptics_button != null:
+		haptics_button.pressed.connect(_on_haptics_pressed)
+	if shake_button != null:
+		shake_button.pressed.connect(_on_shake_pressed)
 	travel_r1_btn.pressed.connect(func(): _fast_travel(1))
 	travel_r2_btn.pressed.connect(func(): _fast_travel(2))
 	travel_r3_btn.pressed.connect(func(): _fast_travel(3))
@@ -547,6 +553,27 @@ func _refresh_pause_menu() -> void:
 		var audio = get_node_or_null("/root/AudioManager")
 		var muted = audio != null and audio.is_muted
 		mute_button.text = "Audio: MUTED" if muted else "Audio: ON"
+	var save_opt = get_node_or_null("/root/SaveSystem")
+	if haptics_button != null:
+		var hap = save_opt == null or save_opt.saved_haptics
+		haptics_button.text = "Haptics: ON" if hap else "Haptics: OFF"
+	if shake_button != null:
+		var shk = save_opt == null or save_opt.saved_shake
+		shake_button.text = "Camera Shake: ON" if shk else "Camera Shake: OFF"
+
+func _on_haptics_pressed() -> void:
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.saved_haptics = not save.saved_haptics
+		save.save_all()
+	_refresh_pause_menu()
+
+func _on_shake_pressed() -> void:
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.saved_shake = not save.saved_shake
+		save.save_all()
+	_refresh_pause_menu()
 
 func _on_mute_pressed() -> void:
 	var audio = get_node_or_null("/root/AudioManager")
@@ -595,7 +622,13 @@ func _update_tool_display(tier: int) -> void:
 	var tool_name = HardnessData.get_tool_name(tier)
 	var wp = get_node_or_null("/root/WorldProgression")
 	var vet_tag = " [VET +25%]" if (wp != null and wp.game_completed) else ""
-	tool_label.text = "Tool: %s (T%d)%s" % [tool_name, tier, vet_tag]
+	var inv = get_node_or_null("/root/InventoryManager")
+	var up_tag = ""
+	if inv != null:
+		var next_up = inv.get_next_upgrade()
+		if not next_up.is_empty() and inv.can_afford(next_up.get("cost", {})):
+			up_tag = " [UPGRADE READY]"
+	tool_label.text = "Tool: %s (T%d)%s%s" % [tool_name, tier, vet_tag, up_tag]
 	var col = Color(0.92, 0.72, 0.45)
 	match tier:
 		2: col = Color(0.84, 0.88, 0.94)
@@ -650,6 +683,9 @@ func _update_inventory_display() -> void:
 
 func _on_inventory_changed(_item: String, _amt: int, _total: int) -> void:
 	_update_inventory_display()
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null:
+		_update_tool_display(inv.equipped_tool_tier)
 	if _active_hub != null:
 		_refresh_transport_ui()
 	if _active_bench != null:

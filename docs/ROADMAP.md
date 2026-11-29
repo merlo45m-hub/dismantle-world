@@ -167,3 +167,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **107** | Typed Audit on `WorldHopManager` Clear Color & State Transitions | `WorldHopManager.gd` | Done |
 | **108** | Release Candidate `v1.0.0` Title Branding | `title_screen.tscn` | Done |
 | **109** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |
+
+---
+
+# Dismantle World — Iterations 110–119 Execution Plan (v1.1.0 Production)
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **110** | Publish Iterations 110–119 roadmap & GitHub issues (#21–#23) | `docs/ROADMAP.md`, GitHub Issues | Done |
+| **111** | Distinct 3D Enemy Silhouettes (`is_boss` pauldrons, `is_ranged` wings, `is_exploder` hazard tank) | `RegionBuilder.gd` | Done |
+| **112** | Armored Lockbox POI Model (pad + crate + antenna beacon) | `RegionBuilder.gd` | Done |
+| **113** | Dashed Highway Markings on `add_road_strip()` | `RegionBuilder.gd` | Done |
+| **114** | Haptic Vibration Feedback Toggle & Persistence (`SaveSystem` JSON v6) | `SaveSystem.gd`, `PlayerController.gd`, `BreakableObject.gd`, `HUD.gd` | Done |
+| **115** | Camera Shake Toggle & Persistence (`ShakeButton`) | `SaveSystem.gd`, `main.gd`, `HUD.tscn`, `HUD.gd` | Done |
+| **116** | Android Keep-Screen-On (`DisplayServer.screen_set_keep_screen_on`) | `main.gd` | Done |
+| **117** | Live `[UPGRADE READY]` HUD Cue on Tool/Perk Affordability | `HUD.gd` | Done |
+| **118** | Production `v1.1.0` (`version/code=2`) Export & Title Branding | `export_presets.cfg`, `title_screen.tscn` | Done |
+| **119** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |

@@ -11,6 +11,7 @@ var _shake_timer: float = 0.0
 
 func _ready() -> void:
 	add_to_group("camera_host")
+	DisplayServer.screen_set_keep_screen_on(true)
 	if hud != null and player != null:
 		hud.setup_player(player)
 	
@@ -26,6 +27,9 @@ func _ready() -> void:
 		camera.look_at(player.global_position + Vector3(0, 0.8, 0), Vector3.UP)
 
 func shake_camera(intensity: float = 0.22, duration: float = 0.16) -> void:
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null and not save.saved_shake:
+		return
 	_shake_intensity = max(_shake_intensity, intensity)
 	_shake_timer = max(_shake_timer, duration)
 

@@ -120,6 +120,18 @@ func add_road_strip(pos: Vector3, size: Vector2, color: Color = Color(0.14, 0.15
 	mat.roughness = 0.92
 	plane.material = mat
 	mi.mesh = plane
+	var stripe_mat = StandardMaterial3D.new()
+	stripe_mat.albedo_color = Color(0.82, 0.68, 0.22)
+	var stripe_mesh = BoxMesh.new()
+	stripe_mesh.size = Vector3(0.20, 0.02, 1.4)
+	stripe_mesh.material = stripe_mat
+	var z_pos: float = -size.y * 0.42
+	while z_pos <= size.y * 0.42:
+		var sm = MeshInstance3D.new()
+		sm.mesh = stripe_mesh
+		sm.position = Vector3(0, 0.015, z_pos)
+		mi.add_child(sm)
+		z_pos += 3.2
 	add_child(mi)
 	return mi
 
@@ -416,6 +428,41 @@ func add_enemy(
 		leg.position = Vector3(x_off, -0.62, 0)
 		body_root.add_child(leg)
 	
+	# Distinct 3D Archetype Silhouettes
+	if is_exploder:
+		var drum = MeshInstance3D.new()
+		var dmesh = CylinderMesh.new()
+		dmesh.top_radius = 0.26
+		dmesh.bottom_radius = 0.26
+		dmesh.height = 0.62
+		var dmat = StandardMaterial3D.new()
+		dmat.albedo_color = Color(1.0, 0.35, 0.08)
+		dmat.emission_enabled = true
+		dmat.emission = Color(1.0, 0.32, 0.05)
+		dmat.emission_energy_multiplier = 2.0
+		dmesh.material = dmat
+		drum.mesh = dmesh
+		drum.position = Vector3(0, 0.15, -0.45)
+		body_root.add_child(drum)
+	if is_ranged:
+		for sx in [-0.56, 0.56]:
+			var wing = MeshInstance3D.new()
+			var wmesh = BoxMesh.new()
+			wmesh.size = Vector3(0.20, 0.52, 0.45)
+			wmesh.material = hull_mat
+			wing.mesh = wmesh
+			wing.position = Vector3(sx, 0.12, -0.08)
+			body_root.add_child(wing)
+	if is_boss:
+		for px in [-0.62, 0.62]:
+			var pauldron = MeshInstance3D.new()
+			var pmesh = BoxMesh.new()
+			pmesh.size = Vector3(0.32, 0.36, 0.65)
+			pmesh.material = vmat
+			pauldron.mesh = pmesh
+			pauldron.position = Vector3(px, 0.40, 0.0)
+			body_root.add_child(pauldron)
+	
 	add_child(e)
 	return e
 
@@ -553,17 +600,39 @@ func add_poi(poi_id: String, pos: Vector3, title: String, reward_id: String, rew
 	col.position = Vector3(0, 1.0, 0)
 	poi.add_child(col)
 	
+	var lockbox = MeshInstance3D.new()
+	var lb_mesh = BoxMesh.new()
+	lb_mesh.size = Vector3(1.1, 0.65, 0.85)
+	var lb_mat = StandardMaterial3D.new()
+	lb_mat.albedo_color = Color(0.24, 0.28, 0.34)
+	lb_mat.metallic = 0.55
+	lb_mat.roughness = 0.4
+	lb_mesh.material = lb_mat
+	lockbox.mesh = lb_mesh
+	lockbox.position = Vector3(0, 0.32, 0)
+	poi.add_child(lockbox)
+	
+	var mast = MeshInstance3D.new()
+	var mm = CylinderMesh.new()
+	mm.top_radius = 0.04
+	mm.bottom_radius = 0.05
+	mm.height = 0.85
+	mm.material = lb_mat
+	mast.mesh = mm
+	mast.position = Vector3(0.32, 1.0, -0.22)
+	poi.add_child(mast)
+	
 	var orb = MeshInstance3D.new()
 	var sm = SphereMesh.new()
-	sm.radius = 0.35
+	sm.radius = 0.22
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = Color(0.95, 0.45, 0.98)
 	mat.emission_enabled = true
 	mat.emission = Color(0.95, 0.45, 0.98)
-	mat.emission_energy_multiplier = 2.0
+	mat.emission_energy_multiplier = 2.2
 	sm.material = mat
 	orb.mesh = sm
-	orb.position = Vector3(0, 1.1, 0)
+	orb.position = Vector3(0.32, 1.50, -0.22)
 	poi.add_child(orb)
 	poi.set_beacon(orb)
 	

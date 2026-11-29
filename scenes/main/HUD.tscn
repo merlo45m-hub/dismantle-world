@@ -306,6 +306,14 @@ text = "Save Progress Now"
 layout_mode = 2
 text = "Audio: ON"
 
+[node name="HapticsButton" type="Button" parent="PauseOverlay/Margin/VBox"]
+layout_mode = 2
+text = "Haptics: ON"
+
+[node name="ShakeButton" type="Button" parent="PauseOverlay/Margin/VBox"]
+layout_mode = 2
+text = "Camera Shake: ON"
+
 [node name="TravelR1" type="Button" parent="PauseOverlay/Margin/VBox"]
 layout_mode = 2
 text = "Fast-Travel: Rust Basin"
