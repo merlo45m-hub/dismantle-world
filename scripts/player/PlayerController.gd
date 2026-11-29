@@ -2,38 +2,125 @@ class_name PlayerController
 extends CharacterBody3D
 
 signal attack_performed(hit_result: Dictionary)
+signal health_changed(current: float, max_hp: float)
+signal player_respawned()
 
-@export var move_speed: float = 6.0
+@export var move_speed: float = 6.5
+@export var dodge_speed: float = 13.5
 @export var rotation_speed: float = 12.0
-@export var attack_range: float = 2.2
+@export var attack_range: float = 2.6
+@export var max_health: float = 100.0
 
+var current_health: float = 100.0
 var move_input: Vector2 = Vector2.ZERO
-var _is_attacking: bool = false
+var _attack_held: bool = false
 var _attack_cooldown: float = 0.0
+var _dodge_timer: float = 0.0
+var _dodge_cooldown: float = 0.0
+var _invuln_timer: float = 0.0
+var _dodge_dir: Vector3 = Vector3.FORWARD
 
 @onready var interact_ray: RayCast3D = $InteractRay
+@onready var tool_pivot: Node3D = get_node_or_null("ToolPivot")
 
 func _ready() -> void:
+	current_health = max_health
 	add_to_group("player")
+	health_changed.emit(current_health, max_health)
+
+func set_attack_held(held: bool) -> void:
+	_attack_held = held
+	if held and _attack_cooldown <= 0.0:
+		attack()
+
+func dodge() -> void:
+	if _dodge_cooldown > 0.0 or _dodge_timer > 0.0:
+		return
+	_dodge_timer = 0.24
+	_invuln_timer = 0.28
+	_dodge_cooldown = 0.85
+	var input_dir = _get_effective_input_dir()
+	if input_dir.length() > 0.1:
+		_dodge_dir = input_dir.normalized()
+	else:
+		_dodge_dir = Vector3(sin(rotation.y), 0.0, cos(rotation.y)).normalized()
+
+func take_damage(amount: float) -> void:
+	if _invuln_timer > 0.0:
+		return
+	current_health = max(0.0, current_health - amount)
+	_invuln_timer = 0.35
+	health_changed.emit(current_health, max_health)
+	
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("hurt", 0.08)
+	
+	if current_health <= 0.0:
+		_respawn()
+
+func heal_full() -> void:
+	current_health = max_health
+	health_changed.emit(current_health, max_health)
+
+func _respawn() -> void:
+	current_health = max_health
+	health_changed.emit(current_health, max_health)
+	
+	var spawn_pos = Vector3(0, 1.0, 0)
+	var whm = get_node_or_null("/root/WorldHopManager")
+	if whm != null and whm.current_region_node != null:
+		var marker = whm.current_region_node.find_child("SpawnPoint", true, false)
+		if marker is Node3D:
+			spawn_pos = marker.global_position
+	global_position = spawn_pos
+	velocity = Vector3.ZERO
+	player_respawned.emit()
+
+func _get_effective_input_dir() -> Vector3:
+	var v = move_input
+	if v.length() < 0.05:
+		var kb = Vector2.ZERO
+		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+			kb.y -= 1.0
+		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+			kb.y += 1.0
+		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+			kb.x -= 1.0
+		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+			kb.x += 1.0
+		if kb.length() > 0.1:
+			v = kb.normalized()
+	return Vector3(v.x, 0.0, v.y)
 
 func _physics_process(delta: float) -> void:
 	if _attack_cooldown > 0.0:
 		_attack_cooldown = max(0.0, _attack_cooldown - delta)
+	if _dodge_cooldown > 0.0:
+		_dodge_cooldown = max(0.0, _dodge_cooldown - delta)
+	if _invuln_timer > 0.0:
+		_invuln_timer = max(0.0, _invuln_timer - delta)
 	
-	# Movement calculation
-	var input_dir = Vector3(move_input.x, 0, move_input.y)
-	if input_dir.length() > 0.1:
-		velocity.x = input_dir.x * move_speed
-		velocity.z = input_dir.z * move_speed
-		
-		# Rotate toward movement direction
-		var target_angle = atan2(input_dir.x, input_dir.z)
-		rotation.y = lerp_angle(rotation.y, target_angle, rotation_speed * delta)
+	if Input.is_key_pressed(KEY_SHIFT):
+		dodge()
+	if (_attack_held or Input.is_key_pressed(KEY_SPACE)) and _attack_cooldown <= 0.0:
+		attack()
+	
+	if _dodge_timer > 0.0:
+		_dodge_timer = max(0.0, _dodge_timer - delta)
+		velocity.x = _dodge_dir.x * dodge_speed
+		velocity.z = _dodge_dir.z * dodge_speed
 	else:
-		velocity.x = move_toward(velocity.x, 0, move_speed)
-		velocity.z = move_toward(velocity.z, 0, move_speed)
+		var input_dir = _get_effective_input_dir()
+		if input_dir.length() > 0.1:
+			velocity.x = input_dir.x * move_speed
+			velocity.z = input_dir.z * move_speed
+			var target_angle = atan2(input_dir.x, input_dir.z)
+			rotation.y = lerp_angle(rotation.y, target_angle, rotation_speed * delta)
+		else:
+			velocity.x = move_toward(velocity.x, 0.0, move_speed)
+			velocity.z = move_toward(velocity.z, 0.0, move_speed)
 	
-	# Gravity
 	if not is_on_floor():
 		velocity.y -= 9.8 * delta
 	else:
@@ -41,17 +128,41 @@ func _physics_process(delta: float) -> void:
 	
 	move_and_slide()
 
+func _play_swing_anim() -> void:
+	if tool_pivot == null:
+		return
+	var tween = create_tween()
+	tween.tween_property(tool_pivot, "rotation_degrees:y", -75.0, 0.08)
+	tween.tween_property(tool_pivot, "rotation_degrees:y", 55.0, 0.12)
+	tween.tween_property(tool_pivot, "rotation_degrees:y", 0.0, 0.10)
+
 func attack() -> Dictionary:
 	if _attack_cooldown > 0.0:
 		return {"success": false, "reason": "cooldown"}
 	
-	_attack_cooldown = 0.35
+	_attack_cooldown = 0.34
+	_play_swing_anim()
 	
 	var inv = get_node_or_null("/root/InventoryManager")
 	var tier = inv.equipped_tool_tier if inv != null else 1
 	var damage = inv.equipped_tool_damage if inv != null else 25.0
 	
-	# Raycast check forward
+	# 1. Prioritize enemies within strike arc
+	var best_enemy: EnemyUnit = null
+	var best_enemy_dist: float = attack_range
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is EnemyUnit and is_instance_valid(e):
+			var dist = global_position.distance_to(e.global_position)
+			if dist <= best_enemy_dist:
+				best_enemy_dist = dist
+				best_enemy = e
+	
+	if best_enemy != null:
+		var res = best_enemy.hit(damage, tier)
+		attack_performed.emit(res)
+		return res
+	
+	# 2. Check forward raycast for breakable
 	if interact_ray != null and interact_ray.is_colliding():
 		var collider = interact_ray.get_collider()
 		if collider is BreakableObject:
@@ -59,21 +170,17 @@ func attack() -> Dictionary:
 			attack_performed.emit(res)
 			return res
 	
-	# Sphere/radius fallback check for closest breakable in front
+	# 3. Proximity fallback for closest breakable within swing radius
 	var closest_target: BreakableObject = null
 	var closest_dist: float = attack_range
-	var breakables = get_tree().get_nodes_in_group("breakable")
-	
-	for b in breakables:
+	for b in get_tree().get_nodes_in_group("breakable"):
 		if b is BreakableObject and is_instance_valid(b):
 			var to_obj = b.global_position - global_position
+			to_obj.y = 0.0
 			var dist = to_obj.length()
-			if dist <= attack_range:
-				var forward = -transform.basis.z
-				var dot = forward.dot(to_obj.normalized())
-				if dot > 0.2 and dist < closest_dist:
-					closest_dist = dist
-					closest_target = b
+			if dist <= closest_dist:
+				closest_dist = dist
+				closest_target = b
 	
 	if closest_target != null:
 		var res = closest_target.hit(damage, tier)

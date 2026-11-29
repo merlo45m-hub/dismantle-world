@@ -1,0 +1,38 @@
+extends RegionBuilder
+
+func _ready() -> void:
+	# Dark lunar regolith terrain
+	add_floor(Vector3(74, 1, 74), Vector3(0, -0.5, 0), Color(0.15, 0.16, 0.18))
+	
+	# Derelict exo-habitat reactor complexes
+	add_landmark("reactor", Vector3(-22, 0, -18), 45.0, 3.6)
+	add_landmark("reactor", Vector3(22, 0, -18), -45.0, 3.6)
+	add_landmark("tower", Vector3(-24, 0, 14), 15.0, 3.4)
+	add_landmark("tower", Vector3(24, 0, 14), -15.0, 3.4)
+	
+	# Salvage Workbench near landing pad
+	add_crafting_bench(Vector3(5.5, 0, 9.0), "Colony Forge Bench")
+	
+	# Return Submersible -> Region 2 (Drowned Sector)
+	add_transport_hub(Vector3(-8.5, 0, 13.0), 2, "Return Submersible -> Drowned Sector", Color(1.0, 0.38, 0.08))
+	
+	# Orbital Shuttle Carrier -> Final Off-World Extraction (Region 4)
+	add_transport_hub(Vector3(0, 0, -21.0), 4, "Orbital Shuttle Carrier [EXTRACTION]", Color(0.0, 0.88, 0.92))
+	
+	# Tier 5 Breakables: Dome Struts & Solar Conduits (superconductor, titanium_plate, hydraulic_pump)
+	add_breakable(1, "conveyor", Vector3(-6.0, 0, 2.5), 5, 220.0, "superconductor", 2, 3, Vector3(1.8, 1.3, 1.8), 1.4)
+	add_breakable(2, "conveyor", Vector3(6.0, 0, 2.5), 5, 220.0, "superconductor", 2, 3, Vector3(1.8, 1.3, 1.8), 1.4)
+	add_breakable(3, "fence", Vector3(-10.0, 0, -3.5), 5, 210.0, "titanium_plate", 5, 7, Vector3(2.2, 1.3, 0.6), 1.4)
+	add_breakable(4, "fence", Vector3(10.0, 0, -3.5), 5, 210.0, "hydraulic_pump", 3, 4, Vector3(2.2, 1.3, 0.6), 1.4)
+	add_breakable(5, "tank", Vector3(0.0, 0, -4.5), 5, 240.0, "superconductor", 3, 4, Vector3(2.0, 2.8, 2.0), 1.4)
+	
+	# Tier 6 Breakables: Reactor Shielding Cores (superconductor + fusion_cell)
+	add_breakable(6, "reactor", Vector3(-11.0, 0, -13.5), 6, 360.0, "superconductor", 4, 5, Vector3(3.0, 3.0, 3.0), 1.2, "fusion_cell", 1)
+	add_breakable(7, "reactor", Vector3(11.0, 0, -13.5), 6, 360.0, "superconductor", 4, 5, Vector3(3.0, 3.0, 3.0), 1.2, "fusion_cell", 1)
+	add_breakable(8, "chimney", Vector3(-5.0, 0, -16.0), 6, 320.0, "superconductor", 3, 5, Vector3(1.6, 3.2, 1.6), 1.7)
+	add_breakable(9, "chimney", Vector3(5.0, 0, -16.0), 6, 320.0, "superconductor", 3, 5, Vector3(1.6, 3.2, 1.6), 1.7)
+	
+	# Rogue Colony Security Bots
+	add_enemy("Colony Security Bot", Vector3(-8.0, 0.2, -8.0), 210.0, 3.8, 20.0, Color(0.55, 0.22, 0.92), "superconductor", 3)
+	add_enemy("Colony Security Bot B", Vector3(8.0, 0.2, -8.0), 210.0, 3.8, 20.0, Color(0.55, 0.22, 0.92), "superconductor", 3)
+	add_enemy("Reactor Core Guardian", Vector3(0.0, 0.2, -15.5), 320.0, 3.4, 24.0, Color(0.0, 0.85, 0.95), "superconductor", 4, "fusion_cell", 1)

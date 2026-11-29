@@ -8,16 +8,54 @@ var inventory: Dictionary = {}
 var equipped_tool_tier: int = 1
 var equipped_tool_damage: float = 25.0
 
+## Upgrade table from Tier 1 up to Tier 6 (Exotic Alloys)
+const TOOL_UPGRADES: Dictionary = {
+	2: {
+		"name": "Iron Crowbar",
+		"damage": 40.0,
+		"cost": {"scrap_wood": 8}
+	},
+	3: {
+		"name": "Reinforced Sledge",
+		"damage": 60.0,
+		"cost": {"scrap_wood": 8, "scrap_metal": 10}
+	},
+	4: {
+		"name": "Pneumatic Cutter",
+		"damage": 85.0,
+		"cost": {"scrap_metal": 16, "stone_chunk": 8}
+	},
+	5: {
+		"name": "Plasma Torch",
+		"damage": 125.0,
+		"cost": {"copper_wire": 10, "titanium_plate": 8}
+	},
+	6: {
+		"name": "Thermal Lance",
+		"damage": 180.0,
+		"cost": {"titanium_plate": 16, "hydraulic_pump": 6, "superconductor": 4}
+	}
+}
+
+func _ready() -> void:
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		if not save.saved_inventory.is_empty():
+			for k in save.saved_inventory:
+				inventory[str(k)] = int(save.saved_inventory[k])
+		equipped_tool_tier = max(1, int(save.saved_tool_tier))
+		equipped_tool_damage = max(25.0, float(save.saved_tool_damage))
+
 func add_item(item_id: String, amount: int) -> void:
 	if amount <= 0:
 		return
-	var current = inventory.get(item_id, 0)
+	var current = int(inventory.get(item_id, 0))
 	var new_total = current + amount
 	inventory[item_id] = new_total
 	item_added.emit(item_id, amount, new_total)
 
 func remove_item(item_id: String, amount: int) -> bool:
-	var current = inventory.get(item_id, 0)
+	var current = int(inventory.get(item_id, 0))
 	if current < amount:
 		return false
 	var new_total = current - amount
@@ -29,11 +67,11 @@ func remove_item(item_id: String, amount: int) -> bool:
 	return true
 
 func get_item_count(item_id: String) -> int:
-	return inventory.get(item_id, 0)
+	return int(inventory.get(item_id, 0))
 
 func can_afford(cost_dict: Dictionary) -> bool:
 	for item_id in cost_dict:
-		if get_item_count(item_id) < cost_dict[item_id]:
+		if get_item_count(item_id) < int(cost_dict[item_id]):
 			return false
 	return true
 
@@ -41,7 +79,31 @@ func spend_resources(cost_dict: Dictionary) -> bool:
 	if not can_afford(cost_dict):
 		return false
 	for item_id in cost_dict:
-		remove_item(item_id, cost_dict[item_id])
+		remove_item(item_id, int(cost_dict[item_id]))
+	return true
+
+func get_next_upgrade() -> Dictionary:
+	var next_tier = equipped_tool_tier + 1
+	if not TOOL_UPGRADES.has(next_tier):
+		return {}
+	var data = TOOL_UPGRADES[next_tier].duplicate(true)
+	data["tier"] = next_tier
+	return data
+
+func try_upgrade_next_tool() -> bool:
+	var next_up = get_next_upgrade()
+	if next_up.is_empty():
+		return false
+	var cost: Dictionary = next_up.get("cost", {})
+	if not spend_resources(cost):
+		return false
+	upgrade_tool(int(next_up["tier"]), float(next_up["damage"]))
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("upgrade", 0.03)
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.save_all()
 	return true
 
 func upgrade_tool(tier: int, damage: float) -> void:

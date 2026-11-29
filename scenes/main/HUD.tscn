@@ -12,25 +12,33 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 24
+theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 24
 
 [node name="TopBar" type="HBoxContainer" parent="SafeMargin"]
 layout_mode = 2
 size_flags_vertical = 0
+theme_override_constants/separation = 20
 
 [node name="RegionLabel" type="Label" parent="SafeMargin/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
-text = "Region: Rust Basin"
+text = "Region 1: Rust Basin"
+
+[node name="HPBar" type="ProgressBar" parent="SafeMargin/TopBar"]
+custom_minimum_size = Vector2(180, 26)
+layout_mode = 2
+size_flags_vertical = 4
+value = 100.0
 
 [node name="ToolLabel" type="Label" parent="SafeMargin/TopBar"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "Tool: Crude Crowbar (Tier 1)"
+text = "Tool: Crude Crowbar (T1)"
 
 [node name="InventoryPanel" type="PanelContainer" parent="SafeMargin"]
 layout_mode = 2
@@ -39,8 +47,8 @@ size_flags_vertical = 4
 
 [node name="InventoryLabel" type="Label" parent="SafeMargin/InventoryPanel"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "Scrap Inventory:
+theme_override_font_sizes/font_size = 14
+text = "Scrap:
 (empty)"
 
 [node name="Controls" type="Control" parent="SafeMargin"]
@@ -56,6 +64,22 @@ offset_top = -180.0
 offset_right = 180.0
 grow_vertical = 0
 script = ExtResource("2_joy")
+
+[node name="DodgeButton" type="Button" parent="SafeMargin/Controls"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -270.0
+offset_top = -110.0
+offset_right = -155.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 18
+text = "DODGE"
 
 [node name="AttackButton" type="Button" parent="SafeMargin/Controls"]
 layout_mode = 1
@@ -75,10 +99,10 @@ text = "SMASH"
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -300.0
-offset_top = 70.0
-offset_right = 300.0
-offset_bottom = 110.0
+offset_left = -360.0
+offset_top = 64.0
+offset_right = 360.0
+offset_bottom = 104.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
 theme_override_font_sizes/font_size = 18
@@ -92,10 +116,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -220.0
-offset_top = -120.0
-offset_right = 220.0
-offset_bottom = 120.0
+offset_left = -230.0
+offset_top = -130.0
+offset_right = 230.0
+offset_bottom = 130.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -112,8 +136,7 @@ theme_override_constants/separation = 12
 
 [node name="PromptLabel" type="Label" parent="TransportPrompt/Margin/VBox"]
 layout_mode = 2
-text = "Armored Rail Tram
-Requires Repairs"
+text = "Armored Rail Tram"
 horizontal_alignment = 1
 
 [node name="RepairButton" type="Button" parent="TransportPrompt/Margin/VBox"]
@@ -124,3 +147,86 @@ text = "Repair Transport"
 visible = false
 layout_mode = 2
 text = "Travel to Next Region"
+
+[node name="CraftingPrompt" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -230.0
+offset_top = -135.0
+offset_right = 230.0
+offset_bottom = 135.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="CraftingPrompt"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="CraftingPrompt/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BenchLabel" type="Label" parent="CraftingPrompt/Margin/VBox"]
+layout_mode = 2
+text = "Salvage Workbench"
+horizontal_alignment = 1
+
+[node name="UpgradeButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
+layout_mode = 2
+text = "Upgrade Dismantle Tool"
+
+[node name="RestButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
+layout_mode = 2
+text = "Rest & Save (Restore HP)"
+
+[node name="VictoryOverlay" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -140.0
+offset_right = 260.0
+offset_bottom = 140.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="VictoryOverlay"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="VictoryOverlay/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="VictoryOverlay/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "ORBITAL EXTRACTION COMPLETE"
+horizontal_alignment = 1
+
+[node name="Summary" type="Label" parent="VictoryOverlay/Margin/VBox"]
+layout_mode = 2
+text = "You dismantled Rust Basin, crossed the Drowned Sector, and launched the Orbital Shuttle from Crater Colony."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ContinueButton" type="Button" parent="VictoryOverlay/Margin/VBox"]
+layout_mode = 2
+text = "Continue Exploring"
+
+[node name="NewGameButton" type="Button" parent="VictoryOverlay/Margin/VBox"]
+layout_mode = 2
+text = "New Expedition (Reset Save)"

@@ -3,8 +3,12 @@ extends Node
 const CHUNK_SIZE: float = 64.0
 const SAVE_PATH: String = "user://save_game.json"
 
-## Map of chunk coordinate Vector2i string ("X_Z") to PackedByteArray bitset
+## Map of "region_chunkX_chunkZ" to PackedByteArray bitset
 var destroyed_bitsets: Dictionary = {}
+var saved_inventory: Dictionary = {}
+var saved_tool_tier: int = 1
+var saved_tool_damage: float = 25.0
+var saved_world_state: Dictionary = {}
 
 func _ready() -> void:
 	load_from_disk()
@@ -15,11 +19,11 @@ func get_chunk_coord(world_pos: Vector3) -> Vector2i:
 		int(floor(world_pos.z / CHUNK_SIZE))
 	)
 
-func _chunk_key(chunk_coord: Vector2i) -> String:
-	return "%d_%d" % [chunk_coord.x, chunk_coord.y]
+func _chunk_key(chunk_coord: Vector2i, region_id: int = 1) -> String:
+	return "%d_%d_%d" % [region_id, chunk_coord.x, chunk_coord.y]
 
-func is_object_destroyed(chunk_coord: Vector2i, object_id: int) -> bool:
-	var key = _chunk_key(chunk_coord)
+func is_object_destroyed(chunk_coord: Vector2i, object_id: int, region_id: int = 1) -> bool:
+	var key = _chunk_key(chunk_coord, region_id)
 	if not destroyed_bitsets.has(key):
 		return false
 	var bytes: PackedByteArray = destroyed_bitsets[key]
@@ -29,8 +33,8 @@ func is_object_destroyed(chunk_coord: Vector2i, object_id: int) -> bool:
 		return false
 	return (bytes[byte_index] & (1 << bit_index)) != 0
 
-func mark_object_destroyed(chunk_coord: Vector2i, object_id: int) -> void:
-	var key = _chunk_key(chunk_coord)
+func mark_object_destroyed(chunk_coord: Vector2i, object_id: int, region_id: int = 1) -> void:
+	var key = _chunk_key(chunk_coord, region_id)
 	var bytes: PackedByteArray
 	if destroyed_bitsets.has(key):
 		bytes = destroyed_bitsets[key]
@@ -46,14 +50,31 @@ func mark_object_destroyed(chunk_coord: Vector2i, object_id: int) -> void:
 	bytes[byte_index] = bytes[byte_index] | (1 << bit_index)
 	destroyed_bitsets[key] = bytes
 
+func save_all() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null:
+		saved_inventory = inv.inventory.duplicate(true)
+		saved_tool_tier = inv.equipped_tool_tier
+		saved_tool_damage = inv.equipped_tool_damage
+	
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp != null and wp.has_method("serialize"):
+		saved_world_state = wp.serialize()
+	
+	save_to_disk()
+
 func save_to_disk() -> void:
 	var serializable_chunks: Dictionary = {}
 	for k in destroyed_bitsets:
 		serializable_chunks[k] = Marshalls.raw_to_base64(destroyed_bitsets[k])
 	
 	var data: Dictionary = {
+		"version": 2,
 		"chunks": serializable_chunks,
-		"version": 1
+		"inventory": saved_inventory,
+		"tool_tier": saved_tool_tier,
+		"tool_damage": saved_tool_damage,
+		"world": saved_world_state
 	}
 	
 	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -78,3 +99,22 @@ func load_from_disk() -> void:
 	destroyed_bitsets.clear()
 	for k in chunks:
 		destroyed_bitsets[k] = Marshalls.base64_to_raw(chunks[k])
+	
+	var inv_data = parsed.get("inventory", {})
+	if inv_data is Dictionary:
+		saved_inventory = inv_data.duplicate(true)
+	saved_tool_tier = int(parsed.get("tool_tier", 1))
+	saved_tool_damage = float(parsed.get("tool_damage", 25.0))
+	
+	var w_data = parsed.get("world", {})
+	if w_data is Dictionary:
+		saved_world_state = w_data.duplicate(true)
+
+func reset_save() -> void:
+	destroyed_bitsets.clear()
+	saved_inventory.clear()
+	saved_tool_tier = 1
+	saved_tool_damage = 25.0
+	saved_world_state.clear()
+	if FileAccess.file_exists(SAVE_PATH):
+		DirAccess.remove_absolute(SAVE_PATH)

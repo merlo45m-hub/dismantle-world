@@ -4,31 +4,69 @@ signal region_unlocked(region_id: int)
 signal tech_scavenged(tech_id: String, count: int, required: int)
 signal transport_repaired(region_id: int)
 signal milestone_completed(region_id: int, milestone_id: String)
+signal extraction_completed()
 
 enum Region {
 	RUST_BASIN = 1,
 	DROWNED_SECTOR = 2,
-	CRATER_COLONY = 3
+	CRATER_COLONY = 3,
+	EXTRACTION = 4
 }
 
 var current_region: int = Region.RUST_BASIN
 var unlocked_regions: Array[int] = [Region.RUST_BASIN]
 var repaired_transports: Array[int] = []
 var completed_milestones: Dictionary = {} # region_id -> Array[String]
+var game_completed: bool = false
 
 ## Repair requirements for each regional transport barrier
 const TRANSPORT_COSTS: Dictionary = {
 	Region.DROWNED_SECTOR: {
-		"scrap_metal": 40,
-		"copper_wire": 12,
+		"scrap_metal": 20,
+		"copper_wire": 8,
 		"induction_motor": 1
 	},
 	Region.CRATER_COLONY: {
-		"titanium_plate": 25,
-		"hydraulic_pump": 8,
+		"titanium_plate": 16,
+		"hydraulic_pump": 6,
 		"ceramic_turbine": 1
+	},
+	Region.EXTRACTION: {
+		"superconductor": 10,
+		"fusion_cell": 2
 	}
 }
+
+func _ready() -> void:
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null and not save.saved_world_state.is_empty():
+		hydrate(save.saved_world_state)
+
+func serialize() -> Dictionary:
+	return {
+		"current_region": current_region,
+		"unlocked_regions": unlocked_regions.duplicate(),
+		"repaired_transports": repaired_transports.duplicate(),
+		"completed_milestones": completed_milestones.duplicate(true),
+		"game_completed": game_completed
+	}
+
+func hydrate(data: Dictionary) -> void:
+	current_region = int(data.get("current_region", Region.RUST_BASIN))
+	var ur: Array[int] = []
+	for r in data.get("unlocked_regions", [Region.RUST_BASIN]):
+		ur.append(int(r))
+	unlocked_regions = ur if not ur.is_empty() else [Region.RUST_BASIN]
+	
+	var rt: Array[int] = []
+	for r in data.get("repaired_transports", []):
+		rt.append(int(r))
+	repaired_transports = rt
+	
+	var cm = data.get("completed_milestones", {})
+	if cm is Dictionary:
+		completed_milestones = cm.duplicate(true)
+	game_completed = bool(data.get("game_completed", false))
 
 func get_transport_requirements(target_region: int) -> Dictionary:
 	return TRANSPORT_COSTS.get(target_region, {})
@@ -60,9 +98,27 @@ func repair_transport(target_region: int) -> bool:
 	if not target_region in unlocked_regions:
 		unlocked_regions.append(target_region)
 	
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("upgrade", 0.02)
+	
 	transport_repaired.emit(target_region)
 	region_unlocked.emit(target_region)
+	
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.save_all()
 	return true
+
+func trigger_extraction() -> void:
+	game_completed = true
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("hop", 0.02)
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.save_all()
+	extraction_completed.emit()
 
 func complete_milestone(region_id: int, milestone_id: String) -> void:
 	if not completed_milestones.has(region_id):

@@ -31,6 +31,11 @@ jobs:
         run: |
           godot --headless --path . --check-only --quit
 
+      - name: Run Headless Smoke Tests
+        run: |
+          godot --headless --path . --editor --quit || true
+          godot --headless --path . --script res://tests/smoke_test.gd
+
   build-android:
     name: Build Android APK
     needs: validate

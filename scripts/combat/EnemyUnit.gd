@@ -1,0 +1,135 @@
+class_name EnemyUnit
+extends CharacterBody3D
+
+signal enemy_defeated(enemy_name: String)
+
+@export var enemy_name: String = "Scrap Drone"
+@export var max_health: float = 75.0
+@export var move_speed: float = 3.2
+@export var aggro_range: float = 9.0
+@export var attack_range: float = 1.9
+@export var attack_damage: float = 12.0
+@export var attack_cooldown: float = 1.3
+@export var drop_item_id: String = "scrap_metal"
+@export var drop_amount: int = 3
+@export var bonus_drop_item_id: String = ""
+@export var bonus_drop_amount: int = 0
+
+var current_health: float = 75.0
+var _spawn_origin: Vector3 = Vector3.ZERO
+var _attack_timer: float = 0.0
+var _telegraph_timer: float = 0.0
+var _is_telegraphing: bool = false
+var _mesh_node: MeshInstance3D = null
+
+func _ready() -> void:
+	current_health = max_health
+	_spawn_origin = global_position
+	add_to_group("enemy")
+	collision_layer = 8
+	collision_mask = 1 | 2
+	_mesh_node = find_child("MeshInstance3D", true, false) as MeshInstance3D
+
+func _physics_process(delta: float) -> void:
+	if _attack_timer > 0.0:
+		_attack_timer = max(0.0, _attack_timer - delta)
+	
+	if not is_on_floor():
+		velocity.y -= 9.8 * delta
+	else:
+		velocity.y = 0.0
+	
+	var player = _get_player()
+	if player == null:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		move_and_slide()
+		return
+	
+	var to_player = player.global_position - global_position
+	to_player.y = 0.0
+	var dist = to_player.length()
+	
+	if _is_telegraphing:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		_telegraph_timer -= delta
+		if _telegraph_timer <= 0.0:
+			_is_telegraphing = false
+			_execute_strike(player)
+		move_and_slide()
+		return
+	
+	if dist <= attack_range and _attack_timer <= 0.0:
+		_is_telegraphing = true
+		_telegraph_timer = 0.35
+		_play_telegraph_flash()
+		velocity.x = 0.0
+		velocity.z = 0.0
+	elif dist <= aggro_range and dist > attack_range * 0.85:
+		var dir = to_player.normalized()
+		velocity.x = dir.x * move_speed
+		velocity.z = dir.z * move_speed
+		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 8.0 * delta)
+	else:
+		# Return toward patrol origin if far
+		var to_home = _spawn_origin - global_position
+		to_home.y = 0.0
+		if to_home.length() > 1.5:
+			var hdir = to_home.normalized()
+			velocity.x = hdir.x * (move_speed * 0.5)
+			velocity.z = hdir.z * (move_speed * 0.5)
+			rotation.y = lerp_angle(rotation.y, atan2(hdir.x, hdir.z), 5.0 * delta)
+		else:
+			velocity.x = move_toward(velocity.x, 0.0, move_speed)
+			velocity.z = move_toward(velocity.z, 0.0, move_speed)
+	
+	move_and_slide()
+
+func _get_player() -> Node3D:
+	var players = get_tree().get_nodes_in_group("player")
+	if players.size() > 0 and is_instance_valid(players[0]):
+		return players[0] as Node3D
+	return null
+
+func _play_telegraph_flash() -> void:
+	if _mesh_node == null:
+		return
+	var tween = create_tween()
+	tween.tween_property(_mesh_node, "scale", Vector3(1.22, 1.22, 1.22), 0.16)
+	tween.tween_property(_mesh_node, "scale", Vector3.ONE, 0.16)
+
+func _execute_strike(player: Node3D) -> void:
+	_attack_timer = attack_cooldown
+	if player != null and is_instance_valid(player):
+		var dist = global_position.distance_to(player.global_position)
+		if dist <= attack_range + 0.6 and player.has_method("take_damage"):
+			player.take_damage(attack_damage)
+
+func hit(damage: float, _attacker_hardness: int) -> Dictionary:
+	current_health = max(0.0, current_health - damage)
+	var audio = get_node_or_null("/root/AudioManager")
+	
+	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.8, 0), Color(0.95, 0.25, 0.2), 5, 3.0, 0.45)
+	
+	if current_health <= 0.0:
+		if audio != null:
+			audio.play("break", 0.08)
+		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.7, 0), Color(0.95, 0.5, 0.15), 12, 4.5, 0.9)
+		_drop_loot()
+		enemy_defeated.emit(enemy_name)
+		queue_free()
+		return {"success": true, "destroyed": true, "enemy": true}
+	
+	if audio != null:
+		audio.play("hit_metal", 0.12)
+	return {"success": true, "destroyed": false, "enemy": true, "health": current_health}
+
+func _drop_loot() -> void:
+	for i in range(drop_amount):
+		var jitter = Vector3(randf_range(-0.7, 0.7), 0.55, randf_range(-0.7, 0.7))
+		LootPickup.spawn_loot(get_parent(), global_position + jitter, drop_item_id, 1)
+	if not bonus_drop_item_id.is_empty() and bonus_drop_amount > 0:
+		for i in range(bonus_drop_amount):
+			var jitter = Vector3(randf_range(-0.4, 0.4), 0.75, randf_range(-0.4, 0.4))
+			LootPickup.spawn_loot(get_parent(), global_position + jitter, bonus_drop_item_id, 1)

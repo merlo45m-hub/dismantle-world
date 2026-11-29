@@ -3,11 +3,56 @@ extends Area3D
 
 @export var item_id: String = "scrap_metal"
 @export var amount: int = 1
-@export var magnet_radius: float = 3.5
-@export var vacuum_speed: float = 8.0
+@export var magnet_radius: float = 3.8
+@export var vacuum_speed: float = 9.0
+
+const ITEM_COLORS: Dictionary = {
+	"scrap_wood": Color(0.68, 0.45, 0.22),
+	"scrap_metal": Color(0.62, 0.68, 0.75),
+	"stone_chunk": Color(0.50, 0.50, 0.52),
+	"copper_wire": Color(0.85, 0.45, 0.18),
+	"induction_motor": Color(1.0, 0.82, 0.15),
+	"titanium_plate": Color(0.75, 0.85, 0.92),
+	"hydraulic_pump": Color(0.20, 0.72, 0.90),
+	"ceramic_turbine": Color(1.0, 0.55, 0.10),
+	"superconductor": Color(0.55, 0.25, 0.95),
+	"fusion_cell": Color(0.0, 0.95, 0.88)
+}
 
 var _target: Node3D = null
 var _collected: bool = false
+var _bob_time: float = 0.0
+
+static func spawn_loot(parent: Node, pos: Vector3, id: String, qty: int = 1) -> void:
+	if parent == null:
+		return
+	var pickup = LootPickup.new()
+	pickup.item_id = id
+	pickup.amount = qty
+	parent.add_child(pickup)
+	pickup.global_position = pos
+	
+	var col = CollisionShape3D.new()
+	var sphere = SphereShape3D.new()
+	sphere.radius = 0.45
+	col.shape = sphere
+	pickup.add_child(col)
+	
+	var mesh_inst = MeshInstance3D.new()
+	var box = BoxMesh.new()
+	var is_rare = id in ["induction_motor", "ceramic_turbine", "fusion_cell"]
+	box.size = Vector3(0.42, 0.42, 0.42) if is_rare else Vector3(0.28, 0.28, 0.28)
+	var mat = StandardMaterial3D.new()
+	var c = ITEM_COLORS.get(id, Color(0.9, 0.9, 0.9))
+	mat.albedo_color = c
+	mat.roughness = 0.35
+	if is_rare:
+		mat.emission_enabled = true
+		mat.emission = c
+		mat.emission_energy_multiplier = 1.6
+	box.material = mat
+	mesh_inst.mesh = box
+	pickup.add_child(mesh_inst)
 
 func _ready() -> void:
 	collision_layer = 0
@@ -18,7 +63,8 @@ func _physics_process(delta: float) -> void:
 	if _collected:
 		return
 	
-	rotate_y(2.0 * delta)
+	_bob_time += delta
+	rotate_y(2.4 * delta)
 	
 	if _target == null:
 		var players = get_tree().get_nodes_in_group("player")
@@ -29,7 +75,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		var dir = (_target.global_position + Vector3(0, 0.8, 0)) - global_position
 		var dist = dir.length()
-		if dist < 0.6:
+		if dist < 0.65:
 			_collect()
 		else:
 			global_position += dir.normalized() * (vacuum_speed * delta * (1.0 + (magnet_radius - dist)))
@@ -45,4 +91,7 @@ func _collect() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
 		inv.add_item(item_id, amount)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("pickup", 0.10, -6.0)
 	queue_free()

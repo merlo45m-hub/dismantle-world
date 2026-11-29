@@ -1,0 +1,49 @@
+extends RegionBuilder
+
+func _ready() -> void:
+	# Concrete industrial yard floor
+	add_floor(Vector3(70, 1, 70), Vector3(0, -0.5, 0), Color(0.22, 0.23, 0.24))
+	
+	# Framing landmarks (non-breakable scenery)
+	add_landmark("depot", Vector3(-18, 0, -16), 0.0, 3.2)
+	add_landmark("depot", Vector3(18, 0, -16), 180.0, 3.2)
+	add_landmark("tower", Vector3(-20, 0, 12), 90.0, 3.0)
+	add_landmark("tower", Vector3(20, 0, 12), -90.0, 3.0)
+	
+	# Salvage Workbench right near spawn
+	add_crafting_bench(Vector3(4.5, 0, 2.5), "Rust Basin Workbench")
+	
+	# Armored Rail Tram to Region 2 (Drowned Sector)
+	add_transport_hub(Vector3(0, 0, -18), 2, "Armored Rail Tram -> Drowned Sector", Color(0.95, 0.72, 0.10))
+	
+	# Tier 1: Wooden Crates (scrap_wood) - yields ~20 wood
+	add_breakable(1, "crate_small", Vector3(-3.5, 0, 1.5), 1, 40.0, "scrap_wood", 3, 4, Vector3(1.1, 1.1, 1.1), 1.3)
+	add_breakable(2, "crate_large", Vector3(-5.5, 0, -0.5), 1, 55.0, "scrap_wood", 4, 5, Vector3(1.4, 1.4, 1.4), 1.4)
+	add_breakable(3, "crate_small", Vector3(-2.5, 0, -4.0), 1, 40.0, "scrap_wood", 3, 4, Vector3(1.1, 1.1, 1.1), 1.3)
+	add_breakable(4, "crate_large", Vector3(3.5, 0, -4.5), 1, 55.0, "scrap_wood", 4, 5, Vector3(1.4, 1.4, 1.4), 1.4)
+	add_breakable(5, "crate_small", Vector3(-7.5, 0, 4.5), 1, 40.0, "scrap_wood", 3, 4, Vector3(1.1, 1.1, 1.1), 1.3)
+	add_breakable(6, "crate_large", Vector3(7.0, 0, 5.5), 1, 55.0, "scrap_wood", 4, 5, Vector3(1.4, 1.4, 1.4), 1.4)
+	
+	# Tier 2: Fences & Tires (scrap_metal) - yields ~36 metal
+	add_breakable(7, "fence", Vector3(-8.5, 0, -4.0), 2, 75.0, "scrap_metal", 4, 6, Vector3(2.0, 1.3, 0.6), 1.3)
+	add_breakable(8, "fence", Vector3(8.5, 0, -4.0), 2, 75.0, "scrap_metal", 4, 6, Vector3(2.0, 1.3, 0.6), 1.3)
+	add_breakable(9, "tire", Vector3(-9.0, 0, 1.0), 2, 65.0, "scrap_metal", 4, 5, Vector3(1.2, 1.2, 1.2), 1.5)
+	add_breakable(10, "tire", Vector3(9.5, 0, 1.5), 2, 65.0, "scrap_metal", 4, 5, Vector3(1.2, 1.2, 1.2), 1.5)
+	add_breakable(11, "conveyor", Vector3(-4.5, 0, -9.5), 2, 80.0, "scrap_metal", 5, 7, Vector3(1.8, 1.2, 1.8), 1.3)
+	add_breakable(12, "conveyor", Vector3(4.5, 0, -9.5), 2, 80.0, "scrap_metal", 5, 7, Vector3(1.8, 1.2, 1.8), 1.3)
+	
+	# Tier 3: Brick Chimneys (stone_chunk) - yields ~16 stone
+	add_breakable(13, "chimney", Vector3(-11.0, 0, -8.0), 3, 110.0, "stone_chunk", 3, 5, Vector3(1.5, 3.0, 1.5), 1.6)
+	add_breakable(14, "chimney", Vector3(11.0, 0, -8.0), 3, 110.0, "stone_chunk", 3, 5, Vector3(1.5, 3.0, 1.5), 1.6)
+	add_breakable(15, "chimney", Vector3(-12.0, 0, 7.5), 3, 110.0, "stone_chunk", 3, 5, Vector3(1.5, 3.0, 1.5), 1.6)
+	add_breakable(16, "chimney", Vector3(12.0, 0, 7.5), 3, 110.0, "stone_chunk", 3, 5, Vector3(1.5, 3.0, 1.5), 1.6)
+	
+	# Tier 4: Industrial Tanks & Abandoned Trucks (copper_wire + induction_motor)
+	add_breakable(17, "truck", Vector3(-10.5, 0, -13.0), 4, 150.0, "copper_wire", 4, 5, Vector3(2.4, 2.0, 4.2), 1.1)
+	add_breakable(18, "truck", Vector3(10.5, 0, -13.0), 4, 150.0, "copper_wire", 4, 5, Vector3(2.4, 2.0, 4.2), 1.1)
+	add_breakable(19, "tank", Vector3(-6.0, 0, -14.5), 4, 180.0, "copper_wire", 4, 6, Vector3(2.0, 2.8, 2.0), 1.4, "induction_motor", 1)
+	add_breakable(20, "tank", Vector3(6.0, 0, -14.5), 4, 180.0, "scrap_metal", 6, 8, Vector3(2.0, 2.8, 2.0), 1.4)
+	
+	# Hostile Patrol Drones
+	add_enemy("Rusted Scrap Drone", Vector3(-6.5, 0.2, -11.5), 75.0, 3.1, 10.0, Color(0.85, 0.25, 0.18), "scrap_metal", 4)
+	add_enemy("Heavy Tram Warden", Vector3(6.5, 0.2, -12.5), 120.0, 2.8, 14.0, Color(0.95, 0.45, 0.12), "copper_wire", 3, "induction_motor", 1)

@@ -9,12 +9,15 @@ signal broken()
 @export var hardness_tier: int = HardnessData.Tier.FRAGILE
 @export var max_health: float = 50.0
 @export var drop_item_id: String = "scrap_metal"
-@export var drop_amount_min: int = 1
-@export var drop_amount_max: int = 3
+@export var drop_amount_min: int = 2
+@export var drop_amount_max: int = 4
+@export var bonus_drop_item_id: String = ""
+@export var bonus_drop_amount: int = 0
 @export var mesh_path: NodePath
 
 var current_health: float = 50.0
 var chunk_coord: Vector2i = Vector2i.ZERO
+var _region_id: int = 1
 var _mesh_node: Node3D = null
 
 func _ready() -> void:
@@ -24,16 +27,24 @@ func _ready() -> void:
 	if not mesh_path.is_empty():
 		_mesh_node = get_node_or_null(mesh_path)
 	
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp != null:
+		_region_id = int(wp.current_region)
+	
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		chunk_coord = save.get_chunk_coord(global_position)
-		if save.is_object_destroyed(chunk_coord, object_id):
+		if save.is_object_destroyed(chunk_coord, object_id, _region_id):
 			queue_free()
 
 func hit(damage: float, attacker_hardness: int) -> Dictionary:
+	var audio = get_node_or_null("/root/AudioManager")
 	if attacker_hardness < hardness_tier:
 		deflected.emit(hardness_tier)
 		_play_deflect_effect()
+		if audio != null:
+			audio.play("deflect", 0.06)
+		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.7, 0), Color(1.0, 0.9, 0.4), 4, 2.2, 0.35)
 		return {
 			"success": false,
 			"deflected": true,
@@ -44,12 +55,21 @@ func hit(damage: float, attacker_hardness: int) -> Dictionary:
 	hit_received.emit(damage, current_health)
 	_play_hit_shake()
 	
+	var debris_color = LootPickup.ITEM_COLORS.get(drop_item_id, Color(0.6, 0.6, 0.6))
 	if current_health <= 0.0:
+		if audio != null:
+			audio.play("break", 0.08)
+		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.6, 0), debris_color, 10, 4.2, 0.9)
 		_break_down()
 		return {
 			"success": true,
 			"destroyed": true
 		}
+	
+	if audio != null:
+		var sfx = "hit_wood" if hardness_tier <= 1 else "hit_metal"
+		audio.play(sfx, 0.1)
+	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.6, 0), debris_color, 4, 2.4, 0.45)
 	
 	return {
 		"success": true,
@@ -62,7 +82,7 @@ func _play_hit_shake() -> void:
 		return
 	var orig_pos = _mesh_node.position
 	var tween = create_tween()
-	var offset = Vector3(randf_range(-0.06, 0.06), 0.0, randf_range(-0.06, 0.06))
+	var offset = Vector3(randf_range(-0.08, 0.08), 0.0, randf_range(-0.08, 0.08))
 	tween.tween_property(_mesh_node, "position", orig_pos + offset, 0.04)
 	tween.tween_property(_mesh_node, "position", orig_pos, 0.04)
 
@@ -71,7 +91,7 @@ func _play_deflect_effect() -> void:
 		return
 	var orig_pos = _mesh_node.position
 	var tween = create_tween()
-	tween.tween_property(_mesh_node, "position", orig_pos + Vector3(0, 0.04, 0), 0.03)
+	tween.tween_property(_mesh_node, "position", orig_pos + Vector3(0, 0.05, 0), 0.03)
 	tween.tween_property(_mesh_node, "position", orig_pos, 0.03)
 
 func _break_down() -> void:
@@ -79,7 +99,8 @@ func _break_down() -> void:
 	
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
-		save.mark_object_destroyed(chunk_coord, object_id)
+		save.mark_object_destroyed(chunk_coord, object_id, _region_id)
+		save.save_all()
 	
 	_spawn_drops()
 	queue_free()
@@ -87,16 +108,10 @@ func _break_down() -> void:
 func _spawn_drops() -> void:
 	var count = randi_range(drop_amount_min, drop_amount_max)
 	for i in range(count):
-		var pickup = LootPickup.new()
-		pickup.item_id = drop_item_id
-		pickup.amount = 1
-		get_parent().add_child(pickup)
-		var jitter = Vector3(randf_range(-0.8, 0.8), 0.5, randf_range(-0.8, 0.8))
-		pickup.global_position = global_position + jitter
-		
-		# Simple visual representation for the pickup
-		var mesh_inst = MeshInstance3D.new()
-		var box = BoxMesh.new()
-		box.size = Vector3(0.3, 0.3, 0.3)
-		mesh_inst.mesh = box
-		pickup.add_child(mesh_inst)
+		var jitter = Vector3(randf_range(-0.9, 0.9), 0.55, randf_range(-0.9, 0.9))
+		LootPickup.spawn_loot(get_parent(), global_position + jitter, drop_item_id, 1)
+	
+	if not bonus_drop_item_id.is_empty() and bonus_drop_amount > 0:
+		for i in range(bonus_drop_amount):
+			var jitter = Vector3(randf_range(-0.5, 0.5), 0.75, randf_range(-0.5, 0.5))
+			LootPickup.spawn_loot(get_parent(), global_position + jitter, bonus_drop_item_id, 1)

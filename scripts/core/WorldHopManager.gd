@@ -22,8 +22,17 @@ const REGION_SCENES: Dictionary = {
 	3: "res://scenes/world/crater_colony.tscn"
 }
 
+const REGION_CLEAR_COLORS: Dictionary = {
+	1: Color(0.14, 0.13, 0.13, 1.0), # Rust Basin warm slate
+	2: Color(0.06, 0.13, 0.21, 1.0), # Drowned Sector deep ocean navy
+	3: Color(0.08, 0.09, 0.11, 1.0)  # Crater Colony dark regolith
+}
+
 func is_busy() -> bool:
 	return state != HopState.IDLE and state != HopState.FAILED
+
+func load_initial_region(region_id: int) -> void:
+	_mount_region(region_id, false)
 
 func request_hop(target_region: int) -> void:
 	if is_busy():
@@ -34,47 +43,103 @@ func request_hop(target_region: int) -> void:
 		_fail("WorldProgression autoload missing")
 		return
 	
-	if target_region == wp.current_region:
-		return
-	
 	if not wp.can_hop(target_region):
 		_fail("Region locked by transport milestone")
 		return
 	
-	var scene_path: String = REGION_SCENES.get(target_region, "")
-	if scene_path.is_empty():
-		_fail("Unknown region path")
+	if target_region == wp.Region.EXTRACTION:
+		wp.trigger_extraction()
 		return
 	
-	state = HopState.LOADING
+	if target_region == wp.current_region and current_region_node != null:
+		return
+	
 	var from_region = wp.current_region
+	state = HopState.LOADING
 	hop_started.emit(from_region, target_region)
 	
-	# Transition: free old region node if present
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("hop", 0.04)
+	
+	_mount_region(target_region, true)
+
+func _mount_region(target_region: int, save_after: bool) -> void:
+	var wp = get_node_or_null("/root/WorldProgression")
+	var scene_path: String = REGION_SCENES.get(target_region, "")
+	if scene_path.is_empty() or not ResourceLoader.exists(scene_path):
+		_fail("Region scene missing: %s" % scene_path)
+		return
+	
+	# Set current_region BEFORE instantiating so BreakableObject._ready() queries the right region bitset
+	if wp != null:
+		wp.current_region = target_region
+	
 	if current_region_node != null and is_instance_valid(current_region_node):
 		current_region_node.queue_free()
 		current_region_node = null
 	
-	# Instantiate target region scene
-	if ResourceLoader.exists(scene_path):
-		var packed = load(scene_path) as PackedScene
-		if packed != null:
-			var inst = packed.instantiate()
-			var world_root = get_tree().current_scene.find_child("WorldRoot", true, false)
-			if world_root != null:
-				world_root.add_child(inst)
-			else:
-				get_tree().current_scene.add_child(inst)
-			current_region_node = inst
-			wp.current_region = target_region
-			state = HopState.IDLE
-			hop_completed.emit(target_region)
-			return
+	var packed = load(scene_path) as PackedScene
+	if packed == null:
+		_fail("Failed to load scene: %s" % scene_path)
+		return
 	
-	# Fallback if scene is not yet created
-	wp.current_region = target_region
+	var inst = packed.instantiate()
+	var current_scene = get_tree().current_scene
+	var world_root = current_scene.find_child("WorldRoot", true, false) if current_scene != null else null
+	if world_root != null:
+		world_root.add_child(inst)
+	elif current_scene != null:
+		current_scene.add_child(inst)
+	current_region_node = inst
+	
+	# Apply regional sky/clear color
+	if REGION_CLEAR_COLORS.has(target_region):
+		RenderingServer.set_default_clear_color(REGION_CLEAR_COLORS[target_region])
+	
+	# Relocate player to SpawnPoint
+	state = HopState.RELOCATING
+	var spawn_pos = Vector3(0, 1.0, 0)
+	var spawn_marker = inst.find_child("SpawnPoint", true, false)
+	if spawn_marker is Node3D:
+		spawn_pos = spawn_marker.global_position
+	
+	var players = get_tree().get_nodes_in_group("player")
+	if players.size() > 0 and players[0] is Node3D:
+		var p = players[0] as Node3D
+		p.global_position = spawn_pos
+		if p is CharacterBody3D:
+			p.velocity = Vector3.ZERO
+	
+	# Bind regional TransportHubs and CraftingBenches to HUD
+	_bind_region_interactables(inst)
+	
 	state = HopState.IDLE
+	if save_after:
+		var save = get_node_or_null("/root/SaveSystem")
+		if save != null:
+			save.save_all()
 	hop_completed.emit(target_region)
+
+func _bind_region_interactables(region_root: Node) -> void:
+	var current_scene = get_tree().current_scene
+	if current_scene == null:
+		return
+	var hud = current_scene.find_child("HUD", true, false)
+	if hud == null:
+		return
+	
+	for node in region_root.find_children("*", "", true, false):
+		if node is TransportHub:
+			if not node.interact_available.is_connected(hud.show_transport_hub):
+				node.interact_available.connect(hud.show_transport_hub)
+			if not node.interact_unavailable.is_connected(hud.hide_transport_hub):
+				node.interact_unavailable.connect(hud.hide_transport_hub)
+		elif node is CraftingBench:
+			if not node.bench_available.is_connected(hud.show_crafting_bench):
+				node.bench_available.connect(hud.show_crafting_bench)
+			if not node.bench_unavailable.is_connected(hud.hide_crafting_bench):
+				node.bench_unavailable.connect(hud.hide_crafting_bench)
 
 func _fail(reason: String) -> void:
 	state = HopState.FAILED

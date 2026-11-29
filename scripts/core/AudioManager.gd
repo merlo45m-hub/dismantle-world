@@ -1,0 +1,40 @@
+extends Node
+
+const SFX_FILES: Dictionary = {
+	"hit_wood": "res://assets/audio/hit_wood.wav",
+	"hit_metal": "res://assets/audio/hit_metal.wav",
+	"deflect": "res://assets/audio/deflect.wav",
+	"break": "res://assets/audio/break.wav",
+	"pickup": "res://assets/audio/pickup.wav",
+	"upgrade": "res://assets/audio/upgrade.wav",
+	"hurt": "res://assets/audio/hurt.wav",
+	"hop": "res://assets/audio/hop.wav"
+}
+
+const POOL_SIZE: int = 6
+
+var _streams: Dictionary = {}
+var _players: Array[AudioStreamPlayer] = []
+var _next_player: int = 0
+
+func _ready() -> void:
+	for key in SFX_FILES:
+		var path: String = SFX_FILES[key]
+		if ResourceLoader.exists(path):
+			_streams[key] = load(path)
+	
+	for i in range(POOL_SIZE):
+		var p = AudioStreamPlayer.new()
+		p.bus = "Master"
+		add_child(p)
+		_players.append(p)
+
+func play(sfx_name: String, pitch_jitter: float = 0.08, volume_db: float = -4.0) -> void:
+	if not _streams.has(sfx_name) or _players.is_empty():
+		return
+	var p: AudioStreamPlayer = _players[_next_player]
+	_next_player = (_next_player + 1) % _players.size()
+	p.stream = _streams[sfx_name]
+	p.volume_db = volume_db
+	p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
+	p.play()
