@@ -277,9 +277,13 @@ func _run_suite() -> void:
 	if audio != null:
 		audio.play_cue("poi")
 		_expect(true, "AudioManager play_cue executes cleanly")
+	_expect(hud.find_child("HopFade", true, false) != null, "HUD has HopFade transition curtain")
+	_expect(not inv.get_cook_summary().is_empty(), "InventoryManager get_cook_summary returns formatted string")
 	
-	# Clean up test save so real play starts fresh
+	# Clean up test save & pooled VFX so real play starts fresh with zero leaks
 	save.reset_save()
+	DebrisBurst.clear_pool()
+	FloatingText.clear_pool()
 	_expect(save.stat_objects_dismantled == 0, "SaveSystem reset clears expedition stats")
 	main_inst.queue_free()
 	await process_frame

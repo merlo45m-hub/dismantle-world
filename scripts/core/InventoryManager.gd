@@ -215,12 +215,18 @@ func try_cook_next_stat() -> bool:
 	stat_upgrades[k] = int(stat_upgrades.get(k, 0)) + 1
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
-		audio.play("upgrade", 0.05)
+		audio.play_cue("cook")
 	stats_upgraded.emit()
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		save.save_all()
 	return true
+
+func get_cook_summary() -> String:
+	var hp_lv: int = int(stat_upgrades.get("hp_lv", 0))
+	var st_lv: int = int(stat_upgrades.get("stam_lv", 0))
+	var dm_lv: int = int(stat_upgrades.get("dmg_lv", 0))
+	return "+%dHP +%dStam +%d%%DMG" % [hp_lv * 15, st_lv * 20, dm_lv * 10]
 
 func add_item(item_id: String, amount: int) -> void:
 	if amount <= 0:

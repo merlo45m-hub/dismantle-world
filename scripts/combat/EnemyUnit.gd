@@ -181,6 +181,9 @@ func _execute_strike(player: Node3D) -> void:
 			aim.y = 0.0
 			if aim.length_squared() > 0.001:
 				EnemyBolt.spawn(get_parent(), global_position, aim.normalized(), attack_damage)
+				var audio_r = get_node_or_null("/root/AudioManager")
+				if audio_r != null:
+					audio_r.play_cue("laser")
 		else:
 			var dist = global_position.distance_to(player.global_position)
 			if dist <= attack_range + 0.6 and player.has_method("take_damage"):
@@ -192,6 +195,9 @@ func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 		_enraged = true
 		move_speed *= 1.25
 		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.3, 0), "ENRAGED!", Color(1.0, 0.25, 0.15), 42)
+		var audio_e = get_node_or_null("/root/AudioManager")
+		if audio_e != null:
+			audio_e.play_cue("enrage")
 	if _hp_bar != null:
 		_hp_bar.set_ratio(current_health / max(max_health, 1.0))
 	var audio = get_node_or_null("/root/AudioManager")

@@ -47,6 +47,14 @@ func _process(delta: float) -> void:
 					DebrisBurst.spawn(get_parent(), global_position, Color(0.25, 0.92, 1.0), 4, 2.5, 0.35)
 					queue_free()
 					return
+		for b in get_tree().get_nodes_in_group("breakable"):
+			if b is BreakableObject and is_instance_valid(b):
+				var bd = Vector2(global_position.x - b.global_position.x, global_position.z - b.global_position.z).length()
+				if bd <= 0.85:
+					b.hit(_damage * 0.65, 2)
+					DebrisBurst.spawn(get_parent(), global_position, Color(0.25, 0.92, 1.0), 4, 2.2, 0.30)
+					queue_free()
+					return
 	
 	if _traveled >= _max_range:
 		queue_free()

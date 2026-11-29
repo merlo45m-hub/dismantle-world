@@ -13,6 +13,7 @@ extends CanvasLayer
 @onready var inventory_label: Label = $SafeMargin/InventoryPanel/InventoryLabel
 @onready var notice_banner: Label = $NoticeBanner
 @onready var damage_flash: ColorRect = $DamageFlash
+@onready var hop_fade: ColorRect = $HopFade
 
 @onready var pause_overlay: PanelContainer = $PauseOverlay
 @onready var build_summary_label: Label = $PauseOverlay/Margin/VBox/BuildSummaryLabel
@@ -115,6 +116,7 @@ func _ready() -> void:
 	
 	var whm = get_node_or_null("/root/WorldHopManager")
 	if whm != null:
+		whm.hop_started.connect(_on_hop_started)
 		whm.hop_completed.connect(_on_hop_completed)
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
@@ -539,10 +541,8 @@ func _refresh_pause_menu() -> void:
 		var reg_done = save.get_region_destroyed_count(wp.current_region) if save != null else 0
 		var reg_tot = int(SaveSystem.REGION_TOTAL_BREAKABLES.get(wp.current_region, 0))
 		var tier_n = inv.equipped_tool_tier if inv != null else 1
-		var hp_lv = int(inv.stat_upgrades.get("hp_lv", 0)) if inv != null else 0
-		var st_lv = int(inv.stat_upgrades.get("stam_lv", 0)) if inv != null else 0
-		var dm_lv = int(inv.stat_upgrades.get("dmg_lv", 0)) if inv != null else 0
-		build_summary_label.text = "Region %d (%d/%d)  |  Tool T%d  |  Cooked: +%dHP +%dStam +%d%%DMG\nPerks: %s  |  Ranged: %s\nDismantled: %d  |  Defeated: %d  |  Bosses: %d/3  |  Mastery: %d/3  |  POIs: %d/4" % [wp.current_region, reg_done, reg_tot, tier_n, hp_lv * 15, st_lv * 20, dm_lv * 10, perks_str, rifle_str, d_cnt, e_cnt, b_cnt, m_cnt, p_cnt]
+		var cook_str = inv.get_cook_summary() if inv != null else "+0HP +0Stam +0%DMG"
+		build_summary_label.text = "Region %d (%d/%d)  |  Tool T%d  |  Cooked: %s\nPerks: %s  |  Ranged: %s\nDismantled: %d  |  Defeated: %d  |  Bosses: %d/3  |  Mastery: %d/3  |  POIs: %d/4" % [wp.current_region, reg_done, reg_tot, tier_n, cook_str, perks_str, rifle_str, d_cnt, e_cnt, b_cnt, m_cnt, p_cnt]
 	if mute_button != null:
 		var audio = get_node_or_null("/root/AudioManager")
 		var muted = audio != null and audio.is_muted
@@ -664,7 +664,14 @@ func _on_region_unlocked(_region_id: int) -> void:
 func _on_transport_repaired(_region_id: int) -> void:
 	_refresh_transport_ui()
 
+func _on_hop_started(_from_region: int, _to_region: int) -> void:
+	if hop_fade != null:
+		hop_fade.color.a = 0.72
+
 func _on_hop_completed(region_id: int) -> void:
+	if hop_fade != null:
+		var ft = create_tween()
+		ft.tween_property(hop_fade, "color:a", 0.0, 0.35)
 	_update_region_display(region_id)
 	_update_objective()
 	transport_prompt.visible = false

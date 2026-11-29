@@ -115,5 +115,5 @@ Android systems kill processes exceeding memory ceilings. The world uses chunk-b
 ## 7. Rendering Pipeline & Audio
 * **Renderer:** Godot 4 Compatibility Renderer (OpenGL ES 3.0) with velocity-based camera look-ahead.
 * **Lighting & Atmosphere:** Single `DirectionalLight3D` with region-specific `WorldEnvironment` `ProceduralSkyMaterial` and fog presets per region. Zero point-light shadows on mobile.
-* **Shaders, Pooling & VFX:** Procedural ground tile shader (`ground_grid.gdshader`), animated ocean shimmer (`water_shimmer.gdshader`), pooled `DebrisBurst` chunk pops, and lightweight `CPUParticles3D` regional atmosphere.
-* **Audio:** Procedural 8-SFX WAV bank (`AudioManager` pooled playback with pitch-layered `play_cue()` variants and Master bus mute persistence).
+* **Shaders, Pooling & VFX:** Procedural ground tile shader (`ground_grid.gdshader`), animated ocean shimmer (`water_shimmer.gdshader`), pooled `DebrisBurst` & `FloatingText` VFX (flushed via `clear_pool()` on region hops), `HopFade` transition curtain, and lightweight `CPUParticles3D` regional atmosphere.
+* **Audio:** Procedural 8-SFX WAV bank (`AudioManager` pooled playback with pitch-layered `play_cue()` triggers for `laser`, `enrage`, `cook`, and `poi`, plus Master bus mute persistence).

@@ -7,6 +7,12 @@ var _chunks: Array[Dictionary] = []
 var _age: float = 0.0
 var _lifetime: float = 0.85
 
+static func clear_pool() -> void:
+	for b in _pool:
+		if is_instance_valid(b):
+			b.queue_free()
+	_pool.clear()
+
 static func spawn(parent: Node, origin: Vector3, color: Color, count: int = 8, spread: float = 3.5, lifetime: float = 0.85) -> void:
 	if parent == null:
 		return

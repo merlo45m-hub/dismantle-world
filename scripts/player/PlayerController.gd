@@ -23,6 +23,7 @@ signal damage_taken(amount: float)
 var current_health: float = 100.0
 var current_stamina: float = 100.0
 var _stamina_regen_delay: float = 0.0
+var _low_stam_warn_timer: float = 0.0
 var move_input: Vector2 = Vector2.ZERO
 var _attack_held: bool = false
 var _attack_cooldown: float = 0.0
@@ -156,7 +157,9 @@ func dodge() -> void:
 	if _dodge_cooldown > 0.0 or _dodge_timer > 0.0:
 		return
 	if current_stamina < 28.0:
-		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.0, 0), "LOW STAMINA", Color(0.95, 0.80, 0.25), 32)
+		if _low_stam_warn_timer <= 0.0:
+			_low_stam_warn_timer = 0.8
+			FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.0, 0), "LOW STAMINA", Color(0.95, 0.80, 0.25), 32)
 		return
 	current_stamina = max(0.0, current_stamina - 28.0)
 	_stamina_regen_delay = 0.45
@@ -285,6 +288,8 @@ func _physics_process(delta: float) -> void:
 	elif current_stamina < max_stamina:
 		current_stamina = min(max_stamina, current_stamina + 24.0 * delta)
 		stamina_changed.emit(current_stamina, max_stamina)
+	if _low_stam_warn_timer > 0.0:
+		_low_stam_warn_timer = max(0.0, _low_stam_warn_timer - delta)
 	
 	if Input.is_key_pressed(KEY_SHIFT):
 		dodge()

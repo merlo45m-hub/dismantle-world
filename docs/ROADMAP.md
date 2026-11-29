@@ -150,3 +150,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **97** | Region-Specific `WorldEnvironment` Sky & Fog Presets | `RegionBuilder.gd`, Regions 1–3 | Done |
 | **98** | Non-Blocking 3-Step First-Run Onboarding & `v0.99` | `HUD.gd`, `title_screen.tscn` | Done |
 | **99** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |
+
+---
+
+# Dismantle World — Iterations 100–109 Execution Plan (v1.0.0 RC)
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **100** | Publish Iterations 100–109 roadmap & GitHub issues (#18–#20) | `docs/ROADMAP.md`, GitHub Issues | Done |
+| **101** | `FloatingText` Pooling & `tree_exiting` Pool Cleanup (0 leaks) | `FloatingText.gd`, `DebrisBurst.gd` | Done |
+| **102** | Wire `AudioManager.play_cue()` (`laser`, `enrage`, `cook`, `poi`) | `EnemyUnit.gd`, `InventoryManager.gd`, `PointOfInterest.gd` | Done |
+| **103** | `BoltProjectile` Remote Barrel / Crate Detonation | `BoltProjectile.gd` | Done |
+| **104** | Stamina Low-Warning Debounce (`0.8s` rate limit) | `PlayerController.gd` | Done |
+| **105** | Region Transition `HopFade` Curtain (`hop_started` -> fade) | `HUD.tscn`, `HUD.gd` | Done |
+| **106** | `InventoryManager.get_cook_summary()` Helper | `InventoryManager.gd` | Done |
+| **107** | Typed Audit on `WorldHopManager` Clear Color & State Transitions | `WorldHopManager.gd` | Done |
+| **108** | Release Candidate `v1.0.0` Title Branding | `title_screen.tscn` | Done |
+| **109** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |

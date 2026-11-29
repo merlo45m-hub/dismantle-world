@@ -81,6 +81,8 @@ func _mount_region(target_region: int, save_after: bool) -> void:
 	if wp != null:
 		wp.current_region = target_region
 	
+	DebrisBurst.clear_pool()
+	FloatingText.clear_pool()
 	if current_region_node != null and is_instance_valid(current_region_node):
 		current_region_node.queue_free()
 		current_region_node = null
