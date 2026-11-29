@@ -128,6 +128,7 @@ func _break_down() -> void:
 				host.shake_camera(0.32 if explosive_on_break else 0.14, 0.22 if explosive_on_break else 0.12)
 				break
 	
+	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		save.stat_objects_dismantled += 1
 		if not regrow_on_hop:
