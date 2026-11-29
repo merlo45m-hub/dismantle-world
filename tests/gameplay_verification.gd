@@ -240,6 +240,7 @@ func _run_suite() -> void:
 	wp.complete_milestone(1, "boss_defeated")
 	_expect(wp.get_bosses_defeated_count() == 1, "WorldProgression tracks bosses defeated milestone")
 	_expect(hud.find_child("CraftMedkitButton", true, false) != null, "CraftingPrompt has CraftMedkitButton")
+	player._invuln_timer = 0.0
 	player.take_damage(20.0)
 	var pre_patch_hp = player.current_health
 	inv.add_item("scrap_wood", 3)
