@@ -202,11 +202,7 @@ func _on_new_game_pressed() -> void:
 		inv.upgrade_tool(1, 25.0)
 	var wp = get_node_or_null("/root/WorldProgression")
 	if wp != null:
-		wp.unlocked_regions = [1]
-		wp.repaired_transports.clear()
-		wp.completed_milestones.clear()
-		wp.game_completed = false
-		wp.current_region = 1
+		wp.reset_state()
 	victory_overlay.visible = false
 	var whm = get_node_or_null("/root/WorldHopManager")
 	if whm != null:

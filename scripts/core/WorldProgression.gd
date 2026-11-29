@@ -51,6 +51,13 @@ func serialize() -> Dictionary:
 		"game_completed": game_completed
 	}
 
+func reset_state() -> void:
+	current_region = Region.RUST_BASIN
+	unlocked_regions.assign([Region.RUST_BASIN])
+	repaired_transports.clear()
+	completed_milestones.clear()
+	game_completed = false
+
 func hydrate(data: Dictionary) -> void:
 	current_region = int(data.get("current_region", Region.RUST_BASIN))
 	var ur: Array[int] = []

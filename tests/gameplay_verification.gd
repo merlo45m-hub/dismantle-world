@@ -38,11 +38,7 @@ func _run_suite() -> void:
 	save.reset_save()
 	inv.inventory.clear()
 	inv.upgrade_tool(1, 25.0)
-	wp.unlocked_regions = [1]
-	wp.repaired_transports.clear()
-	wp.completed_milestones.clear()
-	wp.game_completed = false
-	wp.current_region = 1
+	wp.reset_state()
 	
 	# 2. Boot main.tscn into live SceneTree
 	var main_packed = load("res://scenes/main/main.tscn") as PackedScene
