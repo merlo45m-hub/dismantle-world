@@ -63,3 +63,4 @@ func _ready() -> void:
 	add_enemy("Volatile Sapper", Vector3(6.0, 0.2, -5.5), 65.0, 3.8, 24.0, Color(1.0, 0.38, 0.12), "alloy_shard", 2, "", 0, false, false, true)
 	add_scrap_pile(Vector3(-4.5, 0, 5.5), "scrap_metal")
 	add_scrap_pile(Vector3(4.5, 0, 5.5), "scrap_wood")
+	set_region_atmosphere(Color(0.18, 0.12, 0.28), Color(0.45, 0.28, 0.58), Color(0.34, 0.20, 0.46), 0.012)

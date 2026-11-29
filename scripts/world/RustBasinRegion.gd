@@ -67,6 +67,7 @@ func _ready() -> void:
 	add_scrap_pile(Vector3(-5.0, 0, 5.5), "scrap_wood")
 	add_scrap_pile(Vector3(5.0, 0, 5.5), "scrap_metal")
 	add_ambient_particles(Color(0.85, 0.56, 0.30), 0.7)
+	set_region_atmosphere(Color(0.32, 0.24, 0.18), Color(0.68, 0.48, 0.32), Color(0.58, 0.42, 0.28), 0.010)
 	
 	# East Salvage Annex (gated by Tier 3 Barricade)
 	add_breakable(21, "fence", Vector3(16.0, 0, -2.0), 3, 105.0, "scrap_metal", 4, 6, Vector3(0.8, 1.4, 2.4), 1.4)

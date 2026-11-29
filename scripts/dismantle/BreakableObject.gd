@@ -24,6 +24,7 @@ var _region_id: int = 1
 var _mesh_node: Node3D = null
 var _hp_bar: WorldHealthBar = null
 var _broken_started: bool = false
+var _damaged_tilted: bool = false
 
 func _ready() -> void:
 	current_health = max_health
@@ -72,6 +73,10 @@ func hit(damage: float, attacker_hardness: int) -> Dictionary:
 		}
 	
 	current_health = max(0.0, current_health - damage)
+	if not _damaged_tilted and current_health > 0.0 and current_health <= max_health * 0.5 and _mesh_node != null:
+		_damaged_tilted = true
+		_mesh_node.rotation_degrees.z = randf_range(-7.5, 7.5)
+		_mesh_node.scale *= 0.94
 	if _hp_bar != null:
 		_hp_bar.set_ratio(current_health / max(max_health, 1.0))
 	hit_received.emit(damage, current_health)

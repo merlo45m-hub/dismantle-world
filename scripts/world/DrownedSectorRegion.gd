@@ -66,3 +66,4 @@ func _ready() -> void:
 	add_enemy("Rust Exploder", Vector3(6.5, 0.2, -5.0), 45.0, 3.6, 22.0, Color(1.0, 0.45, 0.12), "scrap_metal", 3, "", 0, false, false, true)
 	add_scrap_pile(Vector3(-4.0, 0, 5.0), "scrap_metal")
 	add_scrap_pile(Vector3(4.0, 0, 5.0), "scrap_wood")
+	set_region_atmosphere(Color(0.14, 0.26, 0.34), Color(0.30, 0.52, 0.58), Color(0.22, 0.42, 0.48), 0.014)

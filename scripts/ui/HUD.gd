@@ -119,6 +119,8 @@ func _ready() -> void:
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		save.game_saved.connect(_on_game_saved)
+		if save.stat_objects_dismantled == 0:
+			show_banner("TIP: SMASH CRATES -> UPGRADE AT WORKBENCH -> ACTIVATE LINK TOWER", Color(0.45, 0.90, 1.0))
 	_apply_display_safe_area()
 
 func _on_game_saved() -> void:

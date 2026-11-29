@@ -44,3 +44,9 @@ func _process(delta: float) -> void:
 			elif p.has_method("take_damage"):
 				p.take_damage(_damage)
 			queue_free()
+			return
+	for b in get_tree().get_nodes_in_group("breakable"):
+		if b is BreakableObject and is_instance_valid(b) and Vector2(global_position.x - b.global_position.x, global_position.z - b.global_position.z).length() <= 0.85:
+			DebrisBurst.spawn(get_parent(), global_position, Color(1.0, 0.55, 0.2), 4, 2.0, 0.3)
+			queue_free()
+			return

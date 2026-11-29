@@ -133,3 +133,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **87** | Title Screen `v0.89` & Controls Legend | `title_screen.tscn` | Done |
 | **88** | Victory Screen Veteran Bonus Callout | `HUD.gd` | Done |
 | **89** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |
+
+---
+
+# Dismantle World — Iterations 90–99 Execution Plan
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **90** | Publish Iterations 90–99 roadmap & GitHub issues (#14–#17) | `docs/ROADMAP.md`, GitHub Issues | Done |
+| **91** | 3D Melee Swing Arc VFX tinted to Tool Tier | `scripts/player/PlayerController.gd` | Done |
+| **92** | Progressive 3D Prop Damage Tilt & Darken (`<50% HP`) | `scripts/dismantle/BreakableObject.gd` | Done |
+| **93** | Cover-Blocking `EnemyBolt` vs `BreakableObject` | `scripts/combat/EnemyBolt.gd` | Done |
+| **94** | `DebrisBurst` Object Pooling for Mobile GLES3 | `scripts/dismantle/DebrisBurst.gd` | Done |
+| **95** | Velocity-Based Camera Look-Ahead | `scenes/main/main.gd` | Done |
+| **96** | Expanded Pitch-Layered Combat/UI Audio Cues | `scripts/core/AudioManager.gd` | Done |
+| **97** | Region-Specific `WorldEnvironment` Sky & Fog Presets | `RegionBuilder.gd`, Regions 1–3 | Done |
+| **98** | Non-Blocking 3-Step First-Run Onboarding & `v0.99` | `HUD.gd`, `title_screen.tscn` | Done |
+| **99** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |

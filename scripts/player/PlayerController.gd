@@ -383,6 +383,39 @@ func _play_swing_anim() -> void:
 	tween.tween_property(tool_pivot, "rotation_degrees:y", 55.0, 0.12)
 	tween.tween_property(tool_pivot, "rotation_degrees:y", 0.0, 0.10)
 
+func _spawn_swing_arc(tier: int) -> void:
+	var parent: Node = get_parent()
+	if parent == null:
+		return
+	var arc: MeshInstance3D = MeshInstance3D.new()
+	var torus: TorusMesh = TorusMesh.new()
+	torus.inner_radius = 1.15
+	torus.outer_radius = 1.50
+	torus.rings = 14
+	torus.ring_segments = 4
+	var c: Color = Color(0.75, 0.55, 0.35)
+	match tier:
+		2: c = Color(0.82, 0.85, 0.90)
+		3: c = Color(0.55, 0.72, 0.95)
+		4: c = Color(0.22, 0.85, 0.98)
+		5: c = Color(1.0, 0.55, 0.15)
+		6: c = Color(0.15, 1.0, 0.92)
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.albedo_color = Color(c.r, c.g, c.b, 0.75)
+	mat.emission_enabled = true
+	mat.emission = c
+	mat.emission_energy_multiplier = 1.8
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	torus.material = mat
+	arc.mesh = torus
+	parent.add_child(arc)
+	arc.global_position = global_position + Vector3(sin(rotation.y), 0.95, cos(rotation.y)) * 0.6
+	arc.scale = Vector3(0.7, 0.15, 0.7)
+	var t: Tween = arc.create_tween()
+	t.tween_property(arc, "scale", Vector3(1.25, 0.12, 1.25), 0.14)
+	t.tween_callback(arc.queue_free)
+
 func _face_target(target: Node3D) -> void:
 	if target == null or not is_instance_valid(target):
 		return
@@ -430,6 +463,7 @@ func attack() -> Dictionary:
 	
 	var inv = get_node_or_null("/root/InventoryManager")
 	var tier = inv.equipped_tool_tier if inv != null else 1
+	_spawn_swing_arc(tier)
 	var base_damage = inv.equipped_tool_damage if inv != null else 25.0
 	var damage = round(base_damage * _get_damage_multiplier() * (1.5 if is_crit else 1.0))
 	if is_crit:

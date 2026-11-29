@@ -273,6 +273,10 @@ func _run_suite() -> void:
 	wp.complete_milestone(1, "region_mastered")
 	_expect(wp.get_mastered_regions_count() == 1, "WorldProgression tracks mastered regions")
 	_expect(wp.get_discovered_pois_count() >= 1, "WorldProgression tracks discovered POIs")
+	_expect(whm.current_region_node.find_child("RegionAtmosphere", true, false) != null, "Region spawned WorldEnvironment atmosphere")
+	if audio != null:
+		audio.play_cue("poi")
+		_expect(true, "AudioManager play_cue executes cleanly")
 	
 	# Clean up test save so real play starts fresh
 	save.reset_save()

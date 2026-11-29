@@ -101,7 +101,7 @@ Android systems kill processes exceeding memory ceilings. The world uses chunk-b
 * **Passive Perks:** `Turbo Boots` (+25% move speed), `Plated Vest` (+50 Max HP), `Magnet Coil` (2x loot pickup radius).
 * **Regional Link Towers:** Walking up to a Link Tower activates it permanently, expanding MinimapRadar range and awarding `+2 Scrap Grenades` and `+6 Scrap Metal`.
 * **Regional Bosses:** Each region guards its transport hub or rare tech with a scaled Boss unit (`Heavy Tram Warden`, `Drydock Sentinel`, `Reactor Core Guardian`) tracked by a bottom-center Boss HP Bar, enraging (`+25%` speed) below `50%` HP, and dropping an `Overcharge` core (`2x` attack speed & damage + golden tool glow for `8s`).
-* **3-Hit Melee Combo & Target Inspector:** Every 3rd consecutive swing lands a `1.5x` critical hit (`CRIT!` 3D text) with a `1.8s` combo decay timer and contact spark VFX. A bottom-center Target Inspector pill displays the locked target's name, hardness tier, and HP.
+* **3-Hit Melee Combo, Swing Arcs & Target Inspector:** Every 3rd consecutive swing lands a `1.5x` critical hit (`CRIT!` 3D text) with a `1.8s` combo decay timer, tool-tier-tinted 3D swing arc VFX, and contact spark VFX. Damaged props tilt below `50%` HP and block incoming `EnemyBolt` projectiles as cover. A bottom-center Target Inspector pill displays the locked target's name, hardness tier, and HP.
 * **Explosive Red Barrels & Supply Crates:** Volatile barrels detonate in a `4.8m` AoE (`120` damage) when broken, chaining into nearby breakables and enemies. Marked supply crates drop medkits (`+35 HP`) on break.
 * **Combat Feedback & Smelting:** Player hits trigger a `ScavengerVisual` hit-flash, heavy boss-scaled camera shake, and a HUD red `DamageFlash` vignette (`<25%` HP tints `HPBar` crimson with a warning banner); enemies flash on hit and pulse their telegraph warning ring before striking, and bosses display a glowing gold/crimson ground aura ring. Breakable world HP bars are color-coded green (breakable) vs crimson (tool tier too low). The Workbench includes a `4 Wood -> 2 Scrap Metal` smelter, `3 Wood, 2 Metal -> +45 HP` Field Patch, and next-tool damage preview (`DMG X -> Y`).
 * **Unique Materials & Proportional Scale:** Distinct destructibles yield unique materials (`rubber_scrap` from tires, `brick_fragment` from chimneys, `electronic_board` from trucks, `alloy_shard` from tanks/reactors), with vehicles, depots, towers, and obstacles scaled proportionally to the `1.8m` scavenger.
@@ -112,7 +112,8 @@ Android systems kill processes exceeding memory ceilings. The world uses chunk-b
 
 ---
 
-## 7. Rendering Pipeline
-* **Renderer:** Godot 4 Compatibility Renderer (OpenGL ES 3.0).
-* **Lighting:** Single `DirectionalLight3D` with soft `WorldEnvironment` sky ambient light. Zero point-light shadows on mobile.
-* **Shaders & VFX:** Procedural ground tile shader (`ground_grid.gdshader`), animated ocean shimmer (`water_shimmer.gdshader`), `DebrisBurst` timed chunk pops, and lightweight `CPUParticles3D` regional atmosphere.
+## 7. Rendering Pipeline & Audio
+* **Renderer:** Godot 4 Compatibility Renderer (OpenGL ES 3.0) with velocity-based camera look-ahead.
+* **Lighting & Atmosphere:** Single `DirectionalLight3D` with region-specific `WorldEnvironment` `ProceduralSkyMaterial` and fog presets per region. Zero point-light shadows on mobile.
+* **Shaders, Pooling & VFX:** Procedural ground tile shader (`ground_grid.gdshader`), animated ocean shimmer (`water_shimmer.gdshader`), pooled `DebrisBurst` chunk pops, and lightweight `CPUParticles3D` regional atmosphere.
+* **Audio:** Procedural 8-SFX WAV bank (`AudioManager` pooled playback with pitch-layered `play_cue()` variants and Master bus mute persistence).

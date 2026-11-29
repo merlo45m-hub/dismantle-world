@@ -5,6 +5,7 @@ extends Node3D
 @onready var camera: Camera3D = $Camera3D
 
 var camera_offset: Vector3 = Vector3(0, 12.5, 9.5)
+var _look_ahead: Vector3 = Vector3.ZERO
 var _shake_intensity: float = 0.0
 var _shake_timer: float = 0.0
 
@@ -30,7 +31,9 @@ func shake_camera(intensity: float = 0.22, duration: float = 0.16) -> void:
 
 func _process(delta: float) -> void:
 	if player != null and camera != null:
-		var target_pos = player.global_position + camera_offset
+		var vel_ahead: Vector3 = Vector3(player.velocity.x, 0.0, player.velocity.z) * 0.24
+		_look_ahead = _look_ahead.lerp(vel_ahead, 4.5 * delta)
+		var target_pos = player.global_position + camera_offset + _look_ahead
 		var base_pos = camera.global_position.lerp(target_pos, 7.0 * delta)
 		if _shake_timer > 0.0:
 			_shake_timer = max(0.0, _shake_timer - delta)

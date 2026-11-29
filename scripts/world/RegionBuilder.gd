@@ -570,6 +570,25 @@ func add_poi(poi_id: String, pos: Vector3, title: String, reward_id: String, rew
 	add_child(poi)
 	return poi
 
+func set_region_atmosphere(sky_top: Color, horizon: Color, fog_color: Color, fog_density: float = 0.012) -> WorldEnvironment:
+	var we: WorldEnvironment = WorldEnvironment.new()
+	we.name = "RegionAtmosphere"
+	var env: Environment = Environment.new()
+	var sky: Sky = Sky.new()
+	var mat: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
+	mat.sky_top_color = sky_top
+	mat.sky_horizon_color = horizon
+	mat.ground_horizon_color = horizon.darkened(0.25)
+	sky.sky_material = mat
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.fog_enabled = true
+	env.fog_light_color = fog_color
+	env.fog_density = fog_density
+	we.environment = env
+	add_child(we)
+	return we
+
 func add_explosive_barrel(obj_id: int, pos: Vector3) -> BreakableObject:
 	var b = BreakableObject.new()
 	b.name = "ExplosiveBarrel_%d" % obj_id

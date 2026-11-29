@@ -47,3 +47,16 @@ func play(sfx_name: String, pitch_jitter: float = 0.08, volume_db: float = -4.0)
 	p.volume_db = volume_db
 	p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
 	p.play()
+
+func play_cue(cue_name: String) -> void:
+	match cue_name:
+		"laser":
+			play("hit_metal", 0.04, -5.0)
+		"enrage":
+			play("hurt", 0.02, -2.0)
+		"cook":
+			play("upgrade", 0.06, -4.0)
+		"poi":
+			play("pickup", 0.03, -2.0)
+		_:
+			play("pickup", 0.08, -5.0)
