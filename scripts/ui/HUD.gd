@@ -130,6 +130,15 @@ func _ready() -> void:
 	continue_button.pressed.connect(func(): victory_overlay.visible = false)
 	new_game_button.pressed.connect(_on_new_game_pressed)
 	
+	var vic_vbox = victory_overlay.find_child("VBox", true, false)
+	if vic_vbox != null and vic_vbox.find_child("CopyLogButton", true, false) == null:
+		var clb = Button.new()
+		clb.name = "CopyLogButton"
+		clb.text = "Copy Expedition Log"
+		clb.pressed.connect(_on_copy_log_pressed)
+		vic_vbox.add_child(clb)
+		vic_vbox.move_child(clb, continue_button.get_index())
+	
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
 		inv.item_added.connect(_on_inventory_changed)
@@ -609,6 +618,15 @@ func _on_extraction_completed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
 		_update_tool_display(inv.equipped_tool_tier)
+
+func _on_copy_log_pressed() -> void:
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp != null:
+		var eval: Dictionary = wp.evaluate_expedition_rating()
+		var log_text = eval.get("summary_text", "DISMANTLE WORLD EXTRACTION COMPLETE")
+		if DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
+			DisplayServer.clipboard_set(log_text)
+		show_banner("EXPEDITION LOG COPIED TO CLIPBOARD!", Palette.SUCCESS)
 
 func _on_reset_button_pressed() -> void:
 	if not _reset_confirm_active:

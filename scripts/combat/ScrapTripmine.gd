@@ -11,6 +11,7 @@ var _hardness: int = 2
 var _damage: float = 180.0
 var _blast_radius: float = 4.2
 var _diode_mat: StandardMaterial3D = null
+var _ring_mat: StandardMaterial3D = null
 var _mesh_node: MeshInstance3D = null
 
 static func deploy(parent: Node, origin: Vector3, hardness_tier: int) -> Node3D:
@@ -54,6 +55,22 @@ static func deploy(parent: Node, origin: Vector3, hardness_tier: int) -> Node3D:
 	mine._diode_mat = dmat
 	mine._mesh_node = diode_mi
 	
+	# Proximity radius disc
+	var ring_mi = MeshInstance3D.new()
+	var ring_cyl = CylinderMesh.new()
+	ring_cyl.top_radius = 2.2
+	ring_cyl.bottom_radius = 2.2
+	ring_cyl.height = 0.02
+	var rmat = StandardMaterial3D.new()
+	rmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	rmat.albedo_color = Color(Palette.WARNING.r, Palette.WARNING.g, Palette.WARNING.b, 0.12)
+	rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_cyl.material = rmat
+	ring_mi.mesh = ring_cyl
+	ring_mi.position = Vector3(0, 0.01, 0)
+	mine.add_child(ring_mi)
+	mine._ring_mat = rmat
+	
 	mine.add_to_group("tripmine")
 	return mine
 
@@ -75,18 +92,37 @@ func _process(delta: float) -> void:
 				_diode_mat.emission_energy_multiplier = 0.85
 		return
 	
-	# Slow pulse when armed
-	if _mesh_node != null:
-		var pulse = 1.0 + 0.15 * sin(Time.get_ticks_msec() * 0.008)
-		_mesh_node.scale = Vector3(pulse, pulse, pulse)
-	
-	# Scan for nearby enemies within proximity
+	var enemy_near: bool = false
+	var enemy_detonate: bool = false
 	if is_inside_tree():
 		for e in get_tree().get_nodes_in_group("enemy"):
 			if e is EnemyUnit and is_instance_valid(e) and e.current_health > 0:
-				if global_position.distance_to(e.global_position) <= 2.2:
-					trigger()
+				var dist = global_position.distance_to(e.global_position)
+				if dist <= 2.2:
+					enemy_detonate = true
 					break
+				elif dist <= 3.8:
+					enemy_near = true
+	
+	if enemy_detonate:
+		trigger()
+		return
+	
+	# Visual pulse & proximity warning state
+	if _mesh_node != null:
+		var speed_mult = 0.024 if enemy_near else 0.008
+		var pulse = 1.0 + 0.18 * sin(Time.get_ticks_msec() * speed_mult)
+		_mesh_node.scale = Vector3(pulse, pulse, pulse)
+	
+	if _diode_mat != null:
+		var c = Palette.DANGER if enemy_near else Palette.WARNING
+		_diode_mat.albedo_color = c
+		_diode_mat.emission = c
+	
+	if _ring_mat != null:
+		var rc = Palette.DANGER if enemy_near else Palette.WARNING
+		var alpha = 0.28 if enemy_near else 0.12
+		_ring_mat.albedo_color = Color(rc.r, rc.g, rc.b, alpha)
 
 func trigger() -> void:
 	if _triggered:

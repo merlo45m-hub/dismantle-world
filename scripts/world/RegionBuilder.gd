@@ -729,6 +729,7 @@ func add_explosive_barrel(obj_id: int, pos: Vector3) -> BreakableObject:
 func add_ambient_particles(color: Color, speed: float = 0.8) -> CPUParticles3D:
 	var p = CPUParticles3D.new()
 	p.name = "AmbientParticles"
+	p.add_to_group("ambient_particles")
 	p.position = Vector3(0, 3.2, -3.0)
 	p.amount = 28
 	p.lifetime = 4.5
@@ -752,6 +753,48 @@ func add_ambient_particles(color: Color, speed: float = 0.8) -> CPUParticles3D:
 	
 	add_child(p)
 	return p
+
+static func apply_weather_to_particles(tree: SceneTree, weather: String) -> void:
+	if tree == null:
+		return
+	var nodes = tree.get_nodes_in_group("ambient_particles")
+	for n in nodes:
+		if is_instance_valid(n) and n is CPUParticles3D:
+			var p = n as CPUParticles3D
+			var target_color: Color = Palette.TEXT_MUTED
+			var target_grav: Vector3 = Vector3(0.15, -0.12, 0.08)
+			var target_speed: float = 0.8
+			var target_amount: int = 28
+			match weather:
+				"DUST_STORM":
+					target_color = Palette.WARNING
+					target_grav = Vector3(0.6, -0.25, 0.4)
+					target_speed = 1.8
+					target_amount = 48
+				"HIGH_TIDE":
+					target_color = Palette.INFO
+					target_grav = Vector3(0.1, -0.6, 0.1)
+					target_speed = 2.4
+					target_amount = 50
+				"RAD_FLARE":
+					target_color = Palette.DANGER
+					target_grav = Vector3(0.05, 0.35, 0.05)
+					target_speed = 1.2
+					target_amount = 40
+				_:
+					target_color = Palette.TEXT_MUTED
+					target_grav = Vector3(0.15, -0.12, 0.08)
+					target_speed = 0.8
+					target_amount = 28
+			
+			p.gravity = target_grav
+			p.initial_velocity_min = target_speed * 0.4
+			p.initial_velocity_max = target_speed
+			p.amount = target_amount
+			if p.mesh != null and p.mesh.material is StandardMaterial3D:
+				var mat = p.mesh.material as StandardMaterial3D
+				mat.albedo_color = target_color
+				mat.emission = target_color
 
 func add_campfire(pos: Vector3) -> Node3D:
 	var cf: Node3D = Node3D.new()

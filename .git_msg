@@ -1,7 +1,7 @@
-feat(audio,gameplay): add extraction countdown, stepped audio levels, and magnet pulse
+feat(vfx,combat,ui): add weather particles, mine beacon, and copy log
 
-Add extraction defense sequence, stepped volume controls, and magnet pulse:
-- Implement pre-flight evacuation countdown in WorldProgression and WorldHopManager
-- Add 3-state stepped audio volume control (100%, 50%, MUTED) in AudioManager and SaveSystem
-- Add secondary teal magnetic pulse VFX to ScavengerVisual on remote item attraction
-- Expand automated gameplay verification suite to 180 passing tests
+Enhance atmosphere, tactical feedback, and endgame sharing:
+- Modulate ambient particle density, gravity, and tint across weather cycles
+- Add proximity telegraph beacon disc and fast danger blink to ScrapTripmine
+- Add Copy Expedition Log button and clipboard export to VictoryOverlay
+- Expand automated gameplay verification test suite to 187 passing tests

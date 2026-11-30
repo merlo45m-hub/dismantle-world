@@ -478,6 +478,30 @@ func _run_suite() -> void:
 	wp._process(0.06)
 	_expect(wp.game_completed, "Extraction countdown completion triggers orbital extraction victory")
 	
+	# Dynamic Weather Particle Modulation test
+	var p_nodes = root.get_tree().get_nodes_in_group("ambient_particles")
+	if not p_nodes.is_empty():
+		var p_test = p_nodes[0] as CPUParticles3D
+		RegionBuilder.apply_weather_to_particles(root.get_tree(), "DUST_STORM")
+		_expect(p_test.amount == 48 and p_test.gravity.x > 0.5, "RegionBuilder modulates particles to high-drift DUST_STORM")
+		RegionBuilder.apply_weather_to_particles(root.get_tree(), "HIGH_TIDE")
+		_expect(p_test.amount == 50 and p_test.gravity.y < -0.5, "RegionBuilder modulates particles to downpour HIGH_TIDE")
+		RegionBuilder.apply_weather_to_particles(root.get_tree(), "CLEAR")
+		_expect(p_test.amount == 28, "RegionBuilder restores baseline CLEAR particle density")
+	
+	# Scrap Tripmine Proximity Beacon Disc test
+	if mines.size() > 0 and mines[0] is ScrapTripmine:
+		var m_test = mines[0] as ScrapTripmine
+		_expect(m_test._ring_mat != null, "ScrapTripmine includes proximity telegraph beacon disc")
+		_expect(m_test._ring_mat.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED, "Tripmine beacon disc uses unshaded material")
+	
+	# Victory Overlay Copy Log test
+	var clb_test = hud.find_child("CopyLogButton", true, false)
+	_expect(clb_test != null, "VictoryOverlay includes CopyLogButton")
+	if clb_test != null:
+		hud._on_copy_log_pressed()
+		_expect(hud.notice_banner != null and hud.notice_banner.text.contains("CLIPBOARD"), "CopyLogButton triggers clipboard confirmation banner")
+	
 	# Atomic Save Integrity test
 	save.save_to_disk()
 	_expect(FileAccess.file_exists(SaveSystem.SAVE_PATH), "SaveSystem atomic swap writes valid save_game.json to disk")
