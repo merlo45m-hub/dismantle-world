@@ -1,8 +1,7 @@
-feat(world): add regional weather events, scrap tripmines, and motion audio
+feat(meta): add loot magnetism, expedition badges, and atomic save integrity
 
-Expand gameplay variety and tactical combat tools:
-- Add dynamic regional weather event cycle in WorldProgression with scrap multipliers (Dust Storms, High Tide, Radiation Flare) and reactive HUD banners
-- Add craftable ScrapTripmine with proximity trigger, delayed fuse, AOE damage, and knockback
-- Add footstep pacing during movement and swing whoosh cue on attack
-- Register scrap_tripmine in ItemCatalog and workbench action grid
-- Update verification test suite to 157 passing tests
+Polish endgame meta-progression, juice, and crash resilience:
+- Implement smooth physics-based magnetic acceleration and velocity lerp on LootPickup
+- Add expedition performance rating, letter rank (S/A/B/C), and badges (Apex Slayer, Cartographer, Overclocker) on victory extraction
+- Add crash-safe atomic save file swapping via temporary staging and recovery in SaveSystem
+- Expand automated test suite to 162 passing tests

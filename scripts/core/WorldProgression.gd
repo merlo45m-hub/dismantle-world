@@ -221,3 +221,48 @@ func get_discovered_pois_count() -> int:
 				if str(m).begins_with("poi_"):
 					count += 1
 	return count
+
+func evaluate_expedition_rating() -> Dictionary:
+	var save = get_node_or_null("/root/SaveSystem")
+	var inv = get_node_or_null("/root/InventoryManager")
+	var d_cnt: int = save.stat_objects_dismantled if save != null else 0
+	var e_cnt: int = save.stat_enemies_defeated if save != null else 0
+	var b_cnt: int = get_bosses_defeated_count()
+	var p_cnt: int = get_discovered_pois_count()
+	var m_cnt: int = get_mastered_regions_count()
+	
+	var base_score: int = (d_cnt * 10) + (e_cnt * 25) + (b_cnt * 250) + (p_cnt * 100) + (m_cnt * 300)
+	if hazard_mode:
+		base_score = int(float(base_score) * 1.5)
+	
+	var badges: Array[String] = []
+	if b_cnt >= 3:
+		badges.append("Apex Slayer")
+	if p_cnt >= 2:
+		badges.append("Master Cartographer")
+	if inv != null and inv.unlocked_perks.size() >= 3:
+		badges.append("Overclocker")
+	if hazard_mode:
+		badges.append("Hazard Survivor")
+	if m_cnt >= 1:
+		badges.append("Sector Purger")
+	
+	var rank = "C"
+	if base_score >= 1500:
+		rank = "S"
+	elif base_score >= 1000:
+		rank = "A"
+	elif base_score >= 600:
+		rank = "B"
+	
+	var badge_str = ", ".join(badges) if not badges.is_empty() else "None"
+	var summary = "RANK %s EXPEDITION EVALUATION (Score: %d)\nBadges: [%s]\nDismantled: %d | Enemies: %d | Bosses: %d/3 | POIs: %d" % [
+		rank, base_score, badge_str, d_cnt, e_cnt, b_cnt, p_cnt
+	]
+	
+	return {
+		"rank": rank,
+		"score": base_score,
+		"badges": badges,
+		"summary_text": summary
+	}

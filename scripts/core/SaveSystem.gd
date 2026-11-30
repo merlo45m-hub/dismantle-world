@@ -4,6 +4,7 @@ signal game_saved()
 
 const CHUNK_SIZE: float = 64.0
 const SAVE_PATH: String = "user://save_game.json"
+const TEMP_SAVE_PATH: String = "user://save_game.json.tmp"
 const REGION_TOTAL_BREAKABLES: Dictionary = {1: 25, 2: 13, 3: 13}
 
 ## Map of "region_chunkX_chunkZ" to PackedByteArray bitset
@@ -102,7 +103,7 @@ func save_to_disk() -> void:
 		serializable_chunks[k] = Marshalls.raw_to_base64(destroyed_bitsets[k])
 	
 	var data: Dictionary = {
-		"version": 7,
+		"version": 8,
 		"chunks": serializable_chunks,
 		"inventory": saved_inventory,
 		"tool_tier": saved_tool_tier,
@@ -120,16 +121,26 @@ func save_to_disk() -> void:
 		"explored_cells": explored_cells
 	}
 	
-	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	# Atomic write: write to temp file first, then atomically swap
+	var file = FileAccess.open(TEMP_SAVE_PATH, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify(data))
 		file.close()
+		var dir = DirAccess.open("user://")
+		if dir != null:
+			if dir.file_exists("save_game.json"):
+				dir.remove("save_game.json")
+			dir.rename("save_game.json.tmp", "save_game.json")
 		game_saved.emit()
 
 func load_from_disk() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
-		return
-	var file = FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var path_to_load = SAVE_PATH
+	if not FileAccess.file_exists(path_to_load):
+		if FileAccess.file_exists(TEMP_SAVE_PATH):
+			path_to_load = TEMP_SAVE_PATH
+		else:
+			return
+	var file = FileAccess.open(path_to_load, FileAccess.READ)
 	if file == null:
 		return
 	var text = file.get_as_text()
@@ -185,6 +196,8 @@ func reset_save() -> void:
 	explored_cells.clear()
 	if FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(SAVE_PATH)
+	if FileAccess.file_exists(TEMP_SAVE_PATH):
+		DirAccess.remove_absolute(TEMP_SAVE_PATH)
 
 func trigger_haptic(duration_ms: int = 20) -> void:
 	if saved_haptics:

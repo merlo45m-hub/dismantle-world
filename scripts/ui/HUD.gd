@@ -563,12 +563,10 @@ func _on_extraction_completed() -> void:
 	transport_prompt.visible = false
 	bench_prompt.visible = false
 	if victory_summary != null:
-		var save = get_node_or_null("/root/SaveSystem")
 		var wp = get_node_or_null("/root/WorldProgression")
-		var d_cnt = save.stat_objects_dismantled if save != null else 0
-		var e_cnt = save.stat_enemies_defeated if save != null else 0
-		var b_cnt = wp.get_bosses_defeated_count() if wp != null else 0
-		victory_summary.text = "You dismantled Rust Basin, crossed the Drowned Sector, and launched the Orbital Shuttle from Crater Colony.\nVeteran Scavenger (+25%% DMG) Unlocked — Continue Exploring!\nObjects Dismantled: %d  |  Enemies Defeated: %d  |  Bosses: %d/3" % [d_cnt, e_cnt, b_cnt]
+		if wp != null:
+			var eval: Dictionary = wp.evaluate_expedition_rating()
+			victory_summary.text = "%s\n\nVeteran Scavenger (+25%% DMG) Unlocked — Continue Exploring!" % eval.get("summary_text", "")
 	victory_overlay.visible = true
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:

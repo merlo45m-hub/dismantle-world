@@ -400,6 +400,26 @@ func _run_suite() -> void:
 		audio.play_cue("mine_set")
 		_expect(true, "AudioManager play_cue swing & mine_set execute cleanly")
 	
+	# Dynamic Loot Magnetism test
+	var test_pickup = LootPickup.new()
+	test_pickup.item_id = "scrap_metal"
+	root.add_child(test_pickup)
+	test_pickup.global_position = player.global_position + Vector3(2.5, 0.0, 0.0)
+	test_pickup._physics_process(0.016)
+	test_pickup._physics_process(0.016)
+	_expect(test_pickup._current_vel.length() > 0.0, "LootPickup accelerates smoothly toward player via magnetic lerp")
+	test_pickup.queue_free()
+	
+	# Expedition Scoring & Performance Badges test
+	var rating = wp.evaluate_expedition_rating()
+	_expect(rating.has("rank") and rating.has("score") and rating.has("badges"), "WorldProgression evaluate_expedition_rating returns structured metrics")
+	_expect(["S", "A", "B", "C"].has(rating.rank), "Expedition evaluation assigns valid letter tier")
+	_expect(rating.score > 0, "Expedition evaluation calculates total salvage score")
+	
+	# Atomic Save Integrity test
+	save.save_to_disk()
+	_expect(FileAccess.file_exists(SaveSystem.SAVE_PATH), "SaveSystem atomic swap writes valid save_game.json to disk")
+	
 	# Clean up test save & pooled VFX so real play starts fresh with zero leaks
 	save.reset_save()
 	DebrisBurst.clear_pool()

@@ -10,6 +10,7 @@ var _target: Node3D = null
 var _collected: bool = false
 var _bob_time: float = 0.0
 var _trail: CPUParticles3D = null
+var _current_vel: Vector3 = Vector3.ZERO
 
 static func spawn_loot(parent: Node, pos: Vector3, id: String, qty: int = 1) -> void:
 	if parent == null:
@@ -77,9 +78,11 @@ func _physics_process(delta: float) -> void:
 	_bob_time += delta
 	rotate_y(2.4 * delta)
 	
+	var inv = get_node_or_null("/root/InventoryManager")
+	var has_coil = (inv != null and inv.has_perk("magnet_coil"))
+	var eff_radius = 7.5 if has_coil else magnet_radius
+	
 	if _target == null:
-		var inv = get_node_or_null("/root/InventoryManager")
-		var eff_radius = 7.5 if (inv != null and inv.has_perk("magnet_coil")) else magnet_radius
 		var players = get_tree().get_nodes_in_group("player")
 		if players.size() > 0:
 			var p = players[0] as Node3D
@@ -90,12 +93,16 @@ func _physics_process(delta: float) -> void:
 	else:
 		if _trail != null and not _trail.emitting:
 			_trail.emitting = true
-		var dir = (_target.global_position + Vector3(0, 0.8, 0)) - global_position
-		var dist = dir.length()
-		if dist < 0.65:
+		var to_target = (_target.global_position + Vector3(0, 0.85, 0)) - global_position
+		var dist = to_target.length()
+		if dist < 0.70:
 			_collect()
 		else:
-			global_position += dir.normalized() * (vacuum_speed * delta * (1.0 + (magnet_radius - dist)))
+			var pull_accel = 26.0 if has_coil else 16.0
+			var speed_boost = clampf(vacuum_speed * (1.0 + 3.5 / max(dist, 0.4)), 8.0, 24.0)
+			var target_vel = to_target.normalized() * speed_boost
+			_current_vel = _current_vel.move_toward(target_vel, pull_accel * delta)
+			global_position += _current_vel * delta
 
 func _on_body_entered(body: Node) -> void:
 	if body.is_in_group("player"):
