@@ -30,13 +30,24 @@ const MODELS: Dictionary = {
 	"pier_piling": "res://assets/models/custom/pier_piling.glb",
 	"breakable_beach_umbrella": "res://assets/models/custom/breakable_beach_umbrella.glb",
 	"breakable_surfboard": "res://assets/models/custom/breakable_surfboard.glb",
-	"breakable_pier_piling": "res://assets/models/custom/breakable_pier_piling.glb"
+	"breakable_pier_piling": "res://assets/models/custom/breakable_pier_piling.glb",
+	"cloud_gate": "res://assets/models/custom/cloud_gate.glb",
+	"willis_tower": "res://assets/models/custom/willis_tower.glb",
+	"trump_tower": "res://assets/models/custom/trump_tower.glb",
+	"aon_center": "res://assets/models/custom/aon_center.glb",
+	"carbide_carbon": "res://assets/models/custom/carbide_carbon.glb",
+	"crain_communications": "res://assets/models/custom/crain_communications.glb",
+	"smurfit_stone": "res://assets/models/custom/smurfit_stone.glb",
+	"st_regis": "res://assets/models/custom/st_regis.glb",
+	"john_hancock": "res://assets/models/custom/john_hancock.glb"
 }
 
 const CUSTOM_MODEL_KEYS: Array = [
 	"palm_tree", "lifeguard_tower", "beach_house_pink", "beach_house_yellow",
 	"beach_house_dark", "ferris_wheel", "beach_umbrella", "surfboard", "pier_piling",
-	"breakable_beach_umbrella", "breakable_surfboard", "breakable_pier_piling"
+	"breakable_beach_umbrella", "breakable_surfboard", "breakable_pier_piling",
+	"cloud_gate", "willis_tower", "trump_tower", "aon_center",
+	"carbide_carbon", "crain_communications", "smurfit_stone", "st_regis", "john_hancock"
 ]
 
 const PROP_PALETTE: Dictionary = {
@@ -58,7 +69,16 @@ const PROP_PALETTE: Dictionary = {
 	"cone_hazard": Palette.PRIMARY,
 	"engine_block": Palette.BORDER,
 	"palm_tree": Palette.SECONDARY,
-	"lifeguard_tower": Palette.PRIMARY
+	"lifeguard_tower": Palette.PRIMARY,
+	"cloud_gate": Palette.SECONDARY,
+	"willis_tower": Palette.TEXT_MUTED,
+	"trump_tower": Palette.TEXT_MUTED,
+	"aon_center": Palette.TEXT_MUTED,
+	"carbide_carbon": Palette.BORDER,
+	"crain_communications": Palette.TEXT_MUTED,
+	"smurfit_stone": Palette.BORDER,
+	"st_regis": Palette.TEXT_MUTED,
+	"john_hancock": Palette.TEXT_MUTED
 }
 
 var _mat_cache: Dictionary = {}
@@ -1729,6 +1749,741 @@ func add_breakable_pier_piling(obj_id: int, pos: Vector3, height: float = 3.8) -
 		collar.mesh = collar_mesh
 		collar.position = Vector3(0, height * 0.75, 0)
 		holder.add_child(collar)
+	
+	b.add_child(holder)
+	b.mesh_path = NodePath("Model")
+	add_child(b)
+	return b
+
+func _apply_chicago_shader(root_node: Node, model_key: String) -> void:
+	var shader_path = ""
+	match model_key:
+		"cloud_gate": shader_path = "res://assets/shaders/bean_reflective.gdshader"
+		"willis_tower", "trump_tower", "aon_center", "john_hancock", "st_regis": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
+		"carbide_carbon": shader_path = "res://assets/shaders/art_deco_crown.gdshader"
+		"crain_communications": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
+		"smurfit_stone": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
+		_: return
+	
+	if not ResourceLoader.exists(shader_path):
+		return
+	
+	var shader = load(shader_path)
+	var mat = ShaderMaterial.new()
+	mat.shader = shader
+	
+	if model_key == "cloud_gate":
+		var env_map = load("res://assets/textures/chicago_palette.png")
+		if env_map:
+			mat.set_shader_parameter("environment_map", env_map)
+		mat.set_shader_parameter("roughness_override", 0.02)
+		mat.set_shader_parameter("metallic_override", 1.0)
+		mat.set_shader_parameter("fresnel_power", 5.0)
+		mat.set_shader_parameter("reflection_intensity", 1.0)
+	elif model_key in ["willis_tower", "trump_tower", "aon_center", "john_hancock", "st_regis"]:
+		var palette_tex = load("res://assets/textures/chicago_palette.png")
+		if palette_tex:
+			mat.set_shader_parameter("palette_texture", palette_tex)
+		mat.set_shader_parameter("window_spacing", 1.5)
+		mat.set_shader_parameter("window_size", 0.35)
+		mat.set_shader_parameter("lit_window_ratio", 0.65)
+		mat.set_shader_parameter("emissive_intensity", 1.8)
+		mat.set_shader_parameter("lit_window_color", Color(0.96, 0.88, 0.48))
+		mat.set_shader_parameter("dark_window_color", Color(0.12, 0.14, 0.18))
+		mat.set_shader_parameter("frame_color", Color(0.18, 0.20, 0.24))
+		mat.set_shader_parameter("frame_width", 0.02)
+		mat.set_shader_parameter("building_height_scale", 1.0)
+	elif model_key == "carbide_carbon":
+		var palette_tex = load("res://assets/textures/chicago_palette.png")
+		if palette_tex:
+			mat.set_shader_parameter("palette_texture", palette_tex)
+		mat.set_shader_parameter("crown_step_height", 2.0)
+		mat.set_shader_parameter("crown_step_depth", 0.8)
+		mat.set_shader_parameter("gold_intensity", 1.5)
+		mat.set_shader_parameter("edge_glow_width", 0.05)
+		mat.set_shader_parameter("edge_glow_intensity", 2.5)
+		mat.set_shader_parameter("pulsation_speed", 0.3)
+	elif model_key in ["crain_communications", "smurfit_stone"]:
+		var palette_tex = load("res://assets/textures/chicago_palette.png")
+		if palette_tex:
+			mat.set_shader_parameter("palette_texture", palette_tex)
+		mat.set_shader_parameter("window_spacing", 1.5)
+		mat.set_shader_parameter("window_size", 0.35)
+		mat.set_shader_parameter("lit_window_ratio", 0.65)
+		mat.set_shader_parameter("emissive_intensity", 1.8)
+		mat.set_shader_parameter("lit_window_color", Color(0.96, 0.88, 0.48))
+		mat.set_shader_parameter("dark_window_color", Color(0.12, 0.14, 0.18))
+		mat.set_shader_parameter("frame_color", Color(0.18, 0.20, 0.24))
+		mat.set_shader_parameter("frame_width", 0.02)
+		mat.set_shader_parameter("building_height_scale", 1.0)
+	
+	for child in root_node.find_children("*", "MeshInstance3D", true, false):
+		var mi = child as MeshInstance3D
+		if mi != null:
+			mi.material_override = mat
+
+func add_cloud_gate(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
+	var root = Node3D.new()
+	root.name = "CloudGate"
+	root.position = pos
+	root.rotation_degrees.y = rot_y_deg
+	root.scale = Vector3.ONE * scale_f
+	
+	var path = MODELS.get("cloud_gate", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_chicago_shader(inst, "cloud_gate")
+			inst.scale = Vector3.ONE * scale_f
+			root.add_child(inst)
+			return root
+	
+	# Fallback: simple ovoid
+	var mi = MeshInstance3D.new()
+	var sph = SphereMesh.new()
+	sph.radius = 3.2 * scale_f
+	sph.height = 4.8 * scale_f
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = Color(0.85, 0.85, 0.88)
+	mat.metallic = 1.0
+	mat.roughness = 0.02
+	sph.material = mat
+	mi.mesh = sph
+	mi.position = Vector3(0, 2.4 * scale_f, 0)
+	root.add_child(mi)
+	
+	add_child(root)
+	return root
+
+func add_willis_tower(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
+	var root = Node3D.new()
+	root.name = "WillisTower"
+	root.position = pos
+	root.rotation_degrees.y = rot_y_deg
+	root.scale = Vector3.ONE * scale_f
+	
+	var path = MODELS.get("willis_tower", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_chicago_shader(inst, "willis_tower")
+			inst.scale = Vector3.ONE * scale_f
+			root.add_child(inst)
+			return root
+	
+	# Fallback procedural
+	var sections = [
+		(20.0, 6.9, 6.9, 40.0),
+		(65.0, 5.2, 5.2, 30.0),
+		(97.0, 3.8, 3.8, 24.0),
+		(123.0, 2.8, 2.8, 20.0),
+	]
+	for cz, sx, sy, h in sections:
+		var box = MeshInstance3D.new()
+		var bmesh = BoxMesh.new()
+		bmesh.size = Vector3(sx, sy, h) * scale_f
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(0.1, 0.11, 0.13)
+		mat.metallic = 0.85
+		mat.roughness = 0.15
+		bmesh.material = mat
+		box.mesh = bmesh
+		box.position = Vector3(0, cz * scale_f, 0)
+		root.add_child(box)
+	
+	# Twin antennas
+	for ax in [-0.8, 0.8]:
+		var ant = MeshInstance3D.new()
+		var cyl = CylinderMesh.new()
+		cyl.top_radius = 0.05 * scale_f
+		cyl.bottom_radius = 0.15 * scale_f
+		cyl.height = 30.0 * scale_f
+		var amat = StandardMaterial3D.new()
+		amat.albedo_color = Color(1.0, 0.2, 0.2)
+		amat.emission_enabled = true
+		amat.emission = Color(1.0, 0.2, 0.2)
+		amat.emission_energy_multiplier = 0.8
+		cyl.material = amat
+		ant.mesh = cyl
+		ant.position = Vector3(ax * scale_f, 145.0 * scale_f + 15.0 * scale_f, 0)
+		root.add_child(ant)
+	
+	root.scale = Vector3.ONE * scale_f
+	add_child(root)
+	return root
+
+func add_trump_tower(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
+	var root = Node3D.new()
+	root.name = "TrumpTower"
+	root.position = pos
+	root.rotation_degrees.y = rot_y_deg
+	root.scale = Vector3.ONE * scale_f
+	
+	var path = MODELS.get("trump_tower", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_chicago_shader(inst, "trump_tower")
+			inst.scale = Vector3.ONE * scale_f
+			root.add_child(inst)
+			return root
+	
+	# Fallback
+	var box = MeshInstance3D.new()
+	var bmesh = BoxMesh.new()
+	bmesh.size = Vector3(3.5, 3.5, 110.0) * scale_f
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = Color(0.04, 0.1, 0.18)
+	mat.metallic = 0.8
+	mat.roughness = 0.15
+	bmesh.material = mat
+	box.mesh = bmesh
+	box.position = Vector3(0, 55.0 * scale_f, 0)
+	root.add_child(box)
+	
+	add_child(root)
+	return root
+
+func add_aon_center(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
+	var root = Node3D.new()
+	root.name = "AonCenter"
+	root.position = pos
+	root.rotation_degrees.y = rot_y_deg
+	root.scale = Vector3.ONE * scale_f
+	
+	var path = MODELS.get("aon_center", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_chicago_shader(inst, "aon_center")
+			inst.scale = Vector3.ONE * scale_f
+			root.add_child(inst)
+			return root
+	
+	# Fallback
+	for i in range(3):
+		var box = MeshInstance3D.new()
+		var bmesh = BoxMesh.new()
+		bmesh.size = Vector3(3.0, 3.0, 90.0) * scale_f
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(0.23, 0.24, 0.26)
+		mat.metallic = 0.7
+		mat.roughness = 0.2
+		bmesh.material = mat
+		box.mesh = bmesh
+		box.position = Vector3(0, (45.0 + i * 90.0) * scale_f, 0)
+		root.add_child(box)
+	
+	# Aircraft lights
+	for cx in [-1.5, 1.5]:
+		for cy in [-1.5, 1.5]:
+			var light = MeshInstance3D.new()
+			var box = BoxMesh.new()
+			box.size = Vector3(0.3, 0.3, 0.3) * scale_f
+			var lmat = StandardMaterial3D.new()
+			lmat.albedo_color = Color(1.0, 0.27, 0.27)
+			lmat.emission_enabled = true
+			lmat.emission = Color(1.0, 0.27, 0.27)
+			lmat.emission_energy_multiplier = 2.0
+			box.material = lmat
+			light.mesh = box
+			light.position = Vector3(cx * scale_f, cy * scale_f, 322.5 * scale_f)
+			root.add_child(light)
+	
+	add_child(root)
+	return root
+
+func add_carbide_carbon(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
+	var root = Node3D.new()
+	root.name = "CarbideCarbon"
+	root.position = pos
+	root.rotation_degrees.y = rot_y_deg
+	root.scale = Vector3.ONE * scale_f
+	
+	var path = MODELS.get("carbide_carbon", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_chicago_shader(inst, "carbide_carbon")
+			inst.scale = Vector3.ONE * scale_f
+			root.add_child(inst)
+			return root
+	
+	# Fallback: main shaft
+	for i in range(3):
+		var box = MeshInstance3D.new()
+		var bmesh = BoxMesh.new()
+		bmesh.size = Vector3(2.2, 2.2, 40.0) * scale_f
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(0.55, 0.45, 0.33)
+		mat.roughness = 0.75
+		bmesh.material = mat
+		box.mesh = bmesh
+		box.position = Vector3(0, (20.0 + i * 40.0) * scale_f, 0)
+		root.add_child(box)
+	
+	# Stepped gold crown
+	var crown_levels = [
+		(140.0, 2.0, 2.0, 6.0),
+		(147.0, 1.7, 1.7, 5.0),
+		(152.5, 1.4, 1.4, 4.0),
+		(156.5, 1.1, 1.1, 3.0),
+		(159.5, 0.8, 0.8, 2.0),
+	]
+	for cz, sx, sy, h in crown_levels:
+		var box = MeshInstance3D.new()
+		var bmesh = BoxMesh.new()
+		bmesh.size = Vector3(sx, sy, h) * scale_f
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(0.83, 0.66, 0.23)
+		mat.metallic = 0.85
+		mat.roughness = 0.35
+		bmesh.material = mat
+		box.mesh = bmesh
+		box.position = Vector3(0, cz * scale_f, 0)
+		root.add_child(box)
+	
+	# Crown edge
+	var edge = MeshInstance3D.new()
+	var ebox = BoxMesh.new()
+	ebox.size = Vector3(0.8, 0.8, 1.0) * scale_f
+	var emat = StandardMaterial3D.new()
+	emat.albedo_color = Color(0.91, 0.78, 0.35)
+	emat.emission_enabled = true
+	emat.emission = Color(0.91, 0.78, 0.35)
+	emat.emission_energy_multiplier = 1.5
+	ebox.material = emat
+	edge.mesh = ebox
+	edge.position = Vector3(0, 161.0 * scale_f, 0)
+	root.add_child(edge)
+	
+	add_child(root)
+	return root
+
+func add_crain_communications(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
+	var root = Node3D.new()
+	root.name = "CrainCommunications"
+	root.position = pos
+	root.rotation_degrees.y = rot_y_deg
+	root.scale = Vector3.ONE * scale_f
+	
+	var path = MODELS.get("crain_communications", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_chicago_shader(inst, "crain_communications")
+			inst.scale = Vector3.ONE * scale_f
+			root.add_child(inst)
+			return root
+	
+	# Fallback
+	for i in range(3):
+		var box = MeshInstance3D.new()
+		var bmesh = BoxMesh.new()
+		bmesh.size = Vector3(2.0, 2.0, 50.0) * scale_f
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(0.1, 0.23, 0.35)
+		mat.metallic = 0.6
+		mat.roughness = 0.25
+		bmesh.material = mat
+		box.mesh = bmesh
+		box.position = Vector3(0, (25.0 + i * 50.0) * scale_f, 0)
+		root.add_child(box)
+	
+	# Slanted roof
+	var roof = MeshInstance3D.new()
+	var rmesh = BoxMesh.new()
+	rmesh.size = Vector3(2.0, 2.0, 15.0) * scale_f
+	var rmat = StandardMaterial3D.new()
+	rmat.albedo_color = Color(0.1, 0.35, 0.54)
+	rmat.emission_enabled = true
+	rmat.emission = Color(0.1, 0.35, 0.54)
+	rmat.emission_energy_multiplier = 1.2
+	rmesh.material = rmat
+	roof.mesh = rmesh
+	roof.position = Vector3(0, 175.0 * scale_f, 0)
+	root.add_child(roof)
+	
+	# Blue accent lights
+	for angle in [0, PI/2, PI, 3*PI/2]:
+		var light = MeshInstance3D.new()
+		var cyl = CylinderMesh.new()
+		cyl.top_radius = 0.1 * scale_f
+		cyl.bottom_radius = 0.1 * scale_f
+		cyl.height = 10.0 * scale_f
+		var lmat = StandardMaterial3D.new()
+		lmat.albedo_color = Color(0.1, 0.35, 0.54)
+		lmat.emission_enabled = true
+		lmat.emission = Color(0.1, 0.35, 0.54)
+		lmat.emission_energy_multiplier = 2.0
+		cyl.material = lmat
+		light.mesh = cyl
+		light.position = Vector3(math.cos(angle) * scale_f, 182.0 * scale_f, math.sin(angle) * scale_f)
+		root.add_child(light)
+	
+	add_child(root)
+	return root
+
+func add_smurfit_stone(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
+	var root = Node3D.new()
+	root.name = "SmurfitStone"
+	root.position = pos
+	root.rotation_degrees.y = rot_y_deg
+	root.scale = Vector3.ONE * scale_f
+	
+	var path = MODELS.get("smurfit_stone", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_chicago_shader(inst, "smurfit_stone")
+			inst.scale = Vector3.ONE * scale_f
+			root.add_child(inst)
+			return root
+	
+	# Fallback
+	for i in range(3):
+		var box = MeshInstance3D.new()
+		var bmesh = BoxMesh.new()
+		bmesh.size = Vector3(2.0, 2.0, 50.0) * scale_f
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(0.23, 0.24, 0.27)
+		mat.metallic = 0.3
+		mat.roughness = 0.5
+		bmesh.material = mat
+		box.mesh = bmesh
+		box.position = Vector3(0, (25.0 + i * 50.0) * scale_f, 0)
+		root.add_child(box)
+	
+	# Angular crown
+	var crown_levels = [
+		(175.0, 1.8, 1.8, 5.0),
+		(181.0, 1.4, 1.4, 4.0),
+		(185.5, 1.0, 1.0, 3.0),
+		(188.5, 0.6, 0.6, 2.0),
+		(190.5, 0.3, 0.3, 1.5),
+	]
+	for cz, sx, sy, h in crown_levels:
+		var box = MeshInstance3D.new()
+		var bmesh = BoxMesh.new()
+		bmesh.size = Vector3(sx, sy, h) * scale_f
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(0.91, 0.91, 0.91)
+		mat.metallic = 0.6
+		mat.roughness = 0.4
+		bmesh.material = mat
+		box.mesh = bmesh
+		box.position = Vector3(0, cz * scale_f, 0)
+		root.add_child(box)
+	
+	# Spire tip
+	var spire = MeshInstance3D.new()
+	var cyl = CylinderMesh.new()
+	cyl.top_radius = 0.02 * scale_f
+	cyl.bottom_radius = 0.3 * scale_f
+	cyl.height = 3.0 * scale_f
+	var smat = StandardMaterial3D.new()
+	smat.albedo_color = Color(0.83, 0.66, 0.23)
+	mat.metallic = 0.7
+	cyl.material = smat
+	spire.mesh = cyl
+	spire.position = Vector3(0, 192.0 * scale_f, 0)
+	root.add_child(spire)
+	
+	# Gold edge lighting on crown edges
+	for level_cz in [177.5, 183.0, 187.0, 189.5]:
+		for angle in [0, PI/2, PI, 3*PI/2]:
+			var edge = MeshInstance3D.new()
+			var ebox = BoxMesh.new()
+			ebox.size = Vector3(0.1, 0.1, 0.1) * scale_f
+			var emat = StandardMaterial3D.new()
+			emat.albedo_color = Color(0.83, 0.66, 0.23)
+			emat.emission_enabled = true
+			emat.emission = Color(0.83, 0.66, 0.23)
+			emat.emission_energy_multiplier = 1.5
+			ebox.material = emat
+			edge.mesh = ebox
+			edge.position = Vector3(1.8 * math.cos(angle) * scale_f, level_cz * scale_f, 1.8 * math.sin(angle) * scale_f)
+			root.add_child(edge)
+	
+	add_child(root)
+	return root
+
+func add_st_regis(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
+	var root = Node3D.new()
+	root.name = "StRegis"
+	root.position = pos
+	root.rotation_degrees.y = rot_y_deg
+	root.scale = Vector3.ONE * scale_f
+	
+	var path = MODELS.get("st_regis", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_chicago_shader(inst, "st_regis")
+			inst.scale = Vector3.ONE * scale_f
+			root.add_child(inst)
+			return root
+	
+	# Fallback: three towers
+	var towers = [
+		Vector3(0, 0, 100.0),
+		Vector3(30.0, 0, 80.0),
+		Vector3(-30.0, 0, 60.0),
+	]
+	var sizes = [
+		Vector3(25.0, 25.0, 100.0),
+		Vector3(20.0, 20.0, 80.0),
+		Vector3(18.0, 18.0, 60.0),
+	]
+	
+	for i in range(3):
+		var box = MeshInstance3D.new()
+		var bmesh = BoxMesh.new()
+		bmesh.size = sizes[i] * scale_f
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(0.16, 0.23, 0.29)
+		mat.metallic = 0.7
+		mat.roughness = 0.3
+		bmesh.material = mat
+		box.mesh = bmesh
+		box.position = towers[i] * scale_f
+		root.add_child(box)
+		
+		# Scattered lit windows
+		for _ in range(15):
+			var win = MeshInstance3D.new()
+			var wbox = BoxMesh.new()
+			wbox.size = Vector3(0.3, 0.3, 0.3) * scale_f
+			var wmat = StandardMaterial3D.new()
+			wmat.albedo_color = Color(0.98, 0.88, 0.48)
+			wmat.emission_enabled = true
+			wmat.emission = Color(0.98, 0.88, 0.48)
+			wmat.emission_energy_multiplier = 1.5
+			wbox.material = wmat
+			win.mesh = wbox
+			win.position = Vector3(
+				towers[i].x + randf_range(-sizes[i].x * 0.4, sizes[i].x * 0.4),
+				randf_range(10.0, sizes[i].z - 10.0),
+				towers[i].z + randf_range(-sizes[i].y * 0.4, sizes[i].y * 0.4)
+			) * scale_f
+			root.add_child(win)
+	
+	add_child(root)
+	return root
+
+func add_john_hancock(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
+	var root = Node3D.new()
+	root.name = "JohnHancock"
+	root.position = pos
+	root.rotation_degrees.y = rot_y_deg
+	root.scale = Vector3.ONE * scale_f
+	
+	var path = MODELS.get("john_hancock", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_chicago_shader(inst, "john_hancock")
+			inst.scale = Vector3.ONE * scale_f
+			root.add_child(inst)
+			return root
+	
+	# Fallback
+	# Main shaft
+	for i in range(2):
+		var box = MeshInstance3D.new()
+		var bmesh = BoxMesh.new()
+		bmesh.size = Vector3(3.5, 3.5, 100.0) * scale_f
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(0.1, 0.11, 0.18)
+		mat.metallic = 0.85
+		mat.roughness = 0.15
+		bmesh.material = mat
+		box.mesh = bmesh
+		box.position = Vector3(0, (50.0 + i * 100.0) * scale_f, 0)
+		root.add_child(box)
+	
+	# Tapering top
+	var top = MeshInstance3D.new()
+	var tmesh = BoxMesh.new()
+	tmesh.size = Vector3(3.5, 3.5, 50.0) * scale_f
+	var tmat = StandardMaterial3D.new()
+	tmat.albedo_color = Color(0.1, 0.11, 0.18)
+	tmat.metallic = 0.85
+	tmat.roughness = 0.15
+	tmesh.material = tmat
+	top.mesh = tmesh
+	top.position = Vector3(0, 250.0 * scale_f, 0)
+	root.add_child(top)
+	
+	# Twin illuminated top windows
+	for ax in [-0.8, 0.8]:
+		var win = MeshInstance3D.new()
+		var wbox = BoxMesh.new()
+		wbox.size = Vector3(0.5, 0.5, 2.0) * scale_f
+		var wmat = StandardMaterial3D.new()
+		wmat.albedo_color = Color(1.0, 0.88, 0.42)
+		wmat.emission_enabled = true
+		wmat.emission = Color(1.0, 0.88, 0.42)
+		wmat.emission_energy_multiplier = 2.0
+		wbox.material = wmat
+		win.mesh = wbox
+		win.position = Vector3(ax * scale_f, 300.0 * scale_f, 0)
+		root.add_child(win)
+	
+	# Antenna
+	var ant = MeshInstance3D.new()
+	var acyl = CylinderMesh.new()
+	acyl.top_radius = 0.05 * scale_f
+	acyl.bottom_radius = 0.15 * scale_f
+	acyl.height = 20.0 * scale_f
+	var amat = StandardMaterial3D.new()
+	amat.albedo_color = Color(1.0, 0.2, 0.2)
+	amat.emission_enabled = true
+	amat.emission = Color(1.0, 0.2, 0.2)
+	amat.emission_energy_multiplier = 0.8
+	acyl.material = amat
+	ant.mesh = acyl
+	ant.position = Vector3(0, 302.0 * scale_f, 0)
+	root.add_child(ant)
+	
+	add_child(root)
+	return root
+
+# Breakable variants for Chicago landmarks
+func add_breakable_cloud_gate(obj_id: int, pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> BreakableObject:
+	var b = BreakableObject.new()
+	b.name = "Breakable_%d" % obj_id
+	b.object_id = obj_id
+	b.hardness_tier = HardnessData.Tier.EXOTIC_ALLOYS
+	b.max_health = 500.0
+	b.drop_item_id = "superconductor"
+	b.drop_amount_min = 3
+	b.drop_amount_max = 5
+	b.bonus_drop_item_id = "fusion_cell"
+	b.bonus_drop_amount = 1
+	b.position = pos
+	b.rotation_degrees.y = rot_y_deg
+	
+	var col = CollisionShape3D.new()
+	var box_s = BoxShape3D.new()
+	box_s.size = Vector3(6.4, 9.6, 6.4) * scale_f
+	col.shape = box_s
+	col.position = Vector3(0, 4.8 * scale_f, 0)
+	b.add_child(col)
+	
+	var holder = Node3D.new()
+	holder.name = "Model"
+	holder.scale = Vector3.ONE * scale_f
+	holder.rotation_degrees.y = rot_y_deg
+	
+	var path = MODELS.get("cloud_gate", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_chicago_shader(inst, "cloud_gate")
+			holder.add_child(inst)
+	else:
+		# Fallback
+		var mi = MeshInstance3D.new()
+		var sph = SphereMesh.new()
+		sph.radius = 3.2 * scale_f
+		sph.height = 4.8 * scale_f
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(0.85, 0.85, 0.88)
+		mat.metallic = 1.0
+		mat.roughness = 0.02
+		sph.material = mat
+		mi.mesh = sph
+		mi.position = Vector3(0, 2.4 * scale_f, 0)
+		holder.add_child(mi)
+	
+	b.add_child(holder)
+	b.mesh_path = NodePath("Model")
+	add_child(b)
+	return b
+
+func add_breakable_willis_tower(obj_id: int, pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> BreakableObject:
+	var b = BreakableObject.new()
+	b.name = "Breakable_%d" % obj_id
+	b.object_id = obj_id
+	b.hardness_tier = HardnessData.Tier.EXOTIC_ALLOYS
+	b.max_health = 600.0
+	b.drop_item_id = "superconductor"
+	b.drop_amount_min = 5
+	b.drop_amount_max = 8
+	b.bonus_drop_item_id = "fusion_cell"
+	b.bonus_drop_amount = 2
+	b.position = pos
+	b.rotation_degrees.y = rot_y_deg
+	
+	var col = CollisionShape3D.new()
+	var box_s = BoxShape3D.new()
+	box_s.size = Vector3(13.8, 290.0, 13.8) * scale_f
+	col.shape = box_s
+	col.position = Vector3(0, 145.0 * scale_f, 0)
+	b.add_child(col)
+	
+	var holder = Node3D.new()
+	holder.name = "Model"
+	holder.scale = Vector3.ONE * scale_f
+	holder.rotation_degrees.y = rot_y_deg
+	
+	var path = MODELS.get("willis_tower", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_chicago_shader(inst, "willis_tower")
+			holder.add_child(inst)
+	
+	b.add_child(holder)
+	b.mesh_path = NodePath("Model")
+	add_child(b)
+	return b
+
+func add_breakable_carbon_carbon(obj_id: int, pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> BreakableObject:
+	var b = BreakableObject.new()
+	b.name = "Breakable_%d" % obj_id
+	b.object_id = obj_id
+	b.hardness_tier = HardnessData.Tier.REINFORCED_COMPOSITE
+	b.max_health = 300.0
+	b.drop_item_id = "titanium_plate"
+	b.drop_amount_min = 4
+	b.drop_amount_max = 6
+	b.bonus_drop_item_id = "ceramic_turbine"
+	b.bonus_drop_amount = 2
+	b.position = pos
+	b.rotation_degrees.y = rot_y_deg
+	
+	var col = CollisionShape3D.new()
+	var box_s = BoxShape3D.new()
+	box_s.size = Vector3(4.4, 160.0, 4.4) * scale_f
+	col.shape = box_s
+	col.position = Vector3(0, 80.0 * scale_f, 0)
+	b.add_child(col)
+	
+	var holder = Node3D.new()
+	holder.name = "Model"
+	holder.scale = Vector3.ONE * scale_f
+	holder.rotation_degrees.y = rot_y_deg
+	
+	var path = MODELS.get("carbide_carbon", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_chicago_shader(inst, "carbide_carbon")
+			holder.add_child(inst)
 	
 	b.add_child(holder)
 	b.mesh_path = NodePath("Model")
