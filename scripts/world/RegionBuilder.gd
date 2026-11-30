@@ -936,3 +936,108 @@ func add_zone_sign(pos: Vector3, title: String, col: Color = Palette.ACCENT) -> 
 	s.add_child(_make_world_label(title.to_upper(), 2.35, col))
 	add_child(s)
 	return s
+
+func add_pier_timber_piling(pos: Vector3, height: float = 3.8) -> Node3D:
+	var root_p = Node3D.new()
+	root_p.name = "PierTimberPiling"
+	root_p.position = pos
+	
+	var mi = MeshInstance3D.new()
+	var cyl = CylinderMesh.new()
+	cyl.top_radius = 0.22
+	cyl.bottom_radius = 0.26
+	cyl.height = height
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = Palette.BORDER
+	mat.roughness = 0.85
+	cyl.material = mat
+	mi.mesh = cyl
+	mi.position = Vector3(0, height * 0.5, 0)
+	root_p.add_child(mi)
+	
+	# Metal collar bracket
+	var collar = MeshInstance3D.new()
+	var collar_mesh = CylinderMesh.new()
+	collar_mesh.top_radius = 0.28
+	collar_mesh.bottom_radius = 0.28
+	collar_mesh.height = 0.22
+	var collar_mat = StandardMaterial3D.new()
+	collar_mat.albedo_color = Palette.METAL_MID
+	collar_mat.metallic = 0.75
+	collar_mesh.material = collar_mat
+	collar.mesh = collar_mesh
+	collar.position = Vector3(0, height * 0.75, 0)
+	root_p.add_child(collar)
+	
+	add_child(root_p)
+	return root_p
+
+func add_beach_umbrella(pos: Vector3, rot_y_deg: float = 0.0, canopy_col: Color = Palette.ACCENT) -> Node3D:
+	var root_u = Node3D.new()
+	root_u.name = "BeachUmbrella"
+	root_u.position = pos
+	root_u.rotation_degrees.y = rot_y_deg
+	
+	# Slender metal pole
+	var pole = MeshInstance3D.new()
+	var pole_mesh = CylinderMesh.new()
+	pole_mesh.top_radius = 0.03
+	pole_mesh.bottom_radius = 0.03
+	pole_mesh.height = 2.4
+	var pole_mat = StandardMaterial3D.new()
+	pole_mat.albedo_color = Palette.METAL_MID
+	pole_mat.metallic = 0.65
+	pole_mesh.material = pole_mat
+	pole.mesh = pole_mesh
+	pole.position = Vector3(0, 1.2, 0)
+	root_u.add_child(pole)
+	
+	# Slanted canopy cone
+	var canopy = MeshInstance3D.new()
+	var cone = CylinderMesh.new()
+	cone.top_radius = 0.04
+	cone.bottom_radius = 1.6
+	cone.height = 0.65
+	var cmat = StandardMaterial3D.new()
+	cmat.albedo_color = canopy_col
+	cmat.roughness = 0.8
+	cone.material = cmat
+	canopy.mesh = cone
+	canopy.position = Vector3(0, 2.3, 0)
+	canopy.rotation_degrees.z = 8.0
+	root_u.add_child(canopy)
+	
+	add_child(root_u)
+	return root_u
+
+func add_surfboard(pos: Vector3, rot_y_deg: float = 0.0, board_col: Color = Palette.PRIMARY) -> Node3D:
+	var root_s = Node3D.new()
+	root_s.name = "Surfboard"
+	root_s.position = pos
+	root_s.rotation_degrees.y = rot_y_deg
+	root_s.rotation_degrees.z = 12.0  # Leaning against scenery
+	
+	var board = MeshInstance3D.new()
+	var box = BoxMesh.new()
+	box.size = Vector3(0.38, 1.9, 0.07)
+	var bmat = StandardMaterial3D.new()
+	bmat.albedo_color = board_col
+	bmat.roughness = 0.35
+	box.material = bmat
+	board.mesh = box
+	board.position = Vector3(0, 0.95, 0)
+	root_s.add_child(board)
+	
+	# Accent center stripe
+	var stripe = MeshInstance3D.new()
+	var sbox = BoxMesh.new()
+	sbox.size = Vector3(0.08, 1.92, 0.08)
+	var smat = StandardMaterial3D.new()
+	smat.albedo_color = Palette.SECONDARY
+	sbox.material = smat
+	stripe.mesh = sbox
+	stripe.position = Vector3(0, 0.95, 0)
+	root_s.add_child(stripe)
+	
+	add_child(root_s)
+	return root_s

@@ -286,4 +286,21 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **176** | Expand automated headless verification suite to 232 assertions | `tests/gameplay_verification.gd` | Done |
 | **177** | Validate 100% test pass rate via Godot MCP daemon (`project_manage: test`) and headless VPS harness | Godot MCP, Headless VPS | Done |
 | **178** | Synchronize documentation (`README.md`, `docs/GDD.md`, `docs/ROADMAP.md`) | `README.md`, `docs/GDD.md` | Done |
-| **179** | Commit, push to `origin main` with zero AI attribution, and verify GitHub Actions CI | Git Commit, GitHub Actions | Pending |
+| **179** | Commit, push to `origin main` with zero AI attribution, and verify GitHub Actions CI | Git Commit, GitHub Actions | Done |
+
+---
+
+# Dismantle World — Iterations 180–189 Execution Plan (v1.8.0 Coastal Highway & Santa Monica Style Scenery)
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **180** | Publish Iterations 180–189 roadmap & coastal asset ecosystem plan | `docs/ROADMAP.md` | Done |
+| **181** | Register coastal items in `ItemCatalog.gd` (`scrap_plastic`, `scrap_resin`, `scrap_cloth`, `industrial_nails`) | `scripts/dismantle/ItemCatalog.gd` | Done |
+| **182** | Implement procedural coastal props in `RegionBuilder.gd` (`add_pier_timber_piling`, `add_beach_umbrella`, `add_surfboard`) | `scripts/world/RegionBuilder.gd` | Done |
+| **183** | Decorate Region 2 `DrownedSectorRegion.gd` with coastal pier pilings, beach umbrella, and surfboards | `scripts/world/DrownedSectorRegion.gd` | Done |
+| **184** | Add material-specific debris tuning for plastic, resin, and cloth in `DebrisChunk.gd` | `scripts/dismantle/DebrisChunk.gd` | Done |
+| **185** | Expand automated headless test suite to 241 assertions | `tests/gameplay_verification.gd` | Done |
+| **186** | Validate 100% test pass rate via Godot MCP daemon (`project_manage: test`) and VPS test harness | Godot MCP, Headless VPS | Done |
+| **187** | Synchronize documentation (`README.md`, `docs/GDD.md`, `docs/ROADMAP.md`) | `README.md`, `docs/GDD.md` | Done |
+| **188** | Commit, push to `origin main` with zero AI attribution | Git Commit | Pending |
+| **189** | Verify GitHub Actions CI green | GitHub Actions | Pending |

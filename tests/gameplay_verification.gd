@@ -669,6 +669,23 @@ func _run_suite() -> void:
 	# Pipeline Tooling & Retopology Automation
 	_expect(FileAccess.file_exists("res://tools/blender_retopo.py"), "Automated Blender retopology script tools/blender_retopo.py exists")
 	
+	# Phase 14: Coastal Highway / Santa Monica Asset System & Item Catalog Expansion
+	_expect(ItemCatalog.get_color("scrap_plastic") == Palette.INFO, "ItemCatalog defines scrap_plastic with Palette.INFO")
+	_expect(ItemCatalog.get_color("scrap_resin") == Palette.ACCENT, "ItemCatalog defines scrap_resin with Palette.ACCENT")
+	_expect(ItemCatalog.get_color("scrap_cloth") == Palette.SECONDARY, "ItemCatalog defines scrap_cloth with Palette.SECONDARY")
+	_expect(ItemCatalog.get_color("industrial_nails") == Palette.METAL_MID, "ItemCatalog defines industrial_nails with Palette.METAL_MID")
+	_expect(not ItemCatalog.get_description("scrap_plastic").begins_with("Salvaged material"), "ItemCatalog provides rich description for scrap_plastic")
+	
+	var test_builder = RegionBuilder.new()
+	main_inst.add_child(test_builder)
+	var test_piling = test_builder.add_pier_timber_piling(Vector3(0, 0, 0))
+	_expect(test_piling != null and test_piling.find_children("*", "MeshInstance3D", true, false).size() >= 2, "RegionBuilder creates multi-mesh PierTimberPiling")
+	var test_umbrella = test_builder.add_beach_umbrella(Vector3(2, 0, 0))
+	_expect(test_umbrella != null and test_umbrella.find_children("*", "MeshInstance3D", true, false).size() >= 2, "RegionBuilder creates BeachUmbrella with pole and canopy")
+	var test_board = test_builder.add_surfboard(Vector3(4, 0, 0))
+	_expect(test_board != null and test_board.find_children("*", "MeshInstance3D", true, false).size() >= 2, "RegionBuilder creates Surfboard with deck and stringer")
+	test_builder.queue_free()
+	
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:

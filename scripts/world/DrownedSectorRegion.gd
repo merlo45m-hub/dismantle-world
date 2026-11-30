@@ -71,3 +71,12 @@ func _ready() -> void:
 	add_jersey_barrier(Vector3(-14.5, 0, 1.5), 90.0)
 	add_boulder(Vector3(-20.0, 0, -12.0), 1.6, Palette.BORDER)
 	add_boulder(Vector3(20.0, 0, -12.0), 1.6, Palette.BORDER)
+	
+	# Coastal Boardwalk & Marine Scenery (Santa Monica / Pier Inspiration)
+	add_pier_timber_piling(Vector3(-22.0, -1.1, -8.0), 3.8)
+	add_pier_timber_piling(Vector3(-22.0, -1.1, 4.0), 3.8)
+	add_pier_timber_piling(Vector3(22.0, -1.1, -8.0), 3.8)
+	add_pier_timber_piling(Vector3(22.0, -1.1, 4.0), 3.8)
+	add_beach_umbrella(Vector3(12.0, 0, 8.0), -20.0, Palette.ACCENT)
+	add_surfboard(Vector3(13.2, 0, 7.8), -35.0, Palette.PRIMARY)
+	add_surfboard(Vector3(13.5, 0, 7.5), -45.0, Palette.INFO)

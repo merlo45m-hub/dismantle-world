@@ -50,9 +50,17 @@ func _configure(tier: int, item_id: String) -> void:
 	var box = BoxMesh.new()
 	var color: Color = ItemCatalog.get_color(item_id)
 	
-	if item_id == "scrap_wood" or tier <= 1:
+	if item_id == "scrap_wood" or (tier <= 1 and item_id != "scrap_plastic" and item_id != "scrap_resin" and item_id != "scrap_cloth"):
 		box.size = Vector3(randf_range(0.08, 0.14), randf_range(0.06, 0.10), randf_range(0.32, 0.46))
 		_mat.albedo_color = Palette.BORDER
+	elif item_id == "scrap_plastic" or item_id == "scrap_resin":
+		box.size = Vector3(randf_range(0.12, 0.22), randf_range(0.03, 0.07), randf_range(0.14, 0.24))
+		_mat.albedo_color = color
+		_mat.roughness = 0.32
+	elif item_id == "scrap_cloth":
+		box.size = Vector3(randf_range(0.16, 0.28), 0.02, randf_range(0.16, 0.28))
+		_mat.albedo_color = color
+		_mat.roughness = 0.88
 	elif item_id == "stone_chunk" or item_id == "brick_fragment" or tier == 3:
 		box.size = Vector3(randf_range(0.18, 0.26), randf_range(0.16, 0.22), randf_range(0.18, 0.26))
 		_mat.albedo_color = Palette.SURFACE_RAISED if item_id == "stone_chunk" else Palette.BORDER

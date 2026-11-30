@@ -19,7 +19,11 @@ const ITEM_COLORS: Dictionary = {
 	"rubber_scrap": Palette.SURFACE,
 	"electronic_board": Palette.SECONDARY,
 	"brick_fragment": Palette.BORDER,
-	"alloy_shard": Palette.TEXT_MUTED
+	"alloy_shard": Palette.TEXT_MUTED,
+	"scrap_plastic": Palette.INFO,
+	"scrap_resin": Palette.ACCENT,
+	"scrap_cloth": Palette.SECONDARY,
+	"industrial_nails": Palette.METAL_MID
 }
 
 const RARE_ITEMS: Array[String] = [
@@ -46,7 +50,11 @@ const ITEM_DESCRIPTIONS: Dictionary = {
 	"medkit": "Sterile nano-gel dressing restoring 45 vital health.",
 	"overcharge": "Volatile energy cell supercharging player speed and attack speed.",
 	"scrap_grenade": "High-yield shaped charge breaching dense obstacles and groups.",
-	"scrap_tripmine": "Proximity-fused defensive ordnance dealing 180 blast damage."
+	"scrap_tripmine": "Proximity-fused defensive ordnance dealing 180 blast damage.",
+	"scrap_plastic": "Lightweight composite polymer salvaged from coastal gear and containers.",
+	"scrap_resin": "Hardened aerodynamic synthetic resin salvaged from surfboards and high-speed hulls.",
+	"scrap_cloth": "Durable weather-resistant woven fabric salvaged from coastal awnings and beach umbrellas.",
+	"industrial_nails": "Heavy corrosion-resistant iron fasteners salvaged from timber piers and boardwalks."
 }
 
 static func get_color(item_id: String) -> Color:
