@@ -1,6 +1,8 @@
 extends RegionBuilder
 
 func _ready() -> void:
+	setup_post_processing()
+	
 	# Deep ocean water surface beneath platforms
 	add_water_plane(Vector2(180, 180), -1.1, Palette.SURFACE)
 	

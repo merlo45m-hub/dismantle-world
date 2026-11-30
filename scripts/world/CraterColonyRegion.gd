@@ -1,6 +1,8 @@
 extends RegionBuilder
 
 func _ready() -> void:
+	setup_post_processing()
+	
 	# Dark lunar regolith terrain + colony containment perimeter
 	add_floor(Vector3(74, 1, 74), Vector3(0, -0.5, 0), Palette.SURFACE_RAISED)
 	add_perimeter_walls(26.0, 26.0, -3.0, Palette.BORDER, 1.8)

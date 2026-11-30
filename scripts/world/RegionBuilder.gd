@@ -24,12 +24,19 @@ const MODELS: Dictionary = {
 	"beach_house_pink": "res://assets/models/custom/beach_house_pink.glb",
 	"beach_house_yellow": "res://assets/models/custom/beach_house_yellow.glb",
 	"beach_house_dark": "res://assets/models/custom/beach_house_dark.glb",
-	"ferris_wheel": "res://assets/models/custom/ferris_wheel.glb"
+	"ferris_wheel": "res://assets/models/custom/ferris_wheel.glb",
+	"beach_umbrella": "res://assets/models/custom/beach_umbrella.glb",
+	"surfboard": "res://assets/models/custom/surfboard.glb",
+	"pier_piling": "res://assets/models/custom/pier_piling.glb",
+	"breakable_beach_umbrella": "res://assets/models/custom/breakable_beach_umbrella.glb",
+	"breakable_surfboard": "res://assets/models/custom/breakable_surfboard.glb",
+	"breakable_pier_piling": "res://assets/models/custom/breakable_pier_piling.glb"
 }
 
 const CUSTOM_MODEL_KEYS: Array = [
 	"palm_tree", "lifeguard_tower", "beach_house_pink", "beach_house_yellow",
-	"beach_house_dark", "ferris_wheel"
+	"beach_house_dark", "ferris_wheel", "beach_umbrella", "surfboard", "pier_piling",
+	"breakable_beach_umbrella", "breakable_surfboard", "breakable_pier_piling"
 ]
 
 const PROP_PALETTE: Dictionary = {
@@ -1337,4 +1344,393 @@ func add_breakable_lifeguard_tower(obj_id: int, pos: Vector3, rot_y: float = 0.0
 		var model = b.get_node_or_null("Model")
 		if model != null:
 			model.rotation_degrees.y = rot_y
+	return b
+
+func _apply_palette_shader(root_node: Node) -> void:
+	var palette_shader = load("res://assets/shaders/palette_surface.gdshader")
+	var palette_texture = load("res://assets/textures/coastal_palette.png")
+	if palette_shader == null or palette_texture == null:
+		return
+	var mat = ShaderMaterial.new()
+	mat.shader = palette_shader
+	mat.set_shader_parameter("palette_texture", palette_texture)
+	mat.set_shader_parameter("roughness_override", 0.6)
+	mat.set_shader_parameter("metallic_override", 0.0)
+	for child in root_node.find_children("*", "MeshInstance3D", true, false):
+		var mi = child as MeshInstance3D
+		if mi != null:
+			mi.material_override = mat
+
+func setup_post_processing() -> WorldEnvironment:
+	var we = WorldEnvironment.new()
+	we.name = "PostProcessing"
+	var env = Environment.new()
+	
+	# Bloom (built-in)
+	env.bloom_enabled = true
+	env.bloom_intensity = 0.45
+	env.bloom_threshold = 0.85
+	env.bloom_scale = 1.0
+	
+	# Tonemap
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.exposure = 1.0
+	
+	# Color correction (via custom compositor effect)
+	if ResourceLoader.exists("res://assets/shaders/bloom_color_grade.gdshader"):
+		var comp_effect = CompositorEffect.new()
+		comp_effect.shader = load("res://assets/shaders/bloom_color_grade.gdshader")
+		comp_effect.set_uniform("bloom_threshold", 0.85)
+		comp_effect.set_uniform("bloom_intensity", 0.45)
+		comp_effect.set_uniform("bloom_radius", 6.0)
+		comp_effect.set_uniform("bloom_iterations", 5)
+		comp_effect.set_uniform("exposure", 1.0)
+		comp_effect.set_uniform("contrast", 1.05)
+		comp_effect.set_uniform("saturation", 1.1)
+		comp_effect.set_uniform("color_grade_lift", Vector3(0.0, 0.0, 0.0))
+		comp_effect.set_uniform("color_grade_gamma", Vector3(1.0, 1.0, 1.0))
+		comp_effect.set_uniform("color_grade_gain", Vector3(1.0, 1.0, 1.0))
+		comp_effect.set_uniform("vignette_strength", 0.15)
+		comp_effect.set_uniform("vignette_radius", 0.85)
+		comp_effect.set_uniform("vignette_softness", 0.35)
+		env.compositor_effects.append(comp_effect)
+	
+	we.environment = env
+	add_child(we)
+	return we
+
+func add_beach_umbrella(pos: Vector3, rot_y_deg: float = 0.0, canopy_col: Color = Palette.ACCENT) -> Node3D:
+	var root_u = Node3D.new()
+	root_u.name = "BeachUmbrella"
+	root_u.position = pos
+	root_u.rotation_degrees.y = rot_y_deg
+	
+	var path = MODELS.get("beach_umbrella", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_palette_shader(inst)
+			root_u.add_child(inst)
+			return root_u
+	
+	# Fallback procedural
+	var pole = MeshInstance3D.new()
+	var pole_mesh = CylinderMesh.new()
+	pole_mesh.top_radius = 0.03
+	pole_mesh.bottom_radius = 0.03
+	pole_mesh.height = 2.4
+	var pole_mat = StandardMaterial3D.new()
+	pole_mat.albedo_color = Palette.METAL_MID
+	pole_mat.metallic = 0.65
+	pole_mesh.material = pole_mat
+	pole.mesh = pole_mesh
+	pole.position = Vector3(0, 1.2, 0)
+	root_u.add_child(pole)
+	
+	var canopy = MeshInstance3D.new()
+	var cone = CylinderMesh.new()
+	cone.top_radius = 0.04
+	cone.bottom_radius = 1.6
+	cone.height = 0.65
+	var cmat = StandardMaterial3D.new()
+	cmat.albedo_color = canopy_col
+	cmat.roughness = 0.8
+	cone.material = cmat
+	canopy.mesh = cone
+	canopy.position = Vector3(0, 2.3, 0)
+	canopy.rotation_degrees.z = 8.0
+	root_u.add_child(canopy)
+	
+	add_child(root_u)
+	return root_u
+
+func add_surfboard(pos: Vector3, rot_y_deg: float = 0.0, board_col: Color = Palette.PRIMARY) -> Node3D:
+	var root_s = Node3D.new()
+	root_s.name = "Surfboard"
+	root_s.position = pos
+	root_s.rotation_degrees.y = rot_y_deg
+	root_s.rotation_degrees.z = 12.0
+	
+	var path = MODELS.get("surfboard", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_palette_shader(inst)
+			root_s.add_child(inst)
+			return root_s
+	
+	# Fallback procedural
+	var board = MeshInstance3D.new()
+	var box = BoxMesh.new()
+	box.size = Vector3(0.38, 1.9, 0.07)
+	var bmat = StandardMaterial3D.new()
+	bmat.albedo_color = board_col
+	bmat.roughness = 0.35
+	box.material = bmat
+	board.mesh = box
+	board.position = Vector3(0, 0.95, 0)
+	root_s.add_child(board)
+	
+	var stripe = MeshInstance3D.new()
+	var sbox = BoxMesh.new()
+	sbox.size = Vector3(0.08, 1.92, 0.08)
+	var smat = StandardMaterial3D.new()
+	smat.albedo_color = Palette.SECONDARY
+	sbox.material = smat
+	stripe.mesh = sbox
+	stripe.position = Vector3(0, 0.95, 0)
+	root_s.add_child(stripe)
+	
+	add_child(root_s)
+	return root_s
+
+func add_pier_piling(pos: Vector3, height: float = 3.8) -> Node3D:
+	var root_p = Node3D.new()
+	root_p.name = "PierTimberPiling"
+	root_p.position = pos
+	
+	var path = MODELS.get("pier_piling", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_palette_shader(inst)
+			inst.position = Vector3(0, height * 0.5, 0)
+			root_p.add_child(inst)
+			
+			var collar = MeshInstance3D.new()
+			var collar_mesh = CylinderMesh.new()
+			collar_mesh.top_radius = 0.28
+			collar_mesh.bottom_radius = 0.28
+			collar_mesh.height = 0.22
+			var collar_mat = StandardMaterial3D.new()
+			collar_mat.albedo_color = Palette.METAL_MID
+			collar_mat.metallic = 0.75
+			collar_mesh.material = collar_mat
+			collar.mesh = collar_mesh
+			collar.position = Vector3(0, height * 0.75, 0)
+			root_p.add_child(collar)
+			
+			add_child(root_p)
+			return root_p
+	
+	# Fallback procedural
+	var mi = MeshInstance3D.new()
+	var cyl = CylinderMesh.new()
+	cyl.top_radius = 0.22
+	cyl.bottom_radius = 0.26
+	cyl.height = height
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = Palette.BORDER
+	mat.roughness = 0.85
+	cyl.material = mat
+	mi.mesh = cyl
+	mi.position = Vector3(0, height * 0.5, 0)
+	root_p.add_child(mi)
+	
+	var collar = MeshInstance3D.new()
+	var collar_mesh = CylinderMesh.new()
+	collar_mesh.top_radius = 0.28
+	collar_mesh.bottom_radius = 0.28
+	collar_mesh.height = 0.22
+	var collar_mat = StandardMaterial3D.new()
+	collar_mat.albedo_color = Palette.METAL_MID
+	collar_mat.metallic = 0.75
+	collar_mesh.material = collar_mat
+	collar.mesh = collar_mesh
+	collar.position = Vector3(0, height * 0.75, 0)
+	root_p.add_child(collar)
+	
+	add_child(root_p)
+	return root_p
+
+func add_breakable_beach_umbrella(obj_id: int, pos: Vector3, rot_y_deg: float = 0.0, canopy_col: Color = Palette.ACCENT) -> BreakableObject:
+	var b = BreakableObject.new()
+	b.name = "Breakable_%d" % obj_id
+	b.object_id = obj_id
+	b.hardness_tier = HardnessData.Tier.FRAGILE
+	b.max_health = 45.0
+	b.drop_item_id = "scrap_cloth"
+	b.drop_amount_min = 2
+	b.drop_amount_max = 3
+	b.bonus_drop_item_id = "scrap_metal"
+	b.bonus_drop_amount = 1
+	b.position = pos
+	
+	var col = CollisionShape3D.new()
+	var box_s = BoxShape3D.new()
+	box_s.size = Vector3(1.6, 2.4, 1.6)
+	col.shape = box_s
+	col.position = Vector3(0, 1.2, 0)
+	b.add_child(col)
+	
+	var holder = Node3D.new()
+	holder.name = "Model"
+	holder.rotation_degrees.y = rot_y_deg
+	
+	var path = MODELS.get("breakable_beach_umbrella", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_palette_shader(inst)
+			holder.add_child(inst)
+	else:
+		# Fallback procedural
+		var pole = MeshInstance3D.new()
+		var pole_mesh = CylinderMesh.new()
+		pole_mesh.top_radius = 0.03
+		pole_mesh.bottom_radius = 0.03
+		pole_mesh.height = 2.4
+		var pole_mat = StandardMaterial3D.new()
+		pole_mat.albedo_color = Palette.METAL_MID
+		pole_mat.metallic = 0.65
+		pole_mesh.material = pole_mat
+		pole.mesh = pole_mesh
+		pole.position = Vector3(0, 1.2, 0)
+		holder.add_child(pole)
+		
+		var canopy = MeshInstance3D.new()
+		var cone = CylinderMesh.new()
+		cone.top_radius = 0.04
+		cone.bottom_radius = 1.6
+		cone.height = 0.65
+		var cmat = StandardMaterial3D.new()
+		cmat.albedo_color = canopy_col
+		cmat.roughness = 0.8
+		cone.material = cmat
+		canopy.mesh = cone
+		canopy.position = Vector3(0, 2.3, 0)
+		canopy.rotation_degrees.z = 8.0
+		holder.add_child(canopy)
+	
+	b.add_child(holder)
+	b.mesh_path = NodePath("Model")
+	add_child(b)
+	return b
+
+func add_breakable_surfboard(obj_id: int, pos: Vector3, rot_y_deg: float = 0.0, board_col: Color = Palette.PRIMARY) -> BreakableObject:
+	var b = BreakableObject.new()
+	b.name = "Breakable_%d" % obj_id
+	b.object_id = obj_id
+	b.hardness_tier = HardnessData.Tier.FRAGILE
+	b.max_health = 35.0
+	b.drop_item_id = "scrap_resin"
+	b.drop_amount_min = 1
+	b.drop_amount_max = 2
+	b.bonus_drop_item_id = "scrap_plastic"
+	b.bonus_drop_amount = 2
+	b.position = pos
+	
+	var col = CollisionShape3D.new()
+	var box_s = BoxShape3D.new()
+	box_s.size = Vector3(0.6, 1.9, 0.4)
+	col.shape = box_s
+	col.position = Vector3(0, 0.95, 0)
+	b.add_child(col)
+	
+	var holder = Node3D.new()
+	holder.name = "Model"
+	holder.rotation_degrees.y = rot_y_deg
+	holder.rotation_degrees.z = 12.0
+	
+	var path = MODELS.get("breakable_surfboard", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_palette_shader(inst)
+			holder.add_child(inst)
+	else:
+		# Fallback procedural
+		var board = MeshInstance3D.new()
+		var box = BoxMesh.new()
+		box.size = Vector3(0.38, 1.9, 0.07)
+		var bmat = StandardMaterial3D.new()
+		bmat.albedo_color = board_col
+		bmat.roughness = 0.35
+		box.material = bmat
+		board.mesh = box
+		board.position = Vector3(0, 0.95, 0)
+		holder.add_child(board)
+		
+		var stripe = MeshInstance3D.new()
+		var sbox = BoxMesh.new()
+		sbox.size = Vector3(0.08, 1.92, 0.08)
+		var smat = StandardMaterial3D.new()
+		smat.albedo_color = Palette.SECONDARY
+		sbox.material = smat
+		stripe.mesh = sbox
+		stripe.position = Vector3(0, 0.95, 0)
+		holder.add_child(stripe)
+	
+	b.add_child(holder)
+	b.mesh_path = NodePath("Model")
+	add_child(b)
+	return b
+
+func add_breakable_pier_piling(obj_id: int, pos: Vector3, height: float = 3.8) -> BreakableObject:
+	var b = BreakableObject.new()
+	b.name = "Breakable_%d" % obj_id
+	b.object_id = obj_id
+	b.hardness_tier = HardnessData.Tier.HEAVY_WOOD
+	b.max_health = 140.0
+	b.drop_item_id = "scrap_wood"
+	b.drop_amount_min = 3
+	b.drop_amount_max = 5
+	b.bonus_drop_item_id = "industrial_nails"
+	b.bonus_drop_amount = 2
+	b.position = pos
+	
+	var col = CollisionShape3D.new()
+	var cyl = CylinderShape3D.new()
+	cyl.radius = 0.32
+	cyl.height = height
+	col.shape = cyl
+	col.position = Vector3(0, height * 0.5, 0)
+	b.add_child(col)
+	
+	var holder = Node3D.new()
+	holder.name = "Model"
+	
+	var path = MODELS.get("breakable_pier_piling", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			var inst = packed.instantiate() as Node3D
+			_apply_palette_shader(inst)
+			holder.add_child(inst)
+	else:
+		# Fallback procedural
+		var mi = MeshInstance3D.new()
+		var cmesh = CylinderMesh.new()
+		cmesh.top_radius = 0.22
+		cmesh.bottom_radius = 0.26
+		cmesh.height = height
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Palette.BORDER
+		mat.roughness = 0.85
+		cmesh.material = mat
+		mi.mesh = cmesh
+		mi.position = Vector3(0, height * 0.5, 0)
+		holder.add_child(mi)
+		
+		var collar = MeshInstance3D.new()
+		var collar_mesh = CylinderMesh.new()
+		collar_mesh.top_radius = 0.28
+		collar_mesh.bottom_radius = 0.28
+		collar_mesh.height = 0.22
+		var collar_mat = StandardMaterial3D.new()
+		collar_mat.albedo_color = Palette.METAL_MID
+		collar_mat.metallic = 0.75
+		collar_mesh.material = collar_mat
+		collar.mesh = collar_mesh
+		collar.position = Vector3(0, height * 0.75, 0)
+		holder.add_child(collar)
+	
+	b.add_child(holder)
+	b.mesh_path = NodePath("Model")
+	add_child(b)
 	return b

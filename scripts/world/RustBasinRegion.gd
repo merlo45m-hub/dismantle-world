@@ -1,6 +1,8 @@
 extends RegionBuilder
 
 func _ready() -> void:
+	setup_post_processing()
+	
 	# Concrete industrial yard floor + compound perimeter walls + access road & lamps
 	add_floor(Vector3(70, 1, 70), Vector3(0, -0.5, 0), Palette.SURFACE_RAISED)
 	add_perimeter_walls(26.0, 24.0, -2.0, Palette.BORDER, 1.8)
