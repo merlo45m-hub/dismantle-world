@@ -332,9 +332,9 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **201** | Export preset bump to `v2.0.0` (`version/code=8`) | `export_presets.cfg` | Done |
 | **202** | Title screen version bump to `v2.0.0` | `scenes/main/title_screen.tscn` | Done |
 | **203** | Headless verification gate pass via Godot MCP daemon and VPS harness (252 assertions) | Godot MCP, VPS Harness | Done |
-| **204** | Commit and push `v2.0.0` to `origin main` with zero AI attribution | Git Commit | Pending |
-| **205** | Verify GitHub Actions CI generates release APK artifact | GitHub Actions | Pending |
-| **206** | Deploy APK `v2.0.0` to physical Android device via ADB | Phone APK, ADB | Pending |
-| **207** | Verify clean boot and live gameplay on physical device | Phone APK, ADB | Pending |
-| **208** | Capture live gameplay screenshot via ADB and inspect visual fidelity | Phone APK, ADB | Pending |
-| **209** | Verify 0 logcat errors and log milestone complete | ADB Logcat | Pending |
+| **204** | Commit and push `v2.0.0` to `origin main` with zero AI attribution | Git Commit | Done |
+| **205** | Verify GitHub Actions CI generates release APK artifact | GitHub Actions | Done |
+| **206** | Deploy APK `v2.0.0` to physical Android device via ADB | Phone APK, ADB | Done |
+| **207** | Verify clean boot and live gameplay on physical device | Phone APK, ADB | Done |
+| **208** | Capture live gameplay screenshot via ADB and inspect visual fidelity | Phone APK, ADB | Done |
+| **209** | Verify 0 logcat errors and log milestone complete | ADB Logcat | Done |
