@@ -20,3 +20,7 @@ All hand-built or procedurally generated models for Dismantle World live here. T
 |---|---|---|
 | `palm_tree.glb` | `tools/generate_coastal_props.py` | 158 |
 | `lifeguard_tower.glb` | `tools/generate_coastal_props.py` | 86 |
+| `beach_house_pink.glb` | `tools/generate_coastal_buildings.py` | 126 |
+| `beach_house_yellow.glb` | `tools/generate_coastal_buildings.py` | 90 |
+| `beach_house_dark.glb` | `tools/generate_coastal_buildings.py` | 126 |
+| `ferris_wheel.glb` | `tools/generate_coastal_buildings.py` | 316 |
