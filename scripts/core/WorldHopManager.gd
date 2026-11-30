@@ -1,5 +1,7 @@
 extends Node
 
+const DebrisChunk = preload("res://scripts/dismantle/DebrisChunk.gd")
+
 signal hop_started(from_region: int, to_region: int)
 signal hop_completed(region_id: int)
 signal hop_failed(reason: String)
@@ -86,6 +88,7 @@ func _mount_region(target_region: int, save_after: bool) -> void:
 		audio.update_ambient_region(target_region)
 	
 	DebrisBurst.clear_pool()
+	DebrisChunk.clear_all()
 	FloatingText.clear_pool()
 	if current_region_node != null and is_instance_valid(current_region_node):
 		current_region_node.queue_free()

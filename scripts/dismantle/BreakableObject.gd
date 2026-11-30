@@ -1,6 +1,8 @@
 class_name BreakableObject
 extends StaticBody3D
 
+const DebrisChunk = preload("res://scripts/dismantle/DebrisChunk.gd")
+
 signal hit_received(damage: float, remaining_health: float)
 signal deflected(required_tier: int)
 signal broken()
@@ -93,6 +95,7 @@ func hit(damage: float, attacker_hardness: int) -> Dictionary:
 		if audio != null:
 			audio.play("break", 0.08)
 		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.6, 0), debris_color, 10, 4.2, 0.9)
+		DebrisChunk.spawn_burst(get_parent(), global_position, hardness_tier, drop_item_id, 3)
 		_break_down()
 		return {
 			"success": true,
@@ -166,6 +169,7 @@ func _detonate_barrel() -> void:
 	var pos = global_position
 	var parent = get_parent()
 	DebrisBurst.spawn(parent, pos + Vector3(0, 0.6, 0), Palette.PRIMARY, 14, 5.5, 0.9)
+	DebrisChunk.spawn_burst(parent, pos, 4, "scrap_metal", 5)
 	FloatingText.spawn(parent, pos + Vector3(0, 1.8, 0), "BARREL BOOM!", Palette.DANGER, 44)
 	if not is_inside_tree():
 		return

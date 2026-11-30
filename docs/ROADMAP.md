@@ -270,3 +270,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **167** | Update Game Design Document with Phase 12 mechanics | `docs/GDD.md` | Done |
 | **168** | Production `v1.6.0` (`version/code=7`) Export configuration & Title Screen branding | `export_presets.cfg`, `scenes/main/title_screen.tscn` | Done |
 | **169** | Commit, push to `main` with zero AI attribution, and verify GitHub Actions CI | Git Commit, GitHub Actions | Done |
+
+---
+
+# Dismantle World — Iterations 170–179 Execution Plan (v1.7.0 Physical Tumbling Debris & 2D-to-3D glTF Pipeline)
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **170** | Publish Iterations 170–179 roadmap & 2D-to-3D glTF asset workflow | `docs/ROADMAP.md` | Done |
+| **171** | Document 4-Step 2D-to-3D glTF Asset Conversion Pipeline in Art Bible | `docs/ART_BIBLE.md` | Done |
+| **172** | Implement `DebrisChunk.gd` physical tumbling system with material meshes, restitution bounce, and fading | `scripts/dismantle/DebrisChunk.gd` | Done |
+| **173** | Hook `DebrisChunk.spawn_burst()` into `BreakableObject.gd` lethal breakdown & barrel explosions | `scripts/dismantle/BreakableObject.gd` | Done |
+| **174** | Register `DebrisChunk.clear_all()` in `WorldHopManager.gd` region transitions | `scripts/core/WorldHopManager.gd` | Done |
+| **175** | Enforce active chunk budget pooling (`MAX_ACTIVE_CHUNKS = 24`) and burst input clamping | `scripts/dismantle/DebrisChunk.gd` | Done |
+| **176** | Expand automated headless verification suite to 232 assertions | `tests/gameplay_verification.gd` | Done |
+| **177** | Validate 100% test pass rate via Godot MCP daemon (`project_manage: test`) and headless VPS harness | Godot MCP, Headless VPS | Done |
+| **178** | Synchronize documentation (`README.md`, `docs/GDD.md`, `docs/ROADMAP.md`) | `README.md`, `docs/GDD.md` | Done |
+| **179** | Commit, push to `origin main` with zero AI attribution, and verify GitHub Actions CI | Git Commit, GitHub Actions | Pending |

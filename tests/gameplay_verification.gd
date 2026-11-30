@@ -1,6 +1,7 @@
 extends SceneTree
 
 const ScrapTripmine = preload("res://scripts/combat/ScrapTripmine.gd")
+const DebrisChunk = preload("res://scripts/dismantle/DebrisChunk.gd")
 
 var _failures: Array[String] = []
 var _passed: int = 0
@@ -646,6 +647,25 @@ func _run_suite() -> void:
 	_expect(alert_enemy_check.has_method("_spawn_alert_cue"), "EnemyUnit implements _spawn_alert_cue billboard reaction")
 	alert_enemy_check.queue_free()
 	
+	# Phase 13: Physical Tumbling Debris Chunk System
+	DebrisChunk.clear_all()
+	DebrisChunk.spawn_burst(main_inst, Vector3(0, 1.0, 0), 1, "scrap_wood", 4)
+	_expect(DebrisChunk.get_active_count() == 4, "DebrisChunk.spawn_burst instantiates physical debris chunks")
+	
+	var sample_chunk = DebrisChunk._active_chunks[0] if not DebrisChunk._active_chunks.is_empty() else null
+	_expect(sample_chunk != null, "DebrisChunk instance retrieved from active registry")
+	if sample_chunk != null:
+		var initial_vy = sample_chunk.velocity.y
+		sample_chunk._process(0.1)
+		_expect(sample_chunk.velocity.y < initial_vy, "DebrisChunk applies gravity acceleration during tumble")
+		_expect(sample_chunk.rotation != Vector3.ZERO or sample_chunk.angular_velocity != Vector3.ZERO, "DebrisChunk maintains angular tumbling velocity")
+	
+	DebrisChunk.spawn_burst(main_inst, Vector3(0, 1.0, 0), 2, "scrap_metal", 30)
+	_expect(DebrisChunk.get_active_count() <= DebrisChunk.MAX_ACTIVE_CHUNKS, "DebrisChunk budget capping limits active chunks to MAX_ACTIVE_CHUNKS")
+	
+	DebrisChunk.clear_all()
+	_expect(DebrisChunk.get_active_count() == 0, "DebrisChunk.clear_all flushes all active tumbling chunks")
+	
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:
@@ -663,6 +683,7 @@ func _run_suite() -> void:
 	# Clean up test save & pooled VFX so real play starts fresh with zero leaks
 	save.reset_save()
 	DebrisBurst.clear_pool()
+	DebrisChunk.clear_all()
 	FloatingText.clear_pool()
 	_expect(save.stat_objects_dismantled == 0, "SaveSystem reset clears expedition stats")
 	main_inst.queue_free()

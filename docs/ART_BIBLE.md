@@ -72,7 +72,25 @@ Android thermal and memory ceilings require strict limits on geometry, materials
 
 ---
 
-## 7. Asset Grabber & Pipeline Automation
+## 7. 2D-to-3D glTF Asset Pipeline & Modeling Workflow
+
+To convert 2D reference images and concept layouts into optimized 3D assets for Godot:
+
+1. **Geometry Blockout:**
+   - Block out simple low-poly geometric primitives in Blender (or procedural CSG meshes) to match the scene layout and scale proportions (1.8m scavenger reference).
+2. **Texture Projection & UV Alignment:**
+   - Project 2D reference textures or color atlas palettes onto the geometry.
+   - Align UV maps to single-pixel color coordinates on the shared 256x256 palette PNG to eliminate per-object texture overhead.
+3. **glTF / GLB Seamless Export:**
+   - Export models as standardized `.glb` (glTF 2.0 Binary) containing vertex positions, normals, UVs, and material assignments for seamless one-step import into Godot 4.
+4. **Edge Loop Optimization & Mobile Performance:**
+   - Manually optimize edge loops to remove redundant coplanar vertices.
+   - Maintain strict triangle budgets (small props <350 tris, vehicles/machines <2,800 tris).
+   - Ensure clean topology for animated pivots (swing arcs, doors, hatches) and zero T-junction artifacts.
+
+---
+
+## 8. Automated Asset Ingestion & Library Pipeline
 * **Source Repositories:** CC0 libraries (Kenney, Polygonal Mind / os3a, Quaternius).
 * **Automated Processing:**
   1. Retrieve raw GLB/FBX via Asset Grabber MCP.
