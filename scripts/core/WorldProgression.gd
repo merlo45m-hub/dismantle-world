@@ -14,7 +14,8 @@ enum Region {
 	RUST_BASIN = 1,
 	DROWNED_SECTOR = 2,
 	CRATER_COLONY = 3,
-	EXTRACTION = 4
+	CHICAGO = 4,
+	EXTRACTION = 5
 }
 
 var current_region: int = Region.RUST_BASIN
@@ -56,6 +57,9 @@ func cycle_weather() -> void:
 			Region.CRATER_COLONY:
 				active_weather = "RAD_FLARE"
 				weather_scrap_bonus = 1.35
+			Region.CHICAGO:
+				active_weather = "WIND_SHEAR"
+				weather_scrap_bonus = 1.25
 			_:
 				active_weather = "DUST_STORM"
 				weather_scrap_bonus = 1.25
@@ -76,6 +80,8 @@ func get_weather_desc() -> String:
 			return "HIGH TIDE SURGE (+30% SALVAGE)"
 		"RAD_FLARE":
 			return "RADIATION FLARE (+35% ENERGY CELL EFFICIENCY)"
+		"WIND_SHEAR":
+			return "WIND SHEAR (+25% AERIAL SALVAGE)"
 		_:
 			return "CLEAR SKIES"
 
@@ -90,6 +96,11 @@ const TRANSPORT_COSTS: Dictionary = {
 		"titanium_plate": 16,
 		"hydraulic_pump": 6,
 		"ceramic_turbine": 1
+	},
+	Region.CHICAGO: {
+		"superconductor": 8,
+		"ceramic_turbine": 4,
+		"fusion_cell": 1
 	},
 	Region.EXTRACTION: {
 		"superconductor": 10,
@@ -231,21 +242,21 @@ func complete_milestone(region_id: int, milestone_id: String) -> void:
 
 func get_bosses_defeated_count() -> int:
 	var count := 0
-	for r in [1, 2, 3]:
+	for r in [1, 2, 3, 4]:
 		if has_milestone(r, "boss_defeated"):
 			count += 1
 	return count
 
 func get_mastered_regions_count() -> int:
 	var count := 0
-	for r in [1, 2, 3]:
+	for r in [1, 2, 3, 4]:
 		if has_milestone(r, "region_mastered"):
 			count += 1
 	return count
 
 func get_discovered_pois_count() -> int:
 	var count := 0
-	for r in [1, 2, 3]:
+	for r in [1, 2, 3, 4]:
 		var arr = completed_milestones.get(r, completed_milestones.get(str(r), []))
 		if arr is Array:
 			for m in arr:
