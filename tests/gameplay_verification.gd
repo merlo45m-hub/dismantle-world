@@ -581,6 +581,48 @@ func _run_suite() -> void:
 	hud.update_inventory()
 	_expect(mine_btn.text == ("MINE (%d)" % (prev_mines + 3)), "MineButton reflects live tripmine inventory count (got %s)" % mine_btn.text)
 	
+	# Phase 11: Rare Loot Beams, Combo Finisher Shockwave, Aggro Radar & Deflection
+	_expect(ItemCatalog.is_rare("induction_motor") and ItemCatalog.is_rare("titanium_plate") and ItemCatalog.is_rare("superconductor"), "ItemCatalog identifies rare materials")
+	LootPickup.spawn_loot(main_inst, Vector3(5, 0, 5), "induction_motor", 1)
+	LootPickup.spawn_loot(main_inst, Vector3(5, 0, 7), "scrap_metal", 1)
+	var rare_pickup: LootPickup = null
+	var common_pickup: LootPickup = null
+	for p in root.get_tree().get_nodes_in_group("loot_pickup"):
+		if p is LootPickup:
+			if p.item_id == "induction_motor":
+				rare_pickup = p
+			elif p.item_id == "scrap_metal":
+				common_pickup = p
+	_expect(rare_pickup != null and rare_pickup.has_node("BeamPillar"), "Rare loot pickup spawns unshaded vertical BeamPillar")
+	_expect(common_pickup != null and not common_pickup.has_node("BeamPillar"), "Common loot pickup does not spawn BeamPillar")
+	if rare_pickup != null:
+		rare_pickup.queue_free()
+	if common_pickup != null:
+		common_pickup.queue_free()
+	
+	var aggro_test_enemy = EnemyUnit.new()
+	aggro_test_enemy.enemy_name = "Aggro Drone"
+	aggro_test_enemy.aggro_range = 10.0
+	aggro_test_enemy.attack_range = 1.5
+	main_inst.add_child(aggro_test_enemy)
+	aggro_test_enemy.global_position = player.global_position + Vector3(3.0, 0, 0)
+	aggro_test_enemy._physics_process(0.016)
+	_expect(aggro_test_enemy.is_aggroed, "EnemyUnit enters is_aggroed state when player is within aggro_range")
+	aggro_test_enemy.global_position = player.global_position + Vector3(50.0, 0, 0)
+	aggro_test_enemy._physics_process(0.016)
+	_expect(not aggro_test_enemy.is_aggroed, "EnemyUnit clears is_aggroed state when player exceeds aggro_range")
+	aggro_test_enemy.queue_free()
+	
+	_expect(player.has_method("_spawn_finisher_shockwave"), "PlayerController implements _spawn_finisher_shockwave")
+	
+	var deflect_obj = BreakableObject.new()
+	deflect_obj.hardness_tier = 5
+	main_inst.add_child(deflect_obj)
+	deflect_obj.global_position = Vector3(20, 0, 20)
+	var deflect_res = deflect_obj.hit(25.0, 1)
+	_expect(deflect_res.get("deflected", false) and not deflect_res.get("success", true), "Under-geared strike produces enhanced deflect reaction")
+	deflect_obj.queue_free()
+	
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:

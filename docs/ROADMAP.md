@@ -234,5 +234,22 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **145** | Boss Defeat Guaranteed Overcharge Core Drop & Victory Audio Cue | `scripts/combat/EnemyUnit.gd` | Done |
 | **146** | Combat HUD Scrap Tripmine Counter (`MineButton` with dynamic state & anchors) | `scripts/ui/HUD.gd` | Done |
 | **147** | Expand automated headless test suite to 212 tests | `tests/gameplay_verification.gd` | Done |
-| **148** | Production `v1.4.0` (`version/code=5`) Export & CI verification | `export_presets.cfg`, GitHub Actions | In Progress |
-| **149** | Physical device deployment, screenshot audit, and logcat zero-error verification | Phone APK, ADB | In Progress |
+| **148** | Production `v1.4.0` (`version/code=5`) Export & CI verification | `export_presets.cfg`, GitHub Actions | Done |
+| **149** | Physical device deployment, screenshot audit, and logcat zero-error verification | Phone APK, ADB | Done |
+
+---
+
+# Dismantle World — Iterations 150–159 Execution Plan (v1.5.0 Combat Juice, Beams & Radar)
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **150** | Publish Iterations 150–159 roadmap, README overhaul & build system guide | `docs/ROADMAP.md`, `README.md`, `docs/BUILD_SYSTEM.md` | Done |
+| **151** | Melee Combo Finisher Radial Shockwave (3rd swing releases 2.8m expanding unshaded ring, AoE stagger & fragile prop damage) | `scripts/player/PlayerController.gd` | In Progress |
+| **152** | Rare Loot Beacon Light Pillars (vertical 2.8m unshaded cylinders in item token colors for rare tech & Overcharge cores) | `scripts/dismantle/LootPickup.gd` | Pending |
+| **153** | Hostile Aggro Radar Warning Pulse (`is_aggroed` flag on chase/attack, pulsing red/white blip on MinimapRadar) | `scripts/combat/EnemyUnit.gd`, `scripts/ui/MinimapRadar.gd` | Pending |
+| **154** | Enhanced Deflection Metallic Clang & Sparks (high-velocity metallic deflection spark burst and randomized deflect audio) | `scripts/dismantle/BreakableObject.gd`, `scripts/core/AudioManager.gd` | Pending |
+| **155** | Expand automated headless test suite to 218+ tests | `tests/gameplay_verification.gd` | Pending |
+| **156** | Update Game Design Document with Phase 11 mechanics | `docs/GDD.md` | Pending |
+| **157** | Production `v1.5.0` (`version/code=6`) Export configuration & Title Screen branding | `export_presets.cfg`, `scenes/main/title_screen.tscn` | Pending |
+| **158** | GitHub Actions CI green verification & zero AI attribution commit | `.github/workflows/ci.yml`, Git Commit | Pending |
+| **159** | Physical device deployment, live screenshot audit, and logcat zero-error verification | Phone APK, ADB | Pending |

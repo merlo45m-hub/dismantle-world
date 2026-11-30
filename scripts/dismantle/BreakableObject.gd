@@ -63,9 +63,14 @@ func hit(damage: float, attacker_hardness: int) -> Dictionary:
 		deflected.emit(hardness_tier)
 		_play_deflect_effect()
 		if audio != null:
-			audio.play("deflect", 0.06)
-		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.7, 0), Palette.ACCENT, 4, 2.2, 0.35)
+			audio.play("deflect", randf_range(0.08, 0.16))
+		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.7, 0), Palette.PRIMARY, 12, 4.2, 0.28)
 		FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.8, 0), "DEFLECT (T%d)" % hardness_tier, Palette.DANGER, 34)
+		if is_inside_tree():
+			for host in get_tree().get_nodes_in_group("camera_host"):
+				if host.has_method("shake_camera"):
+					host.shake_camera(0.08, 0.06)
+					break
 		return {
 			"success": false,
 			"deflected": true,

@@ -1,7 +1,11 @@
-feat(save,perks,boss): add multi-slot profiles, salvage drone, and boss enrage
+feat(combat,vfx): add finisher shockwave, loot beams, and aggro radar
 
-Expand progression depth, combat dynamics, and profile management:
-- Add 3-slot save profiles with title screen switching in SaveSystem
-- Add Salvage Drone perk with orbital visual and 12m magnetic vacuum
-- Add Boss Enrage Phase 2 with speed buff, audio cue, and pulsed beacon
-- Expand automated gameplay verification test suite to 206 passing tests
+Introduce Phase 11 high-leverage feedback systems and comprehensive build
+documentation for v1.5.0:
+- Radial combo finisher shockwave on 3rd melee swing staggering enemies and
+  breaking fragile props within 2.8m.
+- Unshaded vertical beacon light pillars for rare tech and power cells.
+- Hostile aggro tracking with flashing danger alert pulses on minimap radar.
+- Enhanced metallic deflection spark bursts and randomized deflect audio.
+- Overhaul project documentation with BUILD_SYSTEM.md and updated roadmap.
+- Expand headless test suite to 219 passing tests.

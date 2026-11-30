@@ -24,9 +24,12 @@ const ITEM_COLORS: Dictionary = {
 
 const RARE_ITEMS: Array[String] = [
 	"induction_motor",
+	"titanium_plate",
+	"superconductor",
 	"ceramic_turbine",
 	"fusion_cell",
 	"overcharge",
+	"medkit",
 	"alloy_shard"
 ]
 

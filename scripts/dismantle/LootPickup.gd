@@ -30,7 +30,7 @@ static func spawn_loot(parent: Node, pos: Vector3, id: String, qty: int = 1) -> 
 	
 	var mesh_inst = MeshInstance3D.new()
 	var box = BoxMesh.new()
-	var is_rare = ItemCatalog.is_rare(id)
+	var is_rare = ItemCatalog.is_rare(id) or id == "overcharge" or id == "medkit"
 	box.size = Vector3(0.42, 0.42, 0.42) if is_rare else Vector3(0.28, 0.28, 0.28)
 	var mat = StandardMaterial3D.new()
 	var c = ItemCatalog.get_color(id)
@@ -43,6 +43,25 @@ static func spawn_loot(parent: Node, pos: Vector3, id: String, qty: int = 1) -> 
 	box.material = mat
 	mesh_inst.mesh = box
 	pickup.add_child(mesh_inst)
+
+	if is_rare:
+		var beam = MeshInstance3D.new()
+		beam.name = "BeamPillar"
+		var cyl = CylinderMesh.new()
+		cyl.top_radius = 0.04
+		cyl.bottom_radius = 0.12
+		cyl.height = 2.8
+		var bmat = StandardMaterial3D.new()
+		bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		bmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		bmat.albedo_color = Color(c.r, c.g, c.b, 0.65)
+		bmat.emission_enabled = true
+		bmat.emission = c
+		bmat.emission_energy_multiplier = 0.9
+		cyl.material = bmat
+		beam.mesh = cyl
+		beam.position = Vector3(0, 1.4, 0)
+		pickup.add_child(beam)
 
 func _ready() -> void:
 	add_to_group("loot_pickup")

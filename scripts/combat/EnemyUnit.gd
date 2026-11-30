@@ -27,6 +27,7 @@ var _telegraph_timer: float = 0.0
 var _stagger_timer: float = 0.0
 var _is_telegraphing: bool = false
 var _enraged: bool = false
+var is_aggroed: bool = false
 var _mesh_node: MeshInstance3D = null
 var _hp_bar: WorldHealthBar = null
 var _warn_ring: MeshInstance3D = null
@@ -111,6 +112,7 @@ func _physics_process(delta: float) -> void:
 	
 	var player = _get_player()
 	if player == null:
+		is_aggroed = false
 		velocity.x = 0.0
 		velocity.z = 0.0
 		move_and_slide()
@@ -121,6 +123,7 @@ func _physics_process(delta: float) -> void:
 	var dist = to_player.length()
 	
 	if _is_telegraphing:
+		is_aggroed = true
 		velocity.x = 0.0
 		velocity.z = 0.0
 		if _warn_ring != null:
@@ -136,17 +139,20 @@ func _physics_process(delta: float) -> void:
 		return
 	
 	if dist <= attack_range and _attack_timer <= 0.0:
+		is_aggroed = true
 		_is_telegraphing = true
 		_telegraph_timer = 0.35
 		_play_telegraph_flash()
 		velocity.x = 0.0
 		velocity.z = 0.0
 	elif dist <= aggro_range and dist > attack_range * 0.85:
+		is_aggroed = true
 		var dir = to_player.normalized()
 		velocity.x = dir.x * move_speed
 		velocity.z = dir.z * move_speed
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 8.0 * delta)
 	else:
+		is_aggroed = false
 		# Return toward patrol origin if too far, otherwise wander idle
 		var to_home = _spawn_origin - global_position
 		to_home.y = 0.0
@@ -279,6 +285,7 @@ func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 		)
 	
 	if current_health <= 0.0:
+		is_aggroed = false
 		if audio != null:
 			audio.play("break", 0.08)
 		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.7, 0), Palette.PRIMARY, 12, 4.5, 0.9)

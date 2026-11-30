@@ -13,3 +13,4 @@
 # OS / Editor files
 .DS_Store
 Thumbs.db
+.git_msg

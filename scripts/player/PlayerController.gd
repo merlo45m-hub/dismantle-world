@@ -471,6 +471,51 @@ func _spawn_swing_arc(tier: int) -> void:
 	t.tween_property(arc, "scale", Vector3(1.25, 0.12, 1.25), 0.14)
 	t.tween_callback(arc.queue_free)
 
+func _spawn_finisher_shockwave(damage: float, tier: int) -> void:
+	var parent: Node = get_parent()
+	if parent == null or not is_inside_tree():
+		return
+	var shockwave: MeshInstance3D = MeshInstance3D.new()
+	shockwave.name = "FinisherShockwave"
+	var torus: TorusMesh = TorusMesh.new()
+	torus.inner_radius = 0.4
+	torus.outer_radius = 0.65
+	torus.rings = 16
+	torus.ring_segments = 5
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(Palette.PRIMARY.r, Palette.PRIMARY.g, Palette.PRIMARY.b, 0.85)
+	mat.emission_enabled = true
+	mat.emission = Palette.PRIMARY
+	mat.emission_energy_multiplier = 0.9
+	torus.material = mat
+	shockwave.mesh = torus
+	parent.add_child(shockwave)
+	shockwave.global_position = global_position + Vector3(0, 0.14, 0)
+	shockwave.scale = Vector3(0.5, 0.2, 0.5)
+	
+	var tween: Tween = shockwave.create_tween()
+	tween.tween_property(shockwave, "scale", Vector3(2.8, 0.2, 2.8), 0.20)
+	tween.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.20)
+	tween.tween_callback(shockwave.queue_free)
+	
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is EnemyUnit and is_instance_valid(e):
+			var dist = global_position.distance_to(e.global_position)
+			if dist <= 2.8:
+				var push = e.global_position - global_position
+				push.y = 0.0
+				var push_dir = push.normalized() if push.length_squared() > 0.001 else Vector3(0, 0, 1)
+				e.apply_knockback(push_dir * 4.2)
+	
+	for b in get_tree().get_nodes_in_group("breakable"):
+		if b is BreakableObject and is_instance_valid(b):
+			var to_b = b.global_position - global_position
+			to_b.y = 0.0
+			if to_b.length() <= 2.8 and b.hardness_tier <= 1:
+				b.hit(round(damage * 0.40), tier)
+
 func _face_target(target: Node3D) -> void:
 	if target == null or not is_instance_valid(target):
 		return
@@ -527,6 +572,7 @@ func attack() -> Dictionary:
 	if is_crit:
 		_trigger_camera_shake(0.14, 0.10)
 		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), "CRIT!", Palette.PRIMARY, 40)
+		_spawn_finisher_shockwave(damage, tier)
 	
 	# 1. Prioritize enemies within strike arc
 	var best_enemy: EnemyUnit = null

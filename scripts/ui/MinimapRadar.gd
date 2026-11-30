@@ -119,7 +119,13 @@ func _draw() -> void:
 			var rel = Vector2(e.global_position.x - ppos.x, e.global_position.z - ppos.z)
 			var pt = center + rel * world_scale
 			if pt.distance_to(center) <= radius - 4.0:
-				draw_circle(pt, 3.8, Palette.DANGER)
+				if e.is_aggroed:
+					var pulse_r: float = 4.4 + 1.4 * sin(Time.get_ticks_msec() * 0.016)
+					var flash_col: Color = Palette.TEXT if (int(Time.get_ticks_msec() / 140) % 2 == 0) else Palette.DANGER
+					draw_circle(pt, pulse_r, flash_col)
+					draw_arc(pt, pulse_r + 2.2, 0.0, TAU, 12, Color(Palette.DANGER.r, Palette.DANGER.g, Palette.DANGER.b, 0.8), 1.4)
+				else:
+					draw_circle(pt, 3.8, Palette.DANGER)
 	
 	# Hidden Points of Interest (shown once their cell is revealed or LinkTower active)
 	for poi in get_tree().get_nodes_in_group("poi"):
