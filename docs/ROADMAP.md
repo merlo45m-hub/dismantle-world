@@ -372,3 +372,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **227** | Update `DrownedSectorRegion` to use new coastal models and call `setup_post_processing()` | `scripts/world/DrownedSectorRegion.gd` | Done |
 | **228** | Commit and push to `origin main` with zero AI attribution | Git Commit | Done |
 | **229** | Verify GitHub Actions CI green; validate headless test suite (256+ assertions) | GitHub Actions | Pending |
+
+---
+
+# Dismantle World — Iterations 230–239 Execution Plan (v2.3.0 Chicago Skyline & Cloud Gate Asset Pipeline)
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **230** | Publish Iterations 230–239 roadmap: Chicago skyline, Cloud Gate, Willis Tower, 8 landmark models, custom shaders | `docs/ROADMAP.md`, GitHub Issue #32 | Done |
+| **231** | Create `tools/generate_chicago_hifi.py` Blender generator with 64-color palette from TikTok screenshots (blue hour indigo sky, warm amber lights, autumn foliage, Bean reflections) | `tools/generate_chicago_hifi.py` | Planned |
+| **232** | Implement Bean reflective shader (`bean_reflective.gdshader`) with environment mapping for mirror-like stainless steel surface | `assets/shaders/bean_reflective.gdshader` | Planned |
+| **233** | Implement skyscraper window grid shader (`skyscraper_window_grid.gdshader`) for efficient lit window grids on tall towers | `assets/shaders/skyscraper_window_grid.gdshader` | Planned |
+| **234** | Implement Art Deco crown shader (`art_deco_crown.gdshader`) for Carbide & Carbon Building stepped gold crown glow | `assets/shaders/art_deco_crown.gdshader` | Planned |
+| **235** | Add 8 new Chicago landmark models (<1200 tris each) to `MODELS`: `cloud_gate` (Bean), `willis_tower` (twin antennas), `trump_tower`, `aon_center`, `carbide_carbon` (stepped crown), `crain_communications` (slanted roof), `smurfit_stone` (angular crown), `st_regis` | `scripts/world/RegionBuilder.gd` | Planned |
+| **236** | Add Chicago asset methods with palette shader application: `add_cloud_gate`, `add_willis_tower`, `add_trump_tower`, `add_aon_center`, `add_carbide_carbon`, `add_crain_communications`, `add_smurfit_stone`, `add_st_regis` + breakable variants | `scripts/world/RegionBuilder.gd` | Planned |
+| **237** | Create `scripts/world/ChicagoRegion.gd` (Region 4: \"Windy City\") with Millennium Park plaza, Bean, skyline towers, autumn trees, blue hour atmosphere | `scripts/world/ChicagoRegion.gd` | Planned |
+| **238** | Update `DrownedSectorRegion` or add Chicago region to `WorldProgression`; expand test suite to 260+ assertions; update ART_BIBLE.md with Chicago palette section | `scripts/world/ChicagoRegion.gd`, `tests/gameplay_verification.gd`, `docs/ART_BIBLE.md` | Planned |
+| **239** | Commit and push to `origin main` with zero AI attribution; verify GitHub Actions CI green | Git Commit, GitHub Actions | Planned |
