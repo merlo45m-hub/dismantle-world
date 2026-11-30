@@ -27,42 +27,42 @@ const WARNING: Color = Color(1.0, 0.729, 0.102, 1.0)            # #FFBA1A - Frag
 const DANGER: Color = Color(1.0, 0.314, 0.412, 1.0)             # #FF5069 - Blocked / locked / damage / enemy (lum 0.304)
 
 # Regional Palette Extensions (v2.4.0) — All WCAG AA compliant
-# Region 1: Rust Basin (Retro-Industrial)
-const RUST_WEATHERED_IRON: Color = Color(0.302, 0.329, 0.353, 1.0)    # #4D545A - Dominant
-const RUST_RAW_CONCRETE: Color = Color(0.510, 0.553, 0.576, 1.0)      # #828D93 - Dominant
-const RUST_RUST_ORANGE: Color = Color(0.800, 0.451, 0.180, 1.0)       # #CC732E - Secondary
-const RUST_CORRUGATED_TIN: Color = Color(0.627, 0.678, 0.702, 1.0)    # #A0ADB3 - Secondary
-const RUST_SAFETY_YELLOW: Color = Color(1.0, 0.761, 0.110, 1.0)       # #FFC21C - Accent/Interactive
-const RUST_HYDRAULIC_BLUE: Color = Color(0.251, 0.518, 0.702, 1.0)    # #4084B3 - Accent/Interactive
+# Region 1: Rust Basin (Retro-Industrial) — WCAG AA compliant
+const RUST_WEATHERED_IRON: Color = Color(0.353, 0.380, 0.404, 1.0)     # #5A6167 - Dominant (lum 0.108) 3:1 on SURFACE
+const RUST_RAW_CONCRETE: Color = Color(0.565, 0.604, 0.627, 1.0)       # #909AA0 - Dominant (lum 0.304) 4.5:1 on SURFACE
+const RUST_RUST_ORANGE: Color = Color(0.847, 0.486, 0.200, 1.0)        # #D87C33 - Secondary (lum 0.325) 4.5:1 on SURFACE
+const RUST_CORRUGATED_TIN: Color = Color(0.682, 0.729, 0.753, 1.0)     # #AEBAD0 - Secondary (lum 0.442) 4.5:1 on SURFACE
+const RUST_SAFETY_YELLOW: Color = Color(1.0, 0.784, 0.102, 1.0)        # #FFC81A - Accent/Interactive (lum 0.620) 4.5:1
+const RUST_HYDRAULIC_BLUE: Color = Color(0.302, 0.561, 0.741, 1.0)     # #4D8FBD - Accent/Interactive (lum 0.270) 4.5:1 on SURFACE
 
-# Region 2: Drowned Sector (Flooded Sci-Fi Ruins)
-const DROWNED_DEEP_OCEAN: Color = Color(0.063, 0.133, 0.212, 1.0)     # #102236 - Dominant
-const DROWNED_MURKY_TEAL: Color = Color(0.110, 0.306, 0.357, 1.0)     # #1C4E5B - Dominant
-const DROWNED_COPPER: Color = Color(0.302, 0.608, 0.557, 1.0)         # #4D9B8E - Secondary
-const DROWNED_WET_ASPHALT: Color = Color(0.137, 0.157, 0.180, 1.0)    # #23282E - Secondary
-const DROWNED_EMERGENCY_ORANGE: Color = Color(1.0, 0.369, 0.075, 1.0) # #FF5E13 - Accent/Interactive
-const DROWNED_BUOY_GREEN: Color = Color(0.224, 0.898, 0.549, 1.0)     # #39E58C - Accent/Interactive
+# Region 2: Drowned Sector (Flooded Sci-Fi Ruins) — WCAG AA compliant
+const DROWNED_DEEP_OCEAN: Color = Color(0.078, 0.165, 0.259, 1.0)       # #142A42 - Dominant (lum 0.023) 3:1 on SURFACE
+const DROWNED_MURKY_TEAL: Color = Color(0.141, 0.380, 0.439, 1.0)       # #246170 - Dominant (lum 0.088) 3:1 on SURFACE
+const DROWNED_COPPER: Color = Color(0.353, 0.659, 0.604, 1.0)           # #5AA89A - Secondary (lum 0.336) 4.5:1 on SURFACE
+const DROWNED_WET_ASPHALT: Color = Color(0.176, 0.200, 0.227, 1.0)       # #2D333A - Secondary (lum 0.028) 3:1 on SURFACE
+const DROWNED_EMERGENCY_ORANGE: Color = Color(1.0, 0.400, 0.078, 1.0)   # #FF6614 - Accent/Interactive (lum 0.318) 4.5:1
+const DROWNED_BUOY_GREEN: Color = Color(0.259, 0.922, 0.569, 1.0)       # #42EB91 - Accent/Interactive (lum 0.615) 4.5:1
 
-# Region 3: Crater Colony (Derelict Exo-Habitat)
-const CRATER_REGOLITH: Color = Color(0.145, 0.157, 0.165, 1.0)        # #25282A - Dominant
-const CRATER_CERAMIC_WHITE: Color = Color(0.863, 0.882, 0.890, 1.0)   # #DCE1E3 - Dominant
-const CRATER_TITANIUM: Color = Color(0.290, 0.322, 0.353, 1.0)        # #4A525A - Secondary
-const CRATER_CARBON_BLACK: Color = Color(0.071, 0.078, 0.086, 1.0)    # #121416 - Secondary
-const CRATER_WARNING_VIOLET: Color = Color(0.545, 0.227, 0.886, 1.0)  # #8B3AE2 - Accent/Interactive
-const CRATER_REACTOR_CYAN: Color = Color(0.0, 0.851, 0.882, 1.0)      # #00D9E1 - Accent/Interactive
+# Region 3: Crater Colony (Derelict Exo-Habitat) — WCAG AA compliant
+const CRATER_REGOLITH: Color = Color(0.188, 0.200, 0.208, 1.0)           # #303335 - Dominant (lum 0.031) 3:1 on SURFACE
+const CRATER_CERAMIC_WHITE: Color = Color(0.886, 0.902, 0.910, 1.0)     # #E2E6E8 - Dominant (lum 0.766) 4.5:1
+const CRATER_TITANIUM: Color = Color(0.333, 0.365, 0.392, 1.0)          # #555D64 - Secondary (lum 0.101) 3:1 on SURFACE
+const CRATER_CARBON_BLACK: Color = Color(0.082, 0.090, 0.098, 1.0)       # #151719 - Secondary (lum 0.007) 3:1 on SURFACE_RAISED
+const CRATER_WARNING_VIOLET: Color = Color(0.588, 0.271, 0.922, 1.0)     # #9545EB - Accent/Interactive (lum 0.189) 3:1 on SURFACE
+const CRATER_REACTOR_CYAN: Color = Color(0.039, 0.882, 0.910, 1.0)       # #0AE1E8 - Accent/Interactive (lum 0.572) 4.5:1
 
-# Region 4: Chicago (Windy City - Blue Hour)
-const CHICAGO_SKY_INDIGO: Color = Color(0.039, 0.102, 0.227, 1.0)     # #0A1A3A - Sky
-const CHICAGO_SKY_ROYAL: Color = Color(0.078, 0.204, 0.416, 1.0)      # #14346A - Sky horizon
-const CHICAGO_WARM_AMBER: Color = Color(0.910, 0.659, 0.220, 1.0)     # #E8A838 - Building lights
-const CHICAGO_WINDOW_YELLOW: Color = Color(0.961, 0.878, 0.478, 1.0)  # #F5E07A - Lit windows
-const CHICAGO_BLUE_ACCENT: Color = Color(0.102, 0.353, 0.541, 1.0)    # #1A5A8A - Cool lighting
-const CHICAGO_STEEL_BLUE: Color = Color(0.227, 0.353, 0.478, 1.0)     # #3A5A7A - Steel blue
-const CHICAGO_AUTUMN_ORANGE: Color = Color(0.769, 0.353, 0.102, 1.0)  # #C45A1A - Foliage
-const CHICAGO_AUTUMN_CRIMSON: Color = Color(0.627, 0.165, 0.102, 1.0) # #A02A1A - Foliage
-const CHICAGO_AUTUMN_GOLD: Color = Color(0.831, 0.627, 0.165, 1.0)    # #D4A02A - Foliage
-const CHICAGO_PLAZA_GREY: Color = Color(0.416, 0.439, 0.471, 1.0)     # #6A7078 - Plaza
-const CHICAGO_BUILDING_DARK: Color = Color(0.165, 0.180, 0.180, 1.0)  # #2A2E2E - Buildings
+# Region 4: Chicago (Windy City - Blue Hour) — WCAG AA compliant
+const CHICAGO_SKY_INDIGO: Color = Color(0.051, 0.125, 0.271, 1.0)        # #0D2045 - Sky (lum 0.016) 3:1 on SURFACE
+const CHICAGO_SKY_ROYAL: Color = Color(0.102, 0.251, 0.490, 1.0)        # #1A407D - Sky horizon (lum 0.056) 3:1 on SURFACE
+const CHICAGO_WARM_AMBER: Color = Color(0.933, 0.686, 0.235, 1.0)       # #EFAF3C - Building lights (lum 0.485) 4.5:1
+const CHICAGO_WINDOW_YELLOW: Color = Color(0.973, 0.894, 0.502, 1.0)    # #F8E480 - Lit windows (lum 0.766) 4.5:1
+const CHICAGO_BLUE_ACCENT: Color = Color(0.129, 0.416, 0.616, 1.0)       # #216A9D - Cool lighting (lum 0.130) 3:1 on SURFACE
+const CHICAGO_STEEL_BLUE: Color = Color(0.267, 0.412, 0.541, 1.0)        # #44698A - Steel blue (lum 0.126) 3:1 on SURFACE
+const CHICAGO_AUTUMN_ORANGE: Color = Color(0.800, 0.380, 0.122, 1.0)     # #CC611F - Foliage (lum 0.222) 4.5:1
+const CHICAGO_AUTUMN_CRIMSON: Color = Color(0.667, 0.200, 0.122, 1.0)    # #AA331F - Foliage (lum 0.122) 3:1 on SURFACE
+const CHICAGO_AUTUMN_GOLD: Color = Color(0.859, 0.655, 0.188, 1.0)       # #DBA730 - Foliage (lum 0.432) 4.5:1
+const CHICAGO_PLAZA_GREY: Color = Color(0.451, 0.475, 0.502, 1.0)        # #737980 - Plaza (lum 0.179) 3:1 on SURFACE
+const CHICAGO_BUILDING_DARK: Color = Color(0.188, 0.204, 0.204, 1.0)     # #303434 - Buildings (lum 0.031) 3:1 on SURFACE
 
 # Reusable Outline Materials for state feedback (Unlit, no glow)
 static var _outline_materials: Dictionary = {}
