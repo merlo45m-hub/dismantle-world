@@ -19,6 +19,8 @@ var _players: Array[AudioStreamPlayer] = []
 var _next_player: int = 0
 var _boss_pulse_timer: float = 0.0
 var _boss_beat_count: int = 0
+var _ambient_player: AudioStreamPlayer = null
+var _current_ambient_region: int = -1
 
 func _ready() -> void:
 	for key in SFX_FILES:
@@ -32,9 +34,72 @@ func _ready() -> void:
 		add_child(p)
 		_players.append(p)
 	
+	_ambient_player = AudioStreamPlayer.new()
+	_ambient_player.name = "AmbientDrone"
+	_ambient_player.bus = "Master"
+	_ambient_player.volume_db = -19.0
+	add_child(_ambient_player)
+	
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		set_muted(save.saved_muted)
+	
+	var wp = get_node_or_null("/root/WorldProgression")
+	var initial_region = wp.current_region if wp != null else 1
+	update_ambient_region(initial_region)
+
+func _generate_drone_wav(region_id: int) -> AudioStreamWAV:
+	var wav = AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = 22050
+	wav.stereo = false
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	
+	var sample_count: int = 44100
+	wav.loop_begin = 0
+	wav.loop_end = sample_count
+	
+	var base_freq: float = 65.4
+	var overtone_freq: float = 130.8
+	match region_id:
+		2:
+			base_freq = 43.65
+			overtone_freq = 87.3
+		3:
+			base_freq = 55.0
+			overtone_freq = 110.0
+		_:
+			base_freq = 65.4
+			overtone_freq = 130.8
+	
+	var data = PackedByteArray()
+	data.resize(sample_count * 2)
+	var two_pi: float = TAU
+	var inv_rate: float = 1.0 / 22050.0
+	
+	for i in range(sample_count):
+		var t: float = float(i) * inv_rate
+		var trem: float = 0.85 + 0.15 * sin(two_pi * 0.5 * t)
+		var s1: float = sin(two_pi * base_freq * t) * 0.60
+		var s2: float = sin(two_pi * overtone_freq * t) * 0.25
+		var s3: float = sin(two_pi * (base_freq * 3.0) * t) * 0.10
+		var val: float = (s1 + s2 + s3) * trem
+		var s16: int = clampi(int(val * 22000.0), -32768, 32767)
+		data.encode_s16(i * 2, s16)
+	
+	wav.data = data
+	return wav
+
+func update_ambient_region(region_id: int) -> void:
+	if _current_ambient_region == region_id and _ambient_player != null and _ambient_player.playing:
+		return
+	_current_ambient_region = region_id
+	if _ambient_player == null:
+		return
+	var stream = _generate_drone_wav(region_id)
+	_ambient_player.stream = stream
+	if not is_muted:
+		_ambient_player.play()
 
 func _process(delta: float) -> void:
 	if is_muted:
@@ -62,6 +127,11 @@ func _process(delta: float) -> void:
 func set_muted(muted: bool) -> void:
 	is_muted = muted
 	AudioServer.set_bus_mute(0, is_muted)
+	if _ambient_player != null:
+		if is_muted:
+			_ambient_player.stop()
+		elif _current_ambient_region > 0 and not _ambient_player.playing:
+			_ambient_player.play()
 
 func play(sfx_name: String, pitch_jitter: float = 0.08, volume_db: float = -4.0) -> void:
 	if not _streams.has(sfx_name) or _players.is_empty():

@@ -81,6 +81,10 @@ func _mount_region(target_region: int, save_after: bool) -> void:
 	if wp != null:
 		wp.current_region = target_region
 	
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null and audio.has_method("update_ambient_region"):
+		audio.update_ambient_region(target_region)
+	
 	DebrisBurst.clear_pool()
 	FloatingText.clear_pool()
 	if current_region_node != null and is_instance_valid(current_region_node):

@@ -233,6 +233,15 @@ func _trigger_camera_shake(intensity: float, duration: float) -> void:
 			host.shake_camera(intensity, duration)
 			break
 
+func trigger_hit_stop(duration: float = 0.045, time_scale: float = 0.05) -> void:
+	if not is_inside_tree():
+		return
+	Engine.time_scale = time_scale
+	var timer = get_tree().create_timer(duration, true, false, true)
+	timer.timeout.connect(func():
+		Engine.time_scale = 1.0
+	)
+
 func _respawn() -> void:
 	current_health = max_health
 	health_changed.emit(current_health, max_health)
@@ -497,6 +506,10 @@ func attack() -> Dictionary:
 		_lunge_toward(best_enemy)
 		DebrisBurst.spawn(get_parent(), global_position + Vector3(sin(rotation.y), 0.9, cos(rotation.y)) * 1.1, Palette.ACCENT, 3, 1.5, 0.22)
 		var res = best_enemy.hit(damage, tier)
+		if is_crit:
+			trigger_hit_stop(0.065, 0.04)
+		else:
+			trigger_hit_stop(0.035, 0.08)
 		attack_performed.emit(res)
 		return res
 	
@@ -507,6 +520,11 @@ func attack() -> Dictionary:
 			_face_target(collider)
 			DebrisBurst.spawn(get_parent(), global_position + Vector3(sin(rotation.y), 0.9, cos(rotation.y)) * 1.1, Palette.ACCENT, 3, 1.5, 0.22)
 			var res = collider.hit(damage, tier)
+			if res.get("success", false):
+				if res.get("destroyed", false):
+					trigger_hit_stop(0.04, 0.08)
+				elif is_crit:
+					trigger_hit_stop(0.025, 0.12)
 			attack_performed.emit(res)
 			return res
 	
@@ -526,6 +544,11 @@ func attack() -> Dictionary:
 		_face_target(closest_target)
 		_lunge_toward(closest_target)
 		var res = closest_target.hit(damage, tier)
+		if res.get("success", false):
+			if res.get("destroyed", false):
+				trigger_hit_stop(0.04, 0.08)
+			elif is_crit:
+				trigger_hit_stop(0.025, 0.12)
 		attack_performed.emit(res)
 		return res
 	

@@ -9,6 +9,7 @@ signal tower_activated(region_id: int)
 var is_active: bool = false
 var _beacon_mat: StandardMaterial3D = null
 var _label: Label3D = null
+var _omni_light: OmniLight3D = null
 
 func _ready() -> void:
 	add_to_group("link_tower")
@@ -21,9 +22,10 @@ func _ready() -> void:
 		is_active = true
 	_update_visuals()
 
-func setup_visual_refs(bmat: StandardMaterial3D, lbl: Label3D) -> void:
+func setup_visual_refs(bmat: StandardMaterial3D, lbl: Label3D, light: OmniLight3D = null) -> void:
 	_beacon_mat = bmat
 	_label = lbl
+	_omni_light = light
 	_update_visuals()
 
 func _on_body_entered(body: Node) -> void:
@@ -70,6 +72,8 @@ func _update_visuals() -> void:
 		_beacon_mat.emission_enabled = true
 		_beacon_mat.emission = c
 		_beacon_mat.emission_energy_multiplier = 0.85
+	if _omni_light != null:
+		_omni_light.light_color = c
 	if _label != null:
 		_label.text = "%s\n[%s]" % [tower_name.to_upper(), "ONLINE" if is_active else "WALK UP TO LINK"]
 		_label.modulate = c.lightened(0.2)

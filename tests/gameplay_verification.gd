@@ -329,6 +329,46 @@ func _run_suite() -> void:
 	_expect(not wp.hazard_mode, "WorldProgression toggle_hazard_mode deactivates hazard_mode")
 	_expect(not inv.get_cook_summary().is_empty(), "InventoryManager get_cook_summary returns formatted string")
 	
+	# Ambient audio drone checks
+	if audio != null:
+		_expect(audio._ambient_player != null, "AudioManager has _ambient_player node")
+		audio.update_ambient_region(2)
+		_expect(audio._ambient_player.stream != null, "AudioManager generates regional ambient drone stream")
+		_expect(audio._ambient_player.stream is AudioStreamWAV, "Ambient drone stream is AudioStreamWAV")
+		_expect(audio._ambient_player.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, "Ambient drone stream loops forward")
+	
+	# Enemy knockback & player hit-stop checks
+	if enemies.size() > 0 and enemies[0] is EnemyUnit:
+		var test_enemy = enemies[0]
+		test_enemy.apply_knockback(Vector3(3.0, 0.0, 4.0))
+		_expect(test_enemy.velocity.length() > 0.0, "EnemyUnit apply_knockback imparts velocity")
+		_expect(test_enemy._stagger_timer > 0.0, "EnemyUnit apply_knockback sets stagger timer")
+	
+	player.trigger_hit_stop(0.03, 0.1)
+	_expect(Engine.time_scale < 0.5, "PlayerController trigger_hit_stop lowers Engine.time_scale")
+	var hit_stop_t = create_timer(0.05, true, false, true)
+	await hit_stop_t.timeout
+	_expect(is_equal_approx(Engine.time_scale, 1.0), "Hit-stop restores Engine.time_scale to 1.0")
+	
+	# Atmospheric shadowless OmniLights verification
+	var builder = RegionBuilder.new()
+	root.add_child(builder)
+	var test_lamp = builder.add_streetlamp(Vector3(0, 0, 0))
+	var lamp_light = test_lamp.find_child("OmniLight3D", true, false)
+	_expect(lamp_light != null and not lamp_light.shadow_enabled, "Streetlamp includes shadowless OmniLight3D")
+	_expect(lamp_light != null and lamp_light.omni_range > 3.0, "Streetlamp OmniLight3D has atmospheric range")
+	
+	var test_cf = builder.add_campfire(Vector3(2, 0, 0))
+	var cf_light = test_cf.find_child("OmniLight3D", true, false)
+	_expect(cf_light != null and not cf_light.shadow_enabled, "Campfire includes shadowless OmniLight3D")
+	
+	var test_tower = builder.add_link_tower(Vector3(4, 0, 0), 1, "Alpha Relay")
+	var tower_light = test_tower.find_child("OmniLight3D", true, false)
+	_expect(tower_light != null and not tower_light.shadow_enabled, "LinkTower includes shadowless OmniLight3D")
+	test_tower.activate()
+	_expect(tower_light != null and tower_light.light_color == Palette.SUCCESS, "LinkTower OmniLight updates to SUCCESS when activated")
+	builder.queue_free()
+	
 	# Clean up test save & pooled VFX so real play starts fresh with zero leaks
 	save.reset_save()
 	DebrisBurst.clear_pool()

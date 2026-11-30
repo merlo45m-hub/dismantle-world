@@ -91,8 +91,8 @@ func _physics_process(delta: float) -> void:
 		_attack_timer = max(0.0, _attack_timer - delta)
 	if _stagger_timer > 0.0:
 		_stagger_timer = max(0.0, _stagger_timer - delta)
-		velocity.x = 0.0
-		velocity.z = 0.0
+		velocity.x = move_toward(velocity.x, 0.0, 18.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 18.0 * delta)
 		move_and_slide()
 		return
 	
@@ -214,6 +214,14 @@ func _execute_strike(player: Node3D) -> void:
 			if dist <= attack_range + 0.6 and player.has_method("take_damage"):
 				player.take_damage(eff_dmg)
 
+func apply_knockback(impulse: Vector3) -> void:
+	if is_boss:
+		velocity += impulse * 0.25
+		_stagger_timer = max(_stagger_timer, 0.08)
+	else:
+		velocity += impulse
+		_stagger_timer = max(_stagger_timer, 0.22)
+
 func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 	current_health = max(0.0, current_health - damage)
 	if not is_boss and current_health > 0.0:
@@ -237,14 +245,14 @@ func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 	
 	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.8, 0), Palette.DANGER, 5, 3.0, 0.45)
 	
-	# Apply knockback away from player + hit squash
+	# Apply directional knockback impulse away from player + hit squash
 	var player = _get_player()
 	if player != null:
 		var push = global_position - player.global_position
 		push.y = 0.0
 		if push.length_squared() > 0.001:
-			var kb = 0.28 if is_boss else 0.55
-			global_position += push.normalized() * kb
+			var kb_mag = 2.0 if is_boss else (4.5 + float(_attacker_hardness) * 0.7)
+			apply_knockback(push.normalized() * kb_mag)
 	if _mesh_node != null:
 		var fmat = StandardMaterial3D.new()
 		fmat.albedo_color = Palette.TEXT

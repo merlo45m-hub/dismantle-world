@@ -1,3 +1,8 @@
-feat(art): implement centralized Palette design system and neutral role-based theme
+feat(gamefeel): add micro hit-stop, enemy knockback, ambient drones, and localized omnilights
 
-Establish Palette autoload singleton with strict 60/30/10 dark neutral role mapping, replacing hardcoded color instances across scenes, shaders, and UI.
+Implement high-impact visceral combat feedback and environmental polish:
+- Add micro hit-stop via Engine.time_scale and wall-clock SceneTreeTimer on critical hits and object dismantling
+- Add physics-based directional enemy knockback and stagger decay on EnemyUnit
+- Mount low-cost shadowless OmniLight3D nodes on Streetlamps, Campfires, and LinkTowers
+- Integrate dynamic regional looping AudioStreamWAV ambient drones in AudioManager
+- Update automated test suite with full coverage (146 tests passing)

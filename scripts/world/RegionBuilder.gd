@@ -165,6 +165,16 @@ func add_streetlamp(pos: Vector3, glow_color: Color = Palette.ACCENT) -> Node3D:
 	bulb.position = Vector3(0, 4.05, 0)
 	root.add_child(bulb)
 	
+	var light = OmniLight3D.new()
+	light.name = "OmniLight3D"
+	light.light_color = glow_color
+	light.light_energy = 0.85
+	light.omni_range = 4.2
+	light.omni_attenuation = 1.4
+	light.shadow_enabled = false
+	light.position = Vector3(0, 3.8, 0)
+	root.add_child(light)
+	
 	add_child(root)
 	return root
 
@@ -512,7 +522,18 @@ func add_link_tower(pos: Vector3, region_id: int, title: String) -> LinkTower:
 	
 	var lbl = _make_world_label(title.to_upper(), 5.8, Palette.TEXT)
 	tower.add_child(lbl)
-	tower.setup_visual_refs(bmat, lbl)
+	
+	var light = OmniLight3D.new()
+	light.name = "OmniLight3D"
+	light.light_color = Palette.DANGER
+	light.light_energy = 0.85
+	light.omni_range = 4.5
+	light.omni_attenuation = 1.3
+	light.shadow_enabled = false
+	light.position = Vector3(0, 4.8, 0)
+	tower.add_child(light)
+	
+	tower.setup_visual_refs(bmat, lbl, light)
 	
 	add_child(tower)
 	return tower
@@ -762,6 +783,17 @@ func add_campfire(pos: Vector3) -> Node3D:
 	ember.mesh = sm
 	ember.position = Vector3(0, 0.22, 0)
 	cf.add_child(ember)
+	
+	var light = OmniLight3D.new()
+	light.name = "OmniLight3D"
+	light.light_color = Palette.WARNING
+	light.light_energy = 0.90
+	light.omni_range = 3.8
+	light.omni_attenuation = 1.5
+	light.shadow_enabled = false
+	light.position = Vector3(0, 0.45, 0)
+	cf.add_child(light)
+	
 	add_child(cf)
 	return cf
 
