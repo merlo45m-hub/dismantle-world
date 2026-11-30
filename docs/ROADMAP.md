@@ -388,4 +388,4 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **236** | Add Chicago asset methods with palette shader application: `add_cloud_gate`, `add_willis_tower`, `add_trump_tower`, `add_aon_center`, `add_carbide_carbon`, `add_crain_communications`, `add_smurfit_stone`, `add_st_regis` + breakable variants | `scripts/world/RegionBuilder.gd` | Done |
 | **237** | Create `scripts/world/ChicagoRegion.gd` (Region 4: \"Windy City\") with Millennium Park plaza, Bean, skyline towers, autumn trees, blue hour atmosphere | `scripts/world/ChicagoRegion.gd` | Done |
 | **238** | Update `WorldProgression` with Chicago region transport costs, weather, and stats; expand test suite to 260+ assertions; update SaveSystem with Chicago breakable count | `scripts/core/WorldProgression.gd`, `scripts/core/SaveSystem.gd`, `tests/gameplay_verification.gd` | Done |
-| **239** | Commit and push to `origin main` with zero AI attribution; verify GitHub Actions CI green | Git Commit, GitHub Actions | In Progress |
+| **239** | Commit and push to `origin main` with zero AI attribution; verify GitHub Actions CI green | Git Commit, GitHub Actions | Done |
