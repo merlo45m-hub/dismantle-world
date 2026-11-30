@@ -83,3 +83,9 @@ func _ready() -> void:
 	add_breakable_surfboard(15, Vector3(13.2, 0, 7.8), -35.0, Palette.PRIMARY)
 	add_breakable_pier_piling(16, Vector3(14.5, 0, 6.0), 2.8)
 	add_surfboard(Vector3(13.5, 0, 7.5), -45.0, Palette.INFO)
+	
+	# Santa Monica Boulevard Props (IDs 17-18: Palm Tree & Lifeguard Tower)
+	add_coastal_palm_tree(Vector3(-4.2, 0, -14.0), 15.0, 1.0)
+	add_coastal_palm_tree(Vector3(4.2, 0, 4.0), -20.0, 1.1)
+	add_breakable_palm_tree(17, Vector3(-4.2, 0, 8.0), 40.0, 1.0)
+	add_breakable_lifeguard_tower(18, Vector3(16.5, 0, 2.0), -90.0, 1.0)

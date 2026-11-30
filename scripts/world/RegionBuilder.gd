@@ -18,7 +18,9 @@ const MODELS: Dictionary = {
 	"dumpster": "res://assets/models/props/dumpster.glb",
 	"barrier_hazard": "res://assets/models/props/barrier_hazard.glb",
 	"cone_hazard": "res://assets/models/props/cone_hazard.glb",
-	"engine_block": "res://assets/models/props/engine_block.glb"
+	"engine_block": "res://assets/models/props/engine_block.glb",
+	"palm_tree": "res://assets/models/props/palm_tree.glb",
+	"lifeguard_tower": "res://assets/models/props/lifeguard_tower.glb"
 }
 
 const PROP_PALETTE: Dictionary = {
@@ -38,7 +40,9 @@ const PROP_PALETTE: Dictionary = {
 	"dumpster": Palette.METAL_MID,
 	"barrier_hazard": Palette.WARNING,
 	"cone_hazard": Palette.PRIMARY,
-	"engine_block": Palette.BORDER
+	"engine_block": Palette.BORDER,
+	"palm_tree": Palette.SECONDARY,
+	"lifeguard_tower": Palette.PRIMARY
 }
 
 var _mat_cache: Dictionary = {}
@@ -60,6 +64,8 @@ func _get_prop_material(model_key: String, metallic_override: float = -1.0) -> S
 	return mat
 
 func _apply_prop_palette(root_node: Node, model_key: String) -> void:
+	if model_key in ["palm_tree", "lifeguard_tower"]:
+		return
 	var mat = _get_prop_material(model_key)
 	for child in root_node.find_children("*", "MeshInstance3D", true, false):
 		var mi = child as MeshInstance3D
@@ -1275,3 +1281,51 @@ func add_coastal_boulevard(pos: Vector3, length: float = 38.0, width: float = 6.
 	
 	add_child(root_b)
 	return root_b
+
+func add_coastal_palm_tree(pos: Vector3, rot_y: float = 0.0, scale_f: float = 1.0) -> Node3D:
+	return add_landmark("palm_tree", pos, rot_y, scale_f)
+
+func add_breakable_palm_tree(obj_id: int, pos: Vector3, rot_y: float = 0.0, scale_f: float = 1.0) -> BreakableObject:
+	var b = add_breakable(
+		obj_id,
+		"palm_tree",
+		pos,
+		HardnessData.Tier.SOFT_METAL,
+		75.0,
+		"scrap_wood",
+		2,
+		4,
+		Vector3(1.2, 5.8, 1.2) * scale_f,
+		scale_f,
+		"scrap_resin",
+		2
+	)
+	if b != null:
+		var model = b.get_node_or_null("Model")
+		if model != null:
+			model.rotation_degrees.y = rot_y
+	return b
+
+func add_coastal_lifeguard_tower(pos: Vector3, rot_y: float = 0.0, scale_f: float = 1.0) -> Node3D:
+	return add_landmark("lifeguard_tower", pos, rot_y, scale_f)
+
+func add_breakable_lifeguard_tower(obj_id: int, pos: Vector3, rot_y: float = 0.0, scale_f: float = 1.0) -> BreakableObject:
+	var b = add_breakable(
+		obj_id,
+		"lifeguard_tower",
+		pos,
+		HardnessData.Tier.HEAVY_WOOD,
+		160.0,
+		"scrap_wood",
+		4,
+		6,
+		Vector3(2.6, 4.8, 2.4) * scale_f,
+		scale_f,
+		"scrap_cloth",
+		2
+	)
+	if b != null:
+		var model = b.get_node_or_null("Model")
+		if model != null:
+			model.rotation_degrees.y = rot_y
+	return b

@@ -221,7 +221,7 @@ func _run_suite() -> void:
 	await process_frame
 	_expect(wp.current_region == 2, "Hopped to Region 2 (Drowned Sector)")
 	_expect(whm.current_region_node.name == "DrownedSector", "DrownedSector scene mounted")
-	_expect(get_nodes_in_group("breakable").size() == 18, "DrownedSector spawned all 18 breakables (incl. Coastal Boardwalk & West Drydock Vault)")
+	_expect(get_nodes_in_group("breakable").size() == 20, "DrownedSector spawned all 20 breakables (incl. Coastal Boardwalk, Santa Monica props & West Drydock Vault)")
 	
 	_expect(not wp.can_hop(3), "Region 3 locked before Submersible repair")
 	inv.add_item("titanium_plate", 16)
@@ -729,6 +729,17 @@ func _run_suite() -> void:
 	_expect(test_blvd != null and test_blvd.name == "CoastalBoulevard", "RegionBuilder creates CoastalBoulevard infrastructure")
 	_expect(test_blvd != null and test_blvd.find_children("*", "MeshInstance3D", true, false).size() >= 5, "CoastalBoulevard includes roadbed, stripes, and storm grates")
 	test_builder_c.queue_free()
+	
+	# Phase 17: Santa Monica GLB props
+	_expect(RegionBuilder.MODELS.has("palm_tree") and ResourceLoader.exists(RegionBuilder.MODELS["palm_tree"]), "RegionBuilder registers imported palm_tree.glb")
+	_expect(RegionBuilder.MODELS.has("lifeguard_tower") and ResourceLoader.exists(RegionBuilder.MODELS["lifeguard_tower"]), "RegionBuilder registers imported lifeguard_tower.glb")
+	var test_builder_d = RegionBuilder.new()
+	main_inst.add_child(test_builder_d)
+	var b_palm = test_builder_d.add_breakable_palm_tree(94, Vector3.ZERO)
+	_expect(b_palm != null and b_palm.drop_item_id == "scrap_wood" and b_palm.bonus_drop_item_id == "scrap_resin", "add_breakable_palm_tree drops scrap_wood and scrap_resin")
+	var b_tower = test_builder_d.add_breakable_lifeguard_tower(95, Vector3(6, 0, 0))
+	_expect(b_tower != null and b_tower.hardness_tier == HardnessData.Tier.HEAVY_WOOD, "add_breakable_lifeguard_tower is Heavy Wood tier")
+	test_builder_d.queue_free()
 	
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
