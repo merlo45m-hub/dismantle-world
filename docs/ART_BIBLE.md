@@ -88,13 +88,49 @@ To convert 2D reference images and concept layouts into optimized 3D assets for 
    - Maintain strict triangle budgets (small props <350 tris, vehicles/machines <2,800 tris).
    - Ensure clean topology for animated pivots (swing arcs, doors, hatches) and zero T-junction artifacts.
 
+### 7.1 Automated Retopology, Edge Flow & Mesh Health Standards
+
+To maintain peak 60 FPS performance on mobile GLES3 while supporting smooth mechanical and skeletal deformations:
+
+* **Automated Modifier Pipeline:**
+  - **Decimate Modifier (Planar Mode):** Applied at 2.5° to 5.0° angle limits to collapse redundant coplanar polygon clusters on flat architectural walls, road slabs, and vehicle panels without compromising silhouette boundaries.
+  - **Decimate Modifier (Collapse Mode):** Applied to curved mechanical surfaces with symmetry preserved across primary axes to reach target triangle budgets.
+  - **Remesh Modifier (Voxel & QuadriFlow):** Utilized for high-density concept sculpts or organic forms to rebuild clean, quad-dominant base topology prior to low-poly simplification.
+* **Mesh Health Diagnostics & Non-Manifold Triage:**
+  - **Non-Manifold Geometry Elimination:** Analyze and resolve non-manifold edges, boundary loops, interior hidden faces, and non-contiguous normals (`bmesh.ops.select_non_manifold`).
+  - **Zero-Area & Degenerate Faces:** Purge zero-area triangles, colinear slivers, and duplicate vertices via weld / remove doubles within `0.0005m` epsilon.
+  - **Polygon Density Distribution:** Rebalance polygon density so geometric detail concentrates strictly along visual silhouettes, chamfered impact edges, and interactive dismantle seams rather than flat occluded surfaces.
+* **Deformation Joint Edge Flow:**
+  - **Joint Loop Reinforcement:** Models with moving parts (vehicle doors, opening engine hoods, robotic joints, weapon hinges) require a minimum of 3 concentric or parallel edge loops spanning the bend axis to prevent polygon pinching and shading inversion.
+  - **Contour Edge Flow:** Orient edge rings to follow natural mechanical contours and surface stress lines, maximizing vertex post-transform FIFO cache efficiency on mobile GPUs.
+
 ---
 
 ## 8. Automated Asset Ingestion & Library Pipeline
 * **Source Repositories:** CC0 libraries (Kenney, Polygonal Mind / os3a, Quaternius).
 * **Automated Processing:**
   1. Retrieve raw GLB/FBX via Asset Grabber MCP.
-  2. Run headless Blender decimate modifier if model exceeds triangle budget.
+  2. Run headless Blender retopology script (`tools/blender_retopo.py`) with Decimate, non-manifold repair, and normal validation.
   3. Re-map UV islands to project color palette.
   4. Export optimized GLB into `assets/models/props/`.
   5. Assign `BreakableObject` metadata and collision shapes in Godot.
+
+---
+
+## 9. Coastal Highway / Santa Monica Style Reference & Asset Spec
+
+Based on recent Gemini visual concepts (coastal highway, beachfront architecture, and scavenger dismantle layouts):
+
+* **Architectural Language:**
+  - **Modern Beachfront Residences:** Multi-story cubist and box-framed residences with flat roof decks, tinted balcony glass, and recessed ground-floor vehicle garages.
+  - **Pastel Beachfront Townhouses:** Narrow-lot Victorian and Craftsman beachfront homes in high-contrast pastel palettes (lavender, soft rose, warm cream) with steep gables, dormers, and roll-up garage doors.
+  - **Coastal Highway Infrastructure:** Multi-lane asphalt expressway running parallel to the shoreline, marked by painted white dash lines, concrete crash barriers, elevated curb drainage grates, and roadside streetlamps.
+* **Beachfront & Marine Scenery:**
+  - **Amusement Pier Landmark:** Distant illuminated wooden pier extending into the ocean with lit Ferris wheel, coaster framing, and timber support pilings.
+  - **Ocean Shading & Shoreline:** Dynamic wave crest foam along the tide line, transitioning from turquoise surf to deep indigo water using the project's mobile water shader.
+* **Interactive Dismantle Candidates:**
+  - `surfboard`: Lightweight composite fiberglass / foam core (Hardness Tier 1, drops `scrap_plastic`, `scrap_resin`).
+  - `beach_umbrella_lounger`: Aluminum tubing with canvas shading (Hardness Tier 1, drops `scrap_cloth`, `soft_metal`).
+  - `coastal_sedan_coupe`: Parked coastal vehicles with opening hatches and removable wheels (Hardness Tier 4, drops `scrap_metal`, `rubber_scrap`, `engine_block`).
+  - `highway_drainage_grate`: Heavy cast iron drainage barrier (Hardness Tier 3, drops `scrap_iron`, `stone_chunk`).
+  - `pier_timber_piling`: Salt-treated structural heavy timber (Hardness Tier 3, drops `scrap_wood`, `industrial_nails`).

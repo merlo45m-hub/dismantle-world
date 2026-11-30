@@ -666,6 +666,9 @@ func _run_suite() -> void:
 	DebrisChunk.clear_all()
 	_expect(DebrisChunk.get_active_count() == 0, "DebrisChunk.clear_all flushes all active tumbling chunks")
 	
+	# Pipeline Tooling & Retopology Automation
+	_expect(FileAccess.file_exists("res://tools/blender_retopo.py"), "Automated Blender retopology script tools/blender_retopo.py exists")
+	
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:
