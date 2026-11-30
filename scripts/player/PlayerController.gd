@@ -59,12 +59,19 @@ func _ready() -> void:
 	if inv != null:
 		inv.perk_unlocked.connect(func(_pid): _apply_perks())
 		inv.stats_upgraded.connect(_apply_perks)
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp != null:
+		wp.hazard_mode_changed.connect(func(_active): _apply_perks())
 
 func _apply_perks() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv == null:
 		return
-	move_speed = 8.2 if inv.has_perk("speed_boots") else 6.5
+	var base_spd = 8.2 if inv.has_perk("speed_boots") else 6.5
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp != null and wp.hazard_mode:
+		base_spd *= 1.25
+	move_speed = base_spd
 	var hp_bonus: float = float(inv.stat_upgrades.get("hp_lv", 0)) * 15.0
 	var new_max = (150.0 if inv.has_perk("reinforced_vest") else 100.0) + hp_bonus
 	if new_max > max_health:

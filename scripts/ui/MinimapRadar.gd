@@ -73,9 +73,16 @@ func _draw() -> void:
 			if rel.length() <= scan_range:
 				var pt = center + rel * world_scale
 				if pt.distance_to(center) <= radius - 4.0:
-					var is_rare = not b.bonus_drop_item_id.is_empty()
-					var col = Color(1.0, 0.85, 0.20) if is_rare else Color(0.68, 0.58, 0.44, 0.75)
-					draw_circle(pt, 3.2 if is_rare else 2.2, col)
+					if b.regrow_on_hop:
+						var dcol = Color(0.35, 0.95, 0.45)
+						draw_line(pt - Vector2(0, 3.2), pt + Vector2(3.2, 0), dcol, 1.4)
+						draw_line(pt + Vector2(3.2, 0), pt + Vector2(0, 3.2), dcol, 1.4)
+						draw_line(pt + Vector2(0, 3.2), pt - Vector2(3.2, 0), dcol, 1.4)
+						draw_line(pt - Vector2(3.2, 0), pt - Vector2(0, 3.2), dcol, 1.4)
+					else:
+						var is_rare = not b.bonus_drop_item_id.is_empty()
+						var col = Color(1.0, 0.85, 0.20) if is_rare else Color(0.68, 0.58, 0.44, 0.75)
+						draw_circle(pt, 3.2 if is_rare else 2.2, col)
 	
 	# Link Towers
 	for t in get_tree().get_nodes_in_group("link_tower"):

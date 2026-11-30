@@ -5,6 +5,7 @@ signal tech_scavenged(tech_id: String, count: int, required: int)
 signal transport_repaired(region_id: int)
 signal milestone_completed(region_id: int, milestone_id: String)
 signal extraction_completed()
+signal hazard_mode_changed(active: bool)
 
 enum Region {
 	RUST_BASIN = 1,
@@ -18,6 +19,7 @@ var unlocked_regions: Array[int] = [Region.RUST_BASIN]
 var repaired_transports: Array[int] = []
 var completed_milestones: Dictionary = {} # region_id -> Array[String]
 var game_completed: bool = false
+var hazard_mode: bool = false
 
 ## Repair requirements for each regional transport barrier
 const TRANSPORT_COSTS: Dictionary = {
@@ -39,8 +41,10 @@ const TRANSPORT_COSTS: Dictionary = {
 
 func _ready() -> void:
 	var save = get_node_or_null("/root/SaveSystem")
-	if save != null and not save.saved_world_state.is_empty():
-		hydrate(save.saved_world_state)
+	if save != null:
+		hazard_mode = save.saved_hazard_mode
+		if not save.saved_world_state.is_empty():
+			hydrate(save.saved_world_state)
 
 func serialize() -> Dictionary:
 	return {
@@ -51,12 +55,22 @@ func serialize() -> Dictionary:
 		"game_completed": game_completed
 	}
 
+func toggle_hazard_mode() -> bool:
+	hazard_mode = not hazard_mode
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.saved_hazard_mode = hazard_mode
+		save.save_all()
+	hazard_mode_changed.emit(hazard_mode)
+	return hazard_mode
+
 func reset_state() -> void:
 	current_region = Region.RUST_BASIN
 	unlocked_regions.assign([Region.RUST_BASIN])
 	repaired_transports.clear()
 	completed_milestones.clear()
 	game_completed = false
+	hazard_mode = false
 
 func hydrate(data: Dictionary) -> void:
 	current_region = int(data.get("current_region", Region.RUST_BASIN))

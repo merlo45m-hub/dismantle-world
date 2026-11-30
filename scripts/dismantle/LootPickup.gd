@@ -24,6 +24,7 @@ const ITEM_COLORS: Dictionary = {
 var _target: Node3D = null
 var _collected: bool = false
 var _bob_time: float = 0.0
+var _trail: CPUParticles3D = null
 
 static func spawn_loot(parent: Node, pos: Vector3, id: String, qty: int = 1) -> void:
 	if parent == null:
@@ -60,6 +61,29 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 2 # Player layer
 	body_entered.connect(_on_body_entered)
+	_setup_trail()
+
+func _setup_trail() -> void:
+	_trail = CPUParticles3D.new()
+	_trail.emitting = false
+	_trail.amount = 6
+	_trail.lifetime = 0.20
+	_trail.explosiveness = 0.0
+	_trail.randomness = 0.2
+	_trail.gravity = Vector3(0, 0.4, 0)
+	
+	var mat = StandardMaterial3D.new()
+	var c = ItemCatalog.get_color(item_id)
+	mat.albedo_color = c
+	mat.emission_enabled = true
+	mat.emission = c
+	mat.emission_energy_multiplier = 1.8
+	
+	var mesh = BoxMesh.new()
+	mesh.size = Vector3(0.09, 0.09, 0.09)
+	mesh.material = mat
+	_trail.mesh = mesh
+	add_child(_trail)
 
 func _physics_process(delta: float) -> void:
 	if _collected:
@@ -76,7 +100,11 @@ func _physics_process(delta: float) -> void:
 			var p = players[0] as Node3D
 			if global_position.distance_to(p.global_position) <= eff_radius:
 				_target = p
+				if _trail != null:
+					_trail.emitting = true
 	else:
+		if _trail != null and not _trail.emitting:
+			_trail.emitting = true
 		var dir = (_target.global_position + Vector3(0, 0.8, 0)) - global_position
 		var dist = dir.length()
 		if dist < 0.65:
@@ -92,6 +120,8 @@ func _collect() -> void:
 	if _collected:
 		return
 	_collected = true
+	if _trail != null:
+		_trail.emitting = false
 	if item_id == "medkit":
 		var heal_amt = 35.0 * float(max(1, amount))
 		var players = get_tree().get_nodes_in_group("player")

@@ -17,6 +17,7 @@ var saved_world_state: Dictionary = {}
 var saved_muted: bool = false
 var saved_haptics: bool = true
 var saved_shake: bool = true
+var saved_hazard_mode: bool = false
 var stat_objects_dismantled: int = 0
 var stat_enemies_defeated: int = 0
 var saved_stat_upgrades: Dictionary = {"hp_lv": 0, "stam_lv": 0, "dmg_lv": 0}
@@ -101,7 +102,7 @@ func save_to_disk() -> void:
 		serializable_chunks[k] = Marshalls.raw_to_base64(destroyed_bitsets[k])
 	
 	var data: Dictionary = {
-		"version": 6,
+		"version": 7,
 		"chunks": serializable_chunks,
 		"inventory": saved_inventory,
 		"tool_tier": saved_tool_tier,
@@ -112,6 +113,7 @@ func save_to_disk() -> void:
 		"muted": saved_muted,
 		"haptics": saved_haptics,
 		"shake": saved_shake,
+		"hazard_mode": saved_hazard_mode,
 		"stat_objects_dismantled": stat_objects_dismantled,
 		"stat_enemies_defeated": stat_enemies_defeated,
 		"stat_upgrades": saved_stat_upgrades,
@@ -158,6 +160,7 @@ func load_from_disk() -> void:
 	saved_muted = bool(parsed.get("muted", false))
 	saved_haptics = bool(parsed.get("haptics", true))
 	saved_shake = bool(parsed.get("shake", true))
+	saved_hazard_mode = bool(parsed.get("hazard_mode", false))
 	stat_objects_dismantled = int(parsed.get("stat_objects_dismantled", 0))
 	stat_enemies_defeated = int(parsed.get("stat_enemies_defeated", 0))
 	var su_data = parsed.get("stat_upgrades", {})
@@ -175,6 +178,7 @@ func reset_save() -> void:
 	saved_perks.clear()
 	saved_has_rifle = false
 	saved_world_state.clear()
+	saved_hazard_mode = false
 	stat_objects_dismantled = 0
 	stat_enemies_defeated = 0
 	saved_stat_upgrades = {"hp_lv": 0, "stam_lv": 0, "dmg_lv": 0}

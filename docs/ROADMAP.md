@@ -201,3 +201,21 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **127** | Boss Defeat Celebration HUD Banner & Trophy Cue | `HUD.gd` | Done |
 | **128** | Production `v1.2.0` (`version/code=3`) Export & Title Branding | `export_presets.cfg`, `title_screen.tscn` | Done |
 | **129** | Full integration audit, GDD sync, CI green, APK deploy & ADB playtest | `gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |
+
+
+---
+
+# Dismantle World — Iterations 130–139 Execution Plan (v1.3.0 Dynamic Polish, Sound & Endgame)
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **130** | Publish Iterations 130–139 roadmap & GitHub issues (#27–#29) | `docs/ROADMAP.md`, GitHub Issues | Done |
+| **131** | Player Audio Footsteps (procedural step sound tied to movement walk-cycle) | `scripts/player/ScavengerVisual.gd`, `scripts/player/PlayerController.gd` | Planned |
+| **132** | Loot Magnet Particle Trail (drawn trail/beam or glowing line particle to player when vacuumed) | `scripts/dismantle/LootPickup.gd` | Planned |
+| **133** | Enemy Patrol Path Wandering (idle wandering jitter around spawn origin) | `scripts/combat/EnemyUnit.gd` | Planned |
+| **134** | Scrap Refinery Crafting (high-tier material synthesis at Workbench: metal->titanium, copper->superconductor) | `scripts/inventory/InventoryManager.gd`, `scripts/ui/HUD.gd` | Planned |
+| **135** | Regrowing Scrap Radar Indicator (distinct sprout/diamond marker on MinimapRadar) | `scripts/ui/MinimapRadar.gd` | Planned |
+| **136** | Dynamic Combat Rhythm Bass Layer (procedural low combat beat when boss is engaged) | `scripts/core/AudioManager.gd` | Planned |
+| **137** | Endgame Endless Mutator: Overcharge Surge / Hazard Protocol toggle in freeplay | `scripts/core/WorldProgression.gd`, `scripts/ui/HUD.gd`, `scripts/ui/HUD.tscn` | Planned |
+| **138** | Production `v1.3.0` (`version/code=4`) Export & Title Branding | `export_presets.cfg`, `scenes/main/title_screen.tscn`, `docs/GDD.md` | Planned |
+| **139** | Full integration audit, test suite expansion, CI green, APK export & ADB playtest | `tests/gameplay_verification.gd`, Phone APK | Planned |

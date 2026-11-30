@@ -78,6 +78,14 @@ const MEDKIT_CRAFT_COST: Dictionary = {
 	"scrap_metal": 2
 }
 
+const REFINE_TITANIUM_COST: Dictionary = {
+	"scrap_metal": 10
+}
+
+const REFINE_SUPERCONDUCTOR_COST: Dictionary = {
+	"copper_wire": 8
+}
+
 const STAT_RECIPES: Array[Dictionary] = [
 	{
 		"key": "hp_lv",
@@ -190,6 +198,30 @@ func try_craft_medkit() -> bool:
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play("pickup", 0.04)
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.save_all()
+	return true
+
+func try_refine_titanium() -> bool:
+	if not spend_resources(REFINE_TITANIUM_COST):
+		return false
+	add_item("titanium_plate", 1)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_cue("refine")
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.save_all()
+	return true
+
+func try_refine_superconductor() -> bool:
+	if not spend_resources(REFINE_SUPERCONDUCTOR_COST):
+		return false
+	add_item("superconductor", 1)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_cue("refine")
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		save.save_all()

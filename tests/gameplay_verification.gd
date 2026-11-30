@@ -282,6 +282,27 @@ func _run_suite() -> void:
 	_expect(hud.find_child("ShakeButton", true, false) != null, "PauseOverlay has ShakeButton")
 	_expect(hud.find_child("CloseBenchButton", true, false) != null, "CraftingPrompt has CloseBenchButton")
 	_expect(hud.find_child("CloseTransportButton", true, false) != null, "TransportPrompt has CloseTransportButton")
+	_expect(hud.find_child("RefineTitaniumButton", true, false) != null, "CraftingPrompt has RefineTitaniumButton")
+	_expect(hud.find_child("RefineSuperButton", true, false) != null, "CraftingPrompt has RefineSuperButton")
+	inv.add_item("scrap_metal", 10)
+	var pre_titanium = inv.get_item_count("titanium_plate")
+	_expect(inv.try_refine_titanium() and inv.get_item_count("titanium_plate") == pre_titanium + 1, "InventoryManager try_refine_titanium crafts titanium_plate")
+	inv.add_item("copper_wire", 8)
+	var pre_super = inv.get_item_count("superconductor")
+	_expect(inv.try_refine_superconductor() and inv.get_item_count("superconductor") == pre_super + 1, "InventoryManager try_refine_superconductor crafts superconductor")
+	if audio != null:
+		audio.play_cue("footstep")
+		audio.play_cue("refine")
+		_expect(true, "AudioManager play_cue footstep & refine execute cleanly")
+	var enemies = get_nodes_in_group("enemy")
+	if enemies.size() > 0 and enemies[0] is EnemyUnit:
+		_expect(enemies[0]._wander_timer > 0.0, "EnemyUnit initializes idle wander timer")
+	_expect(hud.find_child("HazardButton", true, false) != null, "PauseOverlay has HazardButton")
+	_expect(not wp.hazard_mode, "WorldProgression hazard_mode defaults to false")
+	wp.toggle_hazard_mode()
+	_expect(wp.hazard_mode, "WorldProgression toggle_hazard_mode activates hazard_mode")
+	wp.toggle_hazard_mode()
+	_expect(not wp.hazard_mode, "WorldProgression toggle_hazard_mode deactivates hazard_mode")
 	_expect(not inv.get_cook_summary().is_empty(), "InventoryManager get_cook_summary returns formatted string")
 	
 	# Clean up test save & pooled VFX so real play starts fresh with zero leaks

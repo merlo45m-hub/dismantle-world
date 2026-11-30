@@ -17,6 +17,8 @@ var is_muted: bool = false
 var _streams: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
 var _next_player: int = 0
+var _boss_pulse_timer: float = 0.0
+var _boss_beat_count: int = 0
 
 func _ready() -> void:
 	for key in SFX_FILES:
@@ -33,6 +35,29 @@ func _ready() -> void:
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		set_muted(save.saved_muted)
+
+func _process(delta: float) -> void:
+	if is_muted:
+		return
+	var bosses = get_tree().get_nodes_in_group("boss")
+	var has_alive_boss := false
+	for b in bosses:
+		if is_instance_valid(b) and b is EnemyUnit and b.current_health > 0:
+			has_alive_boss = true
+			break
+	
+	if has_alive_boss:
+		_boss_pulse_timer -= delta
+		if _boss_pulse_timer <= 0.0:
+			_boss_pulse_timer = 0.65
+			_boss_beat_count += 1
+			if _boss_beat_count % 2 == 1:
+				play("deflect", 0.03, -16.0)
+			else:
+				play("hit_metal", 0.04, -18.0)
+	else:
+		_boss_pulse_timer = 0.4
+		_boss_beat_count = 0
 
 func set_muted(muted: bool) -> void:
 	is_muted = muted
@@ -58,5 +83,9 @@ func play_cue(cue_name: String) -> void:
 			play("upgrade", 0.06, -4.0)
 		"poi":
 			play("pickup", 0.03, -2.0)
+		"footstep":
+			play("hit_wood", 0.16, -22.0)
+		"refine":
+			play("upgrade", 0.08, -3.0)
 		_:
 			play("pickup", 0.08, -5.0)

@@ -326,6 +326,10 @@ text = "Fast-Travel: Drowned Sector [LOCKED]"
 layout_mode = 2
 text = "Fast-Travel: Crater Colony [LOCKED]"
 
+[node name="HazardButton" type="Button" parent="PauseOverlay/Margin/VBox"]
+layout_mode = 2
+text = "Hazard Protocol: OFF (+50% Scrap, 1.5x Dmg)"
+
 [node name="ResetButton" type="Button" parent="PauseOverlay/Margin/VBox"]
 layout_mode = 2
 text = "New Expedition (Reset Save)"
@@ -446,6 +450,16 @@ text = "Cook / Upgrade Stat"
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Rest & Save (Full HP)"
+
+[node name="RefineTitaniumButton" type="Button" parent="CraftingPrompt/Margin/VBox/ActionGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Refine Titanium (10M)"
+
+[node name="RefineSuperButton" type="Button" parent="CraftingPrompt/Margin/VBox/ActionGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Synthesize Supercond (8C)"
 
 [node name="CloseBenchButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
 layout_mode = 2

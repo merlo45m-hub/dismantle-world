@@ -20,6 +20,8 @@ signal enemy_defeated(enemy_name: String)
 
 var current_health: float = 75.0
 var _spawn_origin: Vector3 = Vector3.ZERO
+var _wander_target: Vector3 = Vector3.ZERO
+var _wander_timer: float = 0.0
 var _attack_timer: float = 0.0
 var _telegraph_timer: float = 0.0
 var _stagger_timer: float = 0.0
@@ -32,6 +34,8 @@ var _warn_ring: MeshInstance3D = null
 func _ready() -> void:
 	current_health = max_health
 	_spawn_origin = global_position
+	_wander_target = _spawn_origin
+	_wander_timer = randf_range(1.5, 3.5)
 	add_to_group("enemy")
 	if is_boss:
 		add_to_group("boss")
@@ -135,19 +139,31 @@ func _physics_process(delta: float) -> void:
 		velocity.z = dir.z * move_speed
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 8.0 * delta)
 	else:
-		# Return toward patrol origin if far
+		# Return toward patrol origin if too far, otherwise wander idle
 		var to_home = _spawn_origin - global_position
 		to_home.y = 0.0
-		if to_home.length() > 1.5:
-			var hdir = to_home.normalized()
-			velocity.x = hdir.x * (move_speed * 0.5)
-			velocity.z = hdir.z * (move_speed * 0.5)
-			rotation.y = lerp_angle(rotation.y, atan2(hdir.x, hdir.z), 5.0 * delta)
+		if to_home.length() > 4.5:
+			_wander_target = _spawn_origin
+		
+		_wander_timer -= delta
+		if _wander_timer <= 0.0:
+			_wander_timer = randf_range(2.0, 4.5)
+			var offset = Vector3(randf_range(-2.2, 2.2), 0.0, randf_range(-2.2, 2.2))
+			_wander_target = _spawn_origin + offset
+		
+		var to_wander = _wander_target - global_position
+		to_wander.y = 0.0
+		if to_wander.length() > 0.45:
+			var wdir = to_wander.normalized()
+			velocity.x = wdir.x * (move_speed * 0.40)
+			velocity.z = wdir.z * (move_speed * 0.40)
+			rotation.y = lerp_angle(rotation.y, atan2(wdir.x, wdir.z), 4.5 * delta)
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, move_speed)
 			velocity.z = move_toward(velocity.z, 0.0, move_speed)
-			if _mesh_node != null:
-				_mesh_node.position.y = 0.05 * sin(Time.get_ticks_msec() * 0.004)
+		
+		if _mesh_node != null:
+			_mesh_node.position.y = 0.05 * sin(Time.get_ticks_msec() * 0.004)
 	
 	move_and_slide()
 
@@ -171,13 +187,15 @@ func _execute_strike(player: Node3D) -> void:
 		_warn_ring.visible = false
 	_attack_timer = attack_cooldown
 	if player != null and is_instance_valid(player):
+		var wp = get_node_or_null("/root/WorldProgression")
+		var eff_dmg: float = attack_damage * (1.5 if (wp != null and wp.hazard_mode) else 1.0)
 		if is_exploder:
 			var pos: Vector3 = global_position
 			var parent: Node = get_parent()
 			DebrisBurst.spawn(parent, pos + Vector3(0, 0.6, 0), Color(1.0, 0.42, 0.10), 14, 5.2, 0.85)
 			FloatingText.spawn(parent, pos + Vector3(0, 1.8, 0), "DRONE BOOM!", Color(1.0, 0.52, 0.15), 42)
 			if pos.distance_to(player.global_position) <= 4.2 and player.has_method("take_damage"):
-				player.take_damage(attack_damage)
+				player.take_damage(eff_dmg)
 			for b in get_tree().get_nodes_in_group("breakable"):
 				if b is BreakableObject and is_instance_valid(b) and pos.distance_to(b.global_position) <= 4.2:
 					b.hit(100.0, 4)
@@ -187,14 +205,14 @@ func _execute_strike(player: Node3D) -> void:
 			var aim: Vector3 = player.global_position - global_position
 			aim.y = 0.0
 			if aim.length_squared() > 0.001:
-				EnemyBolt.spawn(get_parent(), global_position, aim.normalized(), attack_damage)
+				EnemyBolt.spawn(get_parent(), global_position, aim.normalized(), eff_dmg)
 				var audio_r = get_node_or_null("/root/AudioManager")
 				if audio_r != null:
 					audio_r.play_cue("laser")
 		else:
 			var dist = global_position.distance_to(player.global_position)
 			if dist <= attack_range + 0.6 and player.has_method("take_damage"):
-				player.take_damage(attack_damage)
+				player.take_damage(eff_dmg)
 
 func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 	current_health = max(0.0, current_health - damage)
@@ -264,7 +282,9 @@ func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 	return {"success": true, "destroyed": false, "enemy": true, "health": current_health}
 
 func _drop_loot() -> void:
-	for i in range(drop_amount):
+	var wp = get_node_or_null("/root/WorldProgression")
+	var eff_drop: int = drop_amount * (2 if (wp != null and wp.hazard_mode) else 1)
+	for i in range(eff_drop):
 		var jitter = Vector3(randf_range(-0.7, 0.7), 0.55, randf_range(-0.7, 0.7))
 		LootPickup.spawn_loot(get_parent(), global_position + jitter, drop_item_id, 1)
 	if not bonus_drop_item_id.is_empty() and bonus_drop_amount > 0:

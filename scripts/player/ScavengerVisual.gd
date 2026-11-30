@@ -7,6 +7,7 @@ var torso: MeshInstance3D = null
 var tool_head: MeshInstance3D = null
 var rifle_mesh: MeshInstance3D = null
 var _walk_phase: float = 0.0
+var _last_step_phase: float = 0.0
 
 func _ready() -> void:
 	_build_character()
@@ -130,7 +131,13 @@ func animate_walk(speed_ratio: float, delta: float) -> void:
 		right_leg.rotation_degrees.x = -swing
 		if torso != null:
 			torso.position.y = 0.02 + abs(sin(_walk_phase)) * 0.05
+		if _walk_phase - _last_step_phase >= PI:
+			_last_step_phase = _walk_phase
+			var audio = get_node_or_null("/root/AudioManager")
+			if audio != null:
+				audio.play_cue("footstep")
 	else:
+		_last_step_phase = _walk_phase
 		left_leg.rotation_degrees.x = lerp(left_leg.rotation_degrees.x, 0.0, 12.0 * delta)
 		right_leg.rotation_degrees.x = lerp(right_leg.rotation_degrees.x, 0.0, 12.0 * delta)
 		if torso != null:

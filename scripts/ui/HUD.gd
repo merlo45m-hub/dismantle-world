@@ -25,6 +25,7 @@ extends CanvasLayer
 @onready var travel_r1_btn: Button = $PauseOverlay/Margin/VBox/TravelR1
 @onready var travel_r2_btn: Button = $PauseOverlay/Margin/VBox/TravelR2
 @onready var travel_r3_btn: Button = $PauseOverlay/Margin/VBox/TravelR3
+@onready var hazard_button: Button = $PauseOverlay/Margin/VBox/HazardButton
 @onready var reset_button: Button = $PauseOverlay/Margin/VBox/ResetButton
 
 @onready var transport_prompt: PanelContainer = $TransportPrompt
@@ -43,6 +44,8 @@ extends CanvasLayer
 @onready var craft_medkit_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/CraftMedkitButton
 @onready var cook_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/CookButton
 @onready var rest_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/RestButton
+@onready var refine_titanium_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/RefineTitaniumButton
+@onready var refine_super_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/RefineSuperButton
 @onready var close_bench_button: Button = $CraftingPrompt/Margin/VBox/CloseBenchButton
 
 @onready var boss_panel: PanelContainer = $BossBarPanel
@@ -85,6 +88,8 @@ func _ready() -> void:
 	travel_r1_btn.pressed.connect(func(): _fast_travel(1))
 	travel_r2_btn.pressed.connect(func(): _fast_travel(2))
 	travel_r3_btn.pressed.connect(func(): _fast_travel(3))
+	if hazard_button != null:
+		hazard_button.pressed.connect(_on_hazard_pressed)
 	reset_button.pressed.connect(_on_new_game_pressed)
 	
 	repair_button.pressed.connect(_on_repair_pressed)
@@ -100,6 +105,10 @@ func _ready() -> void:
 	if cook_button != null:
 		cook_button.pressed.connect(_on_cook_stat_pressed)
 	rest_button.pressed.connect(_on_rest_pressed)
+	if refine_titanium_button != null:
+		refine_titanium_button.pressed.connect(_on_refine_titanium_pressed)
+	if refine_super_button != null:
+		refine_super_button.pressed.connect(_on_refine_super_pressed)
 	if close_transport_button != null:
 		close_transport_button.pressed.connect(func(): transport_prompt.visible = false)
 	if close_bench_button != null:
@@ -380,6 +389,10 @@ func _refresh_bench_ui() -> void:
 			rparts.append("%d %s" % [int(rcost[k]), ItemCatalog.get_display_name(str(k))])
 		cook_button.text = "%s (%s)" % [str(rec["name"]), ", ".join(rparts)]
 		cook_button.disabled = not inv.can_afford(rcost)
+	if refine_titanium_button != null:
+		refine_titanium_button.disabled = not inv.can_afford(inv.REFINE_TITANIUM_COST)
+	if refine_super_button != null:
+		refine_super_button.disabled = not inv.can_afford(inv.REFINE_SUPERCONDUCTOR_COST)
 
 func _on_craft_perk_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -433,6 +446,22 @@ func _on_cook_stat_pressed() -> void:
 		show_banner("PERMANENT STAT UPGRADED!", Color(0.35, 0.96, 0.65))
 	else:
 		show_banner("INSUFFICIENT MATERIALS TO COOK", Color(1.0, 0.35, 0.35))
+
+func _on_refine_titanium_pressed() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null and inv.try_refine_titanium():
+		_refresh_bench_ui()
+		show_banner("REFINED +1 TITANIUM PLATE!", Color(0.40, 0.85, 1.0))
+	else:
+		show_banner("NEED 10 SCRAP METAL TO REFINE", Color(1.0, 0.35, 0.35))
+
+func _on_refine_super_pressed() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null and inv.try_refine_superconductor():
+		_refresh_bench_ui()
+		show_banner("SYNTHESIZED +1 SUPERCONDUCTOR!", Color(0.85, 0.45, 1.0))
+	else:
+		show_banner("NEED 8 COPPER WIRE TO SYNTHESIZE", Color(1.0, 0.35, 0.35))
 
 func _refresh_rifle_ui() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -570,6 +599,23 @@ func _refresh_pause_menu() -> void:
 	if shake_button != null:
 		var shk = save_opt == null or save_opt.saved_shake
 		shake_button.text = "Camera Shake: ON" if shk else "Camera Shake: OFF"
+	if hazard_button != null:
+		if wp.game_completed:
+			hazard_button.disabled = false
+			hazard_button.text = "Hazard Protocol: %s (+50%% Scrap, 1.5x Dmg)" % ("ON" if wp.hazard_mode else "OFF")
+		else:
+			hazard_button.disabled = true
+			hazard_button.text = "Hazard Protocol [Locked: Complete Extraction]"
+
+func _on_hazard_pressed() -> void:
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp != null:
+		var active = wp.toggle_hazard_mode()
+		_refresh_pause_menu()
+		var inv = get_node_or_null("/root/InventoryManager")
+		if inv != null:
+			_update_tool_display(inv.equipped_tool_tier)
+		show_banner("HAZARD PROTOCOL: %s!" % ("ACTIVATED (+50% SCRAP, 1.5x DMG)" if active else "DEACTIVATED"), Color(1.0, 0.45, 0.2) if active else Color(0.7, 0.7, 0.7))
 
 func _on_haptics_pressed() -> void:
 	var save = get_node_or_null("/root/SaveSystem")
@@ -632,13 +678,14 @@ func _update_tool_display(tier: int) -> void:
 	var tool_name = HardnessData.get_tool_name(tier)
 	var wp = get_node_or_null("/root/WorldProgression")
 	var vet_tag = " [VET]" if (wp != null and wp.game_completed) else ""
+	var haz_tag = " [HAZARD]" if (wp != null and wp.hazard_mode) else ""
 	var inv = get_node_or_null("/root/InventoryManager")
 	var up_tag = ""
 	if inv != null:
 		var next_up = inv.get_next_upgrade()
 		if not next_up.is_empty() and inv.can_afford(next_up.get("cost", {})):
 			up_tag = " [UP!]"
-	tool_label.text = "T%d %s%s%s" % [tier, tool_name, vet_tag, up_tag]
+	tool_label.text = "T%d %s%s%s%s" % [tier, tool_name, vet_tag, haz_tag, up_tag]
 	var col = Color(0.92, 0.72, 0.45)
 	match tier:
 		2: col = Color(0.84, 0.88, 0.94)
@@ -678,6 +725,10 @@ func _update_inventory_display() -> void:
 			rparts.append("%d %s" % [int(rcost[k]), ItemCatalog.get_display_name(str(k))])
 		cook_button.text = "%s (%s)" % [str(rec["name"]), ", ".join(rparts)]
 		cook_button.disabled = not inv.can_afford(rcost)
+	if refine_titanium_button != null:
+		refine_titanium_button.disabled = not inv.can_afford(inv.REFINE_TITANIUM_COST)
+	if refine_super_button != null:
+		refine_super_button.disabled = not inv.can_afford(inv.REFINE_SUPERCONDUCTOR_COST)
 	var total_items := 0
 	for k in inv.inventory:
 		total_items += int(inv.inventory[k])
