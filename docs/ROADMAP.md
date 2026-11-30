@@ -302,5 +302,5 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **185** | Expand automated headless test suite to 241 assertions | `tests/gameplay_verification.gd` | Done |
 | **186** | Validate 100% test pass rate via Godot MCP daemon (`project_manage: test`) and VPS test harness | Godot MCP, Headless VPS | Done |
 | **187** | Synchronize documentation (`README.md`, `docs/GDD.md`, `docs/ROADMAP.md`) | `README.md`, `docs/GDD.md` | Done |
-| **188** | Commit, push to `origin main` with zero AI attribution | Git Commit | Pending |
-| **189** | Verify GitHub Actions CI green | GitHub Actions | Pending |
+| **188** | Commit, push to `origin main` with zero AI attribution | Git Commit | Done |
+| **189** | Verify GitHub Actions CI green | GitHub Actions | Done |
