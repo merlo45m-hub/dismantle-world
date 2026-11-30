@@ -389,3 +389,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **237** | Create `scripts/world/ChicagoRegion.gd` (Region 4: \"Windy City\") with Millennium Park plaza, Bean, skyline towers, autumn trees, blue hour atmosphere | `scripts/world/ChicagoRegion.gd` | Done |
 | **238** | Update `WorldProgression` with Chicago region transport costs, weather, and stats; expand test suite to 260+ assertions; update SaveSystem with Chicago breakable count | `scripts/core/WorldProgression.gd`, `scripts/core/SaveSystem.gd`, `tests/gameplay_verification.gd` | Done |
 | **239** | Commit and push to `origin main` with zero AI attribution; verify GitHub Actions CI green | Git Commit, GitHub Actions | Done |
+
+---
+
+# Dismantle World — Iterations 240–249 Execution Plan (v2.4.0 Full-Game Color Palette Recolor & Contrast Harmonization)
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **240** | Publish Iterations 240–249 roadmap: full-game color palette recolor, contrast harmonization across all 3 regions + Chicago, 17 item materials, player/enemy visuals, environmental skies/fog, HUD radar | `docs/ROADMAP.md`, GitHub Issue #30 | Planned |
+| **241** | Audit all Palette.gd constants across regions; define unified contrast ratios (WCAG AA for UI, 4.5:1 minimum); document current vs target values | `scripts/core/Palette.gd`, `docs/ART_BIBLE.md` | Planned |
+| **242** | Region 1 (Rust Basin) recolor: Weathered Iron → richer oxidized tone, Raw Concrete → warmer tone, Rust Orange → higher saturation, Safety Yellow → WCAG AA compliant | `scripts/core/Palette.gd`, Region 1 materials | Planned |
+| **243** | Region 2 (Drowned Sector) recolor: Deep Ocean Navy → deeper with subtle cyan shift, Murky Water Teal → higher contrast vs sky, Oxidized Copper → verdigris tone, Emergency Orange → WCAG AA | `scripts/core/Palette.gd`, Region 2 materials | Planned |
+| **244** | Region 3 (Crater Colony) recolor: Regolith Ash → warmer lunar tone, Ceramic White → subtle pearl, Titanium Slate → bluer steel, Warning Violet → higher luminance | `scripts/core/Palette.gd`, Region 3 materials | Planned |
+| **245** | Region 4 (Chicago) recolor: Blue hour sky gradient refinement, building light temperatures unified, Bean reflection accuracy, autumn foliage contrast | `scripts/core/Palette.gd`, Chicago materials | Planned |
+| **246** | 17 item materials recolor: scrap tiers, tool tiers, perk icons, consumables — unified saturation ladder, distinct tier readability | `scripts/core/Palette.gd`, `scripts/dismantle/ItemCatalog.gd`, HUD icons | Planned |
+| **247** | Player/enemy visuals: scavenger equipment colors per tier, enemy archetype silhouettes (ranged/exploder/boss) distinct color coding, boss aura refinement | `scripts/core/Palette.gd`, `scripts/player/ScavengerVisual.gd`, `scripts/combat/EnemyUnit.gd` | Planned |
+| **248** | Environmental skies/fog: regional sky gradients harmonized, fog density/color per region, HUD radar color coding (friendly/hostile/neutral/loot) | `scripts/core/Palette.gd`, `scripts/world/RegionBuilder.gd`, `scripts/ui/MinimapRadar.gd` | Planned |
+| **249** | Full integration audit, GDD sync, CI green, APK deploy, ADB playtest; verify zero regression in gameplay logic/physics/node hierarchies/UIDs | `tests/gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Planned |

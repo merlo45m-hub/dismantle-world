@@ -134,3 +134,39 @@ Based on recent Gemini visual concepts (coastal highway, beachfront architecture
   - `coastal_sedan_coupe`: Parked coastal vehicles with opening hatches and removable wheels (Hardness Tier 4, drops `scrap_metal`, `rubber_scrap`, `engine_block`).
   - `highway_drainage_grate`: Heavy cast iron drainage barrier (Hardness Tier 3, drops `scrap_iron`, `stone_chunk`).
   - `pier_timber_piling`: Salt-treated structural heavy timber (Hardness Tier 3, drops `scrap_wood`, `industrial_nails`).
+
+---
+
+## 10. Chicago Millennium Park / Blue Hour Reference & Asset Spec
+
+Based on TikTok live stream captures (@brianreally) of Millennium Park at blue hour (2026-11-30 17:50-17:54), featuring Cloud Gate (The Bean), Willis Tower, and Chicago Loop skyline:
+
+* **Architectural Language:**
+  - **Cloud Gate (The Bean):** Polished stainless steel ovoid, mirror-like reflections of deep indigo sky and warm building lights, concave underside glowing warm gold (~2.8m arch), visitors walking through arch provide scale.
+  - **Willis Tower (Sears Tower):** Bundled tube design, dark glass facade, **twin broadcast antennas** (key identifier), vertical emphasis with setbacks.
+  - **Trump Tower:** Tall dark blue glass, flat roof, uniform window grid, mechanical penthouse.
+  - **Aon Center:** Rectangular glass-steel, uniform window grid, red aircraft warning lights on corners.
+  - **Carbide & Carbon Building:** Art Deco, warm stone/brick facade, **stepped decorative crown** with gold edge lighting, geometric setbacks.
+  - **Crain Communications Building:** Distinctive **slanted/angled roof** (diamond-shaped), blue accent lighting along roof edges.
+  - **Smurfit-Stone Building:** Angular pointed crown, warm white edge lighting, geometric setbacks to spire tip.
+  - **St. Regis Chicago:** Three interconnected angular towers, sleek all-glass, scattered lit windows.
+  - **875 N Michigan (John Hancock Center):** X-bracing structural expression, dark glass, twin illuminated top windows, twin antennas.
+
+* **Blue Hour Lighting & Atmosphere:**
+  - **Sky:** Deep indigo `#0A1A3A` → Royal blue `#14346A` gradient.
+  - **Warm building lights:** Amber `#E8A838`, Window yellow `#F5E07A`, Warm white `#FAEB8C`.
+  - **Cool accent lighting:** Blue `#1A5A8A`, Steel blue `#3A5A7A`, Crain blue `#1A5A8A`.
+  - **Autumn foliage:** Burnt orange `#C45A1A`, Crimson `#A02A1A`, Gold `#D4A02A`.
+  - **Concrete/stone:** Plaza grey `#6A7078`, Building dark `#2A2E2E`.
+  - **Bean reflections:** Mirror of sky + warm lights (environment mapping).
+
+* **Interactive Dismantle Candidates (Chicago Landmarks):**
+  - `cloud_gate` (The Bean): Polished stainless steel (Tier 6 Exotic Alloys, drops `superconductor`, `fusion_cell`).
+  - `willis_tower`: Dark glass + twin antennas (Tier 6 Exotic Alloys, drops `superconductor`, `fusion_cell`).
+  - `trump_tower`: Dark blue glass, flat roof (Tier 5 Reinforced Composite, drops `titanium_plate`, `ceramic_turbine`).
+  - `aon_center`: Glass-steel, red aircraft lights (Tier 4 Structural Steel, drops `high_tensile_steel`, `copper_wire`).
+  - `carbide_carbon`: Warm stone, stepped gold crown (Tier 5 Reinforced Composite, drops `titanium_plate`, `ceramic_turbine`).
+  - `crain_communications`: Slanted roof, blue accent (Tier 4 Structural Steel, drops `high_tensile_steel`, `rubber_scrap`).
+  - `smurfit_stone`: Angular crown, gold edge lighting (Tier 4 Structural Steel, drops `high_tensile_steel`, `industrial_nails`).
+  - `st_regis`: Angular all-glass, scattered lit windows (Tier 5 Reinforced Composite, drops `titanium_plate`, `superconductor`).
+  - `john_hancock`: X-bracing, twin top windows (Tier 5 Reinforced Composite, drops `titanium_plate`, `hydraulic_pump`).
