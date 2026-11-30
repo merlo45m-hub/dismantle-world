@@ -743,6 +743,106 @@ func _run_suite() -> void:
 	for ckey in ["beach_house_pink", "beach_house_yellow", "beach_house_dark", "ferris_wheel"]:
 		_expect(RegionBuilder.MODELS.has(ckey) and ResourceLoader.exists(RegionBuilder.MODELS[ckey]), "Custom model %s is registered and importable" % ckey)
 	
+	# Phase 18: Chicago Region (v2.3.0 Windy City)
+	_expect(RegionBuilder.MODELS.has("cloud_gate") and ResourceLoader.exists(RegionBuilder.MODELS["cloud_gate"]), "RegionBuilder registers Cloud Gate (Bean) model")
+	_expect(RegionBuilder.MODELS.has("willis_tower") and ResourceLoader.exists(RegionBuilder.MODELS["willis_tower"]), "RegionBuilder registers Willis Tower model")
+	_expect(RegionBuilder.MODELS.has("trump_tower") and ResourceLoader.exists(RegionBuilder.MODELS["trump_tower"]), "RegionBuilder registers Trump Tower model")
+	_expect(RegionBuilder.MODELS.has("aon_center") and ResourceLoader.exists(RegionBuilder.MODELS["aon_center"]), "RegionBuilder registers Aon Center model")
+	_expect(RegionBuilder.MODELS.has("carbide_carbon") and ResourceLoader.exists(RegionBuilder.MODELS["carbide_carbon"]), "RegionBuilder registers Carbide & Carbon Building model")
+	_expect(RegionBuilder.MODELS.has("crain_communications") and ResourceLoader.exists(RegionBuilder.MODELS["crain_communications"]), "RegionBuilder registers Crain Communications Building model")
+	_expect(RegionBuilder.MODELS.has("smurfit_stone") and ResourceLoader.exists(RegionBuilder.MODELS["smurfit_stone"]), "RegionBuilder registers Smurfit-Stone Building model")
+	_expect(RegionBuilder.MODELS.has("st_regis") and ResourceLoader.exists(RegionBuilder.MODELS["st_regis"]), "RegionBuilder registers St. Regis Chicago model")
+	_expect(RegionBuilder.MODELS.has("john_hancock") and ResourceLoader.exists(RegionBuilder.MODELS["john_hancock"]), "RegionBuilder registers 875 N Michigan (John Hancock) model")
+	
+	# Test ChicagoRegion loads
+	var chicago_region = ChicagoRegion.new()
+	main_inst.add_child(chicago_region)
+	await process_frame
+	_expect(chicago_region.find_child("CloudGate", true, false) != null, "ChicagoRegion mounts Cloud Gate (Bean)")
+	_expect(chicago_region.find_child("WillisTower", true, false) != null, "ChicagoRegion mounts Willis Tower")
+	_expect(chicago_region.find_child("TrumpTower", true, false) != null, "ChicagoRegion mounts Trump Tower")
+	_expect(chicago_region.find_child("AonCenter", true, false) != null, "ChicagoRegion mounts Aon Center")
+	_expect(chicago_region.find_child("CarbideCarbon", true, false) != null, "ChicagoRegion mounts Carbide & Carbon Building")
+	_expect(chicago_region.find_child("CrainCommunications", true, false) != null, "ChicagoRegion mounts Crain Communications")
+	_expect(chicago_region.find_child("SmurfitStone", true, false) != null, "ChicagoRegion mounts Smurfit-Stone Building")
+	_expect(chicago_region.find_child("StRegis", true, false) != null, "ChicagoRegion mounts St. Regis Chicago")
+	_expect(chicago_region.find_child("JohnHancock", true, false) != null, "ChicagoRegion mounts 875 N Michigan (John Hancock)")
+	_expect(chicago_region.find_child("CraftingBench", true, false) != null, "ChicagoRegion has Millennium Forge Workbench")
+	_expect(chicago_region.find_child("LinkTower", true, false) != null, "ChicagoRegion has Cloud Gate Relay Link Tower")
+	_expect(chicago_region.find_child("TransportHub_2", true, false) != null, "ChicagoRegion has Lake Shore Tram to Drowned Sector")
+	_expect(chicago_region.find_child("TransportHub_3", true, false) != null, "ChicagoRegion has Skyway Shuttle to Crater Colony")
+	_expect(chicago_region.find_child("RegionAtmosphere", true, false) != null, "ChicagoRegion spawns WorldEnvironment with blue hour atmosphere")
+	
+	# Test Chicago shaders are applied
+	var bean = chicago_region.find_child("CloudGate", true, false)
+	_expect(bean != null and bean.find_child("*", "MeshInstance3D", true, false).size() > 0, "Cloud Gate mesh instantiated")
+	if bean != null:
+		for mi in bean.find_children("*", "MeshInstance3D", true, false):
+			var mi_mesh = mi as MeshInstance3D
+			if mi_mesh != null and mi_mesh.material_override != null:
+				var mat = mi_mesh.material_override as ShaderMaterial
+				_expect(mat != null and mat.shader != null, "Cloud Gate has ShaderMaterial applied")
+				break
+	
+	# Test Chicago breakables
+	var test_builder_chi = RegionBuilder.new()
+	main_inst.add_child(test_builder_chi)
+	var b_bean = test_builder_chi.add_breakable_cloud_gate(100, Vector3.ZERO)
+	_expect(b_bean != null and b_bean.hardness_tier == HardnessData.Tier.EXOTIC_ALLOYS, "add_breakable_cloud_gate is Exotic Alloys tier")
+	_expect(b_bean.drop_item_id == "superconductor", "Cloud Gate drops superconductor")
+	_expect(b_bean.bonus_drop_item_id == "fusion_cell", "Cloud Gate bonus drops fusion_cell")
+	b_bean.queue_free()
+	
+	var b_willis = test_builder_chi.add_breakable_willis_tower(101, Vector3(10, 0, 0))
+	_expect(b_willis != null and b_willis.hardness_tier == HardnessData.Tier.EXOTIC_ALLOYS, "add_breakable_willis_tower is Exotic Alloys tier")
+	_expect(b_willis.drop_item_id == "superconductor", "Willis Tower drops superconductor")
+	b_willis.queue_free()
+	
+	var b_carbide = test_builder_chi.add_breakable_carbon_carbon(102, Vector3(-10, 0, 0))
+	_expect(b_carbide != null and b_carbide.hardness_tier == HardnessData.Tier.REINFORCED_COMPOSITE, "add_breakable_carbon_carbon is Reinforced Composite tier")
+	_expect(b_carbide.drop_item_id == "titanium_plate", "Carbide & Carbon drops titanium_plate")
+	b_carbide.queue_free()
+	test_builder_chi.queue_free()
+	
+	# Test Chicago Region in WorldProgression
+	_expect(wp.has_milestone(4, "boss_defeated") == false, "Chicago region starts with no boss defeated")
+	wp.complete_milestone(4, "boss_defeated")
+	_expect(wp.get_bosses_defeated_count() >= 1, "WorldProgression counts Chicago boss")
+	wp.complete_milestone(4, "region_mastered")
+	_expect(wp.get_mastered_regions_count() >= 1, "WorldProgression counts Chicago mastery")
+	
+	# SaveSystem tracks Chicago breakables
+	_expect(save.REGION_TOTAL_BREAKABLES.has(4), "SaveSystem REGION_TOTAL_BREAKABLES has Chicago entry")
+	_expect(save.REGION_TOTAL_BREAKABLES[4] == 21, "Chicago has 21 total breakables")
+	
+	# Weather system includes Chicago
+	wp.current_region = 4
+	wp.cycle_weather()
+	_expect(wp.active_weather == "WIND_SHEAR", "Chicago region cycles to WIND_SHEAR weather")
+	_expect(wp.get_weather_desc() == "WIND SHEAR (+25% AERIAL SALVAGE)", "WIND_SHEAR weather description correct")
+	_expect(wp.weather_scrap_bonus == 1.25, "WIND_SHEAR gives 1.25x scrap bonus")
+	
+	# Transport costs for Chicago
+	_expect(wp.get_transport_requirements(4).has("superconductor"), "Chicago transport requires superconductor")
+	_expect(wp.get_transport_requirements(4).has("ceramic_turbine"), "Chicago transport requires ceramic_turbine")
+	_expect(wp.get_transport_requirements(4).has("fusion_cell"), "Chicago transport requires fusion_cell")
+	
+	# Chicago region breakable count
+	var test_builder_chi2 = RegionBuilder.new()
+	main_inst.add_child(test_builder_chi2)
+	var chi_breakable_count = 0
+	# Count breakables in ChicagoRegion by checking the scene
+	var chicago_test = ChicagoRegion.new()
+	main_inst.add_child(chicago_test)
+	await process_frame
+	# Count breakables in the region
+	for node in chicago_test.get_children():
+		if node is BreakableObject:
+			chi_breakable_count += 1
+	_expect(chi_breakable_count >= 15, "ChicagoRegion has at least 15 breakables (IDs 1-21)")
+	chicago_test.queue_free()
+	test_builder_chi2.queue_free()
+
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:
