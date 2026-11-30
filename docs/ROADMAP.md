@@ -355,3 +355,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **217** | Update documentation badges and specifications (`README.md`, `docs/ROADMAP.md`) | `README.md`, `docs/ROADMAP.md` | Done |
 | **218** | Commit and push to `origin main` with zero AI attribution | Git Commit | In Progress |
 | **219** | Verify GitHub Actions CI green without physical device deployment during active dev | GitHub Actions | Pending |
+
+---
+
+# Dismantle World — Iterations 220–229 Execution Plan (v2.2.0 High-Fidelity Asset Pipeline & Shader Refactor)
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **220** | Publish Iterations 220–229 roadmap: high-fidelity coastal models, palette UV mapping, bloom & color grading | `docs/ROADMAP.md` | Done |
+| **221** | Create `generate_coastal_hifi.py` Blender generator with 64-color palette from Santa Monica reference photos (ref_a.jpg, ref_b.jpg, ref_c.png) | `tools/generate_coastal_hifi.py` | Done |
+| **222** | Implement palette-based surface shader (`palette_surface.gdshader`) with 256x256 palette texture sampling | `assets/shaders/palette_surface.gdshader` | Done |
+| **223** | Implement bloom + color grading compositor effect (`bloom_color_grade.gdshader`) with ACES tonemap, vignette, lift/gamma/gain | `assets/shaders/bloom_color_grade.gdshader` | Done |
+| **224** | Add `_apply_palette_shader()` and `setup_post_processing()` to `RegionBuilder`; call in all 3 region `_ready()` | `scripts/world/RegionBuilder.gd`, Regions 1–3 | Done |
+| **225** | Register 9 new coastal models (palm_tree, lifeguard_tower, beach_house×3, ferris_wheel, beach_umbrella, surfboard, pier_piling + breakable variants) in `MODELS` | `scripts/world/RegionBuilder.gd` | Done |
+| **226** | Add high-fidelity coastal asset methods (`add_beach_umbrella`, `add_surfboard`, `add_pier_piling` + breakable variants) with palette shader application | `scripts/world/RegionBuilder.gd` | Done |
+| **227** | Update `DrownedSectorRegion` to use new coastal models and call `setup_post_processing()` | `scripts/world/DrownedSectorRegion.gd` | Done |
+| **228** | Commit and push to `origin main` with zero AI attribution | Git Commit | Done |
+| **229** | Verify GitHub Actions CI green; validate headless test suite (256+ assertions) | GitHub Actions | Pending |
