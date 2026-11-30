@@ -269,4 +269,4 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **166** | Validate 100% test pass rate via Godot MCP daemon (`project_manage: test`) on headless VPS | Godot MCP, Headless VPS | Done |
 | **167** | Update Game Design Document with Phase 12 mechanics | `docs/GDD.md` | Done |
 | **168** | Production `v1.6.0` (`version/code=7`) Export configuration & Title Screen branding | `export_presets.cfg`, `scenes/main/title_screen.tscn` | Done |
-| **169** | Commit, push to `main` with zero AI attribution, and verify GitHub Actions CI | Git Commit, GitHub Actions | Pending |
+| **169** | Commit, push to `main` with zero AI attribution, and verify GitHub Actions CI | Git Commit, GitHub Actions | Done |
