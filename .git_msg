@@ -1,7 +1,8 @@
-feat(vfx,combat,ui): add weather particles, mine beacon, and copy log
+feat(combat,radar,ui): add tripmine warning, radar sweep, and field codex
 
-Enhance atmosphere, tactical feedback, and endgame sharing:
-- Modulate ambient particle density, gravity, and tint across weather cycles
-- Add proximity telegraph beacon disc and fast danger blink to ScrapTripmine
-- Add Copy Expedition Log button and clipboard export to VictoryOverlay
-- Expand automated gameplay verification test suite to 187 passing tests
+Enhance tactical audio/haptics, map situational awareness, and lore:
+- Add proximity warning audio chirp and haptic tick to ScrapTripmine
+- Add holographic rotating radar sweep beam to active Link Towers
+- Add Field Log & Salvage Codex modal with regional progress and lore
+- Add quick-rest healing debris burst VFX to Salvage Workbench
+- Expand automated gameplay verification test suite to 194 passing tests

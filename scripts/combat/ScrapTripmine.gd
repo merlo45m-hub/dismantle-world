@@ -10,6 +10,7 @@ var _trigger_timer: float = 0.20
 var _hardness: int = 2
 var _damage: float = 180.0
 var _blast_radius: float = 4.2
+var _warn_timer: float = 0.0
 var _diode_mat: StandardMaterial3D = null
 var _ring_mat: StandardMaterial3D = null
 var _mesh_node: MeshInstance3D = null
@@ -107,6 +108,23 @@ func _process(delta: float) -> void:
 	if enemy_detonate:
 		trigger()
 		return
+	
+	# Proximity audio & haptic pulse warning
+	if enemy_near:
+		_warn_timer -= delta
+		if _warn_timer <= 0.0:
+			_warn_timer = 0.32
+			var audio = get_node_or_null("/root/AudioManager")
+			if audio != null:
+				audio.play("deflect", 0.04, 1.8)
+			var save = get_node_or_null("/root/SaveSystem")
+			if save == null or save.saved_haptics:
+				var players = get_tree().get_nodes_in_group("player")
+				if not players.is_empty() and players[0] is Node3D:
+					if global_position.distance_to(players[0].global_position) <= 6.0:
+						Input.vibrate_handheld(30)
+	else:
+		_warn_timer = 0.0
 	
 	# Visual pulse & proximity warning state
 	if _mesh_node != null:

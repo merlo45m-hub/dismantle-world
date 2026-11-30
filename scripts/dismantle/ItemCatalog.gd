@@ -30,6 +30,22 @@ const RARE_ITEMS: Array[String] = [
 	"alloy_shard"
 ]
 
+const ITEM_DESCRIPTIONS: Dictionary = {
+	"scrap_metal": "Basic structural salvage recovered from wreckage and machinery.",
+	"scrap_wood": "Weathered timber framing salvaged for fuel and reinforcement.",
+	"rubber_scrap": "Flexible insulating polymer salvaged from cables and seals.",
+	"copper_wire": "High-conductivity wiring extracted from electrical conduits.",
+	"electronic_board": "Complex solid-state circuitry salvaged from computing bays.",
+	"induction_motor": "Heavy magnetic core required for advanced mechanical tools.",
+	"titanium_plate": "High-density heat-treated armor plate for harsh environments.",
+	"superconductor": "Cryo-aligned alloy for zero-resistance energy conduit systems.",
+	"fusion_cell": "Dense plasma fuel capsule powering orbital extraction ships.",
+	"medkit": "Sterile nano-gel dressing restoring 45 vital health.",
+	"overcharge": "Volatile energy cell supercharging player speed and attack speed.",
+	"scrap_grenade": "High-yield shaped charge breaching dense obstacles and groups.",
+	"scrap_tripmine": "Proximity-fused defensive ordnance dealing 180 blast damage."
+}
+
 static func get_color(item_id: String) -> Color:
 	return ITEM_COLORS.get(item_id, Palette.TEXT_MUTED)
 
@@ -38,3 +54,6 @@ static func is_rare(item_id: String) -> bool:
 
 static func get_display_name(item_id: String) -> String:
 	return item_id.replace("_", " ").capitalize()
+
+static func get_description(item_id: String) -> String:
+	return ITEM_DESCRIPTIONS.get(item_id, "Salvaged material collected from the ruins.")

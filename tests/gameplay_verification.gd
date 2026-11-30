@@ -502,6 +502,26 @@ func _run_suite() -> void:
 		hud._on_copy_log_pressed()
 		_expect(hud.notice_banner != null and hud.notice_banner.text.contains("CLIPBOARD"), "CopyLogButton triggers clipboard confirmation banner")
 	
+	# ItemCatalog Description & Codex test
+	var desc_metal = ItemCatalog.get_description("scrap_metal")
+	_expect(desc_metal.length() > 10 and desc_metal.contains("salvage"), "ItemCatalog provides rich descriptions for salvage materials")
+	var desc_core = ItemCatalog.get_description("overcharge")
+	_expect(desc_core.length() > 10, "ItemCatalog provides valid descriptions for power cells")
+	
+	# Scrap Tripmine Proximity Warning Timer test
+	if mines.size() > 0 and mines[0] is ScrapTripmine:
+		var m_test = mines[0] as ScrapTripmine
+		_expect(m_test._warn_timer == 0.0, "ScrapTripmine initializes warning timer cleanly")
+	
+	# Field Log Codex Overlay test
+	_expect(hud.field_log_overlay != null, "HUD includes FieldLogOverlay panel")
+	if hud.field_log_overlay != null:
+		hud._toggle_field_log()
+		_expect(hud.field_log_overlay.visible, "HUD._toggle_field_log opens FieldLogOverlay")
+		_expect(hud.field_log_content_label != null and hud.field_log_content_label.text.contains("SALVAGE MATERIAL CODEX"), "FieldLogOverlay populates material codex database")
+		hud._handle_back_request()
+		_expect(not hud.field_log_overlay.visible, "HUD._handle_back_request closes FieldLogOverlay first")
+	
 	# Atomic Save Integrity test
 	save.save_to_disk()
 	_expect(FileAccess.file_exists(SaveSystem.SAVE_PATH), "SaveSystem atomic swap writes valid save_game.json to disk")

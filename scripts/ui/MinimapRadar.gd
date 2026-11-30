@@ -65,6 +65,11 @@ func _draw() -> void:
 	
 	if not linked:
 		draw_arc(center, scan_range * world_scale, 0.0, TAU, 28, Color(Palette.PRIMARY.r, Palette.PRIMARY.g, Palette.PRIMARY.b, 0.25), 1.0)
+	else:
+		var sweep_angle: float = fmod(Time.get_ticks_msec() * 0.0022, TAU)
+		var sweep_end: Vector2 = center + Vector2(cos(sweep_angle), sin(sweep_angle)) * (radius - 2.0)
+		draw_line(center, sweep_end, Color(Palette.SECONDARY.r, Palette.SECONDARY.g, Palette.SECONDARY.b, 0.55), 1.6)
+		draw_arc(center, radius - 2.0, sweep_angle - 0.45, sweep_angle, 10, Color(Palette.SECONDARY.r, Palette.SECONDARY.g, Palette.SECONDARY.b, 0.22), 2.2)
 	
 	# Breakables (revealed further when Link Tower is online)
 	for b in get_tree().get_nodes_in_group("breakable"):
