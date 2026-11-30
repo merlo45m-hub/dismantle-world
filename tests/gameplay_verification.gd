@@ -720,6 +720,16 @@ func _run_suite() -> void:
 	_expect(inv.try_forge_fasteners(), "try_forge_fasteners crafts scrap_metal from salvaged pier fasteners")
 	_expect(inv.get_item_count("scrap_metal") == prev_metal + 3, "try_forge_fasteners increments scrap_metal stock")
 	
+	# Phase 16: Workbench Coastal Synthesis Actions & Coastal Boulevard
+	_expect(hud.find_child("SynthCompositeButton", true, false) != null, "HUD Workbench mounts SynthCompositeButton")
+	_expect(hud.find_child("ForgeFastenersButton", true, false) != null, "HUD Workbench mounts ForgeFastenersButton")
+	var test_builder_c = RegionBuilder.new()
+	main_inst.add_child(test_builder_c)
+	var test_blvd = test_builder_c.add_coastal_boulevard(Vector3(0, 0, 0), 20.0, 5.0)
+	_expect(test_blvd != null and test_blvd.name == "CoastalBoulevard", "RegionBuilder creates CoastalBoulevard infrastructure")
+	_expect(test_blvd != null and test_blvd.find_children("*", "MeshInstance3D", true, false).size() >= 5, "CoastalBoulevard includes roadbed, stripes, and storm grates")
+	test_builder_c.queue_free()
+	
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:

@@ -1203,3 +1203,75 @@ func add_breakable_pier_piling(obj_id: int, pos: Vector3, height: float = 3.8) -
 	b.mesh_path = NodePath("Model")
 	add_child(b)
 	return b
+
+func add_coastal_boulevard(pos: Vector3, length: float = 38.0, width: float = 6.4) -> Node3D:
+	var root_b = Node3D.new()
+	root_b.name = "CoastalBoulevard"
+	root_b.position = pos
+	
+	# 1. Main dark asphalt roadbed
+	var road_mi = MeshInstance3D.new()
+	var road_mesh = BoxMesh.new()
+	road_mesh.size = Vector3(width, 0.04, length)
+	var road_mat = StandardMaterial3D.new()
+	road_mat.albedo_color = Palette.SURFACE
+	road_mat.roughness = 0.92
+	road_mesh.material = road_mat
+	road_mi.mesh = road_mesh
+	road_mi.position = Vector3(0, 0.02, 0)
+	root_b.add_child(road_mi)
+	
+	# 2. Yellow dashed center lane markings
+	var stripe_mat = StandardMaterial3D.new()
+	stripe_mat.albedo_color = Palette.ACCENT
+	var stripe_mesh = BoxMesh.new()
+	stripe_mesh.size = Vector3(0.22, 0.02, 1.8)
+	stripe_mesh.material = stripe_mat
+	
+	var z_step: float = 3.6
+	var z_pos: float = -length * 0.45
+	while z_pos <= length * 0.45:
+		var sm = MeshInstance3D.new()
+		sm.mesh = stripe_mesh
+		sm.position = Vector3(0, 0.045, z_pos)
+		root_b.add_child(sm)
+		z_pos += z_step
+	
+	# 3. Solid white shoulder lane boundaries
+	var shoulder_mat = StandardMaterial3D.new()
+	shoulder_mat.albedo_color = Palette.BORDER
+	var shoulder_mesh = BoxMesh.new()
+	shoulder_mesh.size = Vector3(0.14, 0.02, length)
+	shoulder_mesh.material = shoulder_mat
+	
+	var left_shoulder = MeshInstance3D.new()
+	left_shoulder.mesh = shoulder_mesh
+	left_shoulder.position = Vector3(-width * 0.46, 0.045, 0)
+	root_b.add_child(left_shoulder)
+	
+	var right_shoulder = MeshInstance3D.new()
+	right_shoulder.mesh = shoulder_mesh
+	right_shoulder.position = Vector3(width * 0.46, 0.045, 0)
+	root_b.add_child(right_shoulder)
+	
+	# 4. Drainage storm grates along curb line
+	var grate_mesh = BoxMesh.new()
+	grate_mesh.size = Vector3(0.5, 0.02, 1.1)
+	var grate_mat = StandardMaterial3D.new()
+	grate_mat.albedo_color = Palette.METAL_MID
+	grate_mat.metallic = 0.75
+	grate_mat.roughness = 0.5
+	grate_mesh.material = grate_mat
+	
+	var grate_left = MeshInstance3D.new()
+	grate_left.mesh = grate_mesh
+	grate_left.position = Vector3(-width * 0.44, 0.046, -length * 0.25)
+	root_b.add_child(grate_left)
+	
+	var grate_right = MeshInstance3D.new()
+	grate_right.mesh = grate_mesh
+	grate_right.position = Vector3(width * 0.44, 0.046, length * 0.25)
+	root_b.add_child(grate_right)
+	
+	add_child(root_b)
+	return root_b

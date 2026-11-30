@@ -134,13 +134,28 @@ func _ready() -> void:
 		close_bench_button.pressed.connect(func(): bench_prompt.visible = false)
 	
 	var action_grid = find_child("ActionGrid", true, false)
-	if action_grid != null and action_grid.find_child("CraftTripmineButton", true, false) == null:
-		var ctb = Button.new()
-		ctb.name = "CraftTripmineButton"
-		ctb.text = "Craft 2x Tripmine (4M, 1Board)"
-		ctb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ctb.pressed.connect(_on_craft_tripmine_pressed)
-		action_grid.add_child(ctb)
+	if action_grid != null:
+		if action_grid.find_child("CraftTripmineButton", true, false) == null:
+			var ctb = Button.new()
+			ctb.name = "CraftTripmineButton"
+			ctb.text = "Craft 2x Tripmine (4M, 1Board)"
+			ctb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ctb.pressed.connect(_on_craft_tripmine_pressed)
+			action_grid.add_child(ctb)
+		if action_grid.find_child("SynthCompositeButton", true, false) == null:
+			var scb = Button.new()
+			scb.name = "SynthCompositeButton"
+			scb.text = "Synth Titanium (4 Plastic, 2 Resin)"
+			scb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			scb.pressed.connect(_on_synth_composite_pressed)
+			action_grid.add_child(scb)
+		if action_grid.find_child("ForgeFastenersButton", true, false) == null:
+			var ffb = Button.new()
+			ffb.name = "ForgeFastenersButton"
+			ffb.text = "Forge Metal (4 Nails, 2 Wood)"
+			ffb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ffb.pressed.connect(_on_forge_fasteners_pressed)
+			action_grid.add_child(ffb)
 	
 	continue_button.pressed.connect(func(): victory_overlay.visible = false)
 	new_game_button.pressed.connect(_on_new_game_pressed)
@@ -522,6 +537,12 @@ func _refresh_bench_ui() -> void:
 	var ctb = find_child("CraftTripmineButton", true, false) as Button
 	if ctb != null:
 		ctb.disabled = not inv.can_afford(inv.TRIPMINE_COST)
+	var scb = find_child("SynthCompositeButton", true, false) as Button
+	if scb != null:
+		scb.disabled = not inv.can_synthesize_composite()
+	var ffb = find_child("ForgeFastenersButton", true, false) as Button
+	if ffb != null:
+		ffb.disabled = not inv.can_forge_fasteners()
 
 func _on_craft_tripmine_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -530,6 +551,22 @@ func _on_craft_tripmine_pressed() -> void:
 		show_banner("CRAFTED +2 SCRAP TRIPMINES", Palette.WARNING)
 	else:
 		show_banner("NEED 4 SCRAP METAL & 1 ELECTRONIC BOARD", Palette.DANGER)
+
+func _on_synth_composite_pressed() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null and inv.try_synthesize_composite():
+		_refresh_bench_ui()
+		show_banner("SYNTHESIZED +1 TITANIUM PLATE", Palette.SECONDARY)
+	else:
+		show_banner("NEED 4 SCRAP PLASTIC & 2 SCRAP RESIN", Palette.DANGER)
+
+func _on_forge_fasteners_pressed() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null and inv.try_forge_fasteners():
+		_refresh_bench_ui()
+		show_banner("FORGED +3 SCRAP METAL", Palette.PRIMARY)
+	else:
+		show_banner("NEED 4 INDUSTRIAL NAILS & 2 SCRAP WOOD", Palette.DANGER)
 
 func _on_weather_changed(wname: String, desc: String, _bonus: float) -> void:
 	if wname != "CLEAR":
@@ -1015,6 +1052,12 @@ func _update_inventory_display() -> void:
 	var ctb = find_child("CraftTripmineButton", true, false) as Button
 	if ctb != null:
 		ctb.disabled = not inv.can_afford(inv.TRIPMINE_COST)
+	var scb = find_child("SynthCompositeButton", true, false) as Button
+	if scb != null:
+		scb.disabled = not inv.can_synthesize_composite()
+	var ffb = find_child("ForgeFastenersButton", true, false) as Button
+	if ffb != null:
+		ffb.disabled = not inv.can_forge_fasteners()
 	var mb = find_child("MineButton", true, false) as Button
 	if mb != null:
 		var mcount = inv.get_item_count("scrap_tripmine")

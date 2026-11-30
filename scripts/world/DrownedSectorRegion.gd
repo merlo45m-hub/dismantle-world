@@ -7,7 +7,7 @@ func _ready() -> void:
 	# Main raised rusted steel dock platforms + perimeter safety curb
 	add_floor(Vector3(46, 1, 50), Vector3(0, -0.5, -2), Palette.SURFACE_RAISED)
 	add_perimeter_walls(22.5, 24.5, -2.0, Palette.BORDER, 1.1)
-	add_road_strip(Vector3(0, 0, -4.0), Vector2(3.8, 34.0), Palette.SURFACE_RAISED)
+	add_coastal_boulevard(Vector3(0, 0, -4.0), 34.0, 4.6)
 	add_streetlamp(Vector3(-3.0, 0, 2.0), Palette.SECONDARY)
 	add_streetlamp(Vector3(3.0, 0, 2.0), Palette.SECONDARY)
 	add_streetlamp(Vector3(-3.0, 0, -10.0), Palette.SECONDARY)

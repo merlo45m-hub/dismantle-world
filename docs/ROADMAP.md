@@ -338,3 +338,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **207** | Verify clean boot and live gameplay on physical device | Phone APK, ADB | Done |
 | **208** | Capture live gameplay screenshot via ADB and inspect visual fidelity | Phone APK, ADB | Done |
 | **209** | Verify 0 logcat errors and log milestone complete | ADB Logcat | Done |
+
+---
+
+# Dismantle World — Iterations 210–219 Execution Plan (v2.1.0 Coastal Boulevard & Headless VPS Verification)
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **210** | Shift verification workflow strictly to headless VPS via Godot MCP daemon (`eb242cxv`) | Remote VPS, Godot MCP | Done |
+| **211** | Implement `add_coastal_boulevard` infrastructure generator (asphalt roadbed, dashed lines, shoulders, storm grates) | `scripts/world/RegionBuilder.gd` | Done |
+| **212** | Mount Coastal Boulevard in Region 2 `DrownedSectorRegion.gd` | `scripts/world/DrownedSectorRegion.gd` | Done |
+| **213** | Add Workbench Coastal Synthesis Actions (`SynthCompositeButton` & `ForgeFastenersButton`) | `scripts/ui/HUD.gd` | Done |
+| **214** | Connect synthesis buttons to InventoryManager composite & fastener routines | `scripts/ui/HUD.gd`, `scripts/core/InventoryManager.gd` | Done |
+| **215** | Expand automated headless test suite to 256 assertions | `tests/gameplay_verification.gd` | Done |
+| **216** | Headless verification pass on VPS via Godot MCP daemon (`project_manage: test`) and headless runner | Godot MCP, Headless VPS | Done |
+| **217** | Update documentation badges and specifications (`README.md`, `docs/ROADMAP.md`) | `README.md`, `docs/ROADMAP.md` | Done |
+| **218** | Commit and push to `origin main` with zero AI attribution | Git Commit | In Progress |
+| **219** | Verify GitHub Actions CI green without physical device deployment during active dev | GitHub Actions | Pending |
