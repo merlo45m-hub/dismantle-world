@@ -40,6 +40,17 @@ func flash_hit() -> void:
 			torso.material_override = null
 	)
 
+func pulse_magnet() -> void:
+	if torso == null:
+		return
+	torso.material_override = _mat(Palette.SECONDARY, 0.4, 0.2, true, 0.75)
+	var t = create_tween()
+	t.tween_interval(0.10)
+	t.tween_callback(func():
+		if is_instance_valid(torso):
+			torso.material_override = null
+	)
+
 func set_overcharge_glow(active: bool) -> void:
 	if tool_head == null:
 		return

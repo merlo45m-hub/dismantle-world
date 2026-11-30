@@ -5,6 +5,8 @@ signal tech_scavenged(tech_id: String, count: int, required: int)
 signal transport_repaired(region_id: int)
 signal milestone_completed(region_id: int, milestone_id: String)
 signal extraction_completed()
+signal extraction_countdown_started(duration: float)
+signal extraction_countdown_tick(seconds_left: int)
 signal hazard_mode_changed(active: bool)
 signal weather_changed(weather_name: String, description: String, scrap_bonus: float)
 
@@ -24,11 +26,26 @@ var hazard_mode: bool = false
 var active_weather: String = "CLEAR"
 var weather_scrap_bonus: float = 1.0
 var weather_timer: float = 45.0
+var extraction_countdown: float = -1.0
+var _last_tick_sec: int = -1
 
 func _process(delta: float) -> void:
 	weather_timer -= delta
 	if weather_timer <= 0.0:
 		cycle_weather()
+	
+	if extraction_countdown > 0.0:
+		extraction_countdown -= delta
+		var cur_sec = int(ceil(extraction_countdown))
+		if cur_sec != _last_tick_sec:
+			_last_tick_sec = cur_sec
+			extraction_countdown_tick.emit(cur_sec)
+			var audio = get_node_or_null("/root/AudioManager")
+			if audio != null and cur_sec <= 5 and cur_sec > 0:
+				audio.play_cue("klaxon")
+		if extraction_countdown <= 0.0:
+			extraction_countdown = -1.0
+			trigger_extraction()
 
 func cycle_weather() -> void:
 	if active_weather == "CLEAR":
@@ -114,6 +131,8 @@ func reset_state() -> void:
 	active_weather = "CLEAR"
 	weather_scrap_bonus = 1.0
 	weather_timer = 45.0
+	extraction_countdown = -1.0
+	_last_tick_sec = -1
 
 func hydrate(data: Dictionary) -> void:
 	current_region = int(data.get("current_region", Region.RUST_BASIN))
@@ -174,7 +193,18 @@ func repair_transport(target_region: int) -> bool:
 		save.save_all()
 	return true
 
+func start_extraction_sequence(duration: float = 15.0) -> void:
+	if extraction_countdown > 0.0 or game_completed:
+		return
+	extraction_countdown = duration
+	_last_tick_sec = int(ceil(extraction_countdown))
+	extraction_countdown_started.emit(duration)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_cue("klaxon")
+
 func trigger_extraction() -> void:
+	extraction_countdown = -1.0
 	game_completed = true
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:

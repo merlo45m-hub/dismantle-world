@@ -151,6 +151,8 @@ func _ready() -> void:
 				show_banner("BOSS DEFEATED! OVERCHARGE CORE DROPPED!", Palette.SUCCESS)
 		)
 		wp.extraction_completed.connect(_on_extraction_completed)
+		wp.extraction_countdown_started.connect(_on_extraction_countdown_started)
+		wp.extraction_countdown_tick.connect(_on_extraction_countdown_tick)
 		_update_region_display(wp.current_region)
 		_update_objective()
 	
@@ -686,8 +688,7 @@ func _refresh_pause_menu() -> void:
 		build_summary_label.text = "Region %d (%d/%d)  |  Time: %s  |  Tool T%d  |  Cooked: %s\nPerks: %s  |  Ranged: %s\nDismantled: %d  |  Defeated: %d  |  Bosses: %d/3  |  Mastery: %d/3  |  POIs: %d/4" % [wp.current_region, reg_done, reg_tot, time_str, tier_n, cook_str, perks_str, rifle_str, d_cnt, e_cnt, b_cnt, m_cnt, p_cnt]
 	if mute_button != null:
 		var audio = get_node_or_null("/root/AudioManager")
-		var muted = audio != null and audio.is_muted
-		mute_button.text = "Audio: MUTED" if muted else "Audio: ON"
+		mute_button.text = audio.get_volume_label() if audio != null else "Audio: 100%"
 	var save_opt = get_node_or_null("/root/SaveSystem")
 	if haptics_button != null:
 		var hap = save_opt == null or save_opt.saved_haptics
@@ -729,12 +730,23 @@ func _on_shake_pressed() -> void:
 
 func _on_mute_pressed() -> void:
 	var audio = get_node_or_null("/root/AudioManager")
-	if audio != null:
-		audio.set_muted(not audio.is_muted)
 	var save = get_node_or_null("/root/SaveSystem")
-	if save != null:
+	if audio != null:
+		var step = audio.cycle_volume()
+		if save != null:
+			save.saved_volume_step = step
+			save.saved_muted = audio.is_muted
+			save.save_all()
+	elif save != null:
 		save.save_all()
 	_refresh_pause_menu()
+
+func _on_extraction_countdown_started(duration: float) -> void:
+	show_banner("ORBITAL SHUTTLE CHARGING — DEFEND THE PAD (%ds)!" % int(duration), Palette.WARNING)
+
+func _on_extraction_countdown_tick(seconds_left: int) -> void:
+	if seconds_left <= 5 and seconds_left > 0:
+		show_banner("ORBITAL LAUNCH IN %d SECONDS..." % seconds_left, Palette.DANGER)
 
 func _on_quick_save_pressed() -> void:
 	var save = get_node_or_null("/root/SaveSystem")

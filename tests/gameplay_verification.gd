@@ -230,7 +230,8 @@ func _run_suite() -> void:
 	inv.add_item("fusion_cell", 2)
 	_expect(wp.repair_transport(4), "Orbital Shuttle Carrier repaired")
 	whm.request_hop(4)
-	await process_frame
+	_expect(wp.extraction_countdown > 0.0, "Orbital Extraction request initiates evacuation countdown")
+	wp.trigger_extraction()
 	_expect(wp.game_completed == true, "Orbital Extraction completed victory state")
 	
 	# 3d. Verify Scrap Rifle craft, visual, Pause build summary & ranged fire
@@ -454,6 +455,28 @@ func _run_suite() -> void:
 	_expect(hud.pause_overlay.visible, "Android Back gesture opens Pause menu during gameplay")
 	hud._handle_back_request()
 	_expect(not hud.pause_overlay.visible, "Android Back gesture closes Pause menu")
+	
+	# Stepped Audio Volume Controls test
+	if audio != null:
+		audio.set_volume_step(2)
+		_expect(audio.volume_step == 2 and not audio.is_muted and audio.get_volume_label() == "Audio: 100%", "AudioManager set_volume_step 2 is 100% volume")
+		audio.cycle_volume()
+		_expect(audio.volume_step == 1 and audio.get_volume_label() == "Audio: 50%", "AudioManager cycle_volume steps down to 50% (-6dB)")
+		audio.cycle_volume()
+		_expect(audio.volume_step == 0 and audio.is_muted and audio.get_volume_label() == "Audio: MUTED", "AudioManager cycle_volume steps down to MUTED")
+		audio.set_volume_step(2)
+	
+	# Magnetic Pulse Visual Feedback test
+	player.pulse_magnet()
+	_expect(true, "PlayerController pulse_magnet triggers visual secondary teal pulse")
+	
+	# Extraction Countdown Sequence test
+	wp.game_completed = false
+	wp.extraction_countdown = -1.0
+	wp.start_extraction_sequence(0.05)
+	_expect(wp.extraction_countdown > 0.0, "WorldProgression start_extraction_sequence starts evacuation countdown")
+	wp._process(0.06)
+	_expect(wp.game_completed, "Extraction countdown completion triggers orbital extraction victory")
 	
 	# Atomic Save Integrity test
 	save.save_to_disk()

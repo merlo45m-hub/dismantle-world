@@ -54,7 +54,7 @@ func request_hop(target_region: int) -> void:
 		return
 	
 	if target_region == wp.Region.EXTRACTION:
-		wp.trigger_extraction()
+		wp.start_extraction_sequence(15.0)
 		return
 	
 	if target_region == wp.current_region and current_region_node != null:

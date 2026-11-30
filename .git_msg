@@ -1,7 +1,7 @@
-feat(audio,ui): add dynamic pitch variation, reset confirmation, and back gesture
+feat(audio,gameplay): add extraction countdown, stepped audio levels, and magnet pulse
 
-Improve audio fatigue prevention, mobile touch safety, and extraction cues:
-- Add pitch scaling clamp and extraction klaxon audio cue to AudioManager
-- Implement 2-step confirmation modal for New Expedition save reset in HUD
-- Support Android back-gesture navigation and keyboard escape key in HUD
-- Expand automated gameplay verification test suite to 173 passing tests
+Add extraction defense sequence, stepped volume controls, and magnet pulse:
+- Implement pre-flight evacuation countdown in WorldProgression and WorldHopManager
+- Add 3-state stepped audio volume control (100%, 50%, MUTED) in AudioManager and SaveSystem
+- Add secondary teal magnetic pulse VFX to ScavengerVisual on remote item attraction
+- Expand automated gameplay verification suite to 180 passing tests

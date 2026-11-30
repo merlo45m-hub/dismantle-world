@@ -215,6 +215,10 @@ func activate_overcharge(duration: float = 8.0) -> void:
 		visual.set_overcharge_glow(true)
 	overcharge_changed.emit(_overcharge_timer)
 
+func pulse_magnet() -> void:
+	if visual != null and visual.has_method("pulse_magnet"):
+		visual.pulse_magnet()
+
 func take_damage(amount: float) -> void:
 	if _invuln_timer > 0.0:
 		return

@@ -14,6 +14,7 @@ const SFX_FILES: Dictionary = {
 const POOL_SIZE: int = 6
 
 var is_muted: bool = false
+var volume_step: int = 2 # 2 = 100%, 1 = 50% (-6dB), 0 = MUTED
 var _streams: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
 var _next_player: int = 0
@@ -42,7 +43,7 @@ func _ready() -> void:
 	
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
-		set_muted(save.saved_muted)
+		set_volume_step(save.saved_volume_step)
 	
 	var wp = get_node_or_null("/root/WorldProgression")
 	var initial_region = wp.current_region if wp != null else 1
@@ -124,14 +125,39 @@ func _process(delta: float) -> void:
 		_boss_pulse_timer = 0.4
 		_boss_beat_count = 0
 
-func set_muted(muted: bool) -> void:
-	is_muted = muted
+func set_volume_step(step: int) -> void:
+	volume_step = clampi(step, 0, 2)
+	is_muted = (volume_step == 0)
 	AudioServer.set_bus_mute(0, is_muted)
+	match volume_step:
+		2:
+			AudioServer.set_bus_volume_db(0, 0.0)
+		1:
+			AudioServer.set_bus_volume_db(0, -6.0)
+		0:
+			AudioServer.set_bus_volume_db(0, -80.0)
 	if _ambient_player != null:
 		if is_muted:
 			_ambient_player.stop()
 		elif _current_ambient_region > 0 and not _ambient_player.playing:
 			_ambient_player.play()
+
+func set_muted(muted: bool) -> void:
+	set_volume_step(0 if muted else 2)
+
+func cycle_volume() -> int:
+	var next_step = 2 if volume_step == 0 else (volume_step - 1)
+	set_volume_step(next_step)
+	return volume_step
+
+func get_volume_label() -> String:
+	match volume_step:
+		2:
+			return "Audio: 100%"
+		1:
+			return "Audio: 50%"
+		_:
+			return "Audio: MUTED"
 
 func play(sfx_name: String, pitch_jitter: float = 0.08, volume_db: float = -4.0) -> void:
 	if not _streams.has(sfx_name) or _players.is_empty():

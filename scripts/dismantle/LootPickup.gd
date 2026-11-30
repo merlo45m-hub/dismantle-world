@@ -90,6 +90,8 @@ func _physics_process(delta: float) -> void:
 				_target = p
 				if _trail != null:
 					_trail.emitting = true
+				if has_coil and p.has_method("pulse_magnet"):
+					p.pulse_magnet()
 	else:
 		if _trail != null and not _trail.emitting:
 			_trail.emitting = true
