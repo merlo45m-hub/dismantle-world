@@ -89,3 +89,10 @@ func _ready() -> void:
 	add_coastal_palm_tree(Vector3(4.2, 0, 4.0), -20.0, 1.1)
 	add_breakable_palm_tree(17, Vector3(-4.2, 0, 8.0), 40.0, 1.0)
 	add_breakable_lifeguard_tower(18, Vector3(16.5, 0, 2.0), -90.0, 1.0)
+	
+	# Beach house row along the north sea wall + pier Ferris wheel (see assets/reference/santa_monica)
+	add_landmark("beach_house_dark", Vector3(-14.0, 0, 19.0), 0.0, 1.4)
+	add_landmark("beach_house_pink", Vector3(-6.0, 0, 19.0), 0.0, 1.4)
+	add_landmark("beach_house_yellow", Vector3(2.0, 0, 19.0), 0.0, 1.4)
+	add_landmark("beach_house_pink", Vector3(10.0, 0, 19.0), 0.0, 1.4)
+	add_landmark("ferris_wheel", Vector3(0, 0, -23.5), 0.0, 1.8)

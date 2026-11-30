@@ -20,8 +20,17 @@ const MODELS: Dictionary = {
 	"cone_hazard": "res://assets/models/props/cone_hazard.glb",
 	"engine_block": "res://assets/models/props/engine_block.glb",
 	"palm_tree": "res://assets/models/custom/palm_tree.glb",
-	"lifeguard_tower": "res://assets/models/custom/lifeguard_tower.glb"
+	"lifeguard_tower": "res://assets/models/custom/lifeguard_tower.glb",
+	"beach_house_pink": "res://assets/models/custom/beach_house_pink.glb",
+	"beach_house_yellow": "res://assets/models/custom/beach_house_yellow.glb",
+	"beach_house_dark": "res://assets/models/custom/beach_house_dark.glb",
+	"ferris_wheel": "res://assets/models/custom/ferris_wheel.glb"
 }
+
+const CUSTOM_MODEL_KEYS: Array = [
+	"palm_tree", "lifeguard_tower", "beach_house_pink", "beach_house_yellow",
+	"beach_house_dark", "ferris_wheel"
+]
 
 const PROP_PALETTE: Dictionary = {
 	"crate_small": Palette.METAL_MID,
@@ -64,7 +73,7 @@ func _get_prop_material(model_key: String, metallic_override: float = -1.0) -> S
 	return mat
 
 func _apply_prop_palette(root_node: Node, model_key: String) -> void:
-	if model_key in ["palm_tree", "lifeguard_tower"]:
+	if model_key in CUSTOM_MODEL_KEYS:
 		return
 	var mat = _get_prop_material(model_key)
 	for child in root_node.find_children("*", "MeshInstance3D", true, false):

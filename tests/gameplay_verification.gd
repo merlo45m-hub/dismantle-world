@@ -740,6 +740,8 @@ func _run_suite() -> void:
 	var b_tower = test_builder_d.add_breakable_lifeguard_tower(95, Vector3(6, 0, 0))
 	_expect(b_tower != null and b_tower.hardness_tier == HardnessData.Tier.HEAVY_WOOD, "add_breakable_lifeguard_tower is Heavy Wood tier")
 	test_builder_d.queue_free()
+	for ckey in ["beach_house_pink", "beach_house_yellow", "beach_house_dark", "ferris_wheel"]:
+		_expect(RegionBuilder.MODELS.has(ckey) and ResourceLoader.exists(RegionBuilder.MODELS[ckey]), "Custom model %s is registered and importable" % ckey)
 	
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
