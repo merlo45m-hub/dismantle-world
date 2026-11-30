@@ -21,11 +21,24 @@ var saved_shake: bool = true
 var saved_hazard_mode: bool = false
 var stat_objects_dismantled: int = 0
 var stat_enemies_defeated: int = 0
+var stat_time_played: float = 0.0
 var saved_stat_upgrades: Dictionary = {"hp_lv": 0, "stam_lv": 0, "dmg_lv": 0}
 var explored_cells: Dictionary = {}
 
 func _ready() -> void:
 	load_from_disk()
+
+func _process(delta: float) -> void:
+	stat_time_played += delta
+
+func get_formatted_time_played() -> String:
+	var total_sec: int = int(stat_time_played)
+	var hrs: int = total_sec / 3600
+	var mins: int = (total_sec % 3600) / 60
+	var secs: int = total_sec % 60
+	if hrs > 0:
+		return "%02d:%02d:%02d" % [hrs, mins, secs]
+	return "%02d:%02d" % [mins, secs]
 
 func get_chunk_coord(world_pos: Vector3) -> Vector2i:
 	return Vector2i(
@@ -117,6 +130,7 @@ func save_to_disk() -> void:
 		"hazard_mode": saved_hazard_mode,
 		"stat_objects_dismantled": stat_objects_dismantled,
 		"stat_enemies_defeated": stat_enemies_defeated,
+		"stat_time_played": stat_time_played,
 		"stat_upgrades": saved_stat_upgrades,
 		"explored_cells": explored_cells
 	}
@@ -174,6 +188,7 @@ func load_from_disk() -> void:
 	saved_hazard_mode = bool(parsed.get("hazard_mode", false))
 	stat_objects_dismantled = int(parsed.get("stat_objects_dismantled", 0))
 	stat_enemies_defeated = int(parsed.get("stat_enemies_defeated", 0))
+	stat_time_played = float(parsed.get("stat_time_played", 0.0))
 	var su_data = parsed.get("stat_upgrades", {})
 	if su_data is Dictionary and not su_data.is_empty():
 		saved_stat_upgrades = su_data.duplicate(true)
@@ -192,6 +207,7 @@ func reset_save() -> void:
 	saved_hazard_mode = false
 	stat_objects_dismantled = 0
 	stat_enemies_defeated = 0
+	stat_time_played = 0.0
 	saved_stat_upgrades = {"hp_lv": 0, "stam_lv": 0, "dmg_lv": 0}
 	explored_cells.clear()
 	if FileAccess.file_exists(SAVE_PATH):

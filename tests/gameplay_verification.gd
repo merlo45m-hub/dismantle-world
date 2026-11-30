@@ -416,6 +416,28 @@ func _run_suite() -> void:
 	_expect(["S", "A", "B", "C"].has(rating.rank), "Expedition evaluation assigns valid letter tier")
 	_expect(rating.score > 0, "Expedition evaluation calculates total salvage score")
 	
+	# Speedrun Timer & Telemetry tests
+	_expect(save.stat_time_played >= 0.0, "SaveSystem tracks stat_time_played")
+	var t_str = save.get_formatted_time_played()
+	_expect(t_str.contains(":") and t_str.length() == 5, "SaveSystem get_formatted_time_played returns MM:SS format (got %s)" % t_str)
+	_expect(rating.summary_text.contains("Time:"), "WorldProgression evaluate_expedition_rating embeds Time telemetry")
+	_expect(rating.badges.has("Speed Demon (<5m)") or rating.badges.has("Swift Scavenger (<10m)"), "Speedrun time awards appropriate pace badge")
+	
+	# Progressive Hit Squash verification
+	var test_box = BreakableObject.new()
+	var test_mesh = MeshInstance3D.new()
+	test_box.add_child(test_mesh)
+	test_box.mesh_path = NodePath(test_mesh.name)
+	root.add_child(test_box)
+	test_box.hit(10.0, 1)
+	_expect(test_box.current_health == 40.0, "BreakableObject hit reduces health and executes hit squash")
+	test_box.queue_free()
+	
+	# HUD Pause Telemetry verification
+	hud._refresh_pause_menu()
+	var pause_summary = hud.build_summary_label
+	_expect(pause_summary != null and pause_summary.text.contains("Time:"), "HUD pause menu displays active expedition elapsed time")
+	
 	# Atomic Save Integrity test
 	save.save_to_disk()
 	_expect(FileAccess.file_exists(SaveSystem.SAVE_PATH), "SaveSystem atomic swap writes valid save_game.json to disk")

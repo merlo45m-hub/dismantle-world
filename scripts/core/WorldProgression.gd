@@ -232,10 +232,20 @@ func evaluate_expedition_rating() -> Dictionary:
 	var m_cnt: int = get_mastered_regions_count()
 	
 	var base_score: int = (d_cnt * 10) + (e_cnt * 25) + (b_cnt * 250) + (p_cnt * 100) + (m_cnt * 300)
+	var t_played: float = save.stat_time_played if save != null else 0.0
+	var t_str: String = save.get_formatted_time_played() if save != null else "00:00"
+	
+	var badges: Array[String] = []
+	if t_played > 0.0 and t_played <= 300.0:
+		base_score += 300
+		badges.append("Speed Demon (<5m)")
+	elif t_played > 0.0 and t_played <= 600.0:
+		base_score += 150
+		badges.append("Swift Scavenger (<10m)")
+	
 	if hazard_mode:
 		base_score = int(float(base_score) * 1.5)
 	
-	var badges: Array[String] = []
 	if b_cnt >= 3:
 		badges.append("Apex Slayer")
 	if p_cnt >= 2:
@@ -256,8 +266,8 @@ func evaluate_expedition_rating() -> Dictionary:
 		rank = "B"
 	
 	var badge_str = ", ".join(badges) if not badges.is_empty() else "None"
-	var summary = "RANK %s EXPEDITION EVALUATION (Score: %d)\nBadges: [%s]\nDismantled: %d | Enemies: %d | Bosses: %d/3 | POIs: %d" % [
-		rank, base_score, badge_str, d_cnt, e_cnt, b_cnt, p_cnt
+	var summary = "RANK %s EXPEDITION EVALUATION (Score: %d | Time: %s)\nBadges: [%s]\nDismantled: %d | Enemies: %d | Bosses: %d/3 | POIs: %d" % [
+		rank, base_score, t_str, badge_str, d_cnt, e_cnt, b_cnt, p_cnt
 	]
 	
 	return {

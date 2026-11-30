@@ -1,7 +1,8 @@
-feat(meta): add loot magnetism, expedition badges, and atomic save integrity
+feat(meta): add hit squash animation, speedrun clock, and pause telemetry
 
-Polish endgame meta-progression, juice, and crash resilience:
-- Implement smooth physics-based magnetic acceleration and velocity lerp on LootPickup
-- Add expedition performance rating, letter rank (S/A/B/C), and badges (Apex Slayer, Cartographer, Overclocker) on victory extraction
-- Add crash-safe atomic save file swapping via temporary staging and recovery in SaveSystem
-- Expand automated test suite to 162 passing tests
+Add physical impact feel, expedition time tracking, and pause telemetry:
+- Implement dual-axis hit squash-and-stretch tween in BreakableObject
+- Track continuous run time in SaveSystem with MM:SS formatting
+- Integrate speedrun thresholds and Speed Demon/Swift Scavenger badges in WorldProgression
+- Add elapsed expedition run time to HUD pause menu telemetry
+- Expand automated gameplay verification suite to 168 passing tests

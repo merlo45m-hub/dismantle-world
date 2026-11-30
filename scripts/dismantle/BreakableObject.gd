@@ -80,7 +80,7 @@ func hit(damage: float, attacker_hardness: int) -> Dictionary:
 	if _hp_bar != null:
 		_hp_bar.set_ratio(current_health / max(max_health, 1.0))
 	hit_received.emit(damage, current_health)
-	_play_hit_shake()
+	_play_hit_squash()
 	FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.6, 0), "-%d" % int(damage), Palette.TEXT, 36)
 	
 	var debris_color = ItemCatalog.get_color(drop_item_id)
@@ -105,14 +105,18 @@ func hit(damage: float, attacker_hardness: int) -> Dictionary:
 		"health": current_health
 	}
 
-func _play_hit_shake() -> void:
+func _play_hit_squash() -> void:
 	if _mesh_node == null:
 		return
 	var orig_pos = _mesh_node.position
+	var orig_scale = _mesh_node.scale
 	var tween = create_tween()
-	var offset = Vector3(randf_range(-0.08, 0.08), 0.0, randf_range(-0.08, 0.08))
-	tween.tween_property(_mesh_node, "position", orig_pos + offset, 0.04)
-	tween.tween_property(_mesh_node, "position", orig_pos, 0.04)
+	var squash_scale = orig_scale * Vector3(1.12, 0.85, 1.12)
+	var jitter = Vector3(randf_range(-0.07, 0.07), 0.0, randf_range(-0.07, 0.07))
+	tween.tween_property(_mesh_node, "scale", squash_scale, 0.04)
+	tween.parallel().tween_property(_mesh_node, "position", orig_pos + jitter, 0.04)
+	tween.tween_property(_mesh_node, "scale", orig_scale, 0.06)
+	tween.parallel().tween_property(_mesh_node, "position", orig_pos, 0.06)
 
 func _play_deflect_effect() -> void:
 	if _mesh_node == null:

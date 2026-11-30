@@ -626,6 +626,7 @@ func _refresh_pause_menu() -> void:
 			if inv.has_rifle:
 				rifle_str = "Scrap Rifle"
 		var save = get_node_or_null("/root/SaveSystem")
+		var time_str = save.get_formatted_time_played() if save != null else "00:00"
 		var d_cnt = save.stat_objects_dismantled if save != null else 0
 		var e_cnt = save.stat_enemies_defeated if save != null else 0
 		var b_cnt = wp.get_bosses_defeated_count()
@@ -635,7 +636,7 @@ func _refresh_pause_menu() -> void:
 		var reg_tot = int(SaveSystem.REGION_TOTAL_BREAKABLES.get(wp.current_region, 0))
 		var tier_n = inv.equipped_tool_tier if inv != null else 1
 		var cook_str = inv.get_cook_summary() if inv != null else "+0HP +0Stam +0%DMG"
-		build_summary_label.text = "Region %d (%d/%d)  |  Tool T%d  |  Cooked: %s\nPerks: %s  |  Ranged: %s\nDismantled: %d  |  Defeated: %d  |  Bosses: %d/3  |  Mastery: %d/3  |  POIs: %d/4" % [wp.current_region, reg_done, reg_tot, tier_n, cook_str, perks_str, rifle_str, d_cnt, e_cnt, b_cnt, m_cnt, p_cnt]
+		build_summary_label.text = "Region %d (%d/%d)  |  Time: %s  |  Tool T%d  |  Cooked: %s\nPerks: %s  |  Ranged: %s\nDismantled: %d  |  Defeated: %d  |  Bosses: %d/3  |  Mastery: %d/3  |  POIs: %d/4" % [wp.current_region, reg_done, reg_tot, time_str, tier_n, cook_str, perks_str, rifle_str, d_cnt, e_cnt, b_cnt, m_cnt, p_cnt]
 	if mute_button != null:
 		var audio = get_node_or_null("/root/AudioManager")
 		var muted = audio != null and audio.is_muted
