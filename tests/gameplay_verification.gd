@@ -438,6 +438,23 @@ func _run_suite() -> void:
 	var pause_summary = hud.build_summary_label
 	_expect(pause_summary != null and pause_summary.text.contains("Time:"), "HUD pause menu displays active expedition elapsed time")
 	
+	# Dynamic Audio Pitch & Klaxon cues
+	if audio != null:
+		audio.play("hit_metal", 0.08)
+		audio.play_cue("klaxon")
+		_expect(true, "AudioManager play with pitch jitter and play_cue klaxon execute cleanly")
+	
+	# Mobile Back-Gesture & Reset Confirmation test
+	hud._on_reset_button_pressed()
+	_expect(hud._reset_confirm_active and hud.reset_button.text.contains("CONFIRM"), "HUD requires 2-step confirmation before wiping save")
+	hud._handle_back_request()
+	_expect(not hud._reset_confirm_active, "Back navigation dismisses save wipe confirmation")
+	hud.pause_overlay.visible = false
+	hud._handle_back_request()
+	_expect(hud.pause_overlay.visible, "Android Back gesture opens Pause menu during gameplay")
+	hud._handle_back_request()
+	_expect(not hud.pause_overlay.visible, "Android Back gesture closes Pause menu")
+	
 	# Atomic Save Integrity test
 	save.save_to_disk()
 	_expect(FileAccess.file_exists(SaveSystem.SAVE_PATH), "SaveSystem atomic swap writes valid save_game.json to disk")

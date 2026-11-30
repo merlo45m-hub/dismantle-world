@@ -67,6 +67,7 @@ var _active_hub: TransportHub = null
 var _active_bench: CraftingBench = null
 var _notice_tween: Tween = null
 var _low_hp_warned: bool = false
+var _reset_confirm_active: bool = false
 
 func _ready() -> void:
 	_apply_industrial_style()
@@ -77,7 +78,10 @@ func _ready() -> void:
 	pause_overlay.visible = false
 	
 	menu_button.pressed.connect(_toggle_pause_menu)
-	resume_button.pressed.connect(func(): pause_overlay.visible = false)
+	resume_button.pressed.connect(func():
+		_cancel_reset_confirm()
+		pause_overlay.visible = false
+	)
 	save_button.pressed.connect(_on_quick_save_pressed)
 	if mute_button != null:
 		mute_button.pressed.connect(_on_mute_pressed)
@@ -90,7 +94,7 @@ func _ready() -> void:
 	travel_r3_btn.pressed.connect(func(): _fast_travel(3))
 	if hazard_button != null:
 		hazard_button.pressed.connect(_on_hazard_pressed)
-	reset_button.pressed.connect(_on_new_game_pressed)
+	reset_button.pressed.connect(_on_reset_button_pressed)
 	
 	repair_button.pressed.connect(_on_repair_pressed)
 	travel_button.pressed.connect(_on_travel_pressed)
@@ -193,12 +197,30 @@ func _notification(what: int) -> void:
 				pause_overlay.visible = true
 				_refresh_pause_menu()
 		NOTIFICATION_WM_GO_BACK_REQUEST:
-			if transport_prompt != null and transport_prompt.visible:
-				transport_prompt.visible = false
-			elif bench_prompt != null and bench_prompt.visible:
-				bench_prompt.visible = false
-			elif pause_overlay != null:
-				_toggle_pause_menu()
+			_handle_back_request()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE or event.keycode == KEY_BACK:
+			_handle_back_request()
+			get_viewport().set_input_as_handled()
+
+func _handle_back_request() -> void:
+	if _reset_confirm_active:
+		_cancel_reset_confirm()
+		return
+	if transport_prompt != null and transport_prompt.visible:
+		transport_prompt.visible = false
+	elif bench_prompt != null and bench_prompt.visible:
+		bench_prompt.visible = false
+	elif pause_overlay != null:
+		_toggle_pause_menu()
+
+func _cancel_reset_confirm() -> void:
+	_reset_confirm_active = false
+	if reset_button != null:
+		reset_button.text = "New Expedition (Reset Save)"
+		reset_button.modulate = Color.WHITE
 
 func setup_player(player: PlayerController) -> void:
 	if player == null:
@@ -553,13 +575,27 @@ func _refresh_transport_ui() -> void:
 func _on_repair_pressed() -> void:
 	if _active_hub != null and _active_hub.try_repair():
 		_refresh_transport_ui()
-		show_banner("TRANSPORT REPAIRED! ROUTE UNLOCKED.", Palette.SUCCESS)
+		if _active_hub.target_region == 4:
+			var audio = get_node_or_null("/root/AudioManager")
+			if audio != null:
+				audio.play_cue("klaxon")
+			show_banner("SHUTTLE CARRIER RESTORED — EXTRACTION READY!", Palette.WARNING)
+		else:
+			show_banner("TRANSPORT REPAIRED! ROUTE UNLOCKED.", Palette.SUCCESS)
 
 func _on_travel_pressed() -> void:
 	if _active_hub != null:
+		if _active_hub.target_region == 4:
+			var audio = get_node_or_null("/root/AudioManager")
+			if audio != null:
+				audio.play_cue("klaxon")
+			show_banner("ORBITAL EXTRACTION INITIATED — STAND BY!", Palette.WARNING)
 		_active_hub.travel()
 
 func _on_extraction_completed() -> void:
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_cue("poi")
 	transport_prompt.visible = false
 	bench_prompt.visible = false
 	if victory_summary != null:
@@ -571,6 +607,16 @@ func _on_extraction_completed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
 		_update_tool_display(inv.equipped_tool_tier)
+
+func _on_reset_button_pressed() -> void:
+	if not _reset_confirm_active:
+		_reset_confirm_active = true
+		reset_button.text = "CONFIRM RESET? (TAP AGAIN)"
+		reset_button.modulate = Palette.DANGER
+		show_banner("TAP AGAIN TO RESET EXPEDITION PROGRESS", Palette.WARNING)
+		return
+	_cancel_reset_confirm()
+	_on_new_game_pressed()
 
 func _on_new_game_pressed() -> void:
 	var save = get_node_or_null("/root/SaveSystem")
@@ -598,6 +644,7 @@ func _on_new_game_pressed() -> void:
 	show_banner("NEW EXPEDITION STARTED", Palette.ACCENT)
 
 func _toggle_pause_menu() -> void:
+	_cancel_reset_confirm()
 	pause_overlay.visible = not pause_overlay.visible
 	if pause_overlay.visible:
 		_refresh_pause_menu()

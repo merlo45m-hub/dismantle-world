@@ -1,8 +1,7 @@
-feat(meta): add hit squash animation, speedrun clock, and pause telemetry
+feat(audio,ui): add dynamic pitch variation, reset confirmation, and back gesture
 
-Add physical impact feel, expedition time tracking, and pause telemetry:
-- Implement dual-axis hit squash-and-stretch tween in BreakableObject
-- Track continuous run time in SaveSystem with MM:SS formatting
-- Integrate speedrun thresholds and Speed Demon/Swift Scavenger badges in WorldProgression
-- Add elapsed expedition run time to HUD pause menu telemetry
-- Expand automated gameplay verification suite to 168 passing tests
+Improve audio fatigue prevention, mobile touch safety, and extraction cues:
+- Add pitch scaling clamp and extraction klaxon audio cue to AudioManager
+- Implement 2-step confirmation modal for New Expedition save reset in HUD
+- Support Android back-gesture navigation and keyboard escape key in HUD
+- Expand automated gameplay verification test suite to 173 passing tests

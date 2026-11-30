@@ -140,7 +140,7 @@ func play(sfx_name: String, pitch_jitter: float = 0.08, volume_db: float = -4.0)
 	_next_player = (_next_player + 1) % _players.size()
 	p.stream = _streams[sfx_name]
 	p.volume_db = volume_db
-	p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
+	p.pitch_scale = clampf(1.0 + randf_range(-pitch_jitter, pitch_jitter), 0.5, 2.0)
 	p.play()
 
 func play_cue(cue_name: String) -> void:
@@ -161,5 +161,7 @@ func play_cue(cue_name: String) -> void:
 			play("hit_metal", 0.06, -6.0)
 		"refine":
 			play("upgrade", 0.08, -3.0)
+		"klaxon":
+			play("hurt", 0.04, 1.0)
 		_:
 			play("pickup", 0.08, -5.0)
