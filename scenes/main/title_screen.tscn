@@ -18,7 +18,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.09, 0.11, 0.14, 1)
+color = Color(0.043, 0.051, 0.071, 1)
 
 [node name="CenterBox" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -45,21 +45,21 @@ theme_override_constants/separation = 16
 
 [node name="TitleLabel" type="Label" parent="CenterBox/Card/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.58, 0.18, 1)
+theme_override_colors/font_color = Color(1, 0.353, 0.212, 1)
 theme_override_font_sizes/font_size = 42
 text = "DISMANTLE WORLD"
 horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="CenterBox/Card/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.82, 0.88, 1)
+theme_override_colors/font_color = Color(0.957, 0.945, 0.918, 1)
 theme_override_font_sizes/font_size = 16
 text = "Break Everything. Repair Transport. Escape the Ruins."
 horizontal_alignment = 1
 
 [node name="StatusLabel" type="Label" parent="CenterBox/Card/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.85, 0.95, 1)
+theme_override_colors/font_color = Color(0.184, 0.420, 1, 1)
 theme_override_font_sizes/font_size = 15
 text = "3 Regions: Rust Basin -> Drowned Sector -> Crater Colony"
 horizontal_alignment = 1
@@ -78,7 +78,7 @@ text = "NEW EXPEDITION (RESET SAVE)"
 
 [node name="VersionLabel" type="Label" parent="CenterBox/Card/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.62, 0.70, 1)
+theme_override_colors/font_color = Color(0.545, 0.576, 0.655, 1)
 theme_override_font_sizes/font_size = 12
 text = "v1.3.0  |  Stick: Move | Hold: Smash | Dodge: i-Frames | Tap Radar: Zoom"
 horizontal_alignment = 1

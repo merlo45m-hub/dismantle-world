@@ -46,7 +46,7 @@ func _ready() -> void:
 	collision_layer = 8
 	collision_mask = 1 | 2
 	_mesh_node = find_child("MeshInstance3D", true, false) as MeshInstance3D
-	_hp_bar = WorldHealthBar.attach(self, 2.2, Color(0.95, 0.24, 0.22), 1.3)
+	_hp_bar = WorldHealthBar.attach(self, 2.2, Palette.DANGER, 1.3)
 	_setup_warn_ring()
 
 func _setup_warn_ring() -> void:
@@ -57,10 +57,10 @@ func _setup_warn_ring() -> void:
 	torus.rings = 18
 	torus.ring_segments = 6
 	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.18, 0.14)
+	mat.albedo_color = Palette.DANGER
 	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.15, 0.12)
-	mat.emission_energy_multiplier = 2.4
+	mat.emission = Palette.DANGER
+	mat.emission_energy_multiplier = 0.85
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	torus.material = mat
 	_warn_ring.mesh = torus
@@ -76,10 +76,10 @@ func _setup_boss_ring() -> void:
 	torus.rings = 20
 	torus.ring_segments = 6
 	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.65, 0.12)
+	mat.albedo_color = Palette.WARNING
 	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.45, 0.10)
-	mat.emission_energy_multiplier = 2.0
+	mat.emission = Palette.WARNING
+	mat.emission_energy_multiplier = 0.85
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	torus.material = mat
 	ring.mesh = torus
@@ -192,8 +192,8 @@ func _execute_strike(player: Node3D) -> void:
 		if is_exploder:
 			var pos: Vector3 = global_position
 			var parent: Node = get_parent()
-			DebrisBurst.spawn(parent, pos + Vector3(0, 0.6, 0), Color(1.0, 0.42, 0.10), 14, 5.2, 0.85)
-			FloatingText.spawn(parent, pos + Vector3(0, 1.8, 0), "DRONE BOOM!", Color(1.0, 0.52, 0.15), 42)
+			DebrisBurst.spawn(parent, pos + Vector3(0, 0.6, 0), Palette.PRIMARY, 14, 5.2, 0.85)
+			FloatingText.spawn(parent, pos + Vector3(0, 1.8, 0), "DRONE BOOM!", Palette.DANGER, 42)
 			if pos.distance_to(player.global_position) <= 4.2 and player.has_method("take_damage"):
 				player.take_damage(eff_dmg)
 			for b in get_tree().get_nodes_in_group("breakable"):
@@ -226,16 +226,16 @@ func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 	if is_boss and not _enraged and current_health > 0.0 and current_health <= max_health * 0.5:
 		_enraged = true
 		move_speed *= 1.25
-		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.3, 0), "ENRAGED!", Color(1.0, 0.25, 0.15), 42)
+		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.3, 0), "ENRAGED!", Palette.DANGER, 42)
 		var audio_e = get_node_or_null("/root/AudioManager")
 		if audio_e != null:
 			audio_e.play_cue("enrage")
 	if _hp_bar != null:
 		_hp_bar.set_ratio(current_health / max(max_health, 1.0))
 	var audio = get_node_or_null("/root/AudioManager")
-	FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.8, 0), "-%d" % int(damage), Color(1.0, 0.35, 0.30), 40)
+	FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.8, 0), "-%d" % int(damage), Palette.TEXT, 40)
 	
-	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.8, 0), Color(0.95, 0.25, 0.2), 5, 3.0, 0.45)
+	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.8, 0), Palette.DANGER, 5, 3.0, 0.45)
 	
 	# Apply knockback away from player + hit squash
 	var player = _get_player()
@@ -247,10 +247,10 @@ func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 			global_position += push.normalized() * kb
 	if _mesh_node != null:
 		var fmat = StandardMaterial3D.new()
-		fmat.albedo_color = Color(1.0, 0.92, 0.88)
+		fmat.albedo_color = Palette.TEXT
 		fmat.emission_enabled = true
-		fmat.emission = Color(1.0, 0.35, 0.25)
-		fmat.emission_energy_multiplier = 2.0
+		fmat.emission = Palette.DANGER
+		fmat.emission_energy_multiplier = 0.85
 		_mesh_node.material_override = fmat
 		var t = create_tween()
 		t.tween_property(_mesh_node, "scale", Vector3(1.18, 0.85, 1.18), 0.05)
@@ -263,7 +263,7 @@ func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 	if current_health <= 0.0:
 		if audio != null:
 			audio.play("break", 0.08)
-		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.7, 0), Color(0.95, 0.5, 0.15), 12, 4.5, 0.9)
+		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.7, 0), Palette.PRIMARY, 12, 4.5, 0.9)
 		var save = get_node_or_null("/root/SaveSystem")
 		if save != null:
 			save.stat_enemies_defeated += 1
@@ -271,7 +271,7 @@ func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 			var wp = get_node_or_null("/root/WorldProgression")
 			if wp != null:
 				wp.complete_milestone(wp.current_region, "boss_defeated")
-			FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), "BOSS DEFEATED!", Color(1.0, 0.86, 0.20), 46)
+			FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), "BOSS DEFEATED!", Palette.SUCCESS, 46)
 		_drop_loot()
 		enemy_defeated.emit(enemy_name)
 		queue_free()

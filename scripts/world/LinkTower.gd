@@ -50,8 +50,8 @@ func activate() -> void:
 	if audio != null:
 		audio.play("upgrade", 0.02)
 	
-	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 2.5, 0), Color(0.25, 0.98, 0.55), 14, 5.2, 0.9)
-	FloatingText.spawn(get_parent(), global_position + Vector3(0, 3.2, 0), "LINK TOWER ONLINE!\nRADAR 24m +2 GRENADES", Color(0.25, 0.98, 0.50), 42)
+	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 2.5, 0), Palette.SUCCESS, 14, 5.2, 0.9)
+	FloatingText.spawn(get_parent(), global_position + Vector3(0, 3.2, 0), "LINK TOWER ONLINE!\nRADAR 24m +2 GRENADES", Palette.SUCCESS, 42)
 	
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
@@ -60,14 +60,16 @@ func activate() -> void:
 	_update_visuals()
 	var parent = get_parent()
 	if parent != null and parent.has_method("add_enemy"):
-		parent.add_enemy("Relay Guard", global_position + Vector3(3.5, 0.2, 0.0), 65.0, 2.8, 10.0, Color(0.95, 0.45, 0.18), "electronic_board", 2)
+		parent.add_enemy("Relay Guard", global_position + Vector3(3.5, 0.2, 0.0), 65.0, 2.8, 10.0, Palette.DANGER, "electronic_board", 2)
 	tower_activated.emit(region_id)
 
 func _update_visuals() -> void:
-	var c = Color(0.22, 0.95, 0.45) if is_active else Color(0.95, 0.25, 0.25)
+	var c = Palette.SUCCESS if is_active else Palette.DANGER
 	if _beacon_mat != null:
 		_beacon_mat.albedo_color = c
+		_beacon_mat.emission_enabled = true
 		_beacon_mat.emission = c
+		_beacon_mat.emission_energy_multiplier = 0.85
 	if _label != null:
 		_label.text = "%s\n[%s]" % [tower_name.to_upper(), "ONLINE" if is_active else "WALK UP TO LINK"]
 		_label.modulate = c.lightened(0.2)

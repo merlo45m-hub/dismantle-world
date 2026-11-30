@@ -18,7 +18,7 @@ func _ready() -> void:
 		update_tool_visual(inv.equipped_tool_tier)
 		update_rifle_visual()
 
-func _mat(c: Color, rough: float = 0.65, metal: float = 0.1, emit: bool = false) -> StandardMaterial3D:
+func _mat(c: Color, rough: float = 0.65, metal: float = 0.1, emit: bool = false, emit_energy: float = 0.75) -> StandardMaterial3D:
 	var m = StandardMaterial3D.new()
 	m.albedo_color = c
 	m.roughness = rough
@@ -26,13 +26,13 @@ func _mat(c: Color, rough: float = 0.65, metal: float = 0.1, emit: bool = false)
 	if emit:
 		m.emission_enabled = true
 		m.emission = c
-		m.emission_energy_multiplier = 2.0
+		m.emission_energy_multiplier = min(emit_energy, 1.0)
 	return m
 
 func flash_hit() -> void:
 	if torso == null:
 		return
-	torso.material_override = _mat(Color(1.0, 0.25, 0.20), 0.3, 0.0, true)
+	torso.material_override = _mat(Palette.DANGER, 0.3, 0.0, true, 0.8)
 	var t = create_tween()
 	t.tween_interval(0.12)
 	t.tween_callback(func():
@@ -43,14 +43,14 @@ func flash_hit() -> void:
 func set_overcharge_glow(active: bool) -> void:
 	if tool_head == null:
 		return
-	tool_head.material_override = _mat(Color(1.0, 0.85, 0.15), 0.2, 0.4, true) if active else null
+	tool_head.material_override = _mat(Palette.ACCENT, 0.2, 0.4, true, 0.85) if active else null
 
 func _build_character() -> void:
-	var boot_mat = _mat(Color(0.18, 0.16, 0.15), 0.85, 0.05)
-	var jacket_mat = _mat(Color(0.78, 0.42, 0.16), 0.72, 0.05)
-	var pack_mat = _mat(Color(0.28, 0.31, 0.26), 0.85, 0.05)
-	var helmet_mat = _mat(Color(0.24, 0.27, 0.30), 0.45, 0.45)
-	var visor_mat = _mat(Color(0.98, 0.76, 0.22), 0.2, 0.1, true)
+	var boot_mat = _mat(Palette.SURFACE, 0.85, 0.05)
+	var jacket_mat = _mat(Palette.METAL_MID, 0.72, 0.05)
+	var pack_mat = _mat(Palette.BORDER, 0.85, 0.05)
+	var helmet_mat = _mat(Palette.SURFACE_RAISED, 0.45, 0.45)
+	var visor_mat = _mat(Palette.ACCENT, 0.2, 0.1, true, 0.7)
 	
 	# Legs
 	var leg_mesh = BoxMesh.new()
@@ -109,7 +109,7 @@ func _build_character() -> void:
 	rifle_mesh.name = "RifleMesh"
 	var rmesh = BoxMesh.new()
 	rmesh.size = Vector3(0.12, 0.16, 0.88)
-	rmesh.material = _mat(Color(0.22, 0.84, 0.96), 0.3, 0.65, true)
+	rmesh.material = _mat(Palette.INFO, 0.3, 0.65, true, 0.75)
 	rifle_mesh.mesh = rmesh
 	rifle_mesh.position = Vector3(-0.46, 0.05, 0.25)
 	rifle_mesh.visible = false
@@ -155,30 +155,30 @@ func update_tool_visual(tier: int) -> void:
 		return
 	tool_head = tool_mesh
 	
-	var c: Color
+	var c: Color = Palette.PRIMARY
 	var emit = false
 	var head_size = Vector3(0.14, 0.14, 1.15)
 	match tier:
 		1:
-			c = Color(0.55, 0.36, 0.28) # Rusty crowbar
+			c = Palette.BORDER
 		2:
-			c = Color(0.75, 0.78, 0.82) # Iron crowbar
+			c = Palette.METAL_MID
 		3:
-			c = Color(0.48, 0.52, 0.58) # Reinforced sledge
+			c = Palette.TEXT_MUTED
 			head_size = Vector3(0.32, 0.22, 1.25)
 		4:
-			c = Color(0.22, 0.62, 0.88) # Pneumatic cutter
+			c = Palette.INFO
 			head_size = Vector3(0.24, 0.24, 1.30)
 		5:
-			c = Color(1.0, 0.52, 0.12) # Plasma torch
+			c = Palette.PRIMARY
 			emit = true
 			head_size = Vector3(0.22, 0.22, 1.35)
 		_:
-			c = Color(0.0, 0.92, 0.96) # Thermal lance
+			c = Palette.SECONDARY
 			emit = true
 			head_size = Vector3(0.20, 0.20, 1.55)
 	
 	var bm = BoxMesh.new()
 	bm.size = head_size
-	bm.material = _mat(c, 0.3, 0.65, emit)
+	bm.material = _mat(c, 0.35, 0.65, emit, 0.8)
 	tool_mesh.mesh = bm

@@ -54,6 +54,6 @@ func _reset_joystick() -> void:
 
 func _draw() -> void:
 	# Outer boundary circle
-	draw_circle(_center, max_radius, Color(1, 1, 1, 0.15))
+	draw_circle(_center, max_radius, Color(Palette.BORDER.r, Palette.BORDER.g, Palette.BORDER.b, 0.45))
 	# Inner knob circle
-	draw_circle(_current_pos, max_radius * 0.4, Color(1, 1, 1, 0.6))
+	draw_circle(_current_pos, max_radius * 0.4, Color(Palette.TEXT_MUTED.r, Palette.TEXT_MUTED.g, Palette.TEXT_MUTED.b, 0.65))

@@ -21,10 +21,10 @@ func _draw() -> void:
 	var radius = min(size.x, size.y) * 0.5 - 3.0
 	
 	# Radar background disc + border
-	draw_circle(center, radius, Color(0.06, 0.08, 0.11, 0.84))
-	draw_arc(center, radius, 0.0, TAU, 36, Color(0.85, 0.50, 0.16, 0.85), 2.0)
-	draw_line(center - Vector2(radius * 0.8, 0), center + Vector2(radius * 0.8, 0), Color(1, 1, 1, 0.08), 1.0)
-	draw_line(center - Vector2(0, radius * 0.8), center + Vector2(0, radius * 0.8), Color(1, 1, 1, 0.08), 1.0)
+	draw_circle(center, radius, Color(Palette.BG.r, Palette.BG.g, Palette.BG.b, 0.88))
+	draw_arc(center, radius, 0.0, TAU, 36, Palette.BORDER, 2.0)
+	draw_line(center - Vector2(radius * 0.8, 0), center + Vector2(radius * 0.8, 0), Color(Palette.TEXT_MUTED.r, Palette.TEXT_MUTED.g, Palette.TEXT_MUTED.b, 0.18), 1.0)
+	draw_line(center - Vector2(0, radius * 0.8), center + Vector2(0, radius * 0.8), Color(Palette.TEXT_MUTED.r, Palette.TEXT_MUTED.g, Palette.TEXT_MUTED.b, 0.18), 1.0)
 	
 	var players = get_tree().get_nodes_in_group("player")
 	if players.is_empty() or not (players[0] is Node3D):
@@ -61,10 +61,10 @@ func _draw() -> void:
 						var world_cell = Vector2((pcx + gx) * 6.0 + 3.0 - ppos.x, (pcz + gz) * 6.0 + 3.0 - ppos.z)
 						var cpt = center + world_cell * world_scale
 						if cpt.distance_to(center) <= radius - 4.0:
-							draw_rect(Rect2(cpt - Vector2(step_px * 0.5, step_px * 0.5), Vector2(step_px, step_px)), Color(0.02, 0.03, 0.05, 0.72))
+							draw_rect(Rect2(cpt - Vector2(step_px * 0.5, step_px * 0.5), Vector2(step_px, step_px)), Color(Palette.BG.r, Palette.BG.g, Palette.BG.b, 0.72))
 	
 	if not linked:
-		draw_arc(center, scan_range * world_scale, 0.0, TAU, 28, Color(0.95, 0.35, 0.25, 0.25), 1.0)
+		draw_arc(center, scan_range * world_scale, 0.0, TAU, 28, Color(Palette.PRIMARY.r, Palette.PRIMARY.g, Palette.PRIMARY.b, 0.25), 1.0)
 	
 	# Breakables (revealed further when Link Tower is online)
 	for b in get_tree().get_nodes_in_group("breakable"):
@@ -74,14 +74,14 @@ func _draw() -> void:
 				var pt = center + rel * world_scale
 				if pt.distance_to(center) <= radius - 4.0:
 					if b.regrow_on_hop:
-						var dcol = Color(0.35, 0.95, 0.45)
+						var dcol = Palette.SECONDARY
 						draw_line(pt - Vector2(0, 3.2), pt + Vector2(3.2, 0), dcol, 1.4)
 						draw_line(pt + Vector2(3.2, 0), pt + Vector2(0, 3.2), dcol, 1.4)
 						draw_line(pt + Vector2(0, 3.2), pt - Vector2(3.2, 0), dcol, 1.4)
 						draw_line(pt - Vector2(3.2, 0), pt - Vector2(0, 3.2), dcol, 1.4)
 					else:
 						var is_rare = not b.bonus_drop_item_id.is_empty()
-						var col = Color(1.0, 0.85, 0.20) if is_rare else Color(0.68, 0.58, 0.44, 0.75)
+						var col = Palette.ACCENT if is_rare else Palette.METAL_MID
 						draw_circle(pt, 3.2 if is_rare else 2.2, col)
 	
 	# Link Towers
@@ -89,7 +89,7 @@ func _draw() -> void:
 		if t is LinkTower and is_instance_valid(t):
 			var rel = Vector2(t.global_position.x - ppos.x, t.global_position.z - ppos.z)
 			var pt = center + rel.limit_length((radius - 5.0) / world_scale) * world_scale
-			var col = Color(0.25, 0.95, 0.45) if t.is_active else Color(1.0, 0.3, 0.3)
+			var col = Palette.SUCCESS if t.is_active else Palette.DANGER
 			draw_circle(pt, 4.5, col)
 	
 	# Workbench & Transport Hubs inside current region
@@ -99,14 +99,14 @@ func _draw() -> void:
 			if child is CraftingBench:
 				var rel = Vector2(child.global_position.x - ppos.x, child.global_position.z - ppos.z)
 				var pt = center + rel.limit_length((radius - 5.0) / world_scale) * world_scale
-				draw_circle(pt, 4.2, Color(1.0, 0.72, 0.15))
+				draw_circle(pt, 4.2, Palette.ACCENT)
 			elif child is TransportHub:
 				var rel = Vector2(child.global_position.x - ppos.x, child.global_position.z - ppos.z)
 				var pt = center + rel.limit_length((radius - 5.0) / world_scale) * world_scale
-				draw_circle(pt, 5.0, Color(0.15, 0.88, 0.96))
+				draw_circle(pt, 5.0, Palette.INFO)
 				if wp != null and wp.can_hop(child.target_region):
 					var pulse_r = 7.5 + 2.0 * sin(Time.get_ticks_msec() * 0.008)
-					draw_arc(pt, pulse_r, 0.0, TAU, 16, Color(0.25, 0.98, 0.55, 0.85), 1.5)
+					draw_arc(pt, pulse_r, 0.0, TAU, 16, Color(Palette.SUCCESS.r, Palette.SUCCESS.g, Palette.SUCCESS.b, 0.85), 1.5)
 	
 	# Enemies
 	for e in get_tree().get_nodes_in_group("enemy"):
@@ -114,7 +114,7 @@ func _draw() -> void:
 			var rel = Vector2(e.global_position.x - ppos.x, e.global_position.z - ppos.z)
 			var pt = center + rel * world_scale
 			if pt.distance_to(center) <= radius - 4.0:
-				draw_circle(pt, 3.8, Color(1.0, 0.22, 0.22))
+				draw_circle(pt, 3.8, Palette.DANGER)
 	
 	# Hidden Points of Interest (shown once their cell is revealed or LinkTower active)
 	for poi in get_tree().get_nodes_in_group("poi"):
@@ -125,30 +125,30 @@ func _draw() -> void:
 				var rel = Vector2(poi.global_position.x - ppos.x, poi.global_position.z - ppos.z)
 				var pt = center + rel * world_scale
 				if pt.distance_to(center) <= radius - 4.0:
-					draw_circle(pt, 4.2, Color(0.95, 0.45, 0.98))
+					draw_circle(pt, 4.2, Palette.ACCENT)
 					var poi_pulse: float = 6.5 + 1.8 * sin(Time.get_ticks_msec() * 0.009)
-					draw_arc(pt, poi_pulse, 0.0, TAU, 16, Color(0.95, 0.45, 0.98, 0.85), 1.4)
+					draw_arc(pt, poi_pulse, 0.0, TAU, 16, Color(Palette.ACCENT.r, Palette.ACCENT.g, Palette.ACCENT.b, 0.85), 1.4)
 	
 	# Player center arrow
-	draw_circle(center, 4.0, Color.WHITE)
+	draw_circle(center, 4.0, Palette.TEXT)
 	
 	# Regional Waypoint Compass on perimeter
 	var waypoint_pos: Vector3 = Vector3.ZERO
 	var has_waypoint: bool = false
-	var wp_color: Color = Color(1.0, 0.85, 0.15)
+	var wp_color: Color = Palette.ACCENT
 	if not linked:
 		for t in get_tree().get_nodes_in_group("link_tower"):
 			if t is LinkTower and is_instance_valid(t) and not t.is_active:
 				waypoint_pos = t.global_position
 				has_waypoint = true
-				wp_color = Color(1.0, 0.35, 0.25)
+				wp_color = Palette.PRIMARY
 				break
 	if not has_waypoint and whm != null and whm.current_region_node != null and is_instance_valid(whm.current_region_node):
 		for child in whm.current_region_node.get_children():
 			if child is TransportHub:
 				waypoint_pos = child.global_position
 				has_waypoint = true
-				wp_color = Color(0.15, 0.92, 1.0)
+				wp_color = Palette.INFO
 				break
 	if has_waypoint:
 		var rel_wp = Vector2(waypoint_pos.x - ppos.x, waypoint_pos.z - ppos.z)
@@ -162,4 +162,4 @@ func _draw() -> void:
 	
 	# Zoom level indicator
 	var zoom_lbl = "2.6x" if world_scale > 2.0 else "1.6x"
-	draw_string(ThemeDB.fallback_font, Vector2(center.x - 12.0, size.y - 6.0), zoom_lbl, HORIZONTAL_ALIGNMENT_CENTER, -1, 11, Color(0.85, 0.88, 0.92, 0.75))
+	draw_string(ThemeDB.fallback_font, Vector2(center.x - 12.0, size.y - 6.0), zoom_lbl, HORIZONTAL_ALIGNMENT_CENTER, -1, 11, Palette.TEXT_MUTED)

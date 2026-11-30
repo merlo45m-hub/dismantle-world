@@ -25,9 +25,9 @@ const REGION_SCENES: Dictionary = {
 }
 
 const REGION_CLEAR_COLORS: Dictionary = {
-	1: Color(0.14, 0.13, 0.13, 1.0), # Rust Basin warm slate
-	2: Color(0.06, 0.13, 0.21, 1.0), # Drowned Sector deep ocean navy
-	3: Color(0.08, 0.09, 0.11, 1.0)  # Crater Colony dark regolith
+	1: Palette.BG,
+	2: Palette.BG,
+	3: Palette.BG
 }
 
 func is_busy() -> bool:

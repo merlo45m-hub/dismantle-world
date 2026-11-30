@@ -25,14 +25,14 @@ func _make_box(bg: Color, border: Color, radius: int = 12, border_w: int = 2) ->
 
 func _apply_style() -> void:
 	if card != null:
-		card.add_theme_stylebox_override("panel", _make_box(Color(0.08, 0.10, 0.13, 0.94), Color(0.88, 0.50, 0.16, 0.95), 14, 3))
+		card.add_theme_stylebox_override("panel", _make_box(Color(Palette.SURFACE.r, Palette.SURFACE.g, Palette.SURFACE.b, 0.94), Palette.BORDER, 14, 2))
 	if play_button != null:
-		play_button.add_theme_stylebox_override("normal", _make_box(Color(0.84, 0.40, 0.10, 0.96), Color(1.0, 0.76, 0.32, 1.0), 12, 2))
-		play_button.add_theme_stylebox_override("pressed", _make_box(Color(0.62, 0.26, 0.06, 1.0), Color(1.0, 0.88, 0.50, 1.0), 12, 2))
-		play_button.add_theme_stylebox_override("hover", _make_box(Color(0.92, 0.48, 0.14, 1.0), Color(1.0, 0.80, 0.40, 1.0), 12, 2))
+		play_button.add_theme_stylebox_override("normal", _make_box(Palette.PRIMARY, Palette.PRIMARY, 12, 2))
+		play_button.add_theme_stylebox_override("pressed", _make_box(Color(Palette.PRIMARY.r * 0.75, Palette.PRIMARY.g * 0.75, Palette.PRIMARY.b * 0.75, 1.0), Palette.TEXT, 12, 2))
+		play_button.add_theme_stylebox_override("hover", _make_box(Color(Palette.PRIMARY.r * 1.1, Palette.PRIMARY.g * 1.1, Palette.PRIMARY.b * 1.1, 1.0), Palette.TEXT, 12, 2))
 	if reset_button != null:
-		reset_button.add_theme_stylebox_override("normal", _make_box(Color(0.14, 0.26, 0.38, 0.92), Color(0.42, 0.72, 0.92, 0.9), 12, 2))
-		reset_button.add_theme_stylebox_override("pressed", _make_box(Color(0.09, 0.18, 0.28, 1.0), Color(0.60, 0.84, 1.0, 1.0), 12, 2))
+		reset_button.add_theme_stylebox_override("normal", _make_box(Palette.SURFACE_RAISED, Palette.BORDER, 12, 2))
+		reset_button.add_theme_stylebox_override("pressed", _make_box(Palette.SURFACE, Palette.BORDER, 12, 2))
 
 func _refresh_status() -> void:
 	var wp = get_node_or_null("/root/WorldProgression")

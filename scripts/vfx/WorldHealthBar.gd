@@ -4,7 +4,7 @@ extends Node3D
 var _fill: MeshInstance3D = null
 var _width: float = 1.2
 
-static func attach(parent: Node3D, y_offset: float = 2.0, bar_color: Color = Color(0.25, 0.90, 0.35), width: float = 1.2) -> WorldHealthBar:
+static func attach(parent: Node3D, y_offset: float = 2.0, bar_color: Color = Palette.SECONDARY, width: float = 1.2) -> WorldHealthBar:
 	var bar = WorldHealthBar.new()
 	bar._width = width
 	bar.position = Vector3(0, y_offset, 0)
@@ -18,7 +18,7 @@ func _build(bar_color: Color) -> void:
 	var bg_q = QuadMesh.new()
 	bg_q.size = Vector2(_width + 0.08, 0.20)
 	var bg_m = StandardMaterial3D.new()
-	bg_m.albedo_color = Color(0.08, 0.08, 0.10, 0.9)
+	bg_m.albedo_color = Color(Palette.BG.r, Palette.BG.g, Palette.BG.b, 0.92)
 	bg_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	bg_m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	bg_m.no_depth_test = true

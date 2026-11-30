@@ -1,9 +1,9 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
-uniform vec4 base_color : source_color = vec4(0.26, 0.27, 0.28, 1.0);
-uniform vec4 alt_color : source_color = vec4(0.22, 0.23, 0.25, 1.0);
-uniform vec4 line_color : source_color = vec4(0.14, 0.15, 0.17, 1.0);
+uniform vec4 base_color : source_color = vec4(0.082, 0.098, 0.133, 1.0);
+uniform vec4 alt_color : source_color = vec4(0.118, 0.137, 0.188, 1.0);
+uniform vec4 line_color : source_color = vec4(0.165, 0.192, 0.259, 1.0);
 uniform float tile_size = 3.0;
 uniform float line_width = 0.04;
 

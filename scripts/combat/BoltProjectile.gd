@@ -23,10 +23,10 @@ static func spawn(parent: Node, origin: Vector3, direction: Vector3, damage: flo
 	var bm = BoxMesh.new()
 	bm.size = Vector3(0.14, 0.14, 0.55)
 	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.25, 0.92, 1.0)
+	mat.albedo_color = Palette.INFO
 	mat.emission_enabled = true
-	mat.emission = Color(0.20, 0.88, 1.0)
-	mat.emission_energy_multiplier = 2.6
+	mat.emission = Palette.INFO
+	mat.emission_energy_multiplier = 0.85
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	bm.material = mat
 	mi.mesh = bm
@@ -44,7 +44,7 @@ func _process(delta: float) -> void:
 				var d = Vector2(global_position.x - e.global_position.x, global_position.z - e.global_position.z).length()
 				if d <= 0.95:
 					e.hit(_damage, 1)
-					DebrisBurst.spawn(get_parent(), global_position, Color(0.25, 0.92, 1.0), 4, 2.5, 0.35)
+					DebrisBurst.spawn(get_parent(), global_position, Palette.INFO, 4, 2.5, 0.35)
 					queue_free()
 					return
 		for b in get_tree().get_nodes_in_group("breakable"):
@@ -52,7 +52,7 @@ func _process(delta: float) -> void:
 				var bd = Vector2(global_position.x - b.global_position.x, global_position.z - b.global_position.z).length()
 				if bd <= 0.85:
 					b.hit(_damage * 0.65, 2)
-					DebrisBurst.spawn(get_parent(), global_position, Color(0.25, 0.92, 1.0), 4, 2.2, 0.30)
+					DebrisBurst.spawn(get_parent(), global_position, Palette.INFO, 4, 2.2, 0.30)
 					queue_free()
 					return
 	

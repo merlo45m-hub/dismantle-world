@@ -133,7 +133,7 @@ func _ready() -> void:
 		wp.milestone_completed.connect(func(_r, m):
 			_update_objective()
 			if m == "boss_defeated":
-				show_banner("BOSS DEFEATED! OVERCHARGE CORE DROPPED!", Color(1.0, 0.86, 0.22))
+				show_banner("BOSS DEFEATED! OVERCHARGE CORE DROPPED!", Palette.SUCCESS)
 		)
 		wp.extraction_completed.connect(_on_extraction_completed)
 		_update_region_display(wp.current_region)
@@ -147,13 +147,13 @@ func _ready() -> void:
 	if save != null:
 		save.game_saved.connect(_on_game_saved)
 		if save.stat_objects_dismantled == 0:
-			show_banner("TIP: SMASH CRATES -> UPGRADE AT WORKBENCH -> ACTIVATE LINK TOWER", Color(0.45, 0.90, 1.0))
+			show_banner("TIP: SMASH CRATES -> UPGRADE AT WORKBENCH -> ACTIVATE LINK TOWER", Palette.INFO)
 	_apply_display_safe_area()
 
 func _on_game_saved() -> void:
 	if menu_button == null:
 		return
-	menu_button.modulate = Color(0.35, 0.96, 0.65)
+	menu_button.modulate = Palette.SUCCESS
 	var t = create_tween()
 	t.tween_property(menu_button, "modulate", Color.WHITE, 0.55)
 
@@ -202,7 +202,7 @@ func setup_player(player: PlayerController) -> void:
 	if grenade_button != null:
 		grenade_button.pressed.connect(func():
 			if not player.throw_grenade():
-				show_banner("NO SCRAP GRENADES - CRAFT AT WORKBENCH", Color(1.0, 0.5, 0.25))
+				show_banner("NO SCRAP GRENADES - CRAFT AT WORKBENCH", Palette.WARNING)
 		)
 	if fire_button != null:
 		fire_button.pressed.connect(func(): player.fire_rifle())
@@ -217,7 +217,7 @@ func setup_player(player: PlayerController) -> void:
 	player.rifle_cooldown_changed.connect(_on_rifle_cooldown_changed)
 	player.grenade_cooldown_changed.connect(_on_grenade_cooldown_changed)
 	player.damage_taken.connect(_on_player_damaged)
-	player.player_respawned.connect(func(): show_banner("RESPAWNED AT REGIONAL CAMP", Color(1.0, 0.7, 0.25)))
+	player.player_respawned.connect(func(): show_banner("RESPAWNED AT REGIONAL CAMP", Palette.WARNING))
 	_on_player_health_changed(player.current_health, player.max_health)
 	_on_player_stamina_changed(player.current_stamina, player.max_stamina)
 
@@ -237,14 +237,14 @@ func _on_target_changed(info: Dictionary) -> void:
 		target_label.text = "%s (T%d)  |  HP %d/%d" % [t_name, tier, hp, max_hp]
 	else:
 		target_label.text = "%s  |  HP %d/%d" % [t_name, hp, max_hp]
-	target_label.add_theme_color_override("font_color", Color(0.35, 0.96, 0.52) if can_hit else Color(1.0, 0.32, 0.30))
+	target_label.add_theme_color_override("font_color", Palette.SECONDARY if can_hit else Palette.DANGER)
 
 func _on_overcharge_changed(remaining: float) -> void:
 	if notice_banner == null:
 		return
 	if remaining > 0.0:
 		notice_banner.text = "OVERCHARGE: %.1fs (2x DMG)" % remaining
-		notice_banner.modulate = Color(1.0, 0.85, 0.15)
+		notice_banner.modulate = Palette.PRIMARY
 		notice_banner.visible = true
 	else:
 		notice_banner.visible = false
@@ -268,6 +268,7 @@ func _on_grenade_cooldown_changed(ready: bool) -> void:
 func _on_player_damaged(_amount: float) -> void:
 	if damage_flash == null:
 		return
+	damage_flash.color = Palette.DANGER
 	damage_flash.color.a = 0.34
 	var t = create_tween()
 	t.tween_property(damage_flash, "color:a", 0.0, 0.28)
@@ -287,12 +288,12 @@ func _on_player_health_changed(current: float, max_hp: float) -> void:
 		hp_bar.value = current
 		var ratio = current / max(max_hp, 1.0)
 		if ratio < 0.25:
-			hp_bar.modulate = Color(1.0, 0.35, 0.35)
+			hp_bar.modulate = Palette.DANGER
 			if not _low_hp_warned:
 				_low_hp_warned = true
-				show_banner("LOW HP! FIND MEDKIT OR REST", Color(1.0, 0.28, 0.25))
+				show_banner("LOW HP! FIND MEDKIT OR REST", Palette.DANGER)
 		elif ratio < 0.50:
-			hp_bar.modulate = Color(1.0, 0.80, 0.25)
+			hp_bar.modulate = Palette.WARNING
 			_low_hp_warned = false
 		else:
 			hp_bar.modulate = Color.WHITE
@@ -302,9 +303,9 @@ func _on_player_stamina_changed(current: float, max_stam: float) -> void:
 	if stamina_bar != null:
 		stamina_bar.max_value = max_stam
 		stamina_bar.value = current
-		stamina_bar.modulate = Color(1.0, 0.45, 0.30) if current < 28.0 else Color.WHITE
+		stamina_bar.modulate = Palette.WARNING if current < 28.0 else Color.WHITE
 
-func show_banner(msg: String, color: Color = Color(1.0, 0.35, 0.35)) -> void:
+func show_banner(msg: String, color: Color = Palette.DANGER) -> void:
 	notice_banner.text = msg
 	notice_banner.add_theme_color_override("font_color", color)
 	if _notice_tween != null:
@@ -316,7 +317,7 @@ func show_banner(msg: String, color: Color = Color(1.0, 0.35, 0.35)) -> void:
 
 func show_deflection_notice(required_tier: int) -> void:
 	var tool_name = HardnessData.get_tool_name(required_tier)
-	show_banner("HARDNESS TOO HIGH - REQUIRES %s (TIER %d)" % [tool_name.to_upper(), required_tier], Color(1.0, 0.32, 0.32))
+	show_banner("HARDNESS TOO HIGH - REQUIRES %s (TIER %d)" % [tool_name.to_upper(), required_tier], Palette.DANGER)
 
 func show_transport_hub(hub: TransportHub) -> void:
 	_active_hub = hub
@@ -398,70 +399,70 @@ func _on_craft_perk_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null and inv.try_craft_next_perk():
 		_refresh_bench_ui()
-		show_banner("PASSIVE PERK UNLOCKED!", Color(0.35, 0.95, 0.55))
+		show_banner("PASSIVE PERK UNLOCKED!", Palette.SUCCESS)
 
 func _on_upgrade_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null and inv.try_upgrade_next_tool():
 		_refresh_bench_ui()
-		show_banner("TOOL UPGRADED TO TIER %d!" % inv.equipped_tool_tier, Color(0.3, 0.95, 0.45))
+		show_banner("TOOL UPGRADED TO TIER %d!" % inv.equipped_tool_tier, Palette.SUCCESS)
 
 func _on_craft_grenade_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null and inv.try_craft_grenade():
 		_refresh_bench_ui()
-		show_banner("CRAFTED +2 SCRAP GRENADES", Color(1.0, 0.65, 0.25))
+		show_banner("CRAFTED +2 SCRAP GRENADES", Palette.PRIMARY)
 	else:
-		show_banner("NEED 4 SCRAP METAL & 1 COPPER WIRE", Color(1.0, 0.35, 0.35))
+		show_banner("NEED 4 SCRAP METAL & 1 COPPER WIRE", Palette.DANGER)
 
 func _on_craft_rifle_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null and inv.try_craft_rifle():
 		_refresh_rifle_ui()
 		_refresh_bench_ui()
-		show_banner("SCRAP RIFLE UNLOCKED! USE FIRE BUTTON", Color(0.25, 0.92, 1.0))
+		show_banner("SCRAP RIFLE UNLOCKED! USE FIRE BUTTON", Palette.INFO)
 	else:
-		show_banner("NEED 12 SCRAP METAL & 4 COPPER WIRE", Color(1.0, 0.35, 0.35))
+		show_banner("NEED 12 SCRAP METAL & 4 COPPER WIRE", Palette.DANGER)
 
 func _on_smelt_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null and inv.try_smelt_wood_to_metal():
 		_refresh_bench_ui()
-		show_banner("SMELTED +2 SCRAP METAL", Color(0.85, 0.72, 0.35))
+		show_banner("SMELTED +2 SCRAP METAL", Palette.ACCENT)
 	else:
-		show_banner("NEED 4 SCRAP WOOD", Color(1.0, 0.35, 0.35))
+		show_banner("NEED 4 SCRAP WOOD", Palette.DANGER)
 
 func _on_craft_medkit_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null and inv.try_craft_medkit():
 		_refresh_bench_ui()
-		show_banner("FIELD PATCH APPLIED (+45 HP)", Color(0.32, 0.96, 0.50))
+		show_banner("FIELD PATCH APPLIED (+45 HP)", Palette.SUCCESS)
 	else:
-		show_banner("NEED 3 SCRAP WOOD & 2 SCRAP METAL", Color(1.0, 0.35, 0.35))
+		show_banner("NEED 3 SCRAP WOOD & 2 SCRAP METAL", Palette.DANGER)
 
 func _on_cook_stat_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null and inv.try_cook_next_stat():
 		_refresh_bench_ui()
-		show_banner("PERMANENT STAT UPGRADED!", Color(0.35, 0.96, 0.65))
+		show_banner("PERMANENT STAT UPGRADED!", Palette.SUCCESS)
 	else:
-		show_banner("INSUFFICIENT MATERIALS TO COOK", Color(1.0, 0.35, 0.35))
+		show_banner("INSUFFICIENT MATERIALS TO COOK", Palette.DANGER)
 
 func _on_refine_titanium_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null and inv.try_refine_titanium():
 		_refresh_bench_ui()
-		show_banner("REFINED +1 TITANIUM PLATE!", Color(0.40, 0.85, 1.0))
+		show_banner("REFINED +1 TITANIUM PLATE!", Palette.INFO)
 	else:
-		show_banner("NEED 10 SCRAP METAL TO REFINE", Color(1.0, 0.35, 0.35))
+		show_banner("NEED 10 SCRAP METAL TO REFINE", Palette.DANGER)
 
 func _on_refine_super_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null and inv.try_refine_superconductor():
 		_refresh_bench_ui()
-		show_banner("SYNTHESIZED +1 SUPERCONDUCTOR!", Color(0.85, 0.45, 1.0))
+		show_banner("SYNTHESIZED +1 SUPERCONDUCTOR!", Palette.ACCENT)
 	else:
-		show_banner("NEED 8 COPPER WIRE TO SYNTHESIZE", Color(1.0, 0.35, 0.35))
+		show_banner("NEED 8 COPPER WIRE TO SYNTHESIZE", Palette.DANGER)
 
 func _refresh_rifle_ui() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -476,7 +477,7 @@ func _refresh_rifle_ui() -> void:
 func _on_rest_pressed() -> void:
 	if _active_bench != null:
 		_active_bench.rest_and_save()
-		show_banner("HP RESTORED & PROGRESS SAVED", Color(0.35, 0.85, 1.0))
+		show_banner("HP RESTORED & PROGRESS SAVED", Palette.SUCCESS)
 
 func _refresh_transport_ui() -> void:
 	if _active_hub == null:
@@ -503,7 +504,7 @@ func _refresh_transport_ui() -> void:
 func _on_repair_pressed() -> void:
 	if _active_hub != null and _active_hub.try_repair():
 		_refresh_transport_ui()
-		show_banner("TRANSPORT REPAIRED! ROUTE UNLOCKED.", Color(0.3, 0.95, 0.45))
+		show_banner("TRANSPORT REPAIRED! ROUTE UNLOCKED.", Palette.SUCCESS)
 
 func _on_travel_pressed() -> void:
 	if _active_hub != null:
@@ -547,7 +548,7 @@ func _on_new_game_pressed() -> void:
 	_refresh_rifle_ui()
 	_update_inventory_display()
 	_update_objective()
-	show_banner("NEW EXPEDITION STARTED", Color(0.95, 0.85, 0.3))
+	show_banner("NEW EXPEDITION STARTED", Palette.ACCENT)
 
 func _toggle_pause_menu() -> void:
 	pause_overlay.visible = not pause_overlay.visible
@@ -615,7 +616,7 @@ func _on_hazard_pressed() -> void:
 		var inv = get_node_or_null("/root/InventoryManager")
 		if inv != null:
 			_update_tool_display(inv.equipped_tool_tier)
-		show_banner("HAZARD PROTOCOL: %s!" % ("ACTIVATED (+50% SCRAP, 1.5x DMG)" if active else "DEACTIVATED"), Color(1.0, 0.45, 0.2) if active else Color(0.7, 0.7, 0.7))
+		show_banner("HAZARD PROTOCOL: %s!" % ("ACTIVATED (+50% SCRAP, 1.5x DMG)" if active else "DEACTIVATED"), Palette.WARNING if active else Palette.TEXT_MUTED)
 
 func _on_haptics_pressed() -> void:
 	var save = get_node_or_null("/root/SaveSystem")
@@ -645,7 +646,7 @@ func _on_quick_save_pressed() -> void:
 	if save != null:
 		save.save_all()
 	pause_overlay.visible = false
-	show_banner("PROGRESS SAVED", Color(0.35, 0.88, 1.0))
+	show_banner("PROGRESS SAVED", Palette.SUCCESS)
 
 func _fast_travel(region_id: int) -> void:
 	pause_overlay.visible = false
@@ -686,13 +687,13 @@ func _update_tool_display(tier: int) -> void:
 		if not next_up.is_empty() and inv.can_afford(next_up.get("cost", {})):
 			up_tag = " [UP!]"
 	tool_label.text = "T%d %s%s%s%s" % [tier, tool_name, vet_tag, haz_tag, up_tag]
-	var col = Color(0.92, 0.72, 0.45)
+	var col = Palette.TEXT_MUTED
 	match tier:
-		2: col = Color(0.84, 0.88, 0.94)
-		3: col = Color(0.65, 0.78, 0.96)
-		4: col = Color(0.28, 0.86, 0.98)
-		5: col = Color(1.0, 0.56, 0.16)
-		6: col = Color(0.15, 1.0, 0.92)
+		2: col = Palette.TEXT
+		3: col = Palette.SECONDARY
+		4: col = Palette.INFO
+		5: col = Palette.ACCENT
+		6: col = Palette.PRIMARY
 	tool_label.add_theme_color_override("font_color", col)
 
 func _update_region_display(region_id: int) -> void:
@@ -763,6 +764,7 @@ func _on_transport_repaired(_region_id: int) -> void:
 
 func _on_hop_started(_from_region: int, _to_region: int) -> void:
 	if hop_fade != null:
+		hop_fade.color = Palette.BG
 		hop_fade.color.a = 0.72
 
 func _on_hop_completed(region_id: int) -> void:
@@ -776,7 +778,7 @@ func _on_hop_completed(region_id: int) -> void:
 	pause_overlay.visible = false
 	_active_hub = null
 	_active_bench = null
-	show_banner("ARRIVED: %s" % region_label.text.to_upper(), Color(0.35, 0.88, 1.0))
+	show_banner("ARRIVED: %s" % region_label.text.to_upper(), Palette.INFO)
 
 func _make_box(bg: Color, border: Color, radius: int = 10, border_w: int = 2) -> StyleBoxFlat:
 	var sb = StyleBoxFlat.new()
@@ -791,46 +793,46 @@ func _make_box(bg: Color, border: Color, radius: int = 10, border_w: int = 2) ->
 	return sb
 
 func _apply_industrial_style() -> void:
-	var panel_sb = _make_box(Color(0.08, 0.10, 0.13, 0.88), Color(0.85, 0.50, 0.16, 0.9), 10, 2)
+	var panel_sb = _make_box(Color(Palette.SURFACE.r, Palette.SURFACE.g, Palette.SURFACE.b, 0.92), Palette.BORDER, 10, 2)
 	for p in [transport_prompt, bench_prompt, victory_overlay, pause_overlay, $SafeMargin/InventoryPanel, $SafeMargin/TopBarPanel]:
 		if p is PanelContainer:
 			p.add_theme_stylebox_override("panel", panel_sb)
 	if objective_panel != null:
-		objective_panel.add_theme_stylebox_override("panel", _make_box(Color(0.06, 0.08, 0.11, 0.80), Color(0.75, 0.55, 0.22, 0.65), 8, 1))
+		objective_panel.add_theme_stylebox_override("panel", _make_box(Color(Palette.SURFACE.r, Palette.SURFACE.g, Palette.SURFACE.b, 0.88), Palette.BORDER, 8, 1))
 	if target_panel != null:
-		target_panel.add_theme_stylebox_override("panel", _make_box(Color(0.06, 0.08, 0.11, 0.85), Color(0.45, 0.72, 0.88, 0.75), 8, 1))
+		target_panel.add_theme_stylebox_override("panel", _make_box(Color(Palette.SURFACE.r, Palette.SURFACE.g, Palette.SURFACE.b, 0.88), Palette.BORDER, 8, 1))
 	if boss_panel != null:
-		boss_panel.add_theme_stylebox_override("panel", _make_box(Color(0.12, 0.05, 0.06, 0.90), Color(0.95, 0.25, 0.22, 0.95), 10, 2))
+		boss_panel.add_theme_stylebox_override("panel", _make_box(Color(Palette.SURFACE_RAISED.r, Palette.SURFACE_RAISED.g, Palette.SURFACE_RAISED.b, 0.92), Palette.DANGER, 10, 2))
 	if boss_hp_bar != null:
-		boss_hp_bar.add_theme_stylebox_override("background", _make_box(Color(0.14, 0.08, 0.08, 0.92), Color(0.5, 0.2, 0.2, 0.8), 6, 1))
-		boss_hp_bar.add_theme_stylebox_override("fill", _make_box(Color(0.92, 0.20, 0.18, 1.0), Color(1.0, 0.45, 0.35, 1.0), 6, 1))
+		boss_hp_bar.add_theme_stylebox_override("background", _make_box(Color(Palette.BG.r, Palette.BG.g, Palette.BG.b, 0.92), Palette.BORDER, 6, 1))
+		boss_hp_bar.add_theme_stylebox_override("fill", _make_box(Palette.DANGER, Palette.DANGER, 6, 1))
 	
 	if hp_bar != null:
-		hp_bar.add_theme_stylebox_override("background", _make_box(Color(0.12, 0.14, 0.16, 0.92), Color(0.4, 0.44, 0.5, 0.8), 6, 2))
-		hp_bar.add_theme_stylebox_override("fill", _make_box(Color(0.20, 0.78, 0.36, 1.0), Color(0.35, 0.95, 0.50, 1.0), 6, 1))
+		hp_bar.add_theme_stylebox_override("background", _make_box(Color(Palette.BG.r, Palette.BG.g, Palette.BG.b, 0.92), Palette.BORDER, 6, 2))
+		hp_bar.add_theme_stylebox_override("fill", _make_box(Palette.SECONDARY, Palette.SECONDARY, 6, 1))
 	if stamina_bar != null:
-		stamina_bar.add_theme_stylebox_override("background", _make_box(Color(0.10, 0.14, 0.18, 0.92), Color(0.35, 0.44, 0.54, 0.8), 5, 1))
-		stamina_bar.add_theme_stylebox_override("fill", _make_box(Color(0.18, 0.74, 0.92, 1.0), Color(0.45, 0.92, 1.0, 1.0), 5, 1))
+		stamina_bar.add_theme_stylebox_override("background", _make_box(Color(Palette.BG.r, Palette.BG.g, Palette.BG.b, 0.92), Palette.BORDER, 5, 1))
+		stamina_bar.add_theme_stylebox_override("fill", _make_box(Palette.INFO, Palette.INFO, 5, 1))
 	
 	if attack_button != null:
-		attack_button.add_theme_stylebox_override("normal", _make_box(Color(0.84, 0.40, 0.10, 0.94), Color(1.0, 0.76, 0.32, 1.0), 28, 3))
-		attack_button.add_theme_stylebox_override("pressed", _make_box(Color(0.62, 0.26, 0.06, 1.0), Color(1.0, 0.88, 0.50, 1.0), 28, 3))
-		attack_button.add_theme_stylebox_override("hover", _make_box(Color(0.92, 0.48, 0.14, 0.96), Color(1.0, 0.80, 0.40, 1.0), 28, 3))
+		attack_button.add_theme_stylebox_override("normal", _make_box(Palette.PRIMARY, Palette.PRIMARY, 28, 3))
+		attack_button.add_theme_stylebox_override("pressed", _make_box(Color(Palette.PRIMARY.r * 0.75, Palette.PRIMARY.g * 0.75, Palette.PRIMARY.b * 0.75, 1.0), Palette.TEXT, 28, 3))
+		attack_button.add_theme_stylebox_override("hover", _make_box(Color(Palette.PRIMARY.r * 1.1, Palette.PRIMARY.g * 1.1, Palette.PRIMARY.b * 1.1, 1.0), Palette.TEXT, 28, 3))
 	
 	if fire_button != null:
-		fire_button.add_theme_stylebox_override("normal", _make_box(Color(0.10, 0.48, 0.62, 0.94), Color(0.30, 0.90, 1.0, 1.0), 20, 2))
-		fire_button.add_theme_stylebox_override("pressed", _make_box(Color(0.06, 0.32, 0.44, 1.0), Color(0.55, 0.95, 1.0, 1.0), 20, 2))
-		fire_button.add_theme_stylebox_override("hover", _make_box(Color(0.14, 0.56, 0.72, 0.96), Color(0.40, 0.92, 1.0, 1.0), 20, 2))
+		fire_button.add_theme_stylebox_override("normal", _make_box(Palette.INFO, Palette.INFO, 20, 2))
+		fire_button.add_theme_stylebox_override("pressed", _make_box(Color(Palette.INFO.r * 0.75, Palette.INFO.g * 0.75, Palette.INFO.b * 0.75, 1.0), Palette.TEXT, 20, 2))
+		fire_button.add_theme_stylebox_override("hover", _make_box(Color(Palette.INFO.r * 1.1, Palette.INFO.g * 1.1, Palette.INFO.b * 1.1, 1.0), Palette.TEXT, 20, 2))
 	
 	if dodge_button != null:
-		dodge_button.add_theme_stylebox_override("normal", _make_box(Color(0.14, 0.36, 0.54, 0.92), Color(0.45, 0.78, 0.98, 1.0), 20, 2))
-		dodge_button.add_theme_stylebox_override("pressed", _make_box(Color(0.09, 0.24, 0.38, 1.0), Color(0.65, 0.88, 1.0, 1.0), 20, 2))
-		dodge_button.add_theme_stylebox_override("hover", _make_box(Color(0.18, 0.44, 0.64, 0.96), Color(0.55, 0.82, 1.0, 1.0), 20, 2))
+		dodge_button.add_theme_stylebox_override("normal", _make_box(Palette.SURFACE_RAISED, Palette.BORDER, 20, 2))
+		dodge_button.add_theme_stylebox_override("pressed", _make_box(Palette.SURFACE, Palette.BORDER, 20, 2))
+		dodge_button.add_theme_stylebox_override("hover", _make_box(Palette.METAL_MID, Palette.BORDER, 20, 2))
 	
 	if grenade_button != null:
-		grenade_button.add_theme_stylebox_override("normal", _make_box(Color(0.64, 0.16, 0.16, 0.92), Color(1.0, 0.45, 0.35, 1.0), 18, 2))
-		grenade_button.add_theme_stylebox_override("pressed", _make_box(Color(0.44, 0.10, 0.10, 1.0), Color(1.0, 0.65, 0.45, 1.0), 18, 2))
-		grenade_button.add_theme_stylebox_override("hover", _make_box(Color(0.75, 0.22, 0.20, 0.96), Color(1.0, 0.55, 0.40, 1.0), 18, 2))
+		grenade_button.add_theme_stylebox_override("normal", _make_box(Palette.WARNING, Palette.WARNING, 18, 2))
+		grenade_button.add_theme_stylebox_override("pressed", _make_box(Color(Palette.WARNING.r * 0.75, Palette.WARNING.g * 0.75, Palette.WARNING.b * 0.75, 1.0), Palette.TEXT, 18, 2))
+		grenade_button.add_theme_stylebox_override("hover", _make_box(Color(Palette.WARNING.r * 1.1, Palette.WARNING.g * 1.1, Palette.WARNING.b * 1.1, 1.0), Palette.TEXT, 18, 2))
 
 func _process(_delta: float) -> void:
 	if boss_panel == null:
@@ -851,7 +853,7 @@ func _process(_delta: float) -> void:
 		var enraged: bool = active_boss.current_health <= active_boss.max_health * 0.5
 		var tag: String = "BOSS [ENRAGED]" if enraged else "BOSS"
 		boss_name_label.text = "%s: %s (%d / %d)" % [tag, active_boss.enemy_name.to_upper(), int(active_boss.current_health), int(active_boss.max_health)]
-		boss_hp_bar.modulate = Color(1.0, 0.55, 0.20) if enraged else Color.WHITE
+		boss_hp_bar.modulate = Palette.WARNING if enraged else Color.WHITE
 		boss_hp_bar.max_value = active_boss.max_health
 		boss_hp_bar.value = active_boss.current_health
 	else:

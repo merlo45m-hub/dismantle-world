@@ -2,13 +2,13 @@ extends RegionBuilder
 
 func _ready() -> void:
 	# Dark lunar regolith terrain + colony containment perimeter
-	add_floor(Vector3(74, 1, 74), Vector3(0, -0.5, 0), Color(0.15, 0.16, 0.18))
-	add_perimeter_walls(26.0, 26.0, -3.0, Color(0.42, 0.45, 0.50), 1.8)
-	add_road_strip(Vector3(0, 0, -5.0), Vector2(4.4, 36.0), Color(0.10, 0.11, 0.14))
-	add_streetlamp(Vector3(-3.4, 0, 2.5), Color(0.0, 0.88, 0.96))
-	add_streetlamp(Vector3(3.4, 0, 2.5), Color(0.0, 0.88, 0.96))
-	add_streetlamp(Vector3(-3.4, 0, -11.0), Color(0.68, 0.32, 0.96))
-	add_streetlamp(Vector3(3.4, 0, -11.0), Color(0.68, 0.32, 0.96))
+	add_floor(Vector3(74, 1, 74), Vector3(0, -0.5, 0), Palette.SURFACE)
+	add_perimeter_walls(26.0, 26.0, -3.0, Palette.BORDER, 1.8)
+	add_road_strip(Vector3(0, 0, -5.0), Vector2(4.4, 36.0), Palette.SURFACE)
+	add_streetlamp(Vector3(-3.4, 0, 2.5), Palette.INFO)
+	add_streetlamp(Vector3(3.4, 0, 2.5), Palette.INFO)
+	add_streetlamp(Vector3(-3.4, 0, -11.0), Palette.INFO)
+	add_streetlamp(Vector3(3.4, 0, -11.0), Palette.INFO)
 	
 	# Derelict exo-habitat reactor complexes
 	add_landmark("reactor", Vector3(-22, 0, -18), 45.0, 3.6)
@@ -23,10 +23,10 @@ func _ready() -> void:
 	add_link_tower(Vector3(-12.5, 0, 5.5), 3, "Colony Comms Tower")
 	
 	# Return Submersible -> Region 2 (Drowned Sector)
-	add_transport_hub(Vector3(-8.5, 0, 13.0), 2, "Return Submersible -> Drowned Sector", Color(1.0, 0.38, 0.08))
+	add_transport_hub(Vector3(-8.5, 0, 13.0), 2, "Return Submersible -> Drowned Sector", Palette.INFO)
 	
 	# Orbital Shuttle Carrier -> Final Off-World Extraction (Region 4)
-	add_transport_hub(Vector3(0, 0, -21.0), 4, "Orbital Shuttle Carrier [EXTRACTION]", Color(0.0, 0.88, 0.92))
+	add_transport_hub(Vector3(0, 0, -21.0), 4, "Orbital Shuttle Carrier [EXTRACTION]", Palette.PRIMARY)
 	
 	# Tier 5 Breakables: Dome Struts & Solar Conduits (superconductor, titanium_plate, hydraulic_pump)
 	add_breakable(1, "conveyor", Vector3(-6.0, 0, 2.5), 5, 220.0, "superconductor", 2, 3, Vector3(1.8, 1.3, 1.8), 1.4)
@@ -43,14 +43,14 @@ func _ready() -> void:
 	add_breakable(9, "chimney", Vector3(5.0, 0, -16.0), 6, 320.0, "superconductor", 3, 5, Vector3(1.6, 3.2, 1.6), 1.7)
 	
 	# Rogue Colony Security Bots
-	add_enemy("Colony Security Bot", Vector3(-8.0, 0.2, -8.0), 210.0, 3.8, 20.0, Color(0.55, 0.22, 0.92), "superconductor", 3)
-	add_enemy("Colony Security Bot B", Vector3(8.0, 0.2, -8.0), 210.0, 3.8, 20.0, Color(0.55, 0.22, 0.92), "superconductor", 3)
-	add_enemy("Reactor Core Guardian", Vector3(0.0, 0.2, -15.5), 340.0, 3.4, 24.0, Color(0.0, 0.85, 0.95), "superconductor", 4, "fusion_cell", 1, true)
+	add_enemy("Colony Security Bot", Vector3(-8.0, 0.2, -8.0), 210.0, 3.8, 20.0, Palette.DANGER, "superconductor", 3)
+	add_enemy("Colony Security Bot B", Vector3(8.0, 0.2, -8.0), 210.0, 3.8, 20.0, Palette.DANGER, "superconductor", 3)
+	add_enemy("Reactor Core Guardian", Vector3(0.0, 0.2, -15.5), 340.0, 3.4, 24.0, Palette.WARNING, "superconductor", 4, "fusion_cell", 1, true)
 	
 	# Regional Medkits & Ion Spark Atmosphere
 	add_medkit(Vector3(-9.5, 0, -1.0))
 	add_medkit(Vector3(9.5, 0, -1.0))
-	add_ambient_particles(Color(0.55, 0.35, 0.98), 1.1)
+	add_ambient_particles(Palette.INFO, 1.1)
 	
 	# East Reactor Bunker (gated by Tier 5 Security Fence)
 	add_breakable(10, "fence", Vector3(15.5, 0, -3.5), 5, 220.0, "titanium_plate", 4, 6, Vector3(0.8, 1.4, 2.4), 1.4)
@@ -58,13 +58,13 @@ func _ready() -> void:
 	add_breakable(12, "reactor", Vector3(20.5, 0, 0.0), 6, 340.0, "superconductor", 4, 6, Vector3(3.0, 3.0, 3.0), 1.2, "fusion_cell", 1)
 	add_explosive_barrel(13, Vector3(0.0, 0, -9.0))
 	add_medkit(Vector3(18.5, 0, 3.0))
-	add_enemy("Reactor Drone", Vector3(18.5, 0.2, -3.5), 230.0, 3.9, 22.0, Color(0.75, 0.25, 0.98), "superconductor", 3)
-	add_enemy("Orbital Turret", Vector3(-14.5, 0.2, -8.5), 160.0, 1.8, 16.0, Color(1.0, 0.28, 0.22), "alloy_shard", 2, "", 0, false, true)
-	add_enemy("Volatile Sapper", Vector3(6.0, 0.2, -5.5), 65.0, 3.8, 24.0, Color(1.0, 0.38, 0.12), "alloy_shard", 2, "", 0, false, false, true)
+	add_enemy("Reactor Drone", Vector3(18.5, 0.2, -3.5), 230.0, 3.9, 22.0, Palette.DANGER, "superconductor", 3)
+	add_enemy("Orbital Turret", Vector3(-14.5, 0.2, -8.5), 160.0, 1.8, 16.0, Palette.DANGER, "alloy_shard", 2, "", 0, false, true)
+	add_enemy("Volatile Sapper", Vector3(6.0, 0.2, -5.5), 65.0, 3.8, 24.0, Palette.PRIMARY, "alloy_shard", 2, "", 0, false, false, true)
 	add_scrap_pile(Vector3(-4.5, 0, 5.5), "scrap_metal")
 	add_scrap_pile(Vector3(4.5, 0, 5.5), "scrap_wood")
-	set_region_atmosphere(Color(0.18, 0.12, 0.28), Color(0.45, 0.28, 0.58), Color(0.34, 0.20, 0.46), 0.012)
-	add_zone_sign(Vector3(-4.8, 0, -18.5), "Orbital Shuttle Pad", Color(0.85, 0.52, 1.0))
-	add_crystal_cluster(Vector3(-19.5, 0, -13.5), Color(0.68, 0.28, 0.98))
-	add_crystal_cluster(Vector3(19.5, 0, -13.5), Color(0.25, 0.92, 0.95))
-	add_boulder(Vector3(-20.0, 0, 8.5), 1.7, Color(0.26, 0.24, 0.30))
+	set_region_atmosphere(Palette.BG, Palette.SURFACE, Palette.BG, 0.012)
+	add_zone_sign(Vector3(-4.8, 0, -18.5), "Orbital Shuttle Pad", Palette.ACCENT)
+	add_crystal_cluster(Vector3(-19.5, 0, -13.5), Palette.INFO)
+	add_crystal_cluster(Vector3(19.5, 0, -13.5), Palette.SECONDARY)
+	add_boulder(Vector3(-20.0, 0, 8.5), 1.7, Palette.BORDER)

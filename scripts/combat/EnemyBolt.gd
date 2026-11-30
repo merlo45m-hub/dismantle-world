@@ -20,10 +20,10 @@ static func spawn(parent: Node, origin: Vector3, dir: Vector3, dmg: float = 12.0
 	sm.radius = 0.18
 	sm.height = 0.36
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.22, 0.18)
+	mat.albedo_color = Palette.DANGER
 	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.25, 0.15)
-	mat.emission_energy_multiplier = 2.4
+	mat.emission = Palette.DANGER
+	mat.emission_energy_multiplier = 0.85
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sm.material = mat
 	mi.mesh = sm
@@ -40,13 +40,13 @@ func _process(delta: float) -> void:
 		var p: Node3D = players[0] as Node3D
 		if p != null and Vector2(global_position.x - p.global_position.x, global_position.z - p.global_position.z).length() <= 0.9:
 			if p.get("_invuln_timer") != null and float(p.get("_invuln_timer")) > 0.0:
-				FloatingText.spawn(get_parent(), p.global_position + Vector3(0, 1.9, 0), "EVADED!", Color(0.30, 0.92, 1.0), 34)
+				FloatingText.spawn(get_parent(), p.global_position + Vector3(0, 1.9, 0), "EVADED!", Palette.SECONDARY, 34)
 			elif p.has_method("take_damage"):
 				p.take_damage(_damage)
 			queue_free()
 			return
 	for b in get_tree().get_nodes_in_group("breakable"):
 		if b is BreakableObject and is_instance_valid(b) and Vector2(global_position.x - b.global_position.x, global_position.z - b.global_position.z).length() <= 0.85:
-			DebrisBurst.spawn(get_parent(), global_position, Color(1.0, 0.55, 0.2), 4, 2.0, 0.3)
+			DebrisBurst.spawn(get_parent(), global_position, Palette.DANGER, 4, 2.0, 0.3)
 			queue_free()
 			return

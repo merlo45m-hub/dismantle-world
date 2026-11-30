@@ -18,19 +18,19 @@ const MODELS: Dictionary = {
 }
 
 const PROP_PALETTE: Dictionary = {
-	"crate_small": Color(0.66, 0.44, 0.24),
-	"crate_large": Color(0.56, 0.37, 0.20),
-	"fence": Color(0.48, 0.40, 0.36),
-	"chimney": Color(0.64, 0.32, 0.24),
-	"tank": Color(0.26, 0.47, 0.56),
-	"truck": Color(0.76, 0.54, 0.18),
-	"tire": Color(0.22, 0.23, 0.25),
-	"catwalk": Color(0.38, 0.44, 0.49),
-	"catwalk_cross": Color(0.36, 0.42, 0.47),
-	"conveyor": Color(0.34, 0.39, 0.44),
-	"depot": Color(0.42, 0.38, 0.35),
-	"reactor": Color(0.72, 0.76, 0.80),
-	"tower": Color(0.33, 0.37, 0.42)
+	"crate_small": Palette.BORDER,
+	"crate_large": Palette.SURFACE_RAISED,
+	"fence": Palette.BORDER,
+	"chimney": Palette.METAL_MID,
+	"tank": Palette.METAL_MID,
+	"truck": Palette.METAL_MID,
+	"tire": Palette.SURFACE,
+	"catwalk": Palette.BORDER,
+	"catwalk_cross": Palette.BORDER,
+	"conveyor": Palette.SURFACE_RAISED,
+	"depot": Palette.SURFACE_RAISED,
+	"reactor": Palette.TEXT_MUTED,
+	"tower": Palette.METAL_MID
 }
 
 var _mat_cache: Dictionary = {}
@@ -40,7 +40,7 @@ func _get_prop_material(model_key: String, metallic_override: float = -1.0) -> S
 	if _mat_cache.has(cache_key):
 		return _mat_cache[cache_key]
 	var mat = StandardMaterial3D.new()
-	mat.albedo_color = PROP_PALETTE.get(model_key, Color(0.55, 0.55, 0.58))
+	mat.albedo_color = PROP_PALETTE.get(model_key, Palette.METAL_MID)
 	mat.roughness = 0.72
 	if metallic_override >= 0.0:
 		mat.metallic = metallic_override
@@ -110,7 +110,7 @@ func add_water_plane(size: Vector2, y_level: float, color: Color) -> MeshInstanc
 	add_child(mi)
 	return mi
 
-func add_road_strip(pos: Vector3, size: Vector2, color: Color = Color(0.14, 0.15, 0.17)) -> MeshInstance3D:
+func add_road_strip(pos: Vector3, size: Vector2, color: Color = Palette.SURFACE) -> MeshInstance3D:
 	var mi = MeshInstance3D.new()
 	mi.position = Vector3(pos.x, 0.02, pos.z)
 	var plane = PlaneMesh.new()
@@ -121,7 +121,7 @@ func add_road_strip(pos: Vector3, size: Vector2, color: Color = Color(0.14, 0.15
 	plane.material = mat
 	mi.mesh = plane
 	var stripe_mat = StandardMaterial3D.new()
-	stripe_mat.albedo_color = Color(0.82, 0.68, 0.22)
+	stripe_mat.albedo_color = Palette.ACCENT
 	var stripe_mesh = BoxMesh.new()
 	stripe_mesh.size = Vector3(0.20, 0.02, 1.4)
 	stripe_mesh.material = stripe_mat
@@ -135,7 +135,7 @@ func add_road_strip(pos: Vector3, size: Vector2, color: Color = Color(0.14, 0.15
 	add_child(mi)
 	return mi
 
-func add_streetlamp(pos: Vector3, glow_color: Color = Color(1.0, 0.82, 0.42)) -> Node3D:
+func add_streetlamp(pos: Vector3, glow_color: Color = Palette.ACCENT) -> Node3D:
 	var root = Node3D.new()
 	root.position = pos
 	
@@ -145,7 +145,7 @@ func add_streetlamp(pos: Vector3, glow_color: Color = Color(1.0, 0.82, 0.42)) ->
 	pm.bottom_radius = 0.12
 	pm.height = 4.0
 	var pmat = StandardMaterial3D.new()
-	pmat.albedo_color = Color(0.22, 0.24, 0.27)
+	pmat.albedo_color = Palette.BORDER
 	pmat.metallic = 0.5
 	pm.material = pmat
 	pole.mesh = pm
@@ -159,7 +159,7 @@ func add_streetlamp(pos: Vector3, glow_color: Color = Color(1.0, 0.82, 0.42)) ->
 	bmat.albedo_color = glow_color
 	bmat.emission_enabled = true
 	bmat.emission = glow_color
-	bmat.emission_energy_multiplier = 1.6
+	bmat.emission_energy_multiplier = 0.85
 	bm.material = bmat
 	bulb.mesh = bm
 	bulb.position = Vector3(0, 4.05, 0)
@@ -266,7 +266,7 @@ func add_crafting_bench(pos: Vector3, title: String) -> CraftingBench:
 	pmesh.bottom_radius = 2.2
 	pmesh.height = 0.12
 	var pmat = StandardMaterial3D.new()
-	pmat.albedo_color = Color(0.32, 0.25, 0.16)
+	pmat.albedo_color = Palette.BORDER
 	pmesh.material = pmat
 	pad.mesh = pmesh
 	pad.position = Vector3(0, 0.06, 0)
@@ -277,7 +277,7 @@ func add_crafting_bench(pos: Vector3, title: String) -> CraftingBench:
 	var box = BoxMesh.new()
 	box.size = Vector3(1.8, 0.9, 1.1)
 	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.42, 0.30, 0.20)
+	mat.albedo_color = Palette.METAL_MID
 	box.material = mat
 	base_m.mesh = box
 	base_m.position = Vector3(0, 0.45, 0)
@@ -287,16 +287,16 @@ func add_crafting_bench(pos: Vector3, title: String) -> CraftingBench:
 	var orb = SphereMesh.new()
 	orb.radius = 0.28
 	var bmat = StandardMaterial3D.new()
-	bmat.albedo_color = Color(1.0, 0.72, 0.15)
+	bmat.albedo_color = Palette.ACCENT
 	bmat.emission_enabled = true
-	bmat.emission = Color(1.0, 0.65, 0.1)
-	bmat.emission_energy_multiplier = 2.0
+	bmat.emission = Palette.ACCENT
+	bmat.emission_energy_multiplier = 0.85
 	orb.material = bmat
 	beacon.mesh = orb
 	beacon.position = Vector3(0, 1.35, 0)
 	bench.add_child(beacon)
 	
-	bench.add_child(_make_world_label("WORKBENCH\n[UPGRADE / REST]", 2.4, Color(1.0, 0.85, 0.35)))
+	bench.add_child(_make_world_label("WORKBENCH\n[UPGRADE / REST]", 2.4, Palette.TEXT))
 	add_child(bench)
 	add_campfire(pos + Vector3(-1.8, 0.0, 0.85))
 	return bench
@@ -324,7 +324,7 @@ func add_transport_hub(pos: Vector3, target_region: int, title: String, beacon_c
 	pmesh.bottom_radius = 3.1
 	pmesh.height = 0.28
 	var pmat = StandardMaterial3D.new()
-	pmat.albedo_color = Color(0.25, 0.28, 0.32)
+	pmat.albedo_color = Palette.BORDER
 	pmat.metallic = 0.3
 	pmesh.material = pmat
 	pad.mesh = pmesh
@@ -340,13 +340,13 @@ func add_transport_hub(pos: Vector3, target_region: int, title: String, beacon_c
 	bmat.albedo_color = beacon_color
 	bmat.emission_enabled = true
 	bmat.emission = beacon_color
-	bmat.emission_energy_multiplier = 2.2
+	bmat.emission_energy_multiplier = 0.85
 	cmesh.material = bmat
 	pillar.mesh = cmesh
 	pillar.position = Vector3(0, 1.7, 0)
 	hub.add_child(pillar)
 	
-	hub.add_child(_make_world_label(title.to_upper(), 4.1, beacon_color.lightened(0.25)))
+	hub.add_child(_make_world_label(title.to_upper(), 4.1, Palette.TEXT))
 	add_child(hub)
 	return hub
 
@@ -411,7 +411,7 @@ func add_enemy(
 	vmat.albedo_color = color.lightened(0.3)
 	vmat.emission_enabled = true
 	vmat.emission = color
-	vmat.emission_energy_multiplier = 2.4
+	vmat.emission_energy_multiplier = 0.85
 	vmesh.material = vmat
 	visor.mesh = vmesh
 	visor.position = Vector3(0, 0.15, 0.42)
@@ -437,10 +437,10 @@ func add_enemy(
 		dmesh.bottom_radius = 0.26
 		dmesh.height = 0.62
 		var dmat = StandardMaterial3D.new()
-		dmat.albedo_color = Color(1.0, 0.35, 0.08)
+		dmat.albedo_color = Palette.PRIMARY
 		dmat.emission_enabled = true
-		dmat.emission = Color(1.0, 0.32, 0.05)
-		dmat.emission_energy_multiplier = 2.0
+		dmat.emission = Palette.PRIMARY
+		dmat.emission_energy_multiplier = 0.85
 		dmesh.material = dmat
 		drum.mesh = dmesh
 		drum.position = Vector3(0, 0.15, -0.45)
@@ -489,7 +489,7 @@ func add_link_tower(pos: Vector3, region_id: int, title: String) -> LinkTower:
 	smesh.bottom_radius = 0.45
 	smesh.height = 4.6
 	var smat = StandardMaterial3D.new()
-	smat.albedo_color = Color(0.28, 0.32, 0.36)
+	smat.albedo_color = Palette.BORDER
 	smat.metallic = 0.55
 	smesh.material = smat
 	spire.mesh = smesh
@@ -501,16 +501,16 @@ func add_link_tower(pos: Vector3, region_id: int, title: String) -> LinkTower:
 	var omesh = SphereMesh.new()
 	omesh.radius = 0.42
 	var bmat = StandardMaterial3D.new()
-	bmat.albedo_color = Color(0.95, 0.20, 0.20)
+	bmat.albedo_color = Palette.DANGER
 	bmat.emission_enabled = true
-	bmat.emission = Color(0.95, 0.20, 0.20)
-	bmat.emission_energy_multiplier = 1.25
+	bmat.emission = Palette.DANGER
+	bmat.emission_energy_multiplier = 0.85
 	omesh.material = bmat
 	orb.mesh = omesh
 	orb.position = Vector3(0, 4.8, 0)
 	tower.add_child(orb)
 	
-	var lbl = _make_world_label(title.to_upper(), 5.8, Color(1.0, 0.4, 0.4))
+	var lbl = _make_world_label(title.to_upper(), 5.8, Palette.TEXT)
 	tower.add_child(lbl)
 	tower.setup_visual_refs(bmat, lbl)
 	
@@ -572,7 +572,7 @@ func add_scrap_pile(pos: Vector3, drop_id: String = "scrap_metal") -> BreakableO
 	var pm = PrismMesh.new()
 	pm.size = Vector3(1.0, 0.6, 1.0)
 	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.55, 0.48, 0.36)
+	mat.albedo_color = Palette.METAL_MID
 	mat.roughness = 0.85
 	pm.material = mat
 	mi.mesh = pm
@@ -605,7 +605,7 @@ func add_poi(poi_id: String, pos: Vector3, title: String, reward_id: String, rew
 	var lb_mesh = BoxMesh.new()
 	lb_mesh.size = Vector3(1.1, 0.65, 0.85)
 	var lb_mat = StandardMaterial3D.new()
-	lb_mat.albedo_color = Color(0.24, 0.28, 0.34)
+	lb_mat.albedo_color = Palette.SURFACE_RAISED
 	lb_mat.metallic = 0.55
 	lb_mat.roughness = 0.4
 	lb_mesh.material = lb_mat
@@ -627,10 +627,10 @@ func add_poi(poi_id: String, pos: Vector3, title: String, reward_id: String, rew
 	var sm = SphereMesh.new()
 	sm.radius = 0.22
 	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.95, 0.45, 0.98)
+	mat.albedo_color = Palette.ACCENT
 	mat.emission_enabled = true
-	mat.emission = Color(0.95, 0.45, 0.98)
-	mat.emission_energy_multiplier = 2.2
+	mat.emission = Palette.ACCENT
+	mat.emission_energy_multiplier = 0.85
 	sm.material = mat
 	orb.mesh = sm
 	orb.position = Vector3(0.32, 1.50, -0.22)
@@ -648,10 +648,15 @@ func set_region_atmosphere(sky_top: Color, horizon: Color, fog_color: Color, fog
 	var mat: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
 	mat.sky_top_color = sky_top
 	mat.sky_horizon_color = horizon
-	mat.ground_horizon_color = horizon.darkened(0.25)
+	mat.ground_bottom_color = sky_top
+	mat.ground_horizon_color = horizon
 	sky.sky_material = mat
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Palette.SURFACE_RAISED
+	env.ambient_light_energy = 0.4
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.fog_enabled = true
 	env.fog_light_color = fog_color
 	env.fog_density = fog_density
@@ -687,7 +692,7 @@ func add_explosive_barrel(obj_id: int, pos: Vector3) -> BreakableObject:
 	cm.bottom_radius = 0.45
 	cm.height = 1.2
 	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.88, 0.18, 0.14)
+	mat.albedo_color = Palette.DANGER
 	mat.roughness = 0.45
 	mat.metallic = 0.35
 	cm.material = mat
@@ -719,7 +724,7 @@ func add_ambient_particles(color: Color, speed: float = 0.8) -> CPUParticles3D:
 	mat.albedo_color = color
 	mat.emission_enabled = true
 	mat.emission = color
-	mat.emission_energy_multiplier = 1.4
+	mat.emission_energy_multiplier = 0.85
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mesh.material = mat
 	p.mesh = mesh
@@ -732,7 +737,7 @@ func add_campfire(pos: Vector3) -> Node3D:
 	cf.name = "Campfire"
 	cf.position = pos
 	var log_mat: StandardMaterial3D = StandardMaterial3D.new()
-	log_mat.albedo_color = Color(0.38, 0.22, 0.12)
+	log_mat.albedo_color = Palette.BORDER
 	log_mat.roughness = 0.9
 	for rot_y in [-0.6, 0.6]:
 		var lg: MeshInstance3D = MeshInstance3D.new()
@@ -749,10 +754,10 @@ func add_campfire(pos: Vector3) -> Node3D:
 	var sm: SphereMesh = SphereMesh.new()
 	sm.radius = 0.24
 	var emat: StandardMaterial3D = StandardMaterial3D.new()
-	emat.albedo_color = Color(1.0, 0.48, 0.10)
+	emat.albedo_color = Palette.WARNING
 	emat.emission_enabled = true
-	emat.emission = Color(1.0, 0.42, 0.08)
-	emat.emission_energy_multiplier = 2.6
+	emat.emission = Palette.WARNING
+	emat.emission_energy_multiplier = 0.85
 	sm.material = emat
 	ember.mesh = sm
 	ember.position = Vector3(0, 0.22, 0)
@@ -760,7 +765,7 @@ func add_campfire(pos: Vector3) -> Node3D:
 	add_child(cf)
 	return cf
 
-func add_boulder(pos: Vector3, scale_f: float = 1.4, col: Color = Color(0.36, 0.36, 0.38)) -> StaticBody3D:
+func add_boulder(pos: Vector3, scale_f: float = 1.4, col: Color = Palette.BORDER) -> StaticBody3D:
 	var body: StaticBody3D = StaticBody3D.new()
 	body.position = pos
 	var cs: CollisionShape3D = CollisionShape3D.new()
@@ -799,7 +804,7 @@ func add_jersey_barrier(pos: Vector3, rot_y_deg: float = 0.0) -> StaticBody3D:
 	var bm: BoxMesh = BoxMesh.new()
 	bm.size = Vector3(2.8, 0.95, 0.65)
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.45, 0.46, 0.48)
+	mat.albedo_color = Palette.METAL_MID
 	mat.roughness = 0.88
 	bm.material = mat
 	mi.mesh = bm
@@ -808,14 +813,14 @@ func add_jersey_barrier(pos: Vector3, rot_y_deg: float = 0.0) -> StaticBody3D:
 	add_child(body)
 	return body
 
-func add_crystal_cluster(pos: Vector3, col: Color = Color(0.65, 0.25, 0.98)) -> Node3D:
+func add_crystal_cluster(pos: Vector3, col: Color = Palette.INFO) -> Node3D:
 	var root_n: Node3D = Node3D.new()
 	root_n.position = pos
 	var cmat: StandardMaterial3D = StandardMaterial3D.new()
 	cmat.albedo_color = col
 	cmat.emission_enabled = true
 	cmat.emission = col
-	cmat.emission_energy_multiplier = 1.8
+	cmat.emission_energy_multiplier = 0.85
 	cmat.roughness = 0.25
 	for i in range(3):
 		var spike: MeshInstance3D = MeshInstance3D.new()
@@ -831,7 +836,7 @@ func add_crystal_cluster(pos: Vector3, col: Color = Color(0.65, 0.25, 0.98)) -> 
 	add_child(root_n)
 	return root_n
 
-func add_zone_sign(pos: Vector3, title: String, col: Color = Color(0.95, 0.72, 0.25)) -> Node3D:
+func add_zone_sign(pos: Vector3, title: String, col: Color = Palette.ACCENT) -> Node3D:
 	var s: Node3D = Node3D.new()
 	s.position = pos
 	var post: MeshInstance3D = MeshInstance3D.new()
@@ -840,7 +845,7 @@ func add_zone_sign(pos: Vector3, title: String, col: Color = Color(0.95, 0.72, 0
 	pm.bottom_radius = 0.08
 	pm.height = 2.0
 	var pmat: StandardMaterial3D = StandardMaterial3D.new()
-	pmat.albedo_color = Color(0.28, 0.30, 0.34)
+	pmat.albedo_color = Palette.BORDER
 	pm.material = pmat
 	post.mesh = pm
 	post.position = Vector3(0, 1.0, 0)

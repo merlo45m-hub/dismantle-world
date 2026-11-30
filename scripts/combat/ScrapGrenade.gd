@@ -21,10 +21,10 @@ static func launch(parent: Node, origin: Vector3, forward_dir: Vector3, hardness
 	sphere.radius = 0.22
 	sphere.height = 0.44
 	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.35, 0.12)
+	mat.albedo_color = Palette.PRIMARY
 	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.45, 0.1)
-	mat.emission_energy_multiplier = 2.4
+	mat.emission = Palette.PRIMARY
+	mat.emission_energy_multiplier = 0.85
 	sphere.material = mat
 	mi.mesh = sphere
 	g.add_child(mi)
@@ -51,18 +51,18 @@ func _detonate() -> void:
 	if audio != null:
 		audio.play("break", 0.05, 0.0)
 	
-	DebrisBurst.spawn(parent, pos + Vector3(0, 0.4, 0), Color(1.0, 0.55, 0.12), 14, 6.0, 0.95)
-	FloatingText.spawn(parent, pos + Vector3(0, 1.5, 0), "BOOM!", Color(1.0, 0.65, 0.15), 48)
+	DebrisBurst.spawn(parent, pos + Vector3(0, 0.4, 0), Palette.PRIMARY, 14, 6.0, 0.95)
+	FloatingText.spawn(parent, pos + Vector3(0, 1.5, 0), "BOOM!", Palette.PRIMARY, 48)
 	if parent != null:
 		var ring = MeshInstance3D.new()
 		var torus = TorusMesh.new()
 		torus.inner_radius = 0.75
 		torus.outer_radius = 1.0
 		var rmat = StandardMaterial3D.new()
-		rmat.albedo_color = Color(1.0, 0.55, 0.15, 0.9)
+		rmat.albedo_color = Color(Palette.PRIMARY.r, Palette.PRIMARY.g, Palette.PRIMARY.b, 0.85)
 		rmat.emission_enabled = true
-		rmat.emission = Color(1.0, 0.45, 0.10)
-		rmat.emission_energy_multiplier = 2.2
+		rmat.emission = Palette.PRIMARY
+		rmat.emission_energy_multiplier = 0.85
 		rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		torus.material = rmat
 		ring.mesh = torus

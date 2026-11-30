@@ -1,8 +1,8 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
-uniform vec4 deep_color : source_color = vec4(0.06, 0.22, 0.29, 1.0);
-uniform vec4 foam_color : source_color = vec4(0.18, 0.48, 0.56, 1.0);
+uniform vec4 deep_color : source_color = vec4(0.082, 0.098, 0.133, 1.0);
+uniform vec4 foam_color : source_color = vec4(0.165, 0.192, 0.259, 1.0);
 uniform float wave_speed = 0.85;
 
 varying vec3 wpos;

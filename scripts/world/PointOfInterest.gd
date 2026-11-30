@@ -46,7 +46,7 @@ func discover() -> void:
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play_cue("poi")
-	FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), "POI FOUND: %s!\n+%d %s" % [poi_title.to_upper(), reward_amount, ItemCatalog.get_display_name(reward_item_id)], Color(0.95, 0.45, 0.98), 38)
+	FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), "POI FOUND: %s!\n+%d %s" % [poi_title.to_upper(), reward_amount, ItemCatalog.get_display_name(reward_item_id)], Palette.ACCENT, 38)
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		save.save_all()

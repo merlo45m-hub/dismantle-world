@@ -43,7 +43,7 @@ func _ready() -> void:
 		if not regrow_on_hop and save.is_object_destroyed(chunk_coord, object_id, _region_id):
 			queue_free()
 			return
-	_hp_bar = WorldHealthBar.attach(self, 2.2, Color(0.95, 0.72, 0.18), 1.15)
+	_hp_bar = WorldHealthBar.attach(self, 2.2, Palette.SECONDARY, 1.15)
 	_refresh_hp_bar_color()
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
@@ -54,7 +54,7 @@ func _refresh_hp_bar_color() -> void:
 		return
 	var inv = get_node_or_null("/root/InventoryManager")
 	var tier = inv.equipped_tool_tier if inv != null else 1
-	var c = Color(0.28, 0.92, 0.42) if tier >= hardness_tier else Color(0.95, 0.25, 0.22)
+	var c = Palette.SECONDARY if tier >= hardness_tier else Palette.DANGER
 	_hp_bar.set_color(c)
 
 func hit(damage: float, attacker_hardness: int) -> Dictionary:
@@ -64,8 +64,8 @@ func hit(damage: float, attacker_hardness: int) -> Dictionary:
 		_play_deflect_effect()
 		if audio != null:
 			audio.play("deflect", 0.06)
-		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.7, 0), Color(1.0, 0.9, 0.4), 4, 2.2, 0.35)
-		FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.8, 0), "DEFLECT (T%d)" % hardness_tier, Color(1.0, 0.35, 0.30), 34)
+		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.7, 0), Palette.ACCENT, 4, 2.2, 0.35)
+		FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.8, 0), "DEFLECT (T%d)" % hardness_tier, Palette.DANGER, 34)
 		return {
 			"success": false,
 			"deflected": true,
@@ -81,9 +81,9 @@ func hit(damage: float, attacker_hardness: int) -> Dictionary:
 		_hp_bar.set_ratio(current_health / max(max_health, 1.0))
 	hit_received.emit(damage, current_health)
 	_play_hit_shake()
-	FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.6, 0), "-%d" % int(damage), Color(1.0, 0.92, 0.45), 36)
+	FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.6, 0), "-%d" % int(damage), Palette.TEXT, 36)
 	
-	var debris_color = LootPickup.ITEM_COLORS.get(drop_item_id, Color(0.6, 0.6, 0.6))
+	var debris_color = ItemCatalog.get_color(drop_item_id)
 	if current_health <= 0.0:
 		if audio != null:
 			audio.play("break", 0.08)
@@ -144,7 +144,7 @@ func _break_down() -> void:
 				var wp = get_node_or_null("/root/WorldProgression")
 				if wp != null and not wp.has_milestone(_region_id, "region_mastered"):
 					wp.complete_milestone(_region_id, "region_mastered")
-					FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), "REGION 100% MASTERED!\n+10% DMG", Color(1.0, 0.88, 0.22), 42)
+					FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), "REGION 100% MASTERED!\n+10% DMG", Palette.SUCCESS, 42)
 		save.save_all()
 	
 	if explosive_on_break:
@@ -156,8 +156,8 @@ func _break_down() -> void:
 func _detonate_barrel() -> void:
 	var pos = global_position
 	var parent = get_parent()
-	DebrisBurst.spawn(parent, pos + Vector3(0, 0.6, 0), Color(1.0, 0.42, 0.10), 14, 5.5, 0.9)
-	FloatingText.spawn(parent, pos + Vector3(0, 1.8, 0), "BARREL BOOM!", Color(1.0, 0.55, 0.15), 44)
+	DebrisBurst.spawn(parent, pos + Vector3(0, 0.6, 0), Palette.PRIMARY, 14, 5.5, 0.9)
+	FloatingText.spawn(parent, pos + Vector3(0, 1.8, 0), "BARREL BOOM!", Palette.DANGER, 44)
 	if not is_inside_tree():
 		return
 	for e in get_tree().get_nodes_in_group("enemy"):

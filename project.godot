@@ -11,11 +11,16 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+Palette="*res://scripts/core/Palette.gd"
 AudioManager="*res://scripts/core/AudioManager.gd"
 SaveSystem="*res://scripts/core/SaveSystem.gd"
 InventoryManager="*res://scripts/core/InventoryManager.gd"
 WorldProgression="*res://scripts/core/WorldProgression.gd"
 WorldHopManager="*res://scripts/core/WorldHopManager.gd"
+
+[gui]
+
+theme/custom="res://assets/ui/dismantle_theme.tres"
 
 [display]
 
@@ -35,4 +40,4 @@ pointing/emulate_touch_from_mouse=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
-environment/defaults/default_clear_color=Color(0.12, 0.14, 0.18, 1)
+environment/defaults/default_clear_color=Color(0.043, 0.051, 0.071, 1)

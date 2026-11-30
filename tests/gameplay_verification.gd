@@ -23,12 +23,36 @@ func _run_suite() -> void:
 	var inv = root.get_node_or_null("InventoryManager")
 	var wp = root.get_node_or_null("WorldProgression")
 	var whm = root.get_node_or_null("WorldHopManager")
+	var palette = root.get_node_or_null("Palette")
 	
 	_expect(audio != null, "Autoload AudioManager active")
 	_expect(save != null, "Autoload SaveSystem active")
 	_expect(inv != null, "Autoload InventoryManager active")
 	_expect(wp != null, "Autoload WorldProgression active")
 	_expect(whm != null, "Autoload WorldHopManager active")
+	_expect(palette != null, "Autoload Palette active")
+	_expect(palette != null and palette.BG != null, "Palette.BG constant defined")
+	_expect(palette != null and palette.SURFACE != null, "Palette.SURFACE constant defined")
+	_expect(palette != null and palette.SURFACE_RAISED != null, "Palette.SURFACE_RAISED constant defined")
+	_expect(palette != null and palette.BORDER != null, "Palette.BORDER constant defined")
+	_expect(palette != null and palette.METAL_MID != null, "Palette.METAL_MID constant defined")
+	_expect(palette != null and palette.PRIMARY != null, "Palette.PRIMARY constant defined")
+	_expect(palette != null and palette.SECONDARY != null, "Palette.SECONDARY constant defined")
+	_expect(palette != null and palette.ACCENT != null, "Palette.ACCENT constant defined")
+	_expect(palette != null and palette.INFO != null, "Palette.INFO constant defined")
+	_expect(palette != null and palette.SUCCESS != null, "Palette.SUCCESS constant defined")
+	_expect(palette != null and palette.WARNING != null, "Palette.WARNING constant defined")
+	_expect(palette != null and palette.DANGER != null, "Palette.DANGER constant defined")
+	
+	if palette != null:
+		var outline_mat = palette.get_outline_material(palette.SECONDARY, 0.04)
+		_expect(outline_mat != null, "Palette generates outline material")
+		_expect(outline_mat.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED, "Outline material is unshaded")
+		var flat_mat = palette.make_flat_material(palette.METAL_MID, 0.7, 0.1, true, 0.8)
+		_expect(flat_mat != null and flat_mat.emission_energy_multiplier <= 1.0, "make_flat_material emission clamped <= 1.0")
+	
+	var theme_res = load("res://assets/ui/dismantle_theme.tres") as Theme
+	_expect(theme_res != null, "Load dismantle_theme.tres successfully")
 	
 	if save == null or inv == null or wp == null or whm == null:
 		_finish()

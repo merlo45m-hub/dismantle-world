@@ -95,10 +95,11 @@ func _setup_target_ring() -> void:
 	torus.rings = 16
 	torus.ring_segments = 8
 	_target_ring_mat = StandardMaterial3D.new()
-	_target_ring_mat.albedo_color = Color(0.95, 0.75, 0.2)
+	_target_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_target_ring_mat.albedo_color = Palette.SECONDARY
 	_target_ring_mat.emission_enabled = true
-	_target_ring_mat.emission = Color(0.95, 0.75, 0.2)
-	_target_ring_mat.emission_energy_multiplier = 2.0
+	_target_ring_mat.emission = Palette.SECONDARY
+	_target_ring_mat.emission_energy_multiplier = 0.85
 	torus.material = _target_ring_mat
 	_target_ring.mesh = torus
 	_target_ring.top_level = true
@@ -153,7 +154,7 @@ func fire_rifle() -> bool:
 	var wp = get_node_or_null("/root/WorldProgression")
 	var bolt_dmg = round(38.0 * _get_damage_multiplier())
 	BoltProjectile.spawn(get_parent(), global_position, aim_dir, bolt_dmg)
-	DebrisBurst.spawn(get_parent(), global_position + aim_dir * 0.9 + Vector3(0, 1.0, 0), Color(0.25, 0.95, 1.0), 4, 1.8, 0.25)
+	DebrisBurst.spawn(get_parent(), global_position + aim_dir * 0.9 + Vector3(0, 1.0, 0), Palette.INFO, 4, 1.8, 0.25)
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play("hit_metal", 0.05, -3.0)
@@ -166,7 +167,7 @@ func dodge() -> void:
 	if current_stamina < 28.0:
 		if _low_stam_warn_timer <= 0.0:
 			_low_stam_warn_timer = 0.8
-			FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.0, 0), "LOW STAMINA", Color(0.95, 0.80, 0.25), 32)
+			FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.0, 0), "LOW STAMINA", Palette.WARNING, 32)
 		return
 	current_stamina = max(0.0, current_stamina - 28.0)
 	_stamina_regen_delay = 0.45
@@ -176,7 +177,7 @@ func dodge() -> void:
 	_dodge_cooldown = 0.85
 	_dodge_ready_notified = false
 	dodge_cooldown_changed.emit(false)
-	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.25, 0), Color(0.75, 0.72, 0.65), 6, 2.2, 0.4)
+	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.25, 0), Palette.TEXT_MUTED, 6, 2.2, 0.4)
 	if visual != null:
 		visual.scale = Vector3(0.88, 1.08, 1.18)
 		var dt = create_tween()
@@ -365,7 +366,7 @@ func _update_target_ring() -> void:
 	if best_node != null:
 		_target_ring.visible = true
 		_target_ring.global_position = Vector3(best_node.global_position.x, 0.08, best_node.global_position.z)
-		var c = Color(0.25, 0.95, 0.45) if can_hit else Color(1.0, 0.22, 0.22)
+		var c = Palette.SECONDARY if can_hit else Palette.DANGER
 		_target_ring_mat.albedo_color = c
 		_target_ring_mat.emission = c
 		if best_node is EnemyUnit:
@@ -408,18 +409,14 @@ func _spawn_swing_arc(tier: int) -> void:
 	torus.outer_radius = 1.50
 	torus.rings = 14
 	torus.ring_segments = 4
-	var c: Color = Color(0.75, 0.55, 0.35)
-	match tier:
-		2: c = Color(0.82, 0.85, 0.90)
-		3: c = Color(0.55, 0.72, 0.95)
-		4: c = Color(0.22, 0.85, 0.98)
-		5: c = Color(1.0, 0.55, 0.15)
-		6: c = Color(0.15, 1.0, 0.92)
+	var c: Color = Palette.PRIMARY
+	if tier >= 5:
+		c = Palette.SECONDARY
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
 	mat.albedo_color = Color(c.r, c.g, c.b, 0.75)
 	mat.emission_enabled = true
 	mat.emission = c
-	mat.emission_energy_multiplier = 1.8
+	mat.emission_energy_multiplier = 0.85
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	torus.material = mat
@@ -483,7 +480,7 @@ func attack() -> Dictionary:
 	var damage = round(base_damage * _get_damage_multiplier() * (1.5 if is_crit else 1.0))
 	if is_crit:
 		_trigger_camera_shake(0.14, 0.10)
-		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), "CRIT!", Color(1.0, 0.55, 0.12), 40)
+		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), "CRIT!", Palette.PRIMARY, 40)
 	
 	# 1. Prioritize enemies within strike arc
 	var best_enemy: EnemyUnit = null
@@ -498,7 +495,7 @@ func attack() -> Dictionary:
 	if best_enemy != null:
 		_face_target(best_enemy)
 		_lunge_toward(best_enemy)
-		DebrisBurst.spawn(get_parent(), global_position + Vector3(sin(rotation.y), 0.9, cos(rotation.y)) * 1.1, Color(1.0, 0.78, 0.28), 3, 1.5, 0.22)
+		DebrisBurst.spawn(get_parent(), global_position + Vector3(sin(rotation.y), 0.9, cos(rotation.y)) * 1.1, Palette.ACCENT, 3, 1.5, 0.22)
 		var res = best_enemy.hit(damage, tier)
 		attack_performed.emit(res)
 		return res
@@ -508,7 +505,7 @@ func attack() -> Dictionary:
 		var collider = interact_ray.get_collider()
 		if collider is BreakableObject:
 			_face_target(collider)
-			DebrisBurst.spawn(get_parent(), global_position + Vector3(sin(rotation.y), 0.9, cos(rotation.y)) * 1.1, Color(1.0, 0.78, 0.28), 3, 1.5, 0.22)
+			DebrisBurst.spawn(get_parent(), global_position + Vector3(sin(rotation.y), 0.9, cos(rotation.y)) * 1.1, Palette.ACCENT, 3, 1.5, 0.22)
 			var res = collider.hit(damage, tier)
 			attack_performed.emit(res)
 			return res

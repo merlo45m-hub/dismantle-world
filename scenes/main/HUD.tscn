@@ -14,7 +14,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.95, 0.12, 0.1, 0)
+color = Color(1, 0.231, 0.361, 0)
 
 [node name="HopFade" type="ColorRect" parent="."]
 anchors_preset = 15
@@ -23,7 +23,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.04, 0.05, 0.08, 0)
+color = Color(0.043, 0.051, 0.071, 0)
 
 [node name="SafeMargin" type="MarginContainer" parent="."]
 anchors_preset = 15
@@ -179,7 +179,7 @@ offset_top = 124.0
 offset_right = 360.0
 offset_bottom = 162.0
 grow_horizontal = 2
-theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
+theme_override_colors/font_color = Color(1, 0.231, 0.361, 1)
 theme_override_font_sizes/font_size = 18
 text = "HARDNESS TOO HIGH"
 horizontal_alignment = 1
@@ -197,7 +197,7 @@ mouse_filter = 2
 
 [node name="ObjectiveLabel" type="Label" parent="ObjectivePanel"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.85, 0.55, 1)
+theme_override_colors/font_color = Color(1, 0.824, 0.247, 1)
 theme_override_font_sizes/font_size = 13
 text = "OBJECTIVE: Smash crates, upgrade tool & repair Armored Rail Tram"
 horizontal_alignment = 1
@@ -244,7 +244,7 @@ theme_override_constants/separation = 4
 
 [node name="BossNameLabel" type="Label" parent="BossBarPanel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.42, 0.36, 1)
+theme_override_colors/font_color = Color(1, 0.231, 0.361, 1)
 theme_override_font_sizes/font_size = 14
 text = "BOSS: HEAVY TRAM WARDEN"
 horizontal_alignment = 1
@@ -288,7 +288,7 @@ horizontal_alignment = 1
 
 [node name="BuildSummaryLabel" type="Label" parent="PauseOverlay/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.88, 0.98, 1)
+theme_override_colors/font_color = Color(0.184, 0.420, 1, 1)
 theme_override_font_sizes/font_size = 13
 text = "Perks: None  |  Ranged: Locked"
 horizontal_alignment = 1
