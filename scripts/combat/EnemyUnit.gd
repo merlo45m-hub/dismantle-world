@@ -28,6 +28,7 @@ var _stagger_timer: float = 0.0
 var _is_telegraphing: bool = false
 var _enraged: bool = false
 var is_aggroed: bool = false
+var _was_aggroed: bool = false
 var _mesh_node: MeshInstance3D = null
 var _hp_bar: WorldHealthBar = null
 var _warn_ring: MeshInstance3D = null
@@ -179,7 +180,37 @@ func _physics_process(delta: float) -> void:
 		if _mesh_node != null:
 			_mesh_node.position.y = 0.05 * sin(Time.get_ticks_msec() * 0.004)
 	
+	if is_aggroed and not _was_aggroed:
+		_spawn_alert_cue()
+	_was_aggroed = is_aggroed
+	
 	move_and_slide()
+
+func _spawn_alert_cue() -> void:
+	var parent: Node = get_parent()
+	if parent == null or not is_inside_tree():
+		return
+	var lbl: Label3D = Label3D.new()
+	lbl.name = "AlertBillboard"
+	lbl.text = "!"
+	lbl.font_size = 52
+	lbl.outline_size = 8
+	lbl.modulate = Palette.DANGER
+	lbl.outline_modulate = Palette.BG
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.no_depth_test = true
+	lbl.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	parent.add_child(lbl)
+	lbl.global_position = global_position + Vector3(0, 2.3, 0)
+	lbl.scale = Vector3(0.5, 0.5, 0.5)
+	var t: Tween = lbl.create_tween()
+	t.tween_property(lbl, "scale", Vector3(1.25, 1.25, 1.25), 0.10)
+	t.tween_property(lbl, "position:y", lbl.position.y + 0.45, 0.35)
+	t.parallel().tween_property(lbl, "modulate:a", 0.0, 0.35)
+	t.tween_callback(lbl.queue_free)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("deflect", 0.16)
 
 func _get_player() -> Node3D:
 	var players = get_tree().get_nodes_in_group("player")

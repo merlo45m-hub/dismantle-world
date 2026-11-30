@@ -70,6 +70,7 @@ var _low_hp_warned: bool = false
 var _reset_confirm_active: bool = false
 var field_log_overlay: PanelContainer = null
 var field_log_content_label: Label = null
+var _player_ref: PlayerController = null
 
 func _ready() -> void:
 	_setup_field_log_overlay()
@@ -253,6 +254,7 @@ func _cancel_reset_confirm() -> void:
 func setup_player(player: PlayerController) -> void:
 	if player == null:
 		return
+	_player_ref = player
 	if joystick != null:
 		joystick.analog_moved.connect(func(v: Vector2): player.move_input = v)
 	if attack_button != null:
@@ -294,6 +296,36 @@ func setup_player(player: PlayerController) -> void:
 		)
 		controls.add_child(mb)
 	
+	if controls != null and controls.find_child("MagButton", true, false) == null:
+		var mag_btn = Button.new()
+		mag_btn.name = "MagButton"
+		mag_btn.text = "MAG [RDY]"
+		mag_btn.anchors_preset = Control.PRESET_BOTTOM_RIGHT
+		mag_btn.anchor_left = 1.0
+		mag_btn.anchor_top = 1.0
+		mag_btn.anchor_right = 1.0
+		mag_btn.anchor_bottom = 1.0
+		mag_btn.offset_left = -390.0
+		mag_btn.offset_top = -280.0
+		mag_btn.offset_right = -285.0
+		mag_btn.offset_bottom = -205.0
+		mag_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		mag_btn.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		mag_btn.add_theme_font_size_override("font_size", 14)
+		mag_btn.add_theme_stylebox_override("normal", _make_box(Palette.SECONDARY, Palette.BORDER, 16, 2))
+		mag_btn.add_theme_color_override("font_color", Palette.BG)
+		mag_btn.pressed.connect(func():
+			if player != null and player.has_method("pulse_magnet"):
+				var res = player.pulse_magnet()
+				if res.get("success", false):
+					var count = res.get("pulled_count", 0)
+					if count > 0:
+						show_banner("MAGNET: %d ITEMS VACUUMED!" % count, Palette.SECONDARY)
+				elif res.get("reason") == "cooldown":
+					show_banner("MAGNET RECHARGING (%.1fs)" % res.get("cooldown_left", 0.0), Palette.WARNING)
+		)
+		controls.add_child(mag_btn)
+	
 	player.attack_performed.connect(_on_player_attack)
 	player.health_changed.connect(_on_player_health_changed)
 	player.stamina_changed.connect(_on_player_stamina_changed)
@@ -302,6 +334,7 @@ func setup_player(player: PlayerController) -> void:
 	player.overcharge_changed.connect(_on_overcharge_changed)
 	player.dodge_cooldown_changed.connect(_on_dodge_cooldown_changed)
 	player.rifle_cooldown_changed.connect(_on_rifle_cooldown_changed)
+	player.streak_updated.connect(_on_streak_updated)
 	player.grenade_cooldown_changed.connect(_on_grenade_cooldown_changed)
 	player.damage_taken.connect(_on_player_damaged)
 	player.player_respawned.connect(func(): show_banner("RESPAWNED AT REGIONAL CAMP", Palette.WARNING))
@@ -351,6 +384,11 @@ func _on_rifle_cooldown_changed(ready: bool) -> void:
 func _on_grenade_cooldown_changed(ready: bool) -> void:
 	if grenade_button != null:
 		grenade_button.disabled = not ready
+
+func _on_streak_updated(count: int, multiplier: float) -> void:
+	if count >= 2:
+		var bonus_pct = int((multiplier - 1.0) * 100)
+		show_banner("%dx SALVAGE STREAK (+%d%% BONUS)" % [count, bonus_pct], Palette.WARNING if count < 4 else Palette.PRIMARY)
 
 func _on_player_damaged(_amount: float) -> void:
 	if damage_flash == null:
@@ -1096,6 +1134,16 @@ func _apply_industrial_style() -> void:
 		grenade_button.add_theme_stylebox_override("hover", _make_box(Color(Palette.WARNING.r * 1.1, Palette.WARNING.g * 1.1, Palette.WARNING.b * 1.1, 1.0), Palette.TEXT, 18, 2))
 
 func _process(_delta: float) -> void:
+	if _player_ref != null and is_instance_valid(_player_ref):
+		var mag_btn = find_child("MagButton", true, false) as Button
+		if mag_btn != null:
+			if _player_ref._magnet_cooldown > 0.0:
+				mag_btn.text = "MAG (%.0fs)" % ceil(_player_ref._magnet_cooldown)
+				mag_btn.disabled = true
+			else:
+				mag_btn.text = "MAG [RDY]"
+				mag_btn.disabled = false
+	
 	if boss_panel == null:
 		return
 	var players = get_tree().get_nodes_in_group("player")

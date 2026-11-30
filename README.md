@@ -3,7 +3,7 @@
 [![CI](https://github.com/merlo45/dismantle-world/actions/workflows/ci.yml/badge.svg)](https://github.com/merlo45/dismantle-world/actions/workflows/ci.yml)
 ![Platform](https://img.shields.io/badge/Platform-Android%20ARM64-green.svg)
 ![Engine](https://img.shields.io/badge/Engine-Godot%204.3%2B%20%7C%20Compatibility%20GLES3-blue.svg)
-![Tests](https://img.shields.io/badge/Tests-212%2B%20Passing-brightgreen.svg)
+![Tests](https://img.shields.io/badge/Tests-226%2B%20Passing-brightgreen.svg)
 
 **Dismantle World** is a fast-paced 3D open-world dismantle action RPG developed in Godot 4 for Android. Players explore fragmented regions, smash environmental structures for raw materials, craft higher-tier tools, and repair broken transport links to access new zones.
 

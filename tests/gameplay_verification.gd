@@ -623,6 +623,29 @@ func _run_suite() -> void:
 	_expect(deflect_res.get("deflected", false) and not deflect_res.get("success", true), "Under-geared strike produces enhanced deflect reaction")
 	deflect_obj.queue_free()
 	
+	# Phase 12: Active Magnet Pulse, HUD MagButton, Dismantle Streaks & Enemy Alert Cue
+	var mag_pickup = LootPickup.new()
+	mag_pickup.item_id = "scrap_metal"
+	main_inst.add_child(mag_pickup)
+	mag_pickup.global_position = player.global_position + Vector3(6.0, 0, 0)
+	var mag_res = player.pulse_magnet(true)
+	_expect(mag_res.get("success", false), "PlayerController pulse_magnet executes active vacuum wave")
+	_expect(mag_res.get("pulled_count", 0) >= 1, "pulse_magnet vacuums loose loot pickups within range")
+	_expect(player._magnet_cooldown > 0.0, "pulse_magnet enforces cooldown timer")
+	mag_pickup.queue_free()
+	
+	var mag_btn = hud.find_child("MagButton", true, false) as Button
+	_expect(mag_btn != null, "HUD mounts MagButton action control")
+	
+	player.register_dismantle_action()
+	_expect(player.streak_count >= 1, "PlayerController register_dismantle_action starts streak counter")
+	player.register_dismantle_action()
+	_expect(player.streak_count == 2, "Chained dismantle actions increment streak counter to 2x")
+	
+	var alert_enemy_check = EnemyUnit.new()
+	_expect(alert_enemy_check.has_method("_spawn_alert_cue"), "EnemyUnit implements _spawn_alert_cue billboard reaction")
+	alert_enemy_check.queue_free()
+	
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:

@@ -244,12 +244,29 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | Iteration | Deliverable | Target Files | Status |
 |---|---|---|---|
 | **150** | Publish Iterations 150–159 roadmap, README overhaul & build system guide | `docs/ROADMAP.md`, `README.md`, `docs/BUILD_SYSTEM.md` | Done |
-| **151** | Melee Combo Finisher Radial Shockwave (3rd swing releases 2.8m expanding unshaded ring, AoE stagger & fragile prop damage) | `scripts/player/PlayerController.gd` | In Progress |
-| **152** | Rare Loot Beacon Light Pillars (vertical 2.8m unshaded cylinders in item token colors for rare tech & Overcharge cores) | `scripts/dismantle/LootPickup.gd` | Pending |
-| **153** | Hostile Aggro Radar Warning Pulse (`is_aggroed` flag on chase/attack, pulsing red/white blip on MinimapRadar) | `scripts/combat/EnemyUnit.gd`, `scripts/ui/MinimapRadar.gd` | Pending |
-| **154** | Enhanced Deflection Metallic Clang & Sparks (high-velocity metallic deflection spark burst and randomized deflect audio) | `scripts/dismantle/BreakableObject.gd`, `scripts/core/AudioManager.gd` | Pending |
-| **155** | Expand automated headless test suite to 218+ tests | `tests/gameplay_verification.gd` | Pending |
-| **156** | Update Game Design Document with Phase 11 mechanics | `docs/GDD.md` | Pending |
-| **157** | Production `v1.5.0` (`version/code=6`) Export configuration & Title Screen branding | `export_presets.cfg`, `scenes/main/title_screen.tscn` | Pending |
-| **158** | GitHub Actions CI green verification & zero AI attribution commit | `.github/workflows/ci.yml`, Git Commit | Pending |
-| **159** | Physical device deployment, live screenshot audit, and logcat zero-error verification | Phone APK, ADB | Pending |
+| **151** | Melee Combo Finisher Radial Shockwave (3rd swing releases 2.8m expanding unshaded ring, AoE stagger & fragile prop damage) | `scripts/player/PlayerController.gd` | Done |
+| **152** | Rare Loot Beacon Light Pillars (vertical 2.8m unshaded cylinders in item token colors for rare tech & Overcharge cores) | `scripts/dismantle/LootPickup.gd` | Done |
+| **153** | Hostile Aggro Radar Warning Pulse (`is_aggroed` flag on chase/attack, pulsing red/white blip on MinimapRadar) | `scripts/combat/EnemyUnit.gd`, `scripts/ui/MinimapRadar.gd` | Done |
+| **154** | Enhanced Deflection Metallic Clang & Sparks (high-velocity metallic deflection spark burst and randomized deflect audio) | `scripts/dismantle/BreakableObject.gd`, `scripts/core/AudioManager.gd` | Done |
+| **155** | Expand automated headless test suite to 219 tests | `tests/gameplay_verification.gd` | Done |
+| **156** | Update Game Design Document with Phase 11 mechanics | `docs/GDD.md` | Done |
+| **157** | Production `v1.5.0` (`version/code=6`) Export configuration & Title Screen branding | `export_presets.cfg`, `scenes/main/title_screen.tscn` | Done |
+| **158** | GitHub Actions CI green verification & zero AI attribution commit | `.github/workflows/ci.yml`, Git Commit | Done |
+| **159** | Physical device deployment, live screenshot audit, and logcat zero-error verification | Phone APK, ADB | Done |
+
+---
+
+# Dismantle World — Iterations 160–169 Execution Plan (v1.6.0 Magnet Pulse, Streaks & Alert Pops)
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **160** | Publish Iterations 160–169 roadmap & headless MCP verification plan | `docs/ROADMAP.md` | Done |
+| **161** | Active Scrap Magnet Pulse (vacuum loose loot within 18m, expanding teal shockwave, cooldown management) | `scripts/player/PlayerController.gd`, `scripts/dismantle/LootPickup.gd` | Done |
+| **162** | Combat HUD Magnet Action Button (`MagButton` with live cooldown state `MAG [RDY]` / `MAG (Xs)`) | `scripts/ui/HUD.gd`, `scenes/main/HUD.tscn` | Done |
+| **163** | Enemy Alert Billboard & Synth Ping (`!` alert mark over enemy head on aggro transition) | `scripts/combat/EnemyUnit.gd`, `scripts/core/AudioManager.gd` | Done |
+| **164** | Dismantle Streak Multiplier (chain breakables/kills within 2.5s for `x2`, `x3`, `x4` bonus salvage) | `scripts/player/PlayerController.gd`, `scripts/ui/HUD.gd` | Done |
+| **165** | Expand automated headless verification suite to 226+ tests | `tests/gameplay_verification.gd` | Done |
+| **166** | Validate 100% test pass rate via Godot MCP daemon (`project_manage: test`) on headless VPS | Godot MCP, Headless VPS | Done |
+| **167** | Update Game Design Document with Phase 12 mechanics | `docs/GDD.md` | Done |
+| **168** | Production `v1.6.0` (`version/code=7`) Export configuration & Title Screen branding | `export_presets.cfg`, `scenes/main/title_screen.tscn` | Done |
+| **169** | Commit, push to `main` with zero AI attribution, and verify GitHub Actions CI | Git Commit, GitHub Actions | Pending |

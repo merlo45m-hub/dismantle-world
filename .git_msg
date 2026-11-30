@@ -1,11 +1,11 @@
-feat(combat,vfx): add finisher shockwave, loot beams, and aggro radar
+feat(combat,hud): add magnet pulse, salvage streaks, and alert pops
 
-Introduce Phase 11 high-leverage feedback systems and comprehensive build
-documentation for v1.5.0:
-- Radial combo finisher shockwave on 3rd melee swing staggering enemies and
-  breaking fragile props within 2.8m.
-- Unshaded vertical beacon light pillars for rare tech and power cells.
-- Hostile aggro tracking with flashing danger alert pulses on minimap radar.
-- Enhanced metallic deflection spark bursts and randomized deflect audio.
-- Overhaul project documentation with BUILD_SYSTEM.md and updated roadmap.
-- Expand headless test suite to 219 passing tests.
+Introduce Phase 12 high-leverage combat actions and mobile feedback:
+- Active Scrap Magnet Pulse (pulse_magnet) via HUD MagButton vacuums loose
+  salvage within 18m with an expanding unshaded teal wave and 4s cooldown.
+- Destruction streak multiplier chains broken objects and kills within 2.4s,
+  rewarding up to +75% bonus scrap with dynamic HUD banner cues.
+- Enemy alert billboard reaction pops an unshaded '!' cue on aggro transition
+  with pitch-elevated audio.
+- Expand automated headless test suite to 226 passing tests.
+- Bump production release to v1.6.0 (versionCode=7).

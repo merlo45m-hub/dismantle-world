@@ -130,6 +130,14 @@ func _physics_process(delta: float) -> void:
 			_current_vel = _current_vel.move_toward(target_vel, pull_accel * delta)
 			global_position += _current_vel * delta
 
+func pull_to_target(target: Node3D, boost_spd: float = 18.0) -> void:
+	if _collected or target == null:
+		return
+	_target = target
+	vacuum_speed = max(vacuum_speed, boost_spd)
+	if _trail != null:
+		_trail.emitting = true
+
 func _on_body_entered(body: Node) -> void:
 	if body.is_in_group("player"):
 		_collect()

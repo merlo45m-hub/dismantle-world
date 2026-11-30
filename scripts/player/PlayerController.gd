@@ -15,6 +15,8 @@ signal rifle_cooldown_changed(ready: bool)
 signal grenade_cooldown_changed(ready: bool)
 signal tripmine_deployed()
 signal damage_taken(amount: float)
+signal magnet_pulsed(pulled_count: int)
+signal streak_updated(count: int, multiplier: float)
 
 @export var move_speed: float = 6.5
 @export var dodge_speed: float = 13.5
@@ -33,6 +35,11 @@ var _attack_cooldown: float = 0.0
 var _rifle_cooldown: float = 0.0
 var _grenade_cooldown: float = 0.0
 var _tripmine_cooldown: float = 0.0
+var _magnet_cooldown: float = 0.0
+const MAGNET_COOLDOWN_MAX: float = 4.0
+var streak_count: int = 0
+var streak_timer: float = 0.0
+const STREAK_WINDOW: float = 2.4
 var _footstep_timer: float = 0.36
 var _grenade_ready_notified: bool = true
 var _rifle_ready_notified: bool = true
@@ -215,9 +222,63 @@ func activate_overcharge(duration: float = 8.0) -> void:
 		visual.set_overcharge_glow(true)
 	overcharge_changed.emit(_overcharge_timer)
 
-func pulse_magnet() -> void:
+func pulse_magnet(force_trigger: bool = false) -> Dictionary:
+	if _magnet_cooldown > 0.0 and not force_trigger:
+		return {"success": false, "reason": "cooldown", "cooldown_left": _magnet_cooldown}
+	
+	_magnet_cooldown = MAGNET_COOLDOWN_MAX
 	if visual != null and visual.has_method("pulse_magnet"):
 		visual.pulse_magnet()
+	
+	var parent: Node = get_parent()
+	if parent != null and is_inside_tree():
+		var wave: MeshInstance3D = MeshInstance3D.new()
+		wave.name = "MagnetWave"
+		var torus: TorusMesh = TorusMesh.new()
+		torus.inner_radius = 0.5
+		torus.outer_radius = 0.8
+		torus.rings = 16
+		torus.ring_segments = 4
+		var mat: StandardMaterial3D = StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color = Color(Palette.SECONDARY.r, Palette.SECONDARY.g, Palette.SECONDARY.b, 0.85)
+		torus.material = mat
+		wave.mesh = torus
+		parent.add_child(wave)
+		wave.global_position = global_position + Vector3(0, 0.2, 0)
+		wave.scale = Vector3(0.5, 0.2, 0.5)
+		var tween: Tween = wave.create_tween()
+		tween.tween_property(wave, "scale", Vector3(18.0, 0.2, 18.0), 0.35)
+		tween.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.35)
+		tween.tween_callback(wave.queue_free)
+	
+	var count: int = 0
+	for p in get_tree().get_nodes_in_group("loot_pickup"):
+		if p is LootPickup and is_instance_valid(p):
+			var dist = global_position.distance_to(p.global_position)
+			if dist <= 18.0:
+				p.pull_to_target(self, 18.0)
+				count += 1
+	
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_cue("cook")
+	_trigger_camera_shake(0.08, 0.06)
+	magnet_pulsed.emit(count)
+	return {"success": true, "pulled_count": count}
+
+func register_dismantle_action() -> void:
+	streak_timer = STREAK_WINDOW
+	streak_count += 1
+	var mult: float = 1.0 + min(float(streak_count - 1) * 0.15, 0.75)
+	streak_updated.emit(streak_count, mult)
+	if streak_count >= 2:
+		var parent = get_parent()
+		if parent != null:
+			var txt = "%dx STREAK!" % streak_count if streak_count < 4 else "%dx OVERDRIVE!" % streak_count
+			var c = Palette.WARNING if streak_count < 4 else Palette.PRIMARY
+			FloatingText.spawn(parent, global_position + Vector3(0, 2.0, 0), txt, c, 38)
 
 func take_damage(amount: float) -> void:
 	if _invuln_timer > 0.0:
@@ -313,6 +374,13 @@ func _physics_process(delta: float) -> void:
 			grenade_cooldown_changed.emit(true)
 	if _tripmine_cooldown > 0.0:
 		_tripmine_cooldown = max(0.0, _tripmine_cooldown - delta)
+	if _magnet_cooldown > 0.0:
+		_magnet_cooldown = max(0.0, _magnet_cooldown - delta)
+	if streak_timer > 0.0:
+		streak_timer = max(0.0, streak_timer - delta)
+		if streak_timer <= 0.0 and streak_count != 0:
+			streak_count = 0
+			streak_updated.emit(0, 1.0)
 	if _combo_decay_timer > 0.0:
 		_combo_decay_timer = max(0.0, _combo_decay_timer - delta)
 		if _combo_decay_timer <= 0.0 and _combo_step != 0:
@@ -589,6 +657,8 @@ func attack() -> Dictionary:
 		_lunge_toward(best_enemy)
 		DebrisBurst.spawn(get_parent(), global_position + Vector3(sin(rotation.y), 0.9, cos(rotation.y)) * 1.1, Palette.ACCENT, 3, 1.5, 0.22)
 		var res = best_enemy.hit(damage, tier)
+		if res.get("destroyed", false):
+			register_dismantle_action()
 		if is_crit:
 			trigger_hit_stop(0.065, 0.04)
 		else:
@@ -605,6 +675,7 @@ func attack() -> Dictionary:
 			var res = collider.hit(damage, tier)
 			if res.get("success", false):
 				if res.get("destroyed", false):
+					register_dismantle_action()
 					trigger_hit_stop(0.04, 0.08)
 				elif is_crit:
 					trigger_hit_stop(0.025, 0.12)
@@ -629,6 +700,7 @@ func attack() -> Dictionary:
 		var res = closest_target.hit(damage, tier)
 		if res.get("success", false):
 			if res.get("destroyed", false):
+				register_dismantle_action()
 				trigger_hit_stop(0.04, 0.08)
 			elif is_crit:
 				trigger_hit_stop(0.025, 0.12)
