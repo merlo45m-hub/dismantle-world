@@ -5,9 +5,9 @@ func _ready() -> void:
 	add_water_plane(Vector2(180, 180), -1.1, Palette.SURFACE)
 	
 	# Main raised rusted steel dock platforms + perimeter safety curb
-	add_floor(Vector3(46, 1, 50), Vector3(0, -0.5, -2), Palette.SURFACE)
+	add_floor(Vector3(46, 1, 50), Vector3(0, -0.5, -2), Palette.SURFACE_RAISED)
 	add_perimeter_walls(22.5, 24.5, -2.0, Palette.BORDER, 1.1)
-	add_road_strip(Vector3(0, 0, -4.0), Vector2(3.8, 34.0), Palette.SURFACE)
+	add_road_strip(Vector3(0, 0, -4.0), Vector2(3.8, 34.0), Palette.SURFACE_RAISED)
 	add_streetlamp(Vector3(-3.0, 0, 2.0), Palette.SECONDARY)
 	add_streetlamp(Vector3(3.0, 0, 2.0), Palette.SECONDARY)
 	add_streetlamp(Vector3(-3.0, 0, -10.0), Palette.SECONDARY)
@@ -66,7 +66,7 @@ func _ready() -> void:
 	add_enemy("Rust Exploder", Vector3(6.5, 0.2, -5.0), 45.0, 3.6, 22.0, Palette.PRIMARY, "scrap_metal", 3, "", 0, false, false, true)
 	add_scrap_pile(Vector3(-4.0, 0, 5.0), "scrap_metal")
 	add_scrap_pile(Vector3(4.0, 0, 5.0), "scrap_wood")
-	set_region_atmosphere(Palette.BG, Palette.SURFACE, Palette.BG, 0.014)
+	set_region_atmosphere(Palette.BG, Palette.SURFACE, Palette.BG, 0.005)
 	add_zone_sign(Vector3(-4.5, 0, -17.0), "Flooded Pumpyard", Palette.ACCENT)
 	add_jersey_barrier(Vector3(-14.5, 0, 1.5), 90.0)
 	add_boulder(Vector3(-20.0, 0, -12.0), 1.6, Palette.BORDER)

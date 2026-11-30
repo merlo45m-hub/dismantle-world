@@ -2,9 +2,9 @@ extends RegionBuilder
 
 func _ready() -> void:
 	# Dark lunar regolith terrain + colony containment perimeter
-	add_floor(Vector3(74, 1, 74), Vector3(0, -0.5, 0), Palette.SURFACE)
+	add_floor(Vector3(74, 1, 74), Vector3(0, -0.5, 0), Palette.SURFACE_RAISED)
 	add_perimeter_walls(26.0, 26.0, -3.0, Palette.BORDER, 1.8)
-	add_road_strip(Vector3(0, 0, -5.0), Vector2(4.4, 36.0), Palette.SURFACE)
+	add_road_strip(Vector3(0, 0, -5.0), Vector2(4.4, 36.0), Palette.SURFACE_RAISED)
 	add_streetlamp(Vector3(-3.4, 0, 2.5), Palette.INFO)
 	add_streetlamp(Vector3(3.4, 0, 2.5), Palette.INFO)
 	add_streetlamp(Vector3(-3.4, 0, -11.0), Palette.INFO)
@@ -63,7 +63,7 @@ func _ready() -> void:
 	add_enemy("Volatile Sapper", Vector3(6.0, 0.2, -5.5), 65.0, 3.8, 24.0, Palette.PRIMARY, "alloy_shard", 2, "", 0, false, false, true)
 	add_scrap_pile(Vector3(-4.5, 0, 5.5), "scrap_metal")
 	add_scrap_pile(Vector3(4.5, 0, 5.5), "scrap_wood")
-	set_region_atmosphere(Palette.BG, Palette.SURFACE, Palette.BG, 0.012)
+	set_region_atmosphere(Palette.BG, Palette.SURFACE, Palette.BG, 0.005)
 	add_zone_sign(Vector3(-4.8, 0, -18.5), "Orbital Shuttle Pad", Palette.ACCENT)
 	add_crystal_cluster(Vector3(-19.5, 0, -13.5), Palette.INFO)
 	add_crystal_cluster(Vector3(19.5, 0, -13.5), Palette.SECONDARY)

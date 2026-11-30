@@ -2,9 +2,9 @@ extends RegionBuilder
 
 func _ready() -> void:
 	# Concrete industrial yard floor + compound perimeter walls + access road & lamps
-	add_floor(Vector3(70, 1, 70), Vector3(0, -0.5, 0), Palette.SURFACE)
+	add_floor(Vector3(70, 1, 70), Vector3(0, -0.5, 0), Palette.SURFACE_RAISED)
 	add_perimeter_walls(26.0, 24.0, -2.0, Palette.BORDER, 1.8)
-	add_road_strip(Vector3(0, 0, -4.0), Vector2(4.2, 34.0), Palette.SURFACE)
+	add_road_strip(Vector3(0, 0, -4.0), Vector2(4.2, 34.0), Palette.SURFACE_RAISED)
 	add_streetlamp(Vector3(-3.2, 0, -7.5), Palette.ACCENT)
 	add_streetlamp(Vector3(3.2, 0, -7.5), Palette.ACCENT)
 	add_streetlamp(Vector3(-3.2, 0, 5.5), Palette.ACCENT)
@@ -67,7 +67,7 @@ func _ready() -> void:
 	add_scrap_pile(Vector3(-5.0, 0, 5.5), "scrap_wood")
 	add_scrap_pile(Vector3(5.0, 0, 5.5), "scrap_metal")
 	add_ambient_particles(Palette.TEXT_MUTED, 0.7)
-	set_region_atmosphere(Palette.BG, Palette.SURFACE, Palette.BG, 0.010)
+	set_region_atmosphere(Palette.BG, Palette.SURFACE, Palette.BG, 0.005)
 	add_zone_sign(Vector3(-4.2, 0, -16.5), "Rail Loading Dock", Palette.ACCENT)
 	add_jersey_barrier(Vector3(-15.5, 0, -1.5), 90.0)
 	add_jersey_barrier(Vector3(15.5, 0, -1.5), 90.0)

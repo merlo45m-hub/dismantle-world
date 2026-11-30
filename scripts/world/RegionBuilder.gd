@@ -18,19 +18,19 @@ const MODELS: Dictionary = {
 }
 
 const PROP_PALETTE: Dictionary = {
-	"crate_small": Palette.BORDER,
-	"crate_large": Palette.SURFACE_RAISED,
-	"fence": Palette.BORDER,
-	"chimney": Palette.METAL_MID,
+	"crate_small": Palette.METAL_MID,
+	"crate_large": Palette.BORDER,
+	"fence": Palette.METAL_MID,
+	"chimney": Palette.TEXT_MUTED,
 	"tank": Palette.METAL_MID,
 	"truck": Palette.METAL_MID,
-	"tire": Palette.SURFACE,
-	"catwalk": Palette.BORDER,
-	"catwalk_cross": Palette.BORDER,
-	"conveyor": Palette.SURFACE_RAISED,
-	"depot": Palette.SURFACE_RAISED,
+	"tire": Palette.SURFACE_RAISED,
+	"catwalk": Palette.METAL_MID,
+	"catwalk_cross": Palette.METAL_MID,
+	"conveyor": Palette.BORDER,
+	"depot": Palette.BORDER,
 	"reactor": Palette.TEXT_MUTED,
-	"tower": Palette.METAL_MID
+	"tower": Palette.TEXT_MUTED
 }
 
 var _mat_cache: Dictionary = {}
@@ -41,7 +41,7 @@ func _get_prop_material(model_key: String, metallic_override: float = -1.0) -> S
 		return _mat_cache[cache_key]
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = PROP_PALETTE.get(model_key, Palette.METAL_MID)
-	mat.roughness = 0.72
+	mat.roughness = 0.58
 	if metallic_override >= 0.0:
 		mat.metallic = metallic_override
 	elif model_key in ["tank", "fence", "conveyor", "catwalk", "catwalk_cross"]:
@@ -75,14 +75,14 @@ func add_floor(size: Vector3, pos: Vector3, color: Color) -> StaticBody3D:
 		var smat = ShaderMaterial.new()
 		smat.shader = load("res://assets/shaders/ground_grid.gdshader")
 		smat.set_shader_parameter("base_color", color)
-		smat.set_shader_parameter("alt_color", color.darkened(0.14))
-		smat.set_shader_parameter("line_color", color.darkened(0.42))
+		smat.set_shader_parameter("alt_color", color.lightened(0.08))
+		smat.set_shader_parameter("line_color", Palette.BORDER)
 		smat.set_shader_parameter("tile_size", 3.5)
 		box_m.material = smat
 	else:
 		var mat = StandardMaterial3D.new()
 		mat.albedo_color = color
-		mat.roughness = 0.88
+		mat.roughness = 0.75
 		box_m.material = mat
 	mi.mesh = box_m
 	body.add_child(mi)
@@ -661,7 +661,7 @@ func add_poi(poi_id: String, pos: Vector3, title: String, reward_id: String, rew
 	add_child(poi)
 	return poi
 
-func set_region_atmosphere(sky_top: Color, horizon: Color, fog_color: Color, fog_density: float = 0.012) -> WorldEnvironment:
+func set_region_atmosphere(sky_top: Color, horizon: Color, fog_color: Color, fog_density: float = 0.005) -> WorldEnvironment:
 	var we: WorldEnvironment = WorldEnvironment.new()
 	we.name = "RegionAtmosphere"
 	var env: Environment = Environment.new()
@@ -675,12 +675,12 @@ func set_region_atmosphere(sky_top: Color, horizon: Color, fog_color: Color, fog
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Palette.SURFACE_RAISED
-	env.ambient_light_energy = 0.4
+	env.ambient_light_color = Palette.METAL_MID
+	env.ambient_light_energy = 0.85
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.fog_enabled = true
 	env.fog_light_color = fog_color
-	env.fog_density = fog_density
+	env.fog_density = min(fog_density, 0.005)
 	we.environment = env
 	add_child(we)
 	return we
