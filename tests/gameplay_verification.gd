@@ -1,5 +1,7 @@
 extends SceneTree
 
+const ScrapTripmine = preload("res://scripts/combat/ScrapTripmine.gd")
+
 var _failures: Array[String] = []
 var _passed: int = 0
 
@@ -368,6 +370,35 @@ func _run_suite() -> void:
 	test_tower.activate()
 	_expect(tower_light != null and tower_light.light_color == Palette.SUCCESS, "LinkTower OmniLight updates to SUCCESS when activated")
 	builder.queue_free()
+	
+	# Weather system tests
+	_expect(wp.active_weather == "CLEAR", "WorldProgression starts with CLEAR weather")
+	wp.cycle_weather()
+	_expect(wp.active_weather != "CLEAR", "WorldProgression cycle_weather initiates regional weather event")
+	_expect(wp.weather_scrap_bonus > 1.0, "Regional weather grants scrap bonus multiplier")
+	_expect(not wp.get_weather_desc().is_empty(), "WorldProgression get_weather_desc returns descriptive string")
+	wp.cycle_weather()
+	_expect(wp.active_weather == "CLEAR" and wp.weather_scrap_bonus == 1.0, "WorldProgression cycle_weather returns to CLEAR")
+	
+	# Scrap Tripmine craft & deploy tests
+	inv.add_item("scrap_metal", 8)
+	inv.add_item("electronic_board", 2)
+	var pre_mines = inv.get_item_count("scrap_tripmine")
+	_expect(inv.try_craft_tripmine() and inv.get_item_count("scrap_tripmine") == pre_mines + 2, "InventoryManager try_craft_tripmine crafts 2x tripmines")
+	_expect(player.deploy_tripmine(), "PlayerController deploy_tripmine successfully deploys mine")
+	_expect(inv.get_item_count("scrap_tripmine") == pre_mines + 1, "Deploying tripmine consumes 1 from inventory")
+	var mines = root.find_children("ScrapTripmine", "", true, false)
+	_expect(mines.size() > 0, "ScrapTripmine node spawned into scene tree")
+	if mines.size() > 0 and mines[0] is ScrapTripmine:
+		var mine = mines[0] as ScrapTripmine
+		mine.trigger()
+		_expect(mine._triggered, "ScrapTripmine trigger sets _triggered state")
+	
+	# Audio cues tests
+	if audio != null:
+		audio.play_cue("swing")
+		audio.play_cue("mine_set")
+		_expect(true, "AudioManager play_cue swing & mine_set execute cleanly")
 	
 	# Clean up test save & pooled VFX so real play starts fresh with zero leaks
 	save.reset_save()

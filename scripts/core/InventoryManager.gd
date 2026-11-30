@@ -69,6 +69,11 @@ const GRENADE_COST: Dictionary = {
 	"copper_wire": 1
 }
 
+const TRIPMINE_COST: Dictionary = {
+	"scrap_metal": 4,
+	"electronic_board": 1
+}
+
 const SMELT_COST: Dictionary = {
 	"scrap_wood": 4
 }
@@ -169,6 +174,18 @@ func try_craft_grenade() -> bool:
 	if not spend_resources(GRENADE_COST):
 		return false
 	add_item("scrap_grenade", 2)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("upgrade", 0.05)
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.save_all()
+	return true
+
+func try_craft_tripmine() -> bool:
+	if not spend_resources(TRIPMINE_COST):
+		return false
+	add_item("scrap_tripmine", 2)
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play("upgrade", 0.05)

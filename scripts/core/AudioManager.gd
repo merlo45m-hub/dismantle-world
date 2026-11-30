@@ -155,6 +155,10 @@ func play_cue(cue_name: String) -> void:
 			play("pickup", 0.03, -2.0)
 		"footstep":
 			play("hit_wood", 0.16, -22.0)
+		"swing":
+			play("deflect", 0.14, -14.0)
+		"mine_set":
+			play("hit_metal", 0.06, -6.0)
 		"refine":
 			play("upgrade", 0.08, -3.0)
 		_:

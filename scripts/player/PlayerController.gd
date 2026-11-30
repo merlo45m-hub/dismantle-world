@@ -1,6 +1,8 @@
 class_name PlayerController
 extends CharacterBody3D
 
+const ScrapTripmine = preload("res://scripts/combat/ScrapTripmine.gd")
+
 signal attack_performed(hit_result: Dictionary)
 signal health_changed(current: float, max_hp: float)
 signal stamina_changed(current: float, max_stam: float)
@@ -11,6 +13,7 @@ signal overcharge_changed(remaining: float)
 signal dodge_cooldown_changed(ready: bool)
 signal rifle_cooldown_changed(ready: bool)
 signal grenade_cooldown_changed(ready: bool)
+signal tripmine_deployed()
 signal damage_taken(amount: float)
 
 @export var move_speed: float = 6.5
@@ -29,6 +32,8 @@ var _attack_held: bool = false
 var _attack_cooldown: float = 0.0
 var _rifle_cooldown: float = 0.0
 var _grenade_cooldown: float = 0.0
+var _tripmine_cooldown: float = 0.0
+var _footstep_timer: float = 0.36
 var _grenade_ready_notified: bool = true
 var _rifle_ready_notified: bool = true
 var _combo_step: int = 0
@@ -124,6 +129,22 @@ func throw_grenade() -> bool:
 	var forward = Vector3(sin(rotation.y), 0.0, cos(rotation.y)).normalized()
 	var effective_tier = min(6, inv.equipped_tool_tier + 1)
 	ScrapGrenade.launch(get_parent(), global_position, forward, effective_tier)
+	return true
+
+func deploy_tripmine() -> bool:
+	if _tripmine_cooldown > 0.0:
+		return false
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv == null or inv.get_item_count("scrap_tripmine") <= 0:
+		return false
+	_tripmine_cooldown = 0.50
+	inv.remove_item("scrap_tripmine", 1)
+	var effective_tier = min(6, inv.equipped_tool_tier)
+	ScrapTripmine.deploy(get_parent(), global_position, effective_tier)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_cue("mine_set")
+	tripmine_deployed.emit()
 	return true
 
 func fire_rifle() -> bool:
@@ -286,6 +307,8 @@ func _physics_process(delta: float) -> void:
 		if _grenade_cooldown <= 0.0 and not _grenade_ready_notified:
 			_grenade_ready_notified = true
 			grenade_cooldown_changed.emit(true)
+	if _tripmine_cooldown > 0.0:
+		_tripmine_cooldown = max(0.0, _tripmine_cooldown - delta)
 	if _combo_decay_timer > 0.0:
 		_combo_decay_timer = max(0.0, _combo_decay_timer - delta)
 		if _combo_decay_timer <= 0.0 and _combo_step != 0:
@@ -341,6 +364,13 @@ func _physics_process(delta: float) -> void:
 	if visual != null:
 		var horiz_speed = Vector2(velocity.x, velocity.z).length()
 		visual.animate_walk(horiz_speed / max(move_speed, 0.1), delta)
+		if is_on_floor() and horiz_speed > 0.8:
+			_footstep_timer -= delta
+			if _footstep_timer <= 0.0:
+				_footstep_timer = 0.36
+				var audio = get_node_or_null("/root/AudioManager")
+				if audio != null:
+					audio.play_cue("footstep")
 	_update_target_ring()
 
 func _update_target_ring() -> void:
@@ -481,6 +511,9 @@ func attack() -> Dictionary:
 	combo_changed.emit(_combo_step)
 	var is_crit = (_combo_step == 3)
 	_play_swing_anim()
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_cue("swing")
 	
 	var inv = get_node_or_null("/root/InventoryManager")
 	var tier = inv.equipped_tool_tier if inv != null else 1

@@ -113,6 +113,16 @@ func _ready() -> void:
 		close_transport_button.pressed.connect(func(): transport_prompt.visible = false)
 	if close_bench_button != null:
 		close_bench_button.pressed.connect(func(): bench_prompt.visible = false)
+	
+	var action_grid = find_child("ActionGrid", true, false)
+	if action_grid != null and action_grid.find_child("CraftTripmineButton", true, false) == null:
+		var ctb = Button.new()
+		ctb.name = "CraftTripmineButton"
+		ctb.text = "Craft 2x Tripmine (4M, 1Board)"
+		ctb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ctb.pressed.connect(_on_craft_tripmine_pressed)
+		action_grid.add_child(ctb)
+	
 	continue_button.pressed.connect(func(): victory_overlay.visible = false)
 	new_game_button.pressed.connect(_on_new_game_pressed)
 	
@@ -130,6 +140,7 @@ func _ready() -> void:
 	if wp != null:
 		wp.region_unlocked.connect(_on_region_unlocked)
 		wp.transport_repaired.connect(_on_transport_repaired)
+		wp.weather_changed.connect(_on_weather_changed)
 		wp.milestone_completed.connect(func(_r, m):
 			_update_objective()
 			if m == "boss_defeated":
@@ -206,6 +217,24 @@ func setup_player(player: PlayerController) -> void:
 		)
 	if fire_button != null:
 		fire_button.pressed.connect(func(): player.fire_rifle())
+	
+	var controls = find_child("Controls", true, false)
+	if controls != null and controls.find_child("MineButton", true, false) == null:
+		var mb = Button.new()
+		mb.name = "MineButton"
+		mb.text = "MINE (0)"
+		mb.size = Vector2(96, 44)
+		if grenade_button != null:
+			mb.position = Vector2(grenade_button.position.x - 104, grenade_button.position.y)
+		else:
+			mb.position = Vector2(800, 20)
+		mb.add_theme_stylebox_override("normal", _make_box(Palette.WARNING, Palette.BORDER, 16, 2))
+		mb.add_theme_stylebox_override("pressed", _make_box(Palette.SURFACE, Palette.BORDER, 16, 2))
+		mb.pressed.connect(func():
+			if not player.deploy_tripmine():
+				show_banner("NO SCRAP TRIPMINES - CRAFT AT WORKBENCH", Palette.WARNING)
+		)
+		controls.add_child(mb)
 	
 	player.attack_performed.connect(_on_player_attack)
 	player.health_changed.connect(_on_player_health_changed)
@@ -394,6 +423,26 @@ func _refresh_bench_ui() -> void:
 		refine_titanium_button.disabled = not inv.can_afford(inv.REFINE_TITANIUM_COST)
 	if refine_super_button != null:
 		refine_super_button.disabled = not inv.can_afford(inv.REFINE_SUPERCONDUCTOR_COST)
+	var ctb = find_child("CraftTripmineButton", true, false) as Button
+	if ctb != null:
+		ctb.disabled = not inv.can_afford(inv.TRIPMINE_COST)
+
+func _on_craft_tripmine_pressed() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null and inv.try_craft_tripmine():
+		_refresh_bench_ui()
+		show_banner("CRAFTED +2 SCRAP TRIPMINES", Palette.WARNING)
+	else:
+		show_banner("NEED 4 SCRAP METAL & 1 ELECTRONIC BOARD", Palette.DANGER)
+
+func _on_weather_changed(wname: String, desc: String, _bonus: float) -> void:
+	if wname != "CLEAR":
+		show_banner("WEATHER SHIFT: %s" % desc, Palette.WARNING)
+	else:
+		show_banner("ATMOSPHERE CLEAR: NORMAL SALVAGE CONDITIONS", Palette.SECONDARY)
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp != null:
+		_update_region_display(wp.current_region)
 
 func _on_craft_perk_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -697,11 +746,16 @@ func _update_tool_display(tier: int) -> void:
 	tool_label.add_theme_color_override("font_color", col)
 
 func _update_region_display(region_id: int) -> void:
+	var base_txt = ""
 	match region_id:
-		1: region_label.text = "Region 1: Rust Basin"
-		2: region_label.text = "Region 2: Drowned Sector"
-		3: region_label.text = "Region 3: Crater Colony"
-		_: region_label.text = "Region: Unknown"
+		1: base_txt = "Region 1: Rust Basin"
+		2: base_txt = "Region 2: Drowned Sector"
+		3: base_txt = "Region 3: Crater Colony"
+		_: base_txt = "Region: Unknown"
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp != null and wp.active_weather != "CLEAR":
+		base_txt += " [%s]" % wp.active_weather.replace("_", " ")
+	region_label.text = base_txt
 
 func _update_inventory_display() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -730,6 +784,14 @@ func _update_inventory_display() -> void:
 		refine_titanium_button.disabled = not inv.can_afford(inv.REFINE_TITANIUM_COST)
 	if refine_super_button != null:
 		refine_super_button.disabled = not inv.can_afford(inv.REFINE_SUPERCONDUCTOR_COST)
+	var ctb = find_child("CraftTripmineButton", true, false) as Button
+	if ctb != null:
+		ctb.disabled = not inv.can_afford(inv.TRIPMINE_COST)
+	var mb = find_child("MineButton", true, false) as Button
+	if mb != null:
+		var mcount = inv.get_item_count("scrap_tripmine")
+		mb.text = "MINE (%d)" % mcount
+	
 	var total_items := 0
 	for k in inv.inventory:
 		total_items += int(inv.inventory[k])

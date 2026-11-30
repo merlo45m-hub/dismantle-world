@@ -15,6 +15,7 @@ const ITEM_COLORS: Dictionary = {
 	"medkit": Palette.SUCCESS,
 	"overcharge": Palette.PRIMARY,
 	"scrap_grenade": Palette.PRIMARY,
+	"scrap_tripmine": Palette.WARNING,
 	"rubber_scrap": Palette.SURFACE,
 	"electronic_board": Palette.SECONDARY,
 	"brick_fragment": Palette.BORDER,

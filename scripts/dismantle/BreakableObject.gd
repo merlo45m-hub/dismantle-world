@@ -172,8 +172,11 @@ func _detonate_barrel() -> void:
 func _spawn_drops() -> void:
 	var count = randi_range(drop_amount_min, drop_amount_max)
 	var wp = get_node_or_null("/root/WorldProgression")
-	if wp != null and wp.hazard_mode:
-		count = int(ceil(float(count) * 1.5))
+	if wp != null:
+		if wp.hazard_mode:
+			count = int(ceil(float(count) * 1.5))
+		if wp.weather_scrap_bonus > 1.0:
+			count = int(ceil(float(count) * wp.weather_scrap_bonus))
 	for i in range(count):
 		var jitter = Vector3(randf_range(-0.9, 0.9), 0.55, randf_range(-0.9, 0.9))
 		LootPickup.spawn_loot(get_parent(), global_position + jitter, drop_item_id, 1)

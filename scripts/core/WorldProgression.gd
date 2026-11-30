@@ -6,6 +6,7 @@ signal transport_repaired(region_id: int)
 signal milestone_completed(region_id: int, milestone_id: String)
 signal extraction_completed()
 signal hazard_mode_changed(active: bool)
+signal weather_changed(weather_name: String, description: String, scrap_bonus: float)
 
 enum Region {
 	RUST_BASIN = 1,
@@ -20,6 +21,45 @@ var repaired_transports: Array[int] = []
 var completed_milestones: Dictionary = {} # region_id -> Array[String]
 var game_completed: bool = false
 var hazard_mode: bool = false
+var active_weather: String = "CLEAR"
+var weather_scrap_bonus: float = 1.0
+var weather_timer: float = 45.0
+
+func _process(delta: float) -> void:
+	weather_timer -= delta
+	if weather_timer <= 0.0:
+		cycle_weather()
+
+func cycle_weather() -> void:
+	if active_weather == "CLEAR":
+		match current_region:
+			Region.DROWNED_SECTOR:
+				active_weather = "HIGH_TIDE"
+				weather_scrap_bonus = 1.30
+			Region.CRATER_COLONY:
+				active_weather = "RAD_FLARE"
+				weather_scrap_bonus = 1.35
+			_:
+				active_weather = "DUST_STORM"
+				weather_scrap_bonus = 1.25
+		weather_timer = 30.0
+	else:
+		active_weather = "CLEAR"
+		weather_scrap_bonus = 1.0
+		weather_timer = 45.0
+	
+	weather_changed.emit(active_weather, get_weather_desc(), weather_scrap_bonus)
+
+func get_weather_desc() -> String:
+	match active_weather:
+		"DUST_STORM":
+			return "DUST STORM (+25% SCRAP YIELD)"
+		"HIGH_TIDE":
+			return "HIGH TIDE SURGE (+30% SALVAGE)"
+		"RAD_FLARE":
+			return "RADIATION FLARE (+35% ENERGY CELL EFFICIENCY)"
+		_:
+			return "CLEAR SKIES"
 
 ## Repair requirements for each regional transport barrier
 const TRANSPORT_COSTS: Dictionary = {
@@ -71,6 +111,9 @@ func reset_state() -> void:
 	completed_milestones.clear()
 	game_completed = false
 	hazard_mode = false
+	active_weather = "CLEAR"
+	weather_scrap_bonus = 1.0
+	weather_timer = 45.0
 
 func hydrate(data: Dictionary) -> void:
 	current_region = int(data.get("current_region", Region.RUST_BASIN))
