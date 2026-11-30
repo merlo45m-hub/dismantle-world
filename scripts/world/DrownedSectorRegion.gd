@@ -33,7 +33,7 @@ func _ready() -> void:
 	add_transport_hub(Vector3(0, 0, -19.0), 3, "Cargo Submersible -> Crater Colony", Palette.PRIMARY)
 	
 	# Tier 4 Breakables: Submerged Cargo, Pumps, Tanks (titanium_plate, copper_wire, hydraulic_pump)
-	add_breakable(1, "conveyor", Vector3(-5.0, 0, 2.0), 4, 130.0, "titanium_plate", 3, 5, Vector3(1.8, 1.2, 1.8), 1.4)
+	add_breakable(1, "dumpster", Vector3(-5.0, 0, 2.0), 4, 130.0, "titanium_plate", 3, 5, Vector3(2.2, 1.6, 1.4), 1.4)
 	add_breakable(2, "conveyor", Vector3(5.0, 0, 2.0), 4, 130.0, "titanium_plate", 3, 5, Vector3(1.8, 1.2, 1.8), 1.4)
 	add_breakable(3, "truck", Vector3(-10.0, 0, -3.0), 4, 160.0, "copper_wire", 4, 6, Vector3(3.2, 2.2, 5.4), 1.6, "electronic_board", 2, true)
 	add_breakable(4, "truck", Vector3(10.0, 0, -3.0), 4, 160.0, "copper_wire", 4, 6, Vector3(3.2, 2.2, 5.4), 1.6, "electronic_board", 2)
@@ -55,8 +55,8 @@ func _ready() -> void:
 	add_medkit(Vector3(8.5, 0, -9.0))
 	add_ambient_particles(Palette.SECONDARY, 0.9)
 	
-	# West Drydock Vault (gated by Tier 5 Bulkhead Fence)
-	add_breakable(10, "fence", Vector3(-14.5, 0, -2.0), 5, 190.0, "titanium_plate", 4, 6, Vector3(0.8, 1.4, 2.4), 1.4)
+	# West Drydock Vault (gated by Tier 5 Bulkhead Barrier)
+	add_breakable(10, "barrier_hazard", Vector3(-14.5, 0, -2.0), 5, 190.0, "titanium_plate", 4, 6, Vector3(2.2, 1.3, 0.6), 1.4)
 	add_breakable(11, "conveyor", Vector3(-18.5, 0, -5.0), 4, 150.0, "hydraulic_pump", 3, 4, Vector3(1.8, 1.2, 1.8), 1.4)
 	add_breakable(12, "tank", Vector3(-18.5, 0, 1.0), 5, 240.0, "titanium_plate", 5, 7, Vector3(2.0, 2.8, 2.0), 1.4, "ceramic_turbine", 1)
 	add_explosive_barrel(13, Vector3(-4.0, 0, -5.0))

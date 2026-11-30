@@ -14,7 +14,11 @@ const MODELS: Dictionary = {
 	"conveyor": "res://assets/models/props/conveyor_unit.glb",
 	"depot": "res://assets/models/props/building_depot.glb",
 	"reactor": "res://assets/models/props/building_reactor.glb",
-	"tower": "res://assets/models/props/building_tower.glb"
+	"tower": "res://assets/models/props/building_tower.glb",
+	"dumpster": "res://assets/models/props/dumpster.glb",
+	"barrier_hazard": "res://assets/models/props/barrier_hazard.glb",
+	"cone_hazard": "res://assets/models/props/cone_hazard.glb",
+	"engine_block": "res://assets/models/props/engine_block.glb"
 }
 
 const PROP_PALETTE: Dictionary = {
@@ -30,7 +34,11 @@ const PROP_PALETTE: Dictionary = {
 	"conveyor": Palette.BORDER,
 	"depot": Palette.BORDER,
 	"reactor": Palette.TEXT_MUTED,
-	"tower": Palette.TEXT_MUTED
+	"tower": Palette.TEXT_MUTED,
+	"dumpster": Palette.METAL_MID,
+	"barrier_hazard": Palette.WARNING,
+	"cone_hazard": Palette.PRIMARY,
+	"engine_block": Palette.BORDER
 }
 
 var _mat_cache: Dictionary = {}
@@ -44,8 +52,8 @@ func _get_prop_material(model_key: String, metallic_override: float = -1.0) -> S
 	mat.roughness = 0.58
 	if metallic_override >= 0.0:
 		mat.metallic = metallic_override
-	elif model_key in ["tank", "fence", "conveyor", "catwalk", "catwalk_cross"]:
-		mat.metallic = 0.35
+	elif model_key in ["tank", "fence", "conveyor", "catwalk", "catwalk_cross", "dumpster", "engine_block"]:
+		mat.metallic = 0.38
 	else:
 		mat.metallic = 0.08
 	_mat_cache[cache_key] = mat

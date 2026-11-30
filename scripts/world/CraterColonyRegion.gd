@@ -28,8 +28,8 @@ func _ready() -> void:
 	# Orbital Shuttle Carrier -> Final Off-World Extraction (Region 4)
 	add_transport_hub(Vector3(0, 0, -21.0), 4, "Orbital Shuttle Carrier [EXTRACTION]", Palette.PRIMARY)
 	
-	# Tier 5 Breakables: Dome Struts & Solar Conduits (superconductor, titanium_plate, hydraulic_pump)
-	add_breakable(1, "conveyor", Vector3(-6.0, 0, 2.5), 5, 220.0, "superconductor", 2, 3, Vector3(1.8, 1.3, 1.8), 1.4)
+	# Tier 5 Breakables: Heavy Turbines, Struts & Conduits (superconductor, titanium_plate, hydraulic_pump)
+	add_breakable(1, "engine_block", Vector3(-6.0, 0, 2.5), 5, 220.0, "superconductor", 2, 3, Vector3(2.0, 1.6, 2.0), 1.5)
 	add_breakable(2, "conveyor", Vector3(6.0, 0, 2.5), 5, 220.0, "superconductor", 2, 3, Vector3(1.8, 1.3, 1.8), 1.4)
 	add_breakable(3, "fence", Vector3(-10.0, 0, -3.5), 5, 210.0, "titanium_plate", 5, 7, Vector3(2.2, 1.3, 0.6), 1.4, "", 0, true)
 	add_breakable(4, "fence", Vector3(10.0, 0, -3.5), 5, 210.0, "hydraulic_pump", 3, 4, Vector3(2.2, 1.3, 0.6), 1.4)
@@ -52,8 +52,8 @@ func _ready() -> void:
 	add_medkit(Vector3(9.5, 0, -1.0))
 	add_ambient_particles(Palette.INFO, 1.1)
 	
-	# East Reactor Bunker (gated by Tier 5 Security Fence)
-	add_breakable(10, "fence", Vector3(15.5, 0, -3.5), 5, 220.0, "titanium_plate", 4, 6, Vector3(0.8, 1.4, 2.4), 1.4)
+	# East Reactor Bunker (gated by Tier 5 Security Barrier)
+	add_breakable(10, "barrier_hazard", Vector3(15.5, 0, -3.5), 5, 220.0, "titanium_plate", 4, 6, Vector3(2.2, 1.3, 0.6), 1.4)
 	add_breakable(11, "conveyor", Vector3(19.5, 0, -6.0), 5, 230.0, "superconductor", 3, 5, Vector3(1.8, 1.3, 1.8), 1.4)
 	add_breakable(12, "reactor", Vector3(20.5, 0, 0.0), 6, 340.0, "superconductor", 4, 6, Vector3(3.0, 3.0, 3.0), 1.2, "fusion_cell", 1)
 	add_explosive_barrel(13, Vector3(0.0, 0, -9.0))

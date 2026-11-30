@@ -18,6 +18,7 @@ static func spawn_loot(parent: Node, pos: Vector3, id: String, qty: int = 1) -> 
 	var pickup = LootPickup.new()
 	pickup.item_id = id
 	pickup.amount = qty
+	pickup.add_to_group("loot_pickup")
 	parent.add_child(pickup)
 	pickup.global_position = pos
 	
@@ -44,6 +45,7 @@ static func spawn_loot(parent: Node, pos: Vector3, id: String, qty: int = 1) -> 
 	pickup.add_child(mesh_inst)
 
 func _ready() -> void:
+	add_to_group("loot_pickup")
 	collision_layer = 0
 	collision_mask = 2 # Player layer
 	body_entered.connect(_on_body_entered)

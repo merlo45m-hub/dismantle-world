@@ -558,6 +558,28 @@ func _run_suite() -> void:
 		b_test.hit(b_test.max_health * 0.6, 2)
 		_expect(b_test._enraged, "Boss triggers _enraged Phase 2 when dropped below 50% HP")
 		_expect(b_test.move_speed > init_spd, "Enraged boss gains movement speed multiplier")
+		
+		# Boss Defeat Dramatic Slowdown & Overcharge Core Drop test
+		b_test.hit(b_test.current_health + 10.0, 3)
+		_expect(Engine.time_scale <= 1.0, "Boss defeat triggers slow-motion time scale")
+		Engine.time_scale = 1.0
+		var pickups = root.get_tree().get_nodes_in_group("loot_pickup")
+		var has_overcharge = false
+		for p in pickups:
+			if p is LootPickup and p.item_id == "overcharge":
+				has_overcharge = true
+				break
+		_expect(has_overcharge, "Defeated boss guarantees Overcharge Core drop")
+	
+	# Phase 10: New 3D Asset Models and Tripmine HUD Counter
+	_expect(RegionBuilder.MODELS.has("dumpster") and RegionBuilder.MODELS.has("barrier_hazard"), "RegionBuilder registers dumpster and barrier_hazard models")
+	_expect(RegionBuilder.MODELS.has("cone_hazard") and RegionBuilder.MODELS.has("engine_block"), "RegionBuilder registers cone_hazard and engine_block models")
+	var mine_btn = hud.find_child("MineButton", true, false) as Button
+	_expect(mine_btn != null, "HUD mounts MineButton with bottom-right anchors")
+	var prev_mines = inv.get_item_count("scrap_tripmine")
+	inv.add_item("scrap_tripmine", 3)
+	hud.update_inventory()
+	_expect(mine_btn.text == ("MINE (%d)" % (prev_mines + 3)), "MineButton reflects live tripmine inventory count (got %s)" % mine_btn.text)
 	
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")

@@ -273,13 +273,21 @@ func setup_player(player: PlayerController) -> void:
 		var mb = Button.new()
 		mb.name = "MineButton"
 		mb.text = "MINE (0)"
-		mb.size = Vector2(96, 44)
-		if grenade_button != null:
-			mb.position = Vector2(grenade_button.position.x - 104, grenade_button.position.y)
-		else:
-			mb.position = Vector2(800, 20)
-		mb.add_theme_stylebox_override("normal", _make_box(Palette.WARNING, Palette.BORDER, 16, 2))
-		mb.add_theme_stylebox_override("pressed", _make_box(Palette.SURFACE, Palette.BORDER, 16, 2))
+		mb.anchors_preset = Control.PRESET_BOTTOM_RIGHT
+		mb.anchor_left = 1.0
+		mb.anchor_top = 1.0
+		mb.anchor_right = 1.0
+		mb.anchor_bottom = 1.0
+		mb.offset_left = -390.0
+		mb.offset_top = -195.0
+		mb.offset_right = -285.0
+		mb.offset_bottom = -120.0
+		mb.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		mb.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		mb.add_theme_font_size_override("font_size", 15)
+		mb.add_theme_stylebox_override("normal", _make_box(Palette.SURFACE, Palette.BORDER, 16, 2))
+		mb.add_theme_stylebox_override("pressed", _make_box(Palette.SURFACE_RAISED, Palette.BORDER, 16, 2))
+		mb.add_theme_color_override("font_color", Palette.TEXT_MUTED)
 		mb.pressed.connect(func():
 			if not player.deploy_tripmine():
 				show_banner("NO SCRAP TRIPMINES - CRAFT AT WORKBENCH", Palette.WARNING)
@@ -973,6 +981,12 @@ func _update_inventory_display() -> void:
 	if mb != null:
 		var mcount = inv.get_item_count("scrap_tripmine")
 		mb.text = "MINE (%d)" % mcount
+		if mcount > 0:
+			mb.add_theme_stylebox_override("normal", _make_box(Palette.WARNING, Palette.BORDER, 16, 2))
+			mb.add_theme_color_override("font_color", Palette.BG)
+		else:
+			mb.add_theme_stylebox_override("normal", _make_box(Palette.SURFACE, Palette.BORDER, 16, 2))
+			mb.add_theme_color_override("font_color", Palette.TEXT_MUTED)
 	
 	var total_items := 0
 	for k in inv.inventory:
@@ -986,6 +1000,9 @@ func _update_inventory_display() -> void:
 		for item in keys:
 			text += "%s: %d\n" % [ItemCatalog.get_display_name(str(item)), int(inv.inventory[item])]
 	inventory_label.text = text
+
+func update_inventory() -> void:
+	_update_inventory_display()
 
 func _on_inventory_changed(_item: String, _amt: int, _total: int) -> void:
 	_update_inventory_display()

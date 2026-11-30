@@ -289,7 +289,17 @@ func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 			var wp = get_node_or_null("/root/WorldProgression")
 			if wp != null:
 				wp.complete_milestone(wp.current_region, "boss_defeated")
-			FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), "BOSS DEFEATED!", Palette.SUCCESS, 46)
+			FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), "BOSS DEFEATED!", Palette.SUCCESS, 48)
+			Engine.time_scale = 0.25
+			var tree = get_tree()
+			if tree != null:
+				var tween = tree.create_tween()
+				tween.tween_interval(0.35 * 0.25)
+				tween.tween_callback(func():
+					Engine.time_scale = 1.0
+				)
+			if audio != null:
+				audio.play("upgrade", 0.05)
 		_drop_loot()
 		enemy_defeated.emit(enemy_name)
 		queue_free()

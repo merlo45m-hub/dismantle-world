@@ -210,12 +210,29 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | Iteration | Deliverable | Target Files | Status |
 |---|---|---|---|
 | **130** | Publish Iterations 130–139 roadmap & GitHub issues (#27–#29) | `docs/ROADMAP.md`, GitHub Issues | Done |
-| **131** | Player Audio Footsteps (procedural step sound tied to movement walk-cycle) | `scripts/player/ScavengerVisual.gd`, `scripts/player/PlayerController.gd` | Planned |
-| **132** | Loot Magnet Particle Trail (drawn trail/beam or glowing line particle to player when vacuumed) | `scripts/dismantle/LootPickup.gd` | Planned |
-| **133** | Enemy Patrol Path Wandering (idle wandering jitter around spawn origin) | `scripts/combat/EnemyUnit.gd` | Planned |
-| **134** | Scrap Refinery Crafting (high-tier material synthesis at Workbench: metal->titanium, copper->superconductor) | `scripts/inventory/InventoryManager.gd`, `scripts/ui/HUD.gd` | Planned |
-| **135** | Regrowing Scrap Radar Indicator (distinct sprout/diamond marker on MinimapRadar) | `scripts/ui/MinimapRadar.gd` | Planned |
-| **136** | Dynamic Combat Rhythm Bass Layer (procedural low combat beat when boss is engaged) | `scripts/core/AudioManager.gd` | Planned |
-| **137** | Endgame Endless Mutator: Overcharge Surge / Hazard Protocol toggle in freeplay | `scripts/core/WorldProgression.gd`, `scripts/ui/HUD.gd`, `scripts/ui/HUD.tscn` | Planned |
-| **138** | Production `v1.3.0` (`version/code=4`) Export & Title Branding | `export_presets.cfg`, `scenes/main/title_screen.tscn`, `docs/GDD.md` | Planned |
-| **139** | Full integration audit, test suite expansion, CI green, APK export & ADB playtest | `tests/gameplay_verification.gd`, Phone APK | Planned |
+| **131** | Player Audio Footsteps (procedural step sound tied to movement walk-cycle) | `scripts/player/ScavengerVisual.gd`, `scripts/player/PlayerController.gd` | Done |
+| **132** | Loot Magnet Particle Trail (drawn trail/beam or glowing line particle to player when vacuumed) | `scripts/dismantle/LootPickup.gd` | Done |
+| **133** | Enemy Patrol Path Wandering (idle wandering jitter around spawn origin) | `scripts/combat/EnemyUnit.gd` | Done |
+| **134** | Scrap Refinery Crafting (high-tier material synthesis at Workbench: metal->titanium, copper->superconductor) | `scripts/inventory/InventoryManager.gd`, `scripts/ui/HUD.gd` | Done |
+| **135** | Regrowing Scrap Radar Indicator (distinct sprout/diamond marker on MinimapRadar) | `scripts/ui/MinimapRadar.gd` | Done |
+| **136** | Dynamic Combat Rhythm Bass Layer (procedural low combat beat when boss is engaged) | `scripts/core/AudioManager.gd` | Done |
+| **137** | Endgame Endless Mutator: Overcharge Surge / Hazard Protocol toggle in freeplay | `scripts/core/WorldProgression.gd`, `scripts/ui/HUD.gd`, `scripts/ui/HUD.tscn` | Done |
+| **138** | Production `v1.3.0` (`version/code=4`) Export & Title Branding | `export_presets.cfg`, `scenes/main/title_screen.tscn`, `docs/GDD.md` | Done |
+| **139** | Full integration audit, test suite expansion, CI green, APK export & ADB playtest | `tests/gameplay_verification.gd`, Phone APK | Done |
+
+---
+
+# Dismantle World — Iterations 140–149 Execution Plan (v1.4.0 Asset Expansion & Boss Mechanics)
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **140** | Publish Iterations 140–149 roadmap & asset ecosystem plan | `docs/ROADMAP.md`, GitHub Issues | Done |
+| **141** | Import CC0 3D Models (`dumpster`, `barrier_hazard`, `cone_hazard`, `engine_block`) | `assets/models/props/`, `RegionBuilder.gd` | Done |
+| **142** | Register new 3D prop models and metallic/roughness palettes in `RegionBuilder.gd` | `RegionBuilder.gd` | Done |
+| **143** | Integrate new breakables and scenery across Regions 1–3 (`RustBasin`, `DrownedSector`, `CraterColony`) | `RustBasinRegion.gd`, `DrownedSectorRegion.gd`, `CraterColonyRegion.gd` | Done |
+| **144** | Boss Defeat Cinematic Slow-Motion Finish (`Engine.time_scale = 0.25` for 0.35s) | `scripts/combat/EnemyUnit.gd` | Done |
+| **145** | Boss Defeat Guaranteed Overcharge Core Drop & Victory Audio Cue | `scripts/combat/EnemyUnit.gd` | Done |
+| **146** | Combat HUD Scrap Tripmine Counter (`MineButton` with dynamic state & anchors) | `scripts/ui/HUD.gd` | Done |
+| **147** | Expand automated headless test suite to 212 tests | `tests/gameplay_verification.gd` | Done |
+| **148** | Production `v1.4.0` (`version/code=5`) Export & CI verification | `export_presets.cfg`, GitHub Actions | In Progress |
+| **149** | Physical device deployment, screenshot audit, and logcat zero-error verification | Phone APK, ADB | In Progress |
