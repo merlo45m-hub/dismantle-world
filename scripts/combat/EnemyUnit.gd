@@ -30,6 +30,7 @@ var _enraged: bool = false
 var _mesh_node: MeshInstance3D = null
 var _hp_bar: WorldHealthBar = null
 var _warn_ring: MeshInstance3D = null
+var _boss_ring_mat: StandardMaterial3D = null
 
 func _ready() -> void:
 	current_health = max_health
@@ -85,8 +86,15 @@ func _setup_boss_ring() -> void:
 	ring.mesh = torus
 	ring.position = Vector3(0, 0.06, 0)
 	add_child(ring)
+	_boss_ring_mat = mat
 
 func _physics_process(delta: float) -> void:
+	if is_boss and _enraged and _boss_ring_mat != null:
+		var p_pulse = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.016)
+		_boss_ring_mat.albedo_color = Palette.DANGER
+		_boss_ring_mat.emission = Palette.DANGER
+		_boss_ring_mat.emission_energy_multiplier = 0.7 + 0.3 * p_pulse
+	
 	if _attack_timer > 0.0:
 		_attack_timer = max(0.0, _attack_timer - delta)
 	if _stagger_timer > 0.0:
@@ -233,11 +241,13 @@ func hit(damage: float, _attacker_hardness: int) -> Dictionary:
 				_warn_ring.scale = Vector3.ONE
 	if is_boss and not _enraged and current_health > 0.0 and current_health <= max_health * 0.5:
 		_enraged = true
-		move_speed *= 1.25
-		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.3, 0), "ENRAGED!", Palette.DANGER, 42)
+		move_speed *= 1.35
+		attack_cooldown *= 0.65
+		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.3, 0), "PHASE 2: ENRAGED!", Palette.DANGER, 44)
+		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 1.2, 0), Palette.DANGER, 14, 5.0, 0.8)
 		var audio_e = get_node_or_null("/root/AudioManager")
 		if audio_e != null:
-			audio_e.play_cue("enrage")
+			audio_e.play_cue("boss_enrage")
 	if _hp_bar != null:
 		_hp_bar.set_ratio(current_health / max(max_health, 1.0))
 	var audio = get_node_or_null("/root/AudioManager")

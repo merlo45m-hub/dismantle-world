@@ -175,6 +175,8 @@ func play_cue(cue_name: String) -> void:
 			play("hit_metal", 0.04, -5.0)
 		"enrage":
 			play("hurt", 0.02, -2.0)
+		"boss_enrage":
+			play("hurt", 0.02, 2.0)
 		"cook":
 			play("upgrade", 0.06, -4.0)
 		"poi":

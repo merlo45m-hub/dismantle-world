@@ -19,7 +19,7 @@ const RIFLE_COST: Dictionary = {
 	"copper_wire": 4
 }
 
-const PERK_ORDER: Array[String] = ["speed_boots", "reinforced_vest", "magnet_coil"]
+const PERK_ORDER: Array[String] = ["speed_boots", "reinforced_vest", "magnet_coil", "salvage_drone"]
 const PERK_CATALOG: Dictionary = {
 	"speed_boots": {
 		"name": "Turbo Boots (+25% Speed)",
@@ -32,6 +32,10 @@ const PERK_CATALOG: Dictionary = {
 	"magnet_coil": {
 		"name": "Magnet Coil (2x Loot Range)",
 		"cost": {"scrap_metal": 6, "copper_wire": 6}
+	},
+	"salvage_drone": {
+		"name": "Salvage Drone (Orbital Collector)",
+		"cost": {"scrap_metal": 8, "copper_wire": 4, "electronic_board": 2, "induction_motor": 1}
 	}
 }
 

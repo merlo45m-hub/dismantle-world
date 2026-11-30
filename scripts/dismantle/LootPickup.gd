@@ -79,8 +79,9 @@ func _physics_process(delta: float) -> void:
 	rotate_y(2.4 * delta)
 	
 	var inv = get_node_or_null("/root/InventoryManager")
+	var has_drone = (inv != null and inv.has_perk("salvage_drone"))
 	var has_coil = (inv != null and inv.has_perk("magnet_coil"))
-	var eff_radius = 7.5 if has_coil else magnet_radius
+	var eff_radius = 12.0 if has_drone else (7.5 if has_coil else magnet_radius)
 	
 	if _target == null:
 		var players = get_tree().get_nodes_in_group("player")
@@ -90,7 +91,7 @@ func _physics_process(delta: float) -> void:
 				_target = p
 				if _trail != null:
 					_trail.emitting = true
-				if has_coil and p.has_method("pulse_magnet"):
+				if (has_coil or has_drone) and p.has_method("pulse_magnet"):
 					p.pulse_magnet()
 	else:
 		if _trail != null and not _trail.emitting:
@@ -100,8 +101,10 @@ func _physics_process(delta: float) -> void:
 		if dist < 0.70:
 			_collect()
 		else:
-			var pull_accel = 26.0 if has_coil else 16.0
-			var speed_boost = clampf(vacuum_speed * (1.0 + 3.5 / max(dist, 0.4)), 8.0, 24.0)
+			var pull_accel = 38.0 if has_drone else (26.0 if has_coil else 16.0)
+			var boost_factor = 5.0 if has_drone else 3.5
+			var max_spd = 32.0 if has_drone else 24.0
+			var speed_boost = clampf(vacuum_speed * (1.0 + boost_factor / max(dist, 0.4)), 8.0, max_spd)
 			var target_vel = to_target.normalized() * speed_boost
 			_current_vel = _current_vel.move_toward(target_vel, pull_accel * delta)
 			global_position += _current_vel * delta

@@ -6,8 +6,10 @@ var right_leg: MeshInstance3D = null
 var torso: MeshInstance3D = null
 var tool_head: MeshInstance3D = null
 var rifle_mesh: MeshInstance3D = null
+var drone_node: Node3D = null
 var _walk_phase: float = 0.0
 var _last_step_phase: float = 0.0
+var _drone_angle: float = 0.0
 
 func _ready() -> void:
 	_build_character()
@@ -15,8 +17,20 @@ func _ready() -> void:
 	if inv != null:
 		inv.tool_upgraded.connect(update_tool_visual)
 		inv.rifle_unlocked.connect(update_rifle_visual)
+		inv.perk_unlocked.connect(func(_pid): update_drone_visual())
 		update_tool_visual(inv.equipped_tool_tier)
 		update_rifle_visual()
+		update_drone_visual()
+
+func _process(delta: float) -> void:
+	if drone_node != null and drone_node.visible:
+		_drone_angle += delta * 2.8
+		drone_node.position = Vector3(
+			cos(_drone_angle) * 1.15,
+			0.95 + sin(_drone_angle * 2.2) * 0.12,
+			sin(_drone_angle) * 1.15
+		)
+		drone_node.rotation.y = -_drone_angle + PI * 0.5
 
 func _mat(c: Color, rough: float = 0.65, metal: float = 0.1, emit: bool = false, emit_energy: float = 0.75) -> StandardMaterial3D:
 	var m = StandardMaterial3D.new()
@@ -131,6 +145,48 @@ func update_rifle_visual() -> void:
 		return
 	var inv = get_node_or_null("/root/InventoryManager")
 	rifle_mesh.visible = (inv != null and inv.has_rifle)
+
+func update_drone_visual() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	var has_drone = (inv != null and inv.has_perk("salvage_drone"))
+	if has_drone:
+		if drone_node == null:
+			_build_drone_node()
+		if drone_node != null:
+			drone_node.visible = true
+	else:
+		if drone_node != null:
+			drone_node.visible = false
+
+func _build_drone_node() -> void:
+	drone_node = Node3D.new()
+	drone_node.name = "SalvageDroneNode"
+	
+	# Drone chassis
+	var body_mi = MeshInstance3D.new()
+	var bmesh = BoxMesh.new()
+	bmesh.size = Vector3(0.22, 0.08, 0.22)
+	bmesh.material = _mat(Palette.METAL_MID, 0.4, 0.4)
+	body_mi.mesh = bmesh
+	drone_node.add_child(body_mi)
+	
+	# Drone sensor eye
+	var eye_mi = MeshInstance3D.new()
+	var smesh = SphereMesh.new()
+	smesh.radius = 0.06
+	smesh.height = 0.12
+	var emat = StandardMaterial3D.new()
+	emat.albedo_color = Palette.SECONDARY
+	emat.emission_enabled = true
+	emat.emission = Palette.SECONDARY
+	emat.emission_energy_multiplier = 0.95
+	emat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	smesh.material = emat
+	eye_mi.mesh = smesh
+	eye_mi.position = Vector3(0, 0, 0.12)
+	drone_node.add_child(eye_mi)
+	
+	add_child(drone_node)
 
 func animate_walk(speed_ratio: float, delta: float) -> void:
 	if left_leg == null or right_leg == null:

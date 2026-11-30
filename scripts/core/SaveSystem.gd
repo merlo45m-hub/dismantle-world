@@ -7,6 +7,56 @@ const SAVE_PATH: String = "user://save_game.json"
 const TEMP_SAVE_PATH: String = "user://save_game.json.tmp"
 const REGION_TOTAL_BREAKABLES: Dictionary = {1: 25, 2: 13, 3: 13}
 
+var current_slot: int = 1
+
+static func get_slot_path(slot: int = 1) -> String:
+	if slot <= 1:
+		return "user://save_game.json"
+	return "user://save_game_slot%d.json" % slot
+
+static func get_slot_temp_path(slot: int = 1) -> String:
+	if slot <= 1:
+		return "user://save_game.json.tmp"
+	return "user://save_game_slot%d.json.tmp" % slot
+
+func get_active_save_path() -> String:
+	return get_slot_path(current_slot)
+
+func get_active_temp_save_path() -> String:
+	return get_slot_temp_path(current_slot)
+
+func select_slot(slot_idx: int) -> void:
+	current_slot = clampi(slot_idx, 1, 3)
+	load_from_disk()
+
+static func get_slot_summary(slot: int) -> Dictionary:
+	var path = get_slot_path(slot)
+	if not FileAccess.file_exists(path):
+		return {"has_save": false, "slot": slot}
+	var f = FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return {"has_save": false, "slot": slot}
+	var txt = f.get_as_text()
+	f.close()
+	var d = JSON.parse_string(txt)
+	if not d is Dictionary:
+		return {"has_save": false, "slot": slot}
+	var w = d.get("world", {})
+	var r = int(w.get("current_region", 1)) if w is Dictionary else 1
+	var t = int(d.get("tool_tier", 1))
+	var dis = int(d.get("stat_objects_dismantled", 0))
+	var time_p = float(d.get("stat_time_played", 0.0))
+	var total_sec = int(time_p)
+	var time_str = "%02d:%02d" % [(total_sec % 3600) / 60, total_sec % 60]
+	return {
+		"has_save": true,
+		"slot": slot,
+		"region": r,
+		"tool_tier": t,
+		"dismantled": dis,
+		"time_str": time_str
+	}
+
 ## Map of "region_chunkX_chunkZ" to PackedByteArray bitset
 var destroyed_bitsets: Dictionary = {}
 var saved_inventory: Dictionary = {}
@@ -138,22 +188,27 @@ func save_to_disk() -> void:
 	}
 	
 	# Atomic write: write to temp file first, then atomically swap
-	var file = FileAccess.open(TEMP_SAVE_PATH, FileAccess.WRITE)
+	var active_temp = get_active_temp_save_path()
+	var active_save = get_active_save_path()
+	var file = FileAccess.open(active_temp, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify(data))
 		file.close()
+		if FileAccess.file_exists(active_save):
+			DirAccess.remove_absolute(active_save)
 		var dir = DirAccess.open("user://")
 		if dir != null:
-			if dir.file_exists("save_game.json"):
-				dir.remove("save_game.json")
-			dir.rename("save_game.json.tmp", "save_game.json")
+			var temp_fname = active_temp.get_file()
+			var save_fname = active_save.get_file()
+			dir.rename(temp_fname, save_fname)
 		game_saved.emit()
 
 func load_from_disk() -> void:
-	var path_to_load = SAVE_PATH
+	var path_to_load = get_active_save_path()
 	if not FileAccess.file_exists(path_to_load):
-		if FileAccess.file_exists(TEMP_SAVE_PATH):
-			path_to_load = TEMP_SAVE_PATH
+		var temp_path = get_active_temp_save_path()
+		if FileAccess.file_exists(temp_path):
+			path_to_load = temp_path
 		else:
 			return
 	var file = FileAccess.open(path_to_load, FileAccess.READ)
@@ -215,10 +270,12 @@ func reset_save() -> void:
 	stat_time_played = 0.0
 	saved_stat_upgrades = {"hp_lv": 0, "stam_lv": 0, "dmg_lv": 0}
 	explored_cells.clear()
-	if FileAccess.file_exists(SAVE_PATH):
-		DirAccess.remove_absolute(SAVE_PATH)
-	if FileAccess.file_exists(TEMP_SAVE_PATH):
-		DirAccess.remove_absolute(TEMP_SAVE_PATH)
+	var active_save = get_active_save_path()
+	var active_temp = get_active_temp_save_path()
+	if FileAccess.file_exists(active_save):
+		DirAccess.remove_absolute(active_save)
+	if FileAccess.file_exists(active_temp):
+		DirAccess.remove_absolute(active_temp)
 
 func trigger_haptic(duration_ms: int = 20) -> void:
 	if saved_haptics:

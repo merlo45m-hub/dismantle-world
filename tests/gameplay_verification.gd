@@ -32,6 +32,11 @@ func _run_suite() -> void:
 	_expect(inv != null, "Autoload InventoryManager active")
 	_expect(wp != null, "Autoload WorldProgression active")
 	_expect(whm != null, "Autoload WorldHopManager active")
+	if save != null:
+		save.reset_save()
+	if inv != null:
+		inv.stat_upgrades = {"hp_lv": 0, "stam_lv": 0, "dmg_lv": 0}
+		inv.unlocked_perks.clear()
 	_expect(palette != null, "Autoload Palette active")
 	_expect(palette != null and palette.BG != null, "Palette.BG constant defined")
 	_expect(palette != null and palette.SURFACE != null, "Palette.SURFACE constant defined")
@@ -118,7 +123,12 @@ func _run_suite() -> void:
 	_expect(inv.try_craft_next_perk() and inv.has_perk("reinforced_vest"), "Crafted Plated Vest perk")
 	_expect(player.max_health == 150.0, "Plated Vest raised max_health to 150")
 	_expect(inv.try_craft_next_perk() and inv.has_perk("magnet_coil"), "Crafted Magnet Coil perk")
-	_expect(inv.get_next_perk().is_empty(), "All 3 passive perks unlocked")
+	inv.add_item("scrap_metal", 8)
+	inv.add_item("copper_wire", 4)
+	inv.add_item("electronic_board", 2)
+	inv.add_item("induction_motor", 1)
+	_expect(inv.try_craft_next_perk() and inv.has_perk("salvage_drone"), "Crafted Salvage Drone perk")
+	_expect(inv.get_next_perk().is_empty(), "All 4 passive perks unlocked")
 	
 	# 3b. Verify LinkTower activation + Scrap Grenade crafting & throw
 	if link_tower != null:
@@ -521,6 +531,43 @@ func _run_suite() -> void:
 		_expect(hud.field_log_content_label != null and hud.field_log_content_label.text.contains("SALVAGE MATERIAL CODEX"), "FieldLogOverlay populates material codex database")
 		hud._handle_back_request()
 		_expect(not hud.field_log_overlay.visible, "HUD._handle_back_request closes FieldLogOverlay first")
+	
+	# Multi-Slot Save System test
+	_expect(save.current_slot == 1, "SaveSystem defaults to Slot 1")
+	save.select_slot(2)
+	_expect(save.current_slot == 2 and save.get_active_save_path().contains("slot2"), "SaveSystem switches to Slot 2 path")
+	var slot1_summary = save.get_slot_summary(1)
+	_expect(slot1_summary is Dictionary and slot1_summary.has("has_save"), "SaveSystem.get_slot_summary returns structured dictionary")
+	save.select_slot(1)
+	_expect(save.current_slot == 1, "SaveSystem restores Slot 1")
+	
+	# Salvage Drone Perk & Orbital Mesh test
+	_expect("salvage_drone" in InventoryManager.PERK_ORDER, "InventoryManager includes salvage_drone in perk order")
+	_expect(InventoryManager.PERK_CATALOG.has("salvage_drone"), "InventoryManager catalog defines salvage_drone recipe")
+	inv.unlocked_perks.append("salvage_drone")
+	if player != null and player.visual != null:
+		player.visual.update_drone_visual()
+		_expect(player.visual.drone_node != null and player.visual.drone_node.visible, "ScavengerVisual mounts visible micro-drone on salvage_drone unlock")
+	
+	# Boss Enrage Phase 2 test
+	var bosses = root.get_tree().get_nodes_in_group("boss")
+	if not bosses.is_empty() and bosses[0] is EnemyUnit:
+		var b_test = bosses[0] as EnemyUnit
+		_expect(b_test._boss_ring_mat != null, "Boss EnemyUnit initializes boss ring material")
+		var init_spd = b_test.move_speed
+		b_test.hit(b_test.max_health * 0.6, 2)
+		_expect(b_test._enraged, "Boss triggers _enraged Phase 2 when dropped below 50% HP")
+		_expect(b_test.move_speed > init_spd, "Enraged boss gains movement speed multiplier")
+	
+	# Title Screen Slot Selection test
+	var title_scene = load("res://scenes/main/title_screen.tscn")
+	if title_scene != null:
+		var ts_inst = title_scene.instantiate()
+		root.add_child(ts_inst)
+		await process_frame
+		_expect(ts_inst.find_child("SlotButton", true, false) != null, "TitleScreen instantiates slot selection button")
+		ts_inst.queue_free()
+		await process_frame
 	
 	# Atomic Save Integrity test
 	save.save_to_disk()

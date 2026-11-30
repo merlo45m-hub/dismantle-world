@@ -1,8 +1,7 @@
-feat(combat,radar,ui): add tripmine warning, radar sweep, and field codex
+feat(save,perks,boss): add multi-slot profiles, salvage drone, and boss enrage
 
-Enhance tactical audio/haptics, map situational awareness, and lore:
-- Add proximity warning audio chirp and haptic tick to ScrapTripmine
-- Add holographic rotating radar sweep beam to active Link Towers
-- Add Field Log & Salvage Codex modal with regional progress and lore
-- Add quick-rest healing debris burst VFX to Salvage Workbench
-- Expand automated gameplay verification test suite to 194 passing tests
+Expand progression depth, combat dynamics, and profile management:
+- Add 3-slot save profiles with title screen switching in SaveSystem
+- Add Salvage Drone perk with orbital visual and 12m magnetic vacuum
+- Add Boss Enrage Phase 2 with speed buff, audio cue, and pulsed beacon
+- Expand automated gameplay verification test suite to 206 passing tests

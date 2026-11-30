@@ -5,7 +5,17 @@ extends Control
 @onready var reset_button: Button = $CenterBox/Card/Margin/VBox/ResetButton
 @onready var card: PanelContainer = $CenterBox/Card
 
+var slot_button: Button = null
+
 func _ready() -> void:
+	var vbox = $CenterBox/Card/Margin/VBox
+	if vbox != null and vbox.find_child("SlotButton", true, false) == null:
+		slot_button = Button.new()
+		slot_button.name = "SlotButton"
+		slot_button.pressed.connect(_on_slot_pressed)
+		vbox.add_child(slot_button)
+		vbox.move_child(slot_button, reset_button.get_index() + 1)
+	
 	_apply_style()
 	play_button.pressed.connect(_on_play_pressed)
 	reset_button.pressed.connect(_on_reset_pressed)
@@ -33,28 +43,47 @@ func _apply_style() -> void:
 	if reset_button != null:
 		reset_button.add_theme_stylebox_override("normal", _make_box(Palette.SURFACE_RAISED, Palette.BORDER, 12, 2))
 		reset_button.add_theme_stylebox_override("pressed", _make_box(Palette.SURFACE, Palette.BORDER, 12, 2))
+	if slot_button != null:
+		slot_button.add_theme_stylebox_override("normal", _make_box(Palette.SURFACE_RAISED, Palette.BORDER, 12, 2))
+		slot_button.add_theme_stylebox_override("pressed", _make_box(Palette.SURFACE, Palette.BORDER, 12, 2))
 
 func _refresh_status() -> void:
-	var wp = get_node_or_null("/root/WorldProgression")
-	var inv = get_node_or_null("/root/InventoryManager")
-	var reg = wp.current_region if wp != null else 1
-	var tier = inv.equipped_tool_tier if inv != null else 1
-	var reg_name = "Rust Basin"
-	match reg:
-		2: reg_name = "Drowned Sector"
-		3: reg_name = "Crater Colony"
-	var has_save = FileAccess.file_exists(SaveSystem.SAVE_PATH)
-	if has_save:
-		var save = get_node_or_null("/root/SaveSystem")
-		var d_cnt = save.stat_objects_dismantled if save != null else 0
-		var b_cnt = wp.get_bosses_defeated_count() if wp != null else 0
-		var m_cnt = wp.get_mastered_regions_count() if wp != null else 0
-		var rifle_tag = "  |  Rifle" if (inv != null and inv.has_rifle) else ""
-		status_label.text = "Saved: R%d (%s)  |  Tool T%d%s\nDismantled: %d  |  Bosses: %d/3  |  Mastered: %d/3" % [reg, reg_name, tier, rifle_tag, d_cnt, b_cnt, m_cnt]
+	var save = get_node_or_null("/root/SaveSystem")
+	var slot_num = save.current_slot if save != null else 1
+	var summary = save.get_slot_summary(slot_num) if save != null else {"has_save": false}
+	if slot_button != null:
+		slot_button.text = "Profile Slot: %d / 3 (Tap to Switch)" % slot_num
+	
+	if summary.get("has_save", false):
+		var reg = int(summary.get("region", 1))
+		var tier = int(summary.get("tool_tier", 1))
+		var reg_name = "Rust Basin"
+		match reg:
+			2: reg_name = "Drowned Sector"
+			3: reg_name = "Crater Colony"
+		var d_cnt = int(summary.get("dismantled", 0))
+		var t_str = str(summary.get("time_str", "00:00"))
+		status_label.text = "[Slot %d] Saved: R%d (%s)  |  Tool T%d  |  Time: %s\nDismantled: %d" % [slot_num, reg, reg_name, tier, t_str, d_cnt]
 		play_button.text = "CONTINUE EXPEDITION"
 	else:
-		status_label.text = "3 Regions: Rust Basin  ->  Drowned Sector  ->  Crater Colony"
+		status_label.text = "[Slot %d] Empty Profile — Ready for New Expedition" % slot_num
 		play_button.text = "START EXPEDITION"
+
+func _on_slot_pressed() -> void:
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		var next_slot = (save.current_slot % 3) + 1
+		save.select_slot(next_slot)
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null and inv.has_method("load_saved_data"):
+		inv.load_saved_data()
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp != null and wp.has_method("load_saved_data"):
+		wp.load_saved_data()
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("pickup", 0.04)
+	_refresh_status()
 
 func _on_play_pressed() -> void:
 	var audio = get_node_or_null("/root/AudioManager")
@@ -77,3 +106,4 @@ func _on_reset_pressed() -> void:
 	if wp != null:
 		wp.reset_state()
 	get_tree().change_scene_to_file("res://scenes/main/main.tscn")
+
