@@ -19,27 +19,45 @@ This document describes the complete build, test, export, and deployment pipelin
 +-----------------------------------------------------------------------------+
 | 2. COMPILATION & TEST HARNESS (Dedicated Linux VPS - x86_64)                 |
 | - Godot 4.7-stable Headless binary: /root/Godot_v4.7-stable_linux.x86_64    |
-| - Android SDK 34 / Build-Tools / OpenJDK 17 / Android Export Templates       |
+| - Godot MCP Daemon (`eb242cxv`): project_manage, scene_manage, script_manage|
 | - Headless Verification: tests/smoke_test.gd & tests/gameplay_verification.gd|
 | - Fast APK Compilation (~12s debug export): build/dismantle_world.apk       |
 +-----------------------------------------------------------------------------+
                |                                              |
-      (scp build artifact)                            (git push main)
+     (Milestone Release)                              (git push main)
                v                                              v
 +------------------------------------------------+ +--------------------------+
 | 3. PHYSICAL HARDWARE (Device via ADB)          | | 4. GITHUB ACTIONS CI     |
-| - Wireless target: 127.0.0.1:5555              | | - ubuntu-latest          |
-| - Package: com.merlo45.dismantleworld          | | - Headless syntax check  |
-| - Launcher: .GodotAppLauncher                  | | - Full test suite pass   |
-| - Hardware Telemetry:                          | | - Clean APK export test  |
-|   * screencap -> brain/artifacts               | | - Upload APK artifact    |
-|   * logcat -d --pid filter (zero script errors)| +--------------------------+
-+------------------------------------------------+
+| - Reserved for milestone verification only     | | - ubuntu-latest          |
+| - Wireless target: 127.0.0.1:5555              | | - Headless syntax check  |
+| - Package: com.merlo45.dismantleworld          | | - Full test suite pass   |
+| - Hardware Telemetry (screencap + logcat)      | | - Clean APK export test  |
++------------------------------------------------+ +--------------------------+
 ```
 
 ---
 
-## 2. Environment & Prerequisites
+## 2. Headless MCP Toolchain Integration
+
+The development pipeline integrates directly with the **Godot MCP Server** (`mcp-router` id: `eb242cxv`) running against the headless project checkout on the VPS (`/root/dismantle-world`).
+
+### Supported MCP Capabilities:
+* **`project_manage` (`7fade5e5`):**
+  - `action: "load"` — Initializes and validates `project.godot` path and configuration.
+  - `action: "test"` — Executes the project test harness headless in ~2.5 seconds with zero compilation overhead.
+* **`scene_manage` (`eaa953e3`):**
+  - `action: "list"` — Enumerates all `.tscn` packed scenes in the project.
+  - `action: "open"` / `action: "save"` — Inspects and manipulates scene resources.
+* **`node_manage` (`d3ee3bf9`):**
+  - `action: "find"` — Traverses scene node trees and retrieves type hierarchies and paths.
+  - `action: "get_properties"` / `action: "set_property"` — Queries and updates scene node properties.
+* **`script_manage` (`2263449d`):**
+  - `action: "read"` — Reads GDScript files directly via the Godot resource loader.
+  - `action: "patch"` / `action: "create"` — Safely modifies script files with engine syntax validation.
+
+---
+
+## 3. Environment & Prerequisites
 
 ### A. Local Development Node (Termux)
 - **Git** configured with clean commit hooks and conventional commit format.

@@ -13,22 +13,48 @@ No code change may contradict these three documents without updating them first.
 
 ---
 
+## Two-Tier Verification Architecture
+
+To eliminate the cycle latency and battery overhead of constant Android APK recompilation and wireless deployment during active development, the workflow is split into two explicit tiers:
+
+```
++-----------------------------------------------------------------------------+
+| TIER 1: ACTIVE DEVELOPMENT LOOP (Headless VPS & Godot MCP Server)            |
+| - Scene & Script Inspection: Godot MCP (scene_manage, script_manage, etc.)   |
+| - Headless Project Test Gate: Godot MCP project_manage (action: "test")      |
+| - Simulation Test Harness: tests/gameplay_verification.gd (219+ assertions) |
+| - Execution Latency: ~2.5 seconds (zero APK compilation or ADB transfer)    |
++-----------------------------------------------------------------------------+
+                                       |
+                   (Milestone Complete & Tests 100% Green)
+                                       v
++-----------------------------------------------------------------------------+
+| TIER 2: RELEASE BUILD & PHYSICAL HARDWARE GATE (Milestone Releases Only)     |
+| - Headless APK Compilation on Linux VPS build server                        |
+| - Wireless ADB stream install (127.0.0.1:5555)                              |
+| - Activity launch: com.merlo45.dismantleworld/.GodotAppLauncher             |
+| - Hardware Telemetry: live screencap + logcat grep for zero script errors    |
++-----------------------------------------------------------------------------+
+```
+
+---
+
 ## The 4-Stage Closed Loop
 
 ```
-[Edit Code / Scene]
+[Edit Code / Scene / MCP Tool]
         |
         v
-[Stage 1: Headless Syntax & Import Check] --(fail)--> [Fix & Re-run]
+[Stage 1: Headless Syntax & Godot MCP Check] --(fail)--> [Fix & Re-run]
         | (pass)
         v
 [Stage 2: Headless Gameplay Verification Suite] --(fail)--> [Fix & Re-run]
-        | (pass: 35+ assertions green)
+        | (pass: 219+ assertions green on VPS in 2.5s)
         v
-[Stage 3: Commit & Push -> GitHub Actions CI + APK Export] --(fail)--> [Fix & Re-run]
+[Stage 3: Commit & Push -> GitHub Actions CI] --(fail)--> [Fix & Re-run]
         | (pass)
         v
-[Stage 4: ADB Install -> Launch -> Logcat Zero-Error Check] --(fail)--> [Fix & Re-run]
+[Stage 4: Milestone Release Only: APK Export -> Device ADB -> Zero Logcat]
         | (pass)
         v
 [DONE]
