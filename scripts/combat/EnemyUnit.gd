@@ -199,7 +199,7 @@ func _spawn_alert_cue() -> void:
 	lbl.outline_modulate = Palette.BG
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.no_depth_test = true
-	lbl.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lbl.shaded = false
 	parent.add_child(lbl)
 	lbl.global_position = global_position + Vector3(0, 2.3, 0)
 	lbl.scale = Vector3(0.5, 0.5, 0.5)
