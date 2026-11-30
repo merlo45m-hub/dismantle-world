@@ -1,0 +1,195 @@
+extends RegionBuilder
+
+func _ready() -> void:
+	setup_post_processing()
+	
+	# Blue hour atmosphere - deep indigo sky with warm city lights
+	set_region_atmosphere(
+		Color(0.039, 0.102, 0.227),  # sky_top - deep indigo
+		Color(0.078, 0.204, 0.416),  # horizon - royal blue
+		Color(0.059, 0.153, 0.322),  # fog_color - twilight blue
+		0.004  # fog_density - light haze for blue hour
+	)
+	
+	# Millennium Park plaza - light grey concrete with warm streetlights
+	add_floor(Vector3(120, 1, 120), Vector3(0, -0.5, 0), Color(0.416, 0.439, 0.471))
+	
+	# Perimeter walls - low concrete curbs
+	add_perimeter_walls(40.0, 40.0, 0.0, Color(0.353, 0.373, 0.392), 0.6)
+	
+	# Central promenade path
+	add_road_strip(Vector3(0, 0, -10.0), Vector2(8.0, 50.0), Color(0.353, 0.373, 0.392))
+	
+	# Streetlights along promenade (warm amber)
+	for z in range(-20, 25, 10):
+		add_streetlamp(Vector3(-6.0, 0, z), Color(0.961, 0.659, 0.220))
+		add_streetlamp(Vector3(6.0, 0, z), Color(0.961, 0.659, 0.220))
+	
+	# === MILLENNIUM PARK LANDMARKS ===
+	
+	# Cloud Gate (The Bean) - CENTERPIECE
+	add_cloud_gate(Vector3(0, 0, 5.0), 0.0, 1.0)
+	
+	# Willis Tower (Sears Tower) - distant skyline, twin antennas visible
+	add_willis_tower(Vector3(35.0, 0, -40.0), 0.0, 0.8)
+	
+	# Trump Tower - dark blue glass, flat roof
+	add_trump_tower(Vector3(-30.0, 0, -35.0), 0.0, 0.8)
+	
+	# Aon Center - rectangular glass-steel
+	add_aon_center(Vector3(25.0, 0, -30.0), 0.0, 0.8)
+	
+	# John Hancock Center (875 N Michigan) - X-bracing, twin top windows
+	add_john_hancock(Vector3(-25.0, 0, -38.0), 0.0, 0.8)
+	
+	# Carbide & Carbon Building - Art Deco, gold crown
+	add_carbide_carbon(Vector3(15.0, 0, -20.0), 0.0, 0.8)
+	
+	# Crain Communications Building - slanted roof, blue accent
+	add_crain_communications(Vector3(-18.0, 0, -15.0), 0.0, 0.8)
+	
+	# Smurfit-Stone Building - angular crown, gold edge lighting
+	add_smurfit_stone(Vector3(22.0, 0, -25.0), 0.0, 0.8)
+	
+	# St. Regis Chicago - three interconnected angular towers
+	add_st_regis(Vector3(-12.0, 0, -22.0), 0.0, 0.8)
+	
+	# Autumn trees lining the park (orange/red/gold foliage)
+	for x in range(-35, 40, 10):
+		add_boulder(Vector3(x, 0, -30.0), 1.2, Color(0.769, 0.353, 0.102))  # burnt orange foliage
+		add_boulder(Vector3(x, 0, 40.0), 1.2, Color(0.831, 0.627, 0.165))   # gold foliage
+	
+	for z in range(-35, 45, 10):
+		add_boulder(Vector3(-40.0, 0, z), 1.0, Color(0.627, 0.165, 0.102))  # crimson
+		add_boulder(Vector3(40.0, 0, z), 1.0, Color(0.878, 0.471, 0.102))   # orange
+	
+	# Streetlights around perimeter
+	for x in [-38.0, 38.0]:
+		for z in [-35.0, 0.0, 35.0]:
+			add_streetlamp(Vector3(x, 0, z), Color(0.961, 0.659, 0.220))
+	
+	# Salvage Workbench - "Millennium Forge"
+	add_crafting_bench(Vector3(8.0, 0, 15.0), "Millennium Forge")
+	
+	# Regional Link Tower - "Cloud Gate Relay"
+	add_link_tower(Vector3(-10.0, 0, 20.0), 4, "Cloud Gate Relay")
+	
+	# Return transport to Region 2 (Drowned Sector) - "Lake Shore Tram"
+	add_transport_hub(Vector3(0, 0, 25.0), 2, "Lake Shore Tram -> Drowned Sector", Palette.INFO)
+	
+	# Transport to Region 3 (Crater Colony) - "Skyway Shuttle"
+	add_transport_hub(Vector3(0, 0, -30.0), 3, "Skyway Shuttle -> Crater Colony", Palette.PRIMARY)
+	
+	# === TIER 1-2 BREAKABLES (Park fixtures) ===
+	
+	# Park benches (Tier 1 - Fragile)
+	add_breakable(1, "crate_small", Vector3(-5.0, 0, 8.0), 1, 25.0, "scrap_wood", 1, 2, Vector3(1.5, 0.5, 0.8), 1.2)
+	add_breakable(2, "crate_small", Vector3(5.0, 0, 8.0), 1, 25.0, "scrap_wood", 1, 2, Vector3(1.5, 0.5, 0.8), 1.2)
+	add_breakable(3, "crate_small", Vector3(-12.0, 0, -5.0), 1, 25.0, "scrap_wood", 1, 2, Vector3(1.5, 0.5, 0.8), 1.2)
+	add_breakable(4, "crate_small", Vector3(12.0, 0, -5.0), 1, 25.0, "scrap_wood", 1, 2, Vector3(1.5, 0.5, 0.8), 1.2)
+	
+	# Trash receptacles (Tier 1)
+	add_breakable(5, "crate_small", Vector3(-8.0, 0, 12.0), 1, 30.0, "scrap_metal", 2, 3, Vector3(0.8, 1.2, 0.8), 1.0)
+	add_breakable(6, "crate_small", Vector3(8.0, 0, 12.0), 1, 30.0, "scrap_metal", 2, 3, Vector3(0.8, 1.2, 0.8), 1.0)
+	
+	# === TIER 2-3 BREAKABLES (Park structures) ===
+	
+	# Light poles (Tier 2 - Soft Metal)
+	add_breakable(7, "cone_hazard", Vector3(-15.0, 0, -10.0), 2, 55.0, "scrap_metal", 2, 3, Vector3(0.5, 4.0, 0.5), 1.5, "", 0, true)
+	add_breakable(8, "cone_hazard", Vector3(15.0, 0, -10.0), 2, 55.0, "scrap_metal", 2, 3, Vector3(0.5, 4.0, 0.5), 1.5, "", 0, true)
+	
+	# Information kiosks (Tier 2)
+	add_breakable(9, "crate_large", Vector3(-20.0, 0, 5.0), 2, 65.0, "scrap_metal", 3, 4, Vector3(1.2, 2.0, 0.8), 1.3)
+	add_breakable(10, "crate_large", Vector3(20.0, 0, 5.0), 2, 65.0, "scrap_metal", 3, 4, Vector3(1.2, 2.0, 0.8), 1.3)
+	
+	# === TIER 3-4 BREAKABLES (Sculptures & monuments) ===
+	
+	# Decorative sculptures (Tier 3 - Heavy Wood & Stone)
+	add_breakable(11, "chimney", Vector3(-10.0, 0, 20.0), 3, 100.0, "stone_chunk", 3, 5, Vector3(1.5, 2.5, 1.5), 1.6, "brick_fragment", 2)
+	add_breakable(12, "chimney", Vector3(10.0, 0, 20.0), 3, 100.0, "stone_chunk", 3, 5, Vector3(1.5, 2.5, 1.5), 1.6, "brick_fragment", 2)
+	
+	# Fountain elements (Tier 3)
+	add_breakable(13, "tank", Vector3(0, 0, -15.0), 3, 120.0, "scrap_metal", 4, 6, Vector3(2.0, 1.5, 2.0), 1.4)
+	
+	# === TIER 4-5 BREAKABLES (Architectural elements) ===
+	
+	# Ornamental gates (Tier 4 - Structural Steel)
+	add_breakable(14, "fence", Vector3(-18.0, 0, -25.0), 4, 140.0, "copper_wire", 3, 5, Vector3(2.5, 2.0, 0.5), 1.5)
+	add_breakable(15, "fence", Vector3(18.0, 0, -25.0), 4, 140.0, "copper_wire", 3, 5, Vector3(2.5, 2.0, 0.5), 1.5)
+	
+	# Subway entrance structures (Tier 4)
+	add_breakable(16, "tank", Vector3(-12.0, 0, 30.0), 4, 160.0, "copper_wire", 4, 5, Vector3(2.0, 2.5, 2.0), 1.5, "induction_motor", 1)
+	add_breakable(17, "tank", Vector3(12.0, 0, 30.0), 4, 160.0, "copper_wire", 4, 5, Vector3(2.0, 2.5, 2.0), 1.5, "induction_motor", 1)
+	
+	# === TIER 5-6 BREAKABLES (Major landmarks - BREAKABLE VARIANTS) ===
+	
+	# Cloud Gate (The Bean) - Tier 6 EXOTIC_ALLOYS - THE ULTIMATE PRIZE
+	add_breakable_cloud_gate(18, Vector3(0, 0, 5.0), 0.0, 1.0)
+	
+	# Willis Tower base section - Tier 6 EXOTIC_ALLOYS
+	add_breakable_willis_tower(19, Vector3(35.0, 0, -40.0), 0.0, 0.8)
+	
+	# Carbide & Carbon crown - Tier 5 REINFORCED_COMPOSITE
+	add_breakable_carbon_carbon(20, Vector3(15.0, 0, -20.0), 0.0, 0.8)
+	
+	# === REGENERATING SCRAP PILES ===
+	add_scrap_pile(Vector3(-6.0, 0, 10.0), "scrap_wood")
+	add_scrap_pile(Vector3(6.0, 0, 10.0), "scrap_metal")
+	add_scrap_pile(Vector3(-8.0, 0, -20.0), "scrap_wood")
+	add_scrap_pile(Vector3(8.0, 0, -20.0), "scrap_metal")
+	
+	# === MEDKITS ===
+	add_medkit(Vector3(-10.0, 0, 15.0))
+	add_medkit(Vector3(10.0, 0, 15.0))
+	add_medkit(Vector3(0.0, 0, -20.0))
+	add_medkit(Vector3(0.0, 0, 22.0))
+	
+	# === POINTS OF INTEREST ===
+	add_poi("chi_millennium_park", Vector3(-5.0, 0, 12.0), "Millennium Park Cache", "superconductor", 2)
+	add_poi("chi_bean_undercroft", Vector3(0, 0, 5.0), "Bean Undercroft Vault", "fusion_cell", 1)
+	add_poi("chi_crown_jewels", Vector3(15.0, 0, -20.0), "Carbide Crown Jewels", "ceramic_turbine", 2)
+	add_poi("chi_antenna_array", Vector3(35.0, 0, -40.0), "Willis Antenna Array", "superconductor", 3)
+	
+	# === ENEMIES ===
+	
+	# Tier 1-2: Park security drones
+	add_enemy("Park Sentry", Vector3(-8.0, 0.2, 5.0), 80.0, 3.0, 8.0, Palette.DANGER, "scrap_metal", 3)
+	add_enemy("Park Sentry B", Vector3(8.0, 0.2, 5.0), 80.0, 3.0, 8.0, Palette.DANGER, "scrap_metal", 3)
+	add_enemy("Maintenance Bot", Vector3(-12.0, 0.2, -5.0), 95.0, 2.8, 10.0, Palette.WARNING, "scrap_metal", 3, "", 0, false, false)
+	
+	# Tier 3-4: Architectural guardians
+	add_enemy("Facade Guardian", Vector3(-15.0, 0.2, 18.0), 140.0, 3.2, 14.0, Palette.DANGER, "copper_wire", 3)
+	add_enemy("Facade Guardian B", Vector3(15.0, 0.2, 18.0), 140.0, 3.2, 14.0, Palette.DANGER, "copper_wire", 3)
+	add_enemy("Ornament Sentinel", Vector3(0.0, 0.2, -12.0), 160.0, 3.0, 15.0, Palette.WARNING, "copper_wire", 3, "", 0, false, true)
+	
+	# Tier 5-6: Landmark bosses
+	add_enemy("Bean Warden", Vector3(0.0, 0.2, 5.0), 300.0, 2.5, 22.0, Palette.PRIMARY, "superconductor", 4, "fusion_cell", 1, true)
+	add_enemy("Skyway Warden", Vector3(35.0, 0.2, -40.0), 320.0, 2.2, 24.0, Palette.WARNING, "superconductor", 4, "fusion_cell", 1, true)
+	
+	# === ATMOSPHERE PARTICLES ===
+	# Cool blue ambient particles for blue hour
+	add_ambient_particles(Color(0.059, 0.153, 0.322), 0.6)
+	
+	# Warm golden particles near Bean
+	add_ambient_particles(Color(0.961, 0.824, 0.275), 0.4)
+	
+	# Autumn leaf particles
+	add_ambient_particles(Color(0.769, 0.353, 0.102), 0.3)
+	
+	# Zone sign
+	add_zone_sign(Vector3(0, 0, 28.0), "MILLENNIUM PARK - CLOUD GATE DISTRICT", Palette.ACCENT)
+	
+	# Concrete bollards and jersey barriers
+	for x in [-35.0, 35.0]:
+		add_jersey_barrier(Vector3(x, 0, 15.0), 90.0)
+		add_jersey_barrier(Vector3(x, 0, -25.0), 90.0)
+	
+	# Crystal clusters near Bean (blue hour reflections)
+	add_crystal_cluster(Vector3(-8.0, 0, 5.0), Color(0.102, 0.353, 0.541))
+	add_crystal_cluster(Vector3(8.0, 0, 5.0), Color(0.102, 0.353, 0.541))
+	
+	# Sub-sector signs
+	add_zone_sign(Vector3(-20.0, 0, -30.0), "GRANT PARK", Palette.SECONDARY)
+	add_zone_sign(Vector3(20.0, 0, -30.0), "LOOP DISTRICT", Palette.SECONDARY)
+	add_zone_sign(Vector3(-35.0, 0, 35.0), "MICHIGAN AVE", Palette.ACCENT)
+	add_zone_sign(Vector3(35.0, 0, 35.0), "LAKE SHORE DR", Palette.ACCENT)
