@@ -321,3 +321,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **197** | Expand automated headless verification suite to 252 assertions | `tests/gameplay_verification.gd` | Done |
 | **198** | Validate 100% test pass rate via Godot MCP daemon (`project_manage: test`) and headless VPS harness | Godot MCP, Headless VPS | Done |
 | **199** | Commit, push to `origin main` with zero AI attribution, and verify GitHub Actions CI | Git Commit, GitHub Actions | Done |
+
+---
+
+# Dismantle World — Iterations 200–209 Execution Plan (v2.0.0 Milestone Release & Physical Device Verification)
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **200** | Publish Iterations 200–209 roadmap & milestone release plan | `docs/ROADMAP.md` | Done |
+| **201** | Export preset bump to `v2.0.0` (`version/code=8`) | `export_presets.cfg` | Done |
+| **202** | Title screen version bump to `v2.0.0` | `scenes/main/title_screen.tscn` | Done |
+| **203** | Headless verification gate pass via Godot MCP daemon and VPS harness (252 assertions) | Godot MCP, VPS Harness | Done |
+| **204** | Commit and push `v2.0.0` to `origin main` with zero AI attribution | Git Commit | Pending |
+| **205** | Verify GitHub Actions CI generates release APK artifact | GitHub Actions | Pending |
+| **206** | Deploy APK `v2.0.0` to physical Android device via ADB | Phone APK, ADB | Pending |
+| **207** | Verify clean boot and live gameplay on physical device | Phone APK, ADB | Pending |
+| **208** | Capture live gameplay screenshot via ADB and inspect visual fidelity | Phone APK, ADB | Pending |
+| **209** | Verify 0 logcat errors and log milestone complete | ADB Logcat | Pending |
