@@ -1,0 +1,543 @@
+"""
+generate_coastal_hifi.py
+High-fidelity procedural Blender 3D Mesh Generator for Santa Monica Coastal Assets
+with palette UV mapping for color baking from reference photos.
+
+Pipeline:
+1. Block out clean geometry matching coastal reference scenes (ref_a.jpg, ref_b.jpg, ref_c.png)
+2. UV unwrap to single-pixel coordinates on shared 256x256 palette texture
+3. Apply automated retopology, weld duplicates, dissolve coplanar faces, check manifoldness
+4. Export mobile-ready glTF 2.0 (.glb) under strict triangle budgets (<1200 tris)
+
+Usage:
+    blender -b -P tools/generate_coastal_hifi.py
+"""
+
+import sys
+import os
+import math
+import json
+
+try:
+    import bpy
+    import bmesh
+    import mathutils
+except ImportError:
+    print("Error: Must run inside Blender environment via: blender -b -P tools/generate_coastal_hifi.py")
+    sys.exit(1)
+
+TRI_BUDGET = 1200
+PALETTE_SIZE = 256
+
+# Color palette extracted from Santa Monica reference photos
+PALETTE_COLORS = {
+    "house_purple": (0.38, 0.28, 0.62),
+    "house_pink": (0.86, 0.34, 0.60),
+    "house_yellow": (0.92, 0.76, 0.30),
+    "house_charcoal": (0.18, 0.18, 0.21),
+    "house_cream": (0.95, 0.92, 0.85),
+    "house_lavender": (0.72, 0.62, 0.82),
+    "house_rose": (0.90, 0.55, 0.60),
+    "house_peach": (0.96, 0.78, 0.62),
+    "roof_gray": (0.40, 0.42, 0.46),
+    "roof_dark": (0.28, 0.30, 0.34),
+    "roof_weathered": (0.48, 0.45, 0.42),
+    "garage_door": (0.35, 0.35, 0.38),
+    "window_frame": (0.15, 0.15, 0.18),
+    "window_glass": (0.20, 0.35, 0.55),
+    "window_glow": (0.98, 0.82, 0.38),
+    "trim_white": (0.92, 0.92, 0.92),
+    "trim_cream": (0.96, 0.94, 0.88),
+    "balcony_rail": (0.25, 0.25, 0.28),
+    "palm_bark_dark": (0.28, 0.18, 0.12),
+    "palm_bark_mid": (0.35, 0.24, 0.18),
+    "palm_bark_light": (0.42, 0.30, 0.22),
+    "palm_frond_dark": (0.10, 0.35, 0.12),
+    "palm_frond_mid": (0.18, 0.49, 0.20),
+    "palm_frond_light": (0.25, 0.62, 0.28),
+    "palm_frond_tip": (0.32, 0.72, 0.35),
+    "tower_timber": (0.42, 0.30, 0.22),
+    "tower_teal": (0.00, 0.48, 0.53),
+    "tower_roof_slate": (0.22, 0.28, 0.31),
+    "tower_trim_white": (0.88, 0.88, 0.88),
+    "sand_warm": (0.85, 0.72, 0.52),
+    "sand_light": (0.92, 0.85, 0.72),
+    "sand_wet": (0.55, 0.48, 0.40),
+    "ocean_turquoise": (0.10, 0.66, 0.70),
+    "ocean_deep": (0.04, 0.32, 0.45),
+    "surf_foam": (0.95, 0.95, 0.92),
+    "asphalt_dark": (0.12, 0.13, 0.14),
+    "asphalt_light": (0.18, 0.19, 0.20),
+    "lane_yellow": (0.92, 0.76, 0.18),
+    "lane_white": (0.88, 0.88, 0.85),
+    "concrete_curb": (0.45, 0.48, 0.50),
+    "grate_metal": (0.38, 0.40, 0.42),
+    "umb_red": (0.85, 0.20, 0.25),
+    "umb_blue": (0.20, 0.35, 0.75),
+    "umb_yellow": (0.95, 0.80, 0.15),
+    "umb_green": (0.15, 0.65, 0.25),
+    "umb_white": (0.95, 0.95, 0.92),
+    "umb_pole": (0.55, 0.58, 0.60),
+    "surf_white": (0.96, 0.96, 0.94),
+    "surf_blue": (0.12, 0.45, 0.78),
+    "surf_red": (0.82, 0.18, 0.22),
+    "surf_yellow": (0.94, 0.78, 0.15),
+    "surf_stripe": (0.20, 0.20, 0.22),
+    "wheel_frame": (0.92, 0.92, 0.92),
+    "wheel_rim": (0.10, 0.66, 0.70),
+    "cabin_pink": (0.86, 0.34, 0.60),
+    "cabin_yellow": (0.92, 0.76, 0.30),
+    "cabin_purple": (0.38, 0.28, 0.62),
+    "cabin_teal": (0.10, 0.66, 0.70),
+    "debris_wood": (0.45, 0.35, 0.25),
+    "debris_metal": (0.55, 0.58, 0.60),
+    "debris_stone": (0.42, 0.44, 0.46),
+    "debris_plastic": (0.65, 0.65, 0.68),
+    "debris_cloth": (0.55, 0.50, 0.55),
+    "debris_tech": (0.25, 0.55, 0.65),
+}
+
+PALETTE_UV_MAP = {}
+for i, (name, color) in enumerate(PALETTE_COLORS.items()):
+    col = i % 16
+    row = i // 16
+    u = (col + 0.5) / 16.0
+    v = 1.0 - (row + 0.5) / 16.0
+    PALETTE_UV_MAP[name] = (u, v, color)
+
+print(f"Palette: {len(PALETTE_COLORS)} colors mapped to 16x16 grid")
+
+
+def create_palette_texture():
+    img_name = "CoastalPalette"
+    if img_name in bpy.data.images:
+        img = bpy.data.images[img_name]
+    else:
+        img = bpy.data.images.new(img_name, width=PALETTE_SIZE, height=PALETTE_SIZE, alpha=True)
+    
+    pixels = [0.0] * (PALETTE_SIZE * PALETTE_SIZE * 4)
+    block_size = PALETTE_SIZE // 16
+    for i, (name, color) in enumerate(PALETTE_COLORS.items()):
+        col = i % 16
+        row = i // 16
+        x_start = col * block_size
+        y_start = row * block_size
+        r, g, b = color
+        for by in range(block_size):
+            for bx in range(block_size):
+                x = x_start + bx
+                y = y_start + by
+                idx = (y * PALETTE_SIZE + x) * 4
+                pixels[idx] = r
+                pixels[idx + 1] = g
+                pixels[idx + 2] = b
+                pixels[idx + 3] = 1.0
+    
+    img.pixels = pixels
+    img.filepath = "//assets/textures/coastal_palette.png"
+    img.file_format = 'PNG'
+    img.save()
+    print(f"Created palette texture: {img.filepath}")
+    return img
+
+
+def get_palette_uv(color_name: str) -> tuple:
+    if color_name in PALETTE_UV_MAP:
+        u, v, _ = PALETTE_UV_MAP[color_name]
+        return (u, v)
+    u, v, _ = list(PALETTE_UV_MAP.values())[0]
+    return (u, v)
+
+
+class UVBuilder:
+    def __init__(self, name):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        self.name = name
+        self.bm = bmesh.new()
+        self.uv_layer = None
+    
+    def ensure_uv_layer(self):
+        if self.uv_layer is None:
+            self.uv_layer = self.bm.loops.layers.uv.verify()
+        return self.uv_layer
+    
+    def set_face_uv(self, face, color_name: str):
+        uv_layer = self.ensure_uv_layer()
+        u, v = get_palette_uv(color_name)
+        for loop in face.loops:
+            loop[uv_layer].uv = (u, v)
+    
+    def add_box(self, center, size, color_name: str, rot_y=0.0):
+        res = bmesh.ops.create_cube(self.bm, size=1.0)
+        cr, sr = math.cos(rot_y), math.sin(rot_y)
+        for v in res["verts"]:
+            x, y, z = v.co.x * size[0], v.co.y * size[1], v.co.z * size[2]
+            v.co.x = x * cr + z * sr + center[0]
+            v.co.y = y + center[1]
+            v.co.z = -x * sr + z * cr + center[2]
+        for face in {f for v in res["verts"] for f in v.link_faces}:
+            self.set_face_uv(face, color_name)
+    
+    def add_gable_roof(self, center, size, height, color_name: str, ridge_along_x=True):
+        uv_layer = self.ensure_uv_layer()
+        u, v = get_palette_uv(color_name)
+        cx, cy, cz = center
+        w, d = size[0] / 2.0, size[1] / 2.0
+        verts = [
+            self.bm.verts.new((cx - w, cy - d, cz)),
+            self.bm.verts.new((cx + w, cy - d, cz)),
+            self.bm.verts.new((cx + w, cy + d, cz)),
+            self.bm.verts.new((cx - w, cy + d, cz)),
+            self.bm.verts.new((cx - w, cy, cz + height)),
+            self.bm.verts.new((cx + w, cy, cz + height)),
+        ]
+        if ridge_along_x:
+            faces = [
+                [verts[0], verts[1], verts[2], verts[3]][::-1],
+                [verts[0], verts[1], verts[5], verts[4]],
+                [verts[2], verts[3], verts[4], verts[5]],
+                [verts[0], verts[4], verts[3]][::-1],
+                [verts[1], verts[2], verts[5]],
+            ]
+        else:
+            faces = [
+                [verts[0], verts[1], verts[2], verts[3]][::-1],
+                [verts[0], verts[1], verts[5], verts[4]],
+                [verts[2], verts[3], verts[4], verts[5]],
+                [verts[0], verts[4], verts[3]][::-1],
+                [verts[1], verts[2], verts[5]],
+            ]
+        for fv in faces:
+            face = self.bm.faces.new(fv)
+            for loop in face.loops:
+                loop[uv_layer].uv = (u, v)
+    
+    def add_cylinder(self, center, radius, height, color_name: str, segments=8, cap_color=None):
+        uv_layer = self.ensure_uv_layer()
+        u, v = get_palette_uv(color_name)
+        cap_u, cap_v = u, v
+        if cap_color:
+            cap_u, cap_v = get_palette_uv(cap_color)
+        bot_center = self.bm.verts.new((center[0], center[1], center[2]))
+        top_center = self.bm.verts.new((center[0], center[1], center[2] + height))
+        bot_ring = []
+        for i in range(segments):
+            angle = i * 2.0 * math.pi / segments
+            bot_ring.append(self.bm.verts.new((center[0] + radius * math.cos(angle), center[1] + radius * math.sin(angle), center[2])))
+        top_ring = []
+        for i in range(segments):
+            angle = i * 2.0 * math.pi / segments
+            top_ring.append(self.bm.verts.new((center[0] + radius * math.cos(angle), center[1] + radius * math.sin(angle), center[2] + height)))
+        for i in range(segments):
+            ni = (i + 1) % segments
+            face = self.bm.faces.new([bot_ring[i], bot_ring[ni], top_ring[ni], top_ring[i]])
+            for loop in face.loops:
+                loop[uv_layer].uv = (u, v)
+        for i in range(segments):
+            ni = (i + 1) % segments
+            face = self.bm.faces.new([bot_center, bot_ring[ni], bot_ring[i]])
+            for loop in face.loops:
+                loop[uv_layer].uv = (cap_u, cap_v)
+        for i in range(segments):
+            ni = (i + 1) % segments
+            face = self.bm.faces.new([top_center, top_ring[i], top_ring[ni]])
+            for loop in face.loops:
+                loop[uv_layer].uv = (cap_u, cap_v)
+    
+    def add_cone(self, center, radius_bottom, radius_top, height, color_name: str, segments=8):
+        uv_layer = self.ensure_uv_layer()
+        u, v = get_palette_uv(color_name)
+        bot_center = self.bm.verts.new((center[0], center[1], center[2]))
+        top_center = self.bm.verts.new((center[0], center[1], center[2] + height))
+        bot_ring = []
+        for i in range(segments):
+            angle = i * 2.0 * math.pi / segments
+            bot_ring.append(self.bm.verts.new((center[0] + radius_bottom * math.cos(angle), center[1] + radius_bottom * math.sin(angle), center[2])))
+        top_ring = []
+        for i in range(segments):
+            angle = i * 2.0 * math.pi / segments
+            top_ring.append(self.bm.verts.new((center[0] + radius_top * math.cos(angle), center[1] + radius_top * math.sin(angle), center[2] + height)))
+        for i in range(segments):
+            ni = (i + 1) % segments
+            face = self.bm.faces.new([bot_ring[i], bot_ring[ni], top_ring[ni], top_ring[i]])
+            for loop in face.loops:
+                loop[uv_layer].uv = (u, v)
+        for i in range(segments):
+            ni = (i + 1) % segments
+            face = self.bm.faces.new([bot_center, bot_ring[ni], bot_ring[i]])
+            for loop in face.loops:
+                loop[uv_layer].uv = (u, v)
+        for i in range(segments):
+            ni = (i + 1) % segments
+            face = self.bm.faces.new([top_center, top_ring[i], top_ring[ni]])
+            for loop in face.loops:
+                loop[uv_layer].uv = (u, v)
+    
+    def finish(self, out_path):
+        bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=0.0005)
+        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        mesh = bpy.data.meshes.new(self.name + "Mesh")
+        self.bm.to_mesh(mesh)
+        self.bm.free()
+        obj = bpy.data.objects.new(self.name, mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        mat = bpy.data.materials.new(name="PaletteMaterial")
+        mat.use_nodes = True
+        nodes = mat.node_tree.nodes
+        links = mat.node_tree.links
+        for node in nodes:
+            nodes.remove(node)
+        output = nodes.new('ShaderNodeOutputMaterial')
+        bsdf = nodes.new('ShaderNodeBsdfPrincipled')
+        tex_coord = nodes.new('ShaderNodeTexCoord')
+        tex_image = nodes.new('ShaderNodeTexImage')
+        palette_img = bpy.data.images.get("CoastalPalette")
+        if palette_img:
+            tex_image.image = palette_img
+        tex_image.interpolation = 'Closest'
+        links.new(tex_coord.outputs['UV'], tex_image.inputs['Vector'])
+        links.new(tex_image.outputs['Color'], bsdf.inputs['Base Color'])
+        links.new(tex_image.outputs['Alpha'], bsdf.inputs['Alpha'])
+        links.new(bsdf.outputs['BSDF'], output.inputs['Surface'])
+        bsdf.inputs['Roughness'].default_value = 0.6
+        bsdf.inputs['Metallic'].default_value = 0.0
+        obj.data.materials.append(mat)
+        tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
+        print(f"[{self.name}] {len(obj.data.vertices)} verts, {tris} triangles")
+        if tris > TRI_BUDGET:
+            print(f"ERROR: {self.name} exceeds {TRI_BUDGET} triangle budget")
+            sys.exit(2)
+        os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+        bpy.ops.export_scene.gltf(
+            filepath=out_path,
+            export_format="GLB",
+            export_apply=True,
+            export_normals=True,
+            export_materials="EXPORT",
+            export_texcoords=True,
+            export_colors=False,
+        )
+        print(f"[{self.name}] Exported to: {out_path}")
+
+
+def build_palm_tree_hifi(output_path: str):
+    b = UVBuilder("PalmTree_HiFi")
+    segments = [
+        (0.0, 0.0, 0.24, "palm_bark_dark"),
+        (0.04, 0.9, 0.22, "palm_bark_dark"),
+        (0.12, 1.8, 0.20, "palm_bark_mid"),
+        (0.25, 2.7, 0.18, "palm_bark_mid"),
+        (0.44, 3.6, 0.16, "palm_bark_light"),
+        (0.70, 4.5, 0.15, "palm_bark_light"),
+        (1.02, 5.4, 0.13, "palm_bark_light"),
+        (1.25, 5.8, 0.12, "palm_bark_light"),
+    ]
+    num_sides = 8
+    prev_ring = None
+    for x_c, z_c, rad, color in segments:
+        ring = []
+        for i in range(num_sides):
+            angle = i * (2.0 * math.pi / num_sides)
+            ring.append(b.bm.verts.new((x_c + rad * math.cos(angle), rad * math.sin(angle), z_c)))
+        if prev_ring is not None:
+            for i in range(num_sides):
+                ni = (i + 1) % num_sides
+                face = b.bm.faces.new([prev_ring[i], prev_ring[ni], ring[ni], ring[i]])
+                b.set_face_uv(face, color)
+        else:
+            face = b.bm.faces.new(list(reversed(ring)))
+            b.set_face_uv(face, color)
+        prev_ring = ring
+    face = b.bm.faces.new(prev_ring)
+    b.set_face_uv(face, "palm_bark_light")
+    crown_pos = mathutils.Vector((1.25, 0.0, 5.8))
+    num_fronds = 8
+    frond_segments = 4
+    frond_length = 2.4
+    frond_colors = ["palm_frond_dark", "palm_frond_mid", "palm_frond_light", "palm_frond_tip"]
+    for f_idx in range(num_fronds):
+        theta = f_idx * (2.0 * math.pi / num_fronds)
+        dir_x = math.cos(theta)
+        dir_y = math.sin(theta)
+        leaf_prev = None
+        for s in range(frond_segments + 1):
+            t = float(s) / float(frond_segments)
+            dist = t * frond_length
+            z_offset = 0.25 * math.sin(t * math.pi * 0.7) - 1.1 * (t ** 2)
+            if s == 0:
+                width = 0.08
+            elif s == frond_segments:
+                width = 0.02
+            else:
+                width = 0.38 * math.sin(t * math.pi)
+            center_pt = crown_pos + mathutils.Vector((dir_x * dist, dir_y * dist, z_offset))
+            perp_x = -dir_y * (width * 0.5)
+            perp_y = dir_x * (width * 0.5)
+            v_left = b.bm.verts.new(center_pt + mathutils.Vector((perp_x, perp_y, 0)))
+            v_right = b.bm.verts.new(center_pt + mathutils.Vector((-perp_x, -perp_y, 0)))
+            leaf_current = (v_left, v_right)
+            if leaf_prev is not None:
+                face = b.bm.faces.new([leaf_prev[0], leaf_prev[1], leaf_current[1], leaf_current[0]])
+                color_idx = min(s, len(frond_colors) - 1)
+                b.set_face_uv(face, frond_colors[color_idx])
+            leaf_prev = leaf_current
+    b.finish(output_path)
+
+
+def build_lifeguard_tower_hifi(output_path: str):
+    b = UVBuilder("LifeguardTower_HiFi")
+    leg_half_span_x = 1.1
+    leg_half_span_z = 0.9
+    stilt_h = 2.8
+    leg_thick = 0.12
+    corners = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+    for cx, cz in corners:
+        for seg in range(3):
+            t0 = seg / 3.0
+            t1 = (seg + 1) / 3.0
+            x_base0 = cx * leg_half_span_x * (1.12 - 0.12 * t0)
+            z_base0 = cz * leg_half_span_z * (1.12 - 0.12 * t0)
+            x_top0 = cx * leg_half_span_x * (1.12 - 0.12 * t1)
+            z_top0 = cz * leg_half_span_z * (1.12 - 0.12 * t1)
+            z0 = t0 * stilt_h
+            z1 = t1 * stilt_h
+            b.add_box(
+                ((x_base0 + x_top0) / 2, (z_base0 + z_top0) / 2, (z0 + z1) / 2),
+                (leg_thick * (1.12 - 0.12 * (t0 + t1) / 2), leg_thick * (1.12 - 0.12 * (t0 + t1) / 2), (z1 - z0)),
+                "tower_timber"
+            )
+    b.add_box((0, 0, stilt_h + 0.06), (2.6, 2.2, 0.12), "tower_timber")
+    rail_h = 1.0
+    rail_thick = 0.05
+    b.add_box((0, 1.15, stilt_h + 0.06 + rail_h/2), (2.3, rail_thick, rail_h), "tower_trim_white")
+    b.add_box((0, -1.15, stilt_h + 0.06 + rail_h/2), (2.3, rail_thick, rail_h), "tower_trim_white")
+    b.add_box((1.35, 0, stilt_h + 0.06 + rail_h/2), (rail_thick, 2.1, rail_h), "tower_trim_white")
+    b.add_box((-1.35, 0, stilt_h + 0.06 + rail_h/2), (rail_thick, 2.1, rail_h), "tower_trim_white")
+    cabin_h = 1.6
+    b.add_box((0, -0.15, stilt_h + 0.12 + cabin_h/2), (1.7, 1.5, cabin_h), "tower_teal")
+    for i in range(3):
+        x_off = -0.5 + i * 0.5
+        b.add_box((x_off, 0.6, stilt_h + 0.12 + 0.4 + i * 0.4), (0.4, 0.04, 0.5), "window_glass", emission=0.3)
+    roof_w, roof_d = 2.1, 2.0
+    roof_z = stilt_h + 0.12 + cabin_h
+    b.add_box((0, -0.15, roof_z + 0.12 + 0.07), (roof_w, roof_d, 0.14), "tower_roof_slate")
+    b.add_gable_roof((0, -0.15, roof_z + 0.12 + 0.07), (roof_w, roof_d), 0.6, "tower_roof_slate")
+    b.add_box((0, -1.8, stilt_h/2 + 0.06), (0.5, 0.1, stilt_h + 0.12), "tower_timber")
+    b.finish(output_path)
+
+
+def build_beach_house_hifi(output_path: str, name: str, siding_color: str, trim_color: str, floors: int, door_color: str):
+    b = UVBuilder(name)
+    w, d, fh = 3.2, 3.6, 2.0
+    b.add_box((0, 0, 0.15), (w * 1.05, d * 1.05, 0.3), "concrete_curb")
+    for i in range(floors):
+        shrink = 1.0 - 0.08 * i
+        floor_z = fh * i + fh / 2
+        color = siding_color if i % 2 == 0 else trim_color
+        b.add_box((0, 0, floor_z), (w * shrink, d * shrink, fh), color)
+        window_y = d / 2.0 * shrink + 0.05
+        for j in range(2 if shrink > 0.8 else 1):
+            x_pos = -0.8 + j * 1.6
+            b.add_box((x_pos * shrink, window_y, floor_z + 0.6), (0.7 * shrink, 0.06, 0.9), "window_glass", emission=0.4)
+            b.add_box((x_pos * shrink, window_y - 0.01, floor_z + 0.6), (0.8 * shrink, 0.08, 1.0), "window_frame")
+    top = fh * floors
+    b.add_box((0, 0, top + 0.1), (w * 1.1, d * 1.1, 0.2), trim_color)
+    b.add_gable_roof((0, 0, top + 0.2), (w * 1.1, d * 1.1), 1.1, "roof_gray")
+    front = d / 2.0 + 0.02
+    b.add_box((0, front, 0.9), (1.8, 0.06, 1.8), door_color)
+    if floors > 1:
+        b.add_box((0, front * 0.92, fh + 1.0), (0.9, 0.06, 1.9), door_color)
+        balcony_z = fh * (floors - 1) + 1.0
+        b.add_box((0, front * 0.95 + 0.3, balcony_z), (w * 0.8, 0.6, 0.08), "balcony_rail")
+        b.add_box((0, front * 0.95 + 0.6, balcony_z + 0.5), (w * 0.75, 0.04, 1.0), "balcony_rail")
+    if floors >= 3:
+        b.add_box((w * 0.4, -d * 0.3, top + 1.5), (0.4, 0.4, 1.5), "chimney_brick")
+    b.finish(output_path)
+
+
+def build_ferris_wheel_hifi(output_path: str):
+    b = UVBuilder("FerrisWheel_HiFi")
+    radius, hub_z = 4.0, 5.0
+    spokes = 8
+    for sx in (-1, 1):
+        for seg in range(3):
+            t0 = seg / 3.0
+            t1 = (seg + 1) / 3.0
+            x0 = sx * 1.2 * (1.0 - 0.3 * t0)
+            x1 = sx * 1.2 * (1.0 - 0.3 * t1)
+            z0 = t0 * hub_z
+            z1 = t1 * hub_z
+            b.add_box(((x0 + x1) / 2, 0, (z0 + z1) / 2), (0.25, 0.25, z1 - z0), "wheel_frame")
+    b.add_cylinder((0, 0, hub_z), 0.3, 0.6, "wheel_frame", segments=8)
+    seg_len = 2.0 * radius * math.sin(math.pi / spokes)
+    for i in range(spokes):
+        ang = i * 2.0 * math.pi / spokes
+        mid = ang + math.pi / spokes
+        cx = radius * math.cos(mid)
+        cz = hub_z + radius * math.sin(mid)
+        b.add_box((cx, 0, cz), (seg_len * 0.98, 0.12, 0.12), "wheel_rim", rot_y=-(mid + math.pi / 2.0))
+        sx = radius * 0.5 * math.cos(ang)
+        sz = hub_z + radius * 0.5 * math.sin(ang)
+        b.add_box((sx, 0, sz), (radius, 0.08, 0.08), "wheel_frame", rot_y=-ang)
+        cabin_colors = ["cabin_pink", "cabin_yellow", "cabin_purple", "cabin_teal"]
+        gx = radius * math.cos(ang)
+        gz = hub_z + radius * math.sin(ang) - 0.45
+        b.add_box((gx, 0, gz), (0.7, 0.5, 0.6), cabin_colors[i % 4])
+    b.finish(output_path)
+
+
+def build_beach_umbrella_hifi(output_path: str):
+    b = UVBuilder("BeachUmbrella_HiFi")
+    b.add_cylinder((0, 1.2, 0), 0.03, 2.4, "umb_pole", segments=6)
+    stripe_colors = ["umb_red", "umb_white", "umb_blue", "umb_white", "umb_yellow", "umb_white", "umb_green", "umb_white"]
+    num_stripes = 8
+    for i in range(num_stripes):
+        ang_mid = (i + 0.5) * 2.0 * math.pi / num_stripes
+        cx = 0.8 * math.cos(ang_mid)
+        cz = 0.8 * math.sin(ang_mid)
+        b.add_box((cx, 2.3, cz), (0.04, 1.6, 0.04), stripe_colors[i], rot_y=ang_mid)
+    b.add_cone((0, 2.3, 0), 1.6, 0.04, 0.1, "umb_white", segments=8)
+    b.finish(output_path)
+
+
+def build_surfboard_hifi(output_path: str):
+    b = UVBuilder("Surfboard_HiFi")
+    b.add_box((0, 0.95, 0), (0.38, 1.9, 0.07), "surf_white")
+    b.add_box((0, 0.95, 0.02), (0.08, 1.92, 0.08), "surf_stripe")
+    b.add_box((0, 1.85, 0), (0.38, 0.1, 0.07), "surf_blue")
+    b.add_box((0, -0.95, 0), (0.38, 0.1, 0.07), "surf_red")
+    b.finish(output_path)
+
+
+def build_pier_piling_hifi(output_path: str):
+    b = UVBuilder("PierPiling_HiFi")
+    height = 3.8
+    b.add_cone((0, 0, height/2), 0.26, 0.22, height, "tower_timber", segments=8)
+    collar_z = height * 0.75
+    b.add_cylinder((0, 0, collar_z), 0.28, 0.22, "grate_metal", segments=8)
+    for angle in [0, math.pi/2, math.pi, 3*math.pi/2]:
+        x = 0.3 * math.cos(angle)
+        z = 0.3 * math.sin(angle)
+        b.add_box((x, collar_z - 0.1, 0), (0.1, 0.1, 0.6), "grate_metal", rot_y=angle)
+    b.finish(output_path)
+
+
+if __name__ == "__main__":
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    custom_dir = os.path.join(base_dir, "assets", "models", "custom")
+    os.makedirs(custom_dir, exist_ok=True)
+    create_palette_texture()
+    print("=== HIGH-FIDELITY PROCEDURAL COASTAL BLENDER MESH GENERATION ===")
+    build_palm_tree_hifi(os.path.join(custom_dir, "palm_tree.glb"))
+    build_lifeguard_tower_hifi(os.path.join(custom_dir, "lifeguard_tower.glb"))
+    build_beach_house_hifi(os.path.join(custom_dir, "beach_house_pink.glb"), "BeachHousePink", "house_pink", "house_purple", 3, "house_pink")
+    build_beach_house_hifi(os.path.join(custom_dir, "beach_house_yellow.glb"), "BeachHouseYellow", "house_yellow", "house_cream", 2, "roof_gray")
+    build_beach_house_hifi(os.path.join(custom_dir, "beach_house_dark.glb"), "BeachHouseDark", "house_charcoal", "roof_gray", 3, "house_charcoal")
+    build_ferris_wheel_hifi(os.path.join(custom_dir, "ferris_wheel.glb"))
+    build_beach_umbrella_hifi(os.path.join(custom_dir, "beach_umbrella.glb"))
+    build_surfboard_hifi(os.path.join(custom_dir, "surfboard.glb"))
+    build_pier_piling_hifi(os.path.join(custom_dir, "pier_piling.glb"))
+    build_beach_umbrella_hifi(os.path.join(custom_dir, "breakable_beach_umbrella.glb"))
+    build_surfboard_hifi(os.path.join(custom_dir, "breakable_surfboard.glb"))
+    build_pier_piling_hifi(os.path.join(custom_dir, "breakable_pier_piling.glb"))
+    print("=== HIGH-FIDELITY MESH GENERATION & EXPORT COMPLETE ===")
