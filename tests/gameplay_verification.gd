@@ -221,7 +221,7 @@ func _run_suite() -> void:
 	await process_frame
 	_expect(wp.current_region == 2, "Hopped to Region 2 (Drowned Sector)")
 	_expect(whm.current_region_node.name == "DrownedSector", "DrownedSector scene mounted")
-	_expect(get_nodes_in_group("breakable").size() == 15, "DrownedSector spawned all 15 breakables (incl. West Drydock Vault)")
+	_expect(get_nodes_in_group("breakable").size() == 18, "DrownedSector spawned all 18 breakables (incl. Coastal Boardwalk & West Drydock Vault)")
 	
 	_expect(not wp.can_hop(3), "Region 3 locked before Submersible repair")
 	inv.add_item("titanium_plate", 16)
@@ -685,6 +685,40 @@ func _run_suite() -> void:
 	var test_board = test_builder.add_surfboard(Vector3(4, 0, 0))
 	_expect(test_board != null and test_board.find_children("*", "MeshInstance3D", true, false).size() >= 2, "RegionBuilder creates Surfboard with deck and stringer")
 	test_builder.queue_free()
+	
+	# Phase 15: Interactive Coastal Breakables & Coastal Synthesis Crafting
+	var test_builder_b = RegionBuilder.new()
+	main_inst.add_child(test_builder_b)
+	var b_surf = test_builder_b.add_breakable_surfboard(91, Vector3(0, 0, 0))
+	_expect(b_surf != null and b_surf.drop_item_id == "scrap_resin", "add_breakable_surfboard sets drop_item_id to scrap_resin")
+	_expect(b_surf != null and b_surf.bonus_drop_item_id == "scrap_plastic", "add_breakable_surfboard sets bonus drop to scrap_plastic")
+	var hit_surf = b_surf.hit(50.0, 1)
+	_expect(hit_surf.get("success", false), "Lethal strike dismantles breakable surfboard")
+	b_surf.queue_free()
+	
+	var b_umb = test_builder_b.add_breakable_beach_umbrella(92, Vector3(2, 0, 0))
+	_expect(b_umb != null and b_umb.drop_item_id == "scrap_cloth", "add_breakable_beach_umbrella sets drop_item_id to scrap_cloth")
+	b_umb.queue_free()
+	
+	var b_pile = test_builder_b.add_breakable_pier_piling(93, Vector3(4, 0, 0))
+	_expect(b_pile != null and b_pile.bonus_drop_item_id == "industrial_nails", "add_breakable_pier_piling sets bonus drop to industrial_nails")
+	b_pile.queue_free()
+	test_builder_b.queue_free()
+	
+	# Coastal Synthesis in InventoryManager
+	inv.add_item("scrap_plastic", 4)
+	inv.add_item("scrap_resin", 2)
+	_expect(inv.can_synthesize_composite(), "InventoryManager validates scrap_plastic and scrap_resin recipe requirements")
+	var prev_plates = inv.get_item_count("titanium_plate")
+	_expect(inv.try_synthesize_composite(), "try_synthesize_composite crafts titanium_plate from coastal polymers")
+	_expect(inv.get_item_count("titanium_plate") == prev_plates + 1, "try_synthesize_composite increments titanium_plate stock")
+	
+	inv.add_item("industrial_nails", 4)
+	inv.add_item("scrap_wood", 2)
+	_expect(inv.can_forge_fasteners(), "InventoryManager validates industrial_nails and scrap_wood recipe requirements")
+	var prev_metal = inv.get_item_count("scrap_metal")
+	_expect(inv.try_forge_fasteners(), "try_forge_fasteners crafts scrap_metal from salvaged pier fasteners")
+	_expect(inv.get_item_count("scrap_metal") == prev_metal + 3, "try_forge_fasteners increments scrap_metal stock")
 	
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")

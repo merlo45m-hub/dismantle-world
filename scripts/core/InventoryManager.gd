@@ -95,6 +95,16 @@ const REFINE_SUPERCONDUCTOR_COST: Dictionary = {
 	"copper_wire": 8
 }
 
+const SYNTHESIZE_COMPOSITE_COST: Dictionary = {
+	"scrap_plastic": 4,
+	"scrap_resin": 2
+}
+
+const FORGE_FASTENERS_COST: Dictionary = {
+	"industrial_nails": 4,
+	"scrap_wood": 2
+}
+
 const STAT_RECIPES: Array[Dictionary] = [
 	{
 		"key": "hp_lv",
@@ -240,6 +250,36 @@ func try_refine_superconductor() -> bool:
 	if not spend_resources(REFINE_SUPERCONDUCTOR_COST):
 		return false
 	add_item("superconductor", 1)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_cue("refine")
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.save_all()
+	return true
+
+func can_synthesize_composite() -> bool:
+	return can_afford(SYNTHESIZE_COMPOSITE_COST)
+
+func try_synthesize_composite() -> bool:
+	if not spend_resources(SYNTHESIZE_COMPOSITE_COST):
+		return false
+	add_item("titanium_plate", 1)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_cue("refine")
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.save_all()
+	return true
+
+func can_forge_fasteners() -> bool:
+	return can_afford(FORGE_FASTENERS_COST)
+
+func try_forge_fasteners() -> bool:
+	if not spend_resources(FORGE_FASTENERS_COST):
+		return false
+	add_item("scrap_metal", 3)
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play_cue("refine")

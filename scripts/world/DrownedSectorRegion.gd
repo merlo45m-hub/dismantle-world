@@ -77,6 +77,9 @@ func _ready() -> void:
 	add_pier_timber_piling(Vector3(-22.0, -1.1, 4.0), 3.8)
 	add_pier_timber_piling(Vector3(22.0, -1.1, -8.0), 3.8)
 	add_pier_timber_piling(Vector3(22.0, -1.1, 4.0), 3.8)
-	add_beach_umbrella(Vector3(12.0, 0, 8.0), -20.0, Palette.ACCENT)
-	add_surfboard(Vector3(13.2, 0, 7.8), -35.0, Palette.PRIMARY)
+	
+	# Coastal Breakables (IDs 14-16: Beach Umbrella, Surfboard & Pier Piling)
+	add_breakable_beach_umbrella(14, Vector3(12.0, 0, 8.0), -20.0, Palette.ACCENT)
+	add_breakable_surfboard(15, Vector3(13.2, 0, 7.8), -35.0, Palette.PRIMARY)
+	add_breakable_pier_piling(16, Vector3(14.5, 0, 6.0), 2.8)
 	add_surfboard(Vector3(13.5, 0, 7.5), -45.0, Palette.INFO)

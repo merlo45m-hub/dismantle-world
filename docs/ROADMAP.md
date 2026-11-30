@@ -304,3 +304,20 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **187** | Synchronize documentation (`README.md`, `docs/GDD.md`, `docs/ROADMAP.md`) | `README.md`, `docs/GDD.md` | Done |
 | **188** | Commit, push to `origin main` with zero AI attribution | Git Commit | Done |
 | **189** | Verify GitHub Actions CI green | GitHub Actions | Done |
+
+---
+
+# Dismantle World — Iterations 190–199 Execution Plan (v1.9.0 Interactive Coastal Breakables & Synthesis Crafting)
+
+| Iteration | Deliverable | Target Files | Status |
+|---|---|---|---|
+| **190** | Publish Iterations 190–199 roadmap & coastal dismantle plan | `docs/ROADMAP.md` | Done |
+| **191** | Implement `add_breakable_surfboard` (Tier 1, drops `scrap_resin` & `scrap_plastic`) | `scripts/world/RegionBuilder.gd` | Done |
+| **192** | Implement `add_breakable_beach_umbrella` (Tier 1, drops `scrap_cloth` & `scrap_metal`) | `scripts/world/RegionBuilder.gd` | Done |
+| **193** | Implement `add_breakable_pier_piling` (Tier 3, drops `scrap_wood` & `industrial_nails`) | `scripts/world/RegionBuilder.gd` | Done |
+| **194** | Integrate coastal breakables (IDs 14–16) into `DrownedSectorRegion.gd` | `scripts/world/DrownedSectorRegion.gd` | Done |
+| **195** | Update `SaveSystem.REGION_TOTAL_BREAKABLES[2] = 16` for mastery tracking | `scripts/core/SaveSystem.gd` | Done |
+| **196** | Implement coastal synthesis recipes in `InventoryManager.gd` (`try_synthesize_composite`, `try_forge_fasteners`) | `scripts/core/InventoryManager.gd` | Done |
+| **197** | Expand automated headless verification suite to 252 assertions | `tests/gameplay_verification.gd` | Done |
+| **198** | Validate 100% test pass rate via Godot MCP daemon (`project_manage: test`) and headless VPS harness | Godot MCP, Headless VPS | Done |
+| **199** | Commit, push to `origin main` with zero AI attribution, and verify GitHub Actions CI | Git Commit, GitHub Actions | Pending |
