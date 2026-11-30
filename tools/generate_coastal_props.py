@@ -296,10 +296,10 @@ def build_lifeguard_tower(output_path: str):
 
 if __name__ == "__main__":
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    props_dir = os.path.join(base_dir, "assets", "models", "props")
+    custom_dir = os.path.join(base_dir, "assets", "models", "custom")
     
-    palm_glb = os.path.join(props_dir, "palm_tree.glb")
-    tower_glb = os.path.join(props_dir, "lifeguard_tower.glb")
+    palm_glb = os.path.join(custom_dir, "palm_tree.glb")
+    tower_glb = os.path.join(custom_dir, "lifeguard_tower.glb")
     
     print("=== PROCEEDING WITH PROCEDURAL COASTAL BLENDER MESH GENERATION ===")
     build_palm_tree(palm_glb)

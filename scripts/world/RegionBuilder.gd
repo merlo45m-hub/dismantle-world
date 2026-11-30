@@ -19,8 +19,8 @@ const MODELS: Dictionary = {
 	"barrier_hazard": "res://assets/models/props/barrier_hazard.glb",
 	"cone_hazard": "res://assets/models/props/cone_hazard.glb",
 	"engine_block": "res://assets/models/props/engine_block.glb",
-	"palm_tree": "res://assets/models/props/palm_tree.glb",
-	"lifeguard_tower": "res://assets/models/props/lifeguard_tower.glb"
+	"palm_tree": "res://assets/models/custom/palm_tree.glb",
+	"lifeguard_tower": "res://assets/models/custom/lifeguard_tower.glb"
 }
 
 const PROP_PALETTE: Dictionary = {

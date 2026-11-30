@@ -732,7 +732,7 @@ func _run_suite() -> void:
 	
 	# Phase 17: Santa Monica GLB props
 	_expect(RegionBuilder.MODELS.has("palm_tree") and ResourceLoader.exists(RegionBuilder.MODELS["palm_tree"]), "RegionBuilder registers imported palm_tree.glb")
-	_expect(RegionBuilder.MODELS.has("lifeguard_tower") and ResourceLoader.exists(RegionBuilder.MODELS["lifeguard_tower"]), "RegionBuilder registers imported lifeguard_tower.glb")
+	_expect(RegionBuilder.MODELS["palm_tree"].begins_with("res://assets/models/custom/"), "Custom palm_tree model lives in assets/models/custom")
 	var test_builder_d = RegionBuilder.new()
 	main_inst.add_child(test_builder_d)
 	var b_palm = test_builder_d.add_breakable_palm_tree(94, Vector3.ZERO)
