@@ -2269,7 +2269,7 @@ func add_st_regis(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) ->
 		root.add_child(box)
 		
 		# Scattered lit windows
-		for _ in range(15):
+		for _idx in range(15):
 			var win = MeshInstance3D.new()
 			var wbox = BoxMesh.new()
 			wbox.size = Vector3(0.3, 0.3, 0.3) * scale_f
