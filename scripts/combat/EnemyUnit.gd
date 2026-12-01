@@ -1,68 +1,250 @@
-class_name EnemyUnit
 extends CharacterBody3D
 
-signal enemy_defeated(enemy_name: String)
+## Enhanced EnemyUnit with Zombie State Machine
+## Supports zombie types, horde behavior, infection, sensory integration
 
-@export var enemy_name: String = "Scrap Drone"
-@export var max_health: float = 75.0
-@export var move_speed: float = 3.2
-@export var aggro_range: float = 9.0
-@export var attack_range: float = 1.9
-@export var attack_damage: float = 12.0
-@export var attack_cooldown: float = 1.3
-@export var drop_item_id: String = "scrap_metal"
-@export var drop_amount: int = 3
-@export var bonus_drop_item_id: String = ""
-@export var bonus_drop_amount: int = 0
+class_name EnemyUnit
+
+signal enemy_defeated(enemy_name: String)
+signal alert_state_changed(new_state: int, old_state: int)
+signal investigation_started(target_pos: Vector3)
+signal investigation_ended()
+signal horde_joined(horde_id: int)
+signal horde_left(horde_id: int)
+
+## Enums
+enum EnemyType {
+	GENERIC,
+	SHAMBLER,
+	RUNNER,
+	BLOATER,
+	SCREAMER,
+	TANK,
+	STALKER,
+	SPITTER,
+	CHARGER,
+	HULK,
+	URBAN_CIVILIAN,
+	OFFICE_WORKER,
+	COMMUTER_ZOMBIE,
+	RIOT_POLICE,
+	GANG_MEMBER
+}
+
+enum AlertState {
+	UNAWARE = 0,
+	SUSPICIOUS = 1,
+	ALERT = 2,
+	COMBAT = 3
+}
+
+enum ZombieState {
+	IDLE = 0,
+	WANDER = 1,
+	INVESTIGATE = 2,
+	CHASE = 3,
+	ATTACK = 4,
+	FLEE = 5,
+	STAGGER = 6,
+	DEAD = 7
+}
+
+## Exports
+@export var enemy_type: int = EnemyType.GENERIC
+@export var enemy_name: String = "Zombie"
+@export var max_health: float = 100.0
+@export var move_speed: float = 3.0
+@export var attack_range: float = 2.0
+@export var attack_damage: float = 15.0
+@export var attack_cooldown: float = 1.5
+@export var aggro_range: float = 12.0
+@export var patrol_radius: float = 15.0
 @export var is_boss: bool = false
 @export var is_ranged: bool = false
 @export var is_exploder: bool = false
+@export var drop_item_id: String = "scrap_metal"
+@export var drop_amount: int = 3
+@export var hardness_tier: int = 1
 
-var current_health: float = 75.0
+## Zombie-Specific Properties
+var zombie_type: String = "generic"
+var zombie_definition: Dictionary = {}
+var sensory_profile: Dictionary = {}
+
+## State Machine
+var current_state: int = ZombieState.IDLE
+var previous_state: int = ZombieState.IDLE
+var alert_state: int = AlertState.UNAWARE
+var suspicion_level: float = 0.0
+
+## Components
+var _mesh_node: MeshInstance3D = null
+var _hp_bar: WorldHealthBar = null
+var _warn_ring: MeshInstance3D = null
+var _hp_bar_color: Color = Color(1, 0, 0)
+var _boss_ring_mat: StandardMaterial3D = null
+
+## AI State
 var _spawn_origin: Vector3 = Vector3.ZERO
 var _wander_target: Vector3 = Vector3.ZERO
 var _wander_timer: float = 0.0
 var _attack_timer: float = 0.0
 var _telegraph_timer: float = 0.0
 var _stagger_timer: float = 0.0
-var _is_telegraphing: bool = false
+var _stunned_timer: float = 0.0
+var _idle_timer: float = 0.0
+var _investigation_timer: float = 0.0
+var _stuck_timer: float = 0.0
+var _last_known_player_pos: Vector3 = Vector3.ZERO
+var _last_attack_pos: Vector3 = Vector3.ZERO
+var _stuck_position: Vector3 = Vector3.ZERO
+var _stuck_check_timer: float = 0.0
+var _wander_timer_base: float = 3.0
+var _stagger_threshold: float = 0.3
 var _enraged: bool = false
-var is_aggroed: bool = false
+var _is_telegraphing: bool = false
 var _was_aggroed: bool = false
+var is_aggroed: bool = false
 var _mesh_node: MeshInstance3D = null
 var _hp_bar: WorldHealthBar = null
 var _warn_ring: MeshInstance3D = null
 var _boss_ring_mat: StandardMaterial3D = null
+var _invulnerable_timer: float = 0.0
+var _knockback_velocity: Vector3 = Vector3.ZERO
+var _last_damage_time: float = 0.0
+var _last_hit_direction: Vector3 = Vector3.ZERO
+
+## Horde Behavior
+var horde_id: int = -1
+var horde_role: String = "member"  # leader, follower, scout
+var horde_target: Vector3 = Vector3.ZERO
+var horde_formation_offset: Vector3 = Vector3.ZERO
+var _horde_update_timer: float = 0.0
+
+## Sensory Integration
+var _sensory_listener_id: int = -1
+var _last_sound_check: float = 0.0
+var _last_smell_check: float = 0.0
+var _suspicion_level: float = 0.0
+var _last_known_player_pos: Vector3 = Vector3.ZERO
+var _last_known_sound_pos: Vector3 = Vector3.ZERO
+var _last_known_smell_pos: Vector3 = Vector3.ZERO
+var _suspicion_decay_rate: float = 0.05  # per second
+var _alert_decay_rate: float = 0.02
+
+## Sensory Profile
+var sensory_profile: Dictionary = {
+	"hearing_range": 15.0,
+	"smell_range": 20.0,
+	"vision_range": 15.0,
+	"hearing_sensitivity": 1.0,
+	"smell_sensitivity": 1.0,
+	"alertness": 0.5
+}
+
+## Animation/Sound
+var _footstep_timer: float = 0.0
+var _footstep_interval: float = 0.5
+var _last_step_side: int = 0
 
 func _ready() -> void:
+	_setup_zombie_type()
+	_setup_sensory_profile()
+	_register_sensory_listener()
+	
 	current_health = max_health
 	_spawn_origin = global_position
 	_wander_target = _spawn_origin
-	_wander_timer = randf_range(1.5, 3.5)
+	
 	add_to_group("enemy")
 	if is_boss:
 		add_to_group("boss")
 		_setup_boss_ring()
-	if is_ranged:
-		attack_range = max(attack_range, 7.5)
-		aggro_range = max(aggro_range, 11.5)
-	collision_layer = 8
-	collision_mask = 1 | 2
-	_mesh_node = find_child("MeshInstance3D", true, false) as MeshInstance3D
-	_hp_bar = WorldHealthBar.attach(self, 2.2, Palette.DANGER, 1.3)
+	
+	_setup_health_bar()
 	_setup_warn_ring()
+	_setup_mesh()
+	
+	# Register with horde director
+	var hd = get_node_or_null("/root/ZombieHordeDirector")
+	if hd != null:
+		hd.register_listener(
+			get_instance_id(),
+			global_position,
+			sensory_profile["hearing_range"],
+			sensory_profile["smell_range"],
+			sensory_profile["hearing_sensitivity"],
+			sensory_profile["smell_sensitivity"],
+			0.1, 0.1, 1.0, 1.0,
+			zombie_type
+		)
+
+func _setup_zombie_type() -> void:
+	var type_names = [
+		"generic", "shambler", "runner", "bloater", "screamer",
+		"tank", "stalker", "spitter", "charger", "hulk",
+		"urban_civilian", "office_worker", "commuter_zombie",
+		"riot_police", "gang_member"
+	]
+	
+	if enemy_type >= 0 and enemy_type < type_names.size():
+		zombie_type = type_names[enemy_type]
+	else:
+		zombie_type = "generic"
+	
+	# Load definition from ZombieHordeDirector
+	var hd = get_node_or_null("/root/ZombieHordeDirector")
+	if hd != null:
+		zombie_definition = hd.get_zombie_definition(zombie_type)
+		_apply_zombie_definition()
+
+func _apply_zombie_definition() -> void:
+	if zombie_definition:
+		max_health = zombie_definition.get("hp", max_health)
+		attack_damage = zombie_definition.get("damage", attack_damage)
+		move_speed = zombie_definition.get("speed", move_speed)
+		hardness_tier = zombie_definition.get("hardness", hardness_tier)
+		
+		current_health = max_health
+		hardness_tier = zombie_definition.get("hardness", hardness_tier)
+
+func _setup_sensory_profile() -> void:
+	var profile = ZombieHordeDirector.ZOMBIE_SENSORY_PROFILES.get(zombie_type, {
+		"hearing_range": 15.0, "smell_range": 20.0, 
+		"vision_range": 15.0, "alertness": 0.5,
+		"hearing_sensitivity": 1.0, "smell_sensitivity": 1.0
+	})
+	sensory_profile = profile
+
+func _register_sensory_listener() -> void:
+	var ss = get_node_or_null("/root/SensorySystem")
+	if ss != null:
+		_sensory_listener_id = get_instance_id()
+		ss.register_listener(
+			get_instance_id(),
+			global_position,
+			sensory_profile["hearing_range"],
+			sensory_profile["smell_range"],
+			sensory_profile.get("hearing_sensitivity", 1.0),
+			sensory_profile.get("smell_sensitivity", 1.0),
+			0.1, 0.1, 1.0, 1.0,
+			zombie_type
+		)
+
+func _setup_health_bar() -> void:
+	_hp_bar = WorldHealthBar.attach(self, 2.2, Color(1, 0.2, 0.2), 1.3)
 
 func _setup_warn_ring() -> void:
 	_warn_ring = MeshInstance3D.new()
 	var torus = TorusMesh.new()
-	torus.inner_radius = attack_range * 0.85
+	torus.inner_radius = attack_range * 0.8
 	torus.outer_radius = attack_range
-	torus.rings = 18
+	torus.rings = 16
 	torus.ring_segments = 6
 	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Palette.DANGER
+	mat.albedo_color = Color(1, 0.2, 0.2)
 	mat.emission_enabled = true
-	mat.emission = Palette.DANGER
+	mat.emission = Color(1, 0.2, 0.2)
 	mat.emission_energy_multiplier = 0.85
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	torus.material = mat
@@ -79,9 +261,9 @@ func _setup_boss_ring() -> void:
 	torus.rings = 20
 	torus.ring_segments = 6
 	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Palette.WARNING
+	mat.albedo_color = Color(1, 0.5, 0.1)
 	mat.emission_enabled = true
-	mat.emission = Palette.WARNING
+	mat.emission = Color(1, 0.5, 0.1)
 	mat.emission_energy_multiplier = 0.85
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	torus.material = mat
@@ -90,127 +272,334 @@ func _setup_boss_ring() -> void:
 	add_child(ring)
 	_boss_ring_mat = mat
 
+func _setup_mesh() -> void:
+	# Will be set up by RegionBuilder when spawning
+	_mesh_node = find_child("MeshInstance3D", true, false) as MeshInstance3D
+	if _mesh_node == null:
+		# Create default mesh if none exists
+		var mesh_mi = MeshInstance3D.new()
+		var capsule = CapsuleMesh.new()
+		capsule.radius = 0.4
+		capsule.height = 1.6
+		mesh_mi.mesh = capsule
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(0.5, 0.3, 0.2)
+		mat.roughness = 0.7
+		capsule.material = mat
+		mesh_mi.mesh = capsule
+		mesh_mi.name = "MeshInstance3D"
+		mesh_mi.position = Vector3(0, 0.9, 0)
+		add_child(mesh_mi)
+		_mesh_node = mesh_mi
+
 func _physics_process(delta: float) -> void:
-	if is_boss and _enraged and _boss_ring_mat != null:
-		var p_pulse = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.016)
-		_boss_ring_mat.albedo_color = Palette.DANGER
-		_boss_ring_mat.emission = Palette.DANGER
-		_boss_ring_mat.emission_energy_multiplier = 0.7 + 0.3 * p_pulse
+	_update_sensory_state(delta)
+	_update_state_machine(delta)
+	_update_horde_behavior(delta)
+	_update_timers(delta)
+	_update_visuals(delta)
+	_physics_movement(delta)
+
+func _update_sensory_state(delta: float) -> void:
+	# Update sensory listener position
+	var ss = get_node_or_null("/root/SensorySystem")
+	if ss != null and _sensory_listener_id >= 0:
+		ss.update_listener(_sensory_listener_id, global_position)
 	
-	if _attack_timer > 0.0:
-		_attack_timer = max(0.0, _attack_timer - delta)
-	if _stagger_timer > 0.0:
-		_stagger_timer = max(0.0, _stagger_timer - delta)
-		velocity.x = move_toward(velocity.x, 0.0, 18.0 * delta)
-		velocity.z = move_toward(velocity.z, 0.0, 18.0 * delta)
-		move_and_slide()
+	# Update suspicion decay
+	if _suspicion_level > 0.0:
+		_suspicion_level = max(0.0, _suspicion_level - _suspicion_decay_rate * delta)
+	
+	# Update alert state decay
+	if alert_state > AlertState.UNAWARE and not is_aggroed:
+		# Decay alert state over time if not in combat
+		if current_state != ZombieState.COMBAT and current_state != ZombieState.CHASE:
+			# Decay suspicion faster when not aggroed
+			_suspicion_level = max(0.0, _suspicion_level - _alert_decay_rate * delta)
+			
+			if _suspicion_level < 0.15 and alert_state > AlertState.UNAWARE:
+				_set_alert_state(AlertState.UNAWARE)
+			elif _suspicion_level < 0.4 and alert_state > AlertState.SUSPICIOUS:
+				_set_alert_state(AlertState.SUSPICIOUS)
+	
+	# Check sensory system for alerts
+	var ss = get_node_or_null("/root/SensorySystem")
+	if ss != null and _sensory_listener_id >= 0:
+		var state = ss.get_listener_state(get_instance_id())
+		if state:
+			# Update position
+			ss.update_listener_position(get_instance_id(), global_position)
+			
+			# Check alert state from sensory system
+			var alert_state_ss = ss.get_listener_alert_state(get_instance_id())
+			if alert_state_ss > alert_state:
+				_set_alert_state(alert_state_ss)
+				_suspicion_level = max(_suspicion_level, 0.5)
+
+func _update_state_machine(delta: float) -> void:
+	match current_state:
+		ZombieState.IDLE:
+			_state_idle(delta)
+		ZombieState.WANDER:
+			_state_wander(delta)
+		ZombieState.INVESTIGATE:
+			_state_investigate(delta)
+		ZombieState.CHASE:
+			_state_chase(delta)
+		ZombieState.ATTACK:
+			_state_attack(delta)
+		ZombieState.FLEE:
+			_state_flee(delta)
+		ZombieState.STAGGER:
+			_state_stagger(delta)
+		ZombieState.DEAD:
+			_state_dead(delta)
+
+func _state_idle(delta: float) -> void:
+	_idle_timer += delta
+	
+	# Transition to wander
+	if _idle_timer > _rng.randf_range(2.0, 5.0):
+		_set_state(ZombieState.WANDER)
+
+func _state_wander(delta: float) -> void:
+	_wander_timer -= delta
+	
+	if _wander_timer <= 0.0:
+		_pick_new_wander_target()
+	
+	var to_target = _wander_target - global_position
+	to_target.y = 0.0
+	
+	if to_target.length() < 1.0:
+		_set_state(ZombieState.IDLE)
 		return
+	
+	var dir = to_target.normalized()
+	velocity.x = dir.x * move_speed * 0.5
+	velocity.z = dir.z * move_speed * 0.5
 	
 	if not is_on_floor():
 		velocity.y -= 9.8 * delta
 	else:
 		velocity.y = 0.0
 	
+	move_and_slide()
+	
+	# Check for player detection
+	_check_player_detection()
+
+func _state_investigate(delta: float) -> void:
+	_investigation_timer -= delta
+	
+	var to_target = _last_known_player_pos - global_position
+	to_target.y = 0.0
+	
+	if to_target.length() < 2.0:
+		# Reached investigation point
+		if _investigation_timer <= 0.0:
+			_set_state(ZombieState.IDLE)
+		return
+	
+	var dir = to_target.normalized()
+	velocity.x = dir.x * move_speed * 0.8
+	velocity.z = dir.z * move_speed * 0.8
+	
+	# Look at target
+	var target_angle = atan2(dir.x, dir.z)
+	rotation.y = lerp_angle(rotation.y, target_angle, 8.0 * delta)
+	
+	if not is_on_floor():
+		velocity.y -= 9.8 * delta
+	else:
+		velocity.y = 0.0
+	
+	move_and_slide()
+	
+	# Check if player detected during investigation
+	if _check_player_detection():
+		_set_state(ZombieState.CHASE)
+
+func _state_chase(delta: float) -> void:
 	var player = _get_player()
 	if player == null:
-		is_aggroed = false
-		velocity.x = 0.0
-		velocity.z = 0.0
-		move_and_slide()
+		_set_state(ZombieState.INVESTIGATE)
 		return
 	
 	var to_player = player.global_position - global_position
-	to_player.y = 0.0
 	var dist = to_player.length()
 	
-	if _is_telegraphing:
-		is_aggroed = true
-		velocity.x = 0.0
-		velocity.z = 0.0
-		if _warn_ring != null:
-			var pulse = 1.0 + 0.14 * sin(Time.get_ticks_msec() * 0.028)
-			_warn_ring.scale = Vector3(pulse, 1.0, pulse)
-		_telegraph_timer -= delta
-		if _telegraph_timer <= 0.0:
-			_is_telegraphing = false
-			if _warn_ring != null:
-				_warn_ring.scale = Vector3.ONE
-			_execute_strike(player)
-		move_and_slide()
+	if dist <= attack_range + 0.5:
+		_set_state(ZombieState.ATTACK)
 		return
 	
-	if dist <= attack_range and _attack_timer <= 0.0:
-		is_aggroed = true
-		_is_telegraphing = true
-		_telegraph_timer = 0.35
-		_play_telegraph_flash()
-		velocity.x = 0.0
-		velocity.z = 0.0
-	elif dist <= aggro_range and dist > attack_range * 0.85:
-		is_aggroed = true
-		var dir = to_player.normalized()
-		velocity.x = dir.x * move_speed
-		velocity.z = dir.z * move_speed
-		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 8.0 * delta)
-	else:
-		is_aggroed = false
-		# Return toward patrol origin if too far, otherwise wander idle
-		var to_home = _spawn_origin - global_position
-		to_home.y = 0.0
-		if to_home.length() > 4.5:
-			_wander_target = _spawn_origin
-		
-		_wander_timer -= delta
-		if _wander_timer <= 0.0:
-			_wander_timer = randf_range(2.0, 4.5)
-			var offset = Vector3(randf_range(-2.2, 2.2), 0.0, randf_range(-2.2, 2.2))
-			_wander_target = _spawn_origin + offset
-		
-		var to_wander = _wander_target - global_position
-		to_wander.y = 0.0
-		if to_wander.length() > 0.45:
-			var wdir = to_wander.normalized()
-			velocity.x = wdir.x * (move_speed * 0.40)
-			velocity.z = wdir.z * (move_speed * 0.40)
-			rotation.y = lerp_angle(rotation.y, atan2(wdir.x, wdir.z), 4.5 * delta)
-		else:
-			velocity.x = move_toward(velocity.x, 0.0, move_speed)
-			velocity.z = move_toward(velocity.z, 0.0, move_speed)
-		
-		if _mesh_node != null:
-			_mesh_node.position.y = 0.05 * sin(Time.get_ticks_msec() * 0.004)
+	if dist > aggro_range * 1.5:
+		_set_state(ZombieState.INVESTIGATE)
+		return
 	
-	if is_aggroed and not _was_aggroed:
-		_spawn_alert_cue()
-	_was_aggroed = is_aggroed
+	var dir = (player.global_position - global_position).normalized()
+	dir.y = 0.0
+	
+	velocity.x = dir.x * move_speed
+	velocity.z = dir.z * move_speed
+	
+	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 12.0 * delta)
+	
+	if not is_on_floor():
+		velocity.y -= 9.8 * delta
+	else:
+		velocity.y = 0.0
 	
 	move_and_slide()
+	
+	# Horde coordination
+	if horde_id >= 0:
+		_coordinate_with_horde(delta)
 
-func _spawn_alert_cue() -> void:
-	var parent: Node = get_parent()
-	if parent == null or not is_inside_tree():
+func _state_attack(delta: float) -> void:
+	if _attack_timer > 0.0:
+		_attack_timer -= delta
 		return
-	var lbl: Label3D = Label3D.new()
-	lbl.name = "AlertBillboard"
-	lbl.text = "!"
-	lbl.font_size = 52
-	lbl.outline_size = 8
-	lbl.modulate = Palette.DANGER
-	lbl.outline_modulate = Palette.BG
-	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lbl.no_depth_test = true
-	lbl.shaded = false
-	parent.add_child(lbl)
-	lbl.global_position = global_position + Vector3(0, 2.3, 0)
-	lbl.scale = Vector3(0.5, 0.5, 0.5)
-	var t: Tween = lbl.create_tween()
-	t.tween_property(lbl, "scale", Vector3(1.25, 1.25, 1.25), 0.10)
-	t.tween_property(lbl, "position:y", lbl.position.y + 0.45, 0.35)
-	t.parallel().tween_property(lbl, "modulate:a", 0.0, 0.35)
-	t.tween_callback(lbl.queue_free)
+	
+	var player = _get_player()
+	if player == null:
+		_set_state(ZombieState.CHASE)
+		return
+	
+	var dist = global_position.distance_to(player.global_position)
+	if dist > attack_range + 0.5:
+		_set_state(ZombieState.CHASE)
+		return
+	
+	# Face player
+	var dir = (player.global_position - global_position).normalized()
+	dir.y = 0.0
+	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 15.0 * delta)
+	
+	# Perform attack
+	_attack_timer = attack_cooldown
+	_perform_attack()
+
+func _state_flee(delta: float) -> void:
+	# Flee from player
+	var player = _get_player()
+	if player == null:
+		_set_state(ZombieState.IDLE)
+		return
+	
+	var dir = (global_position - player.global_position).normalized()
+	dir.y = 0.0
+	
+	velocity.x = dir.x * move_speed * 1.5
+	velocity.z = dir.z * move_speed * 1.5
+	
+	if not is_on_floor():
+		velocity.y -= 9.8 * delta
+	else:
+		velocity.y = 0.0
+	
+	move_and_slide()
+	
+	# Check if safe distance reached
+	if global_position.distance_to(player.global_position) > aggro_range * 2.0:
+		_set_state(ZombieState.IDLE)
+
+func _state_stagger(delta: float) -> void:
+	if _stagger_timer > 0.0:
+		_stagger_timer -= delta
+		return
+	
+	_set_state(ZombieState.IDLE)
+
+func _state_dead(delta: float) -> void:
+	# Dead state - just wait for cleanup
+	pass
+
+func _check_player_detection() -> bool:
+	var player = _get_player()
+	if player == null:
+		return false
+	
+	var dist = global_position.distance_to(player.global_position)
+	if dist > aggro_range:
+		return false
+	
+	# Check line of sight
+	var space_state = get_world_3d().direct_space_state
+	var query = PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 1.5, 0), player.global_position + Vector3(0, 1.5, 0))
+	query.exclude = [get_rid()]
+	var result = get_world_3d().direct_space_state.intersect_ray(query)
+	
+	if result:
+		return false  # Blocked by geometry
+	
+	# Detected!
+	_last_known_player_pos = player.global_position
+	_suspicion_level = 1.0
+	_set_alert_state(AlertState.COMBAT)
+	
+	if current_state != ZombieState.COMBAT and current_state != ZombieState.CHASE:
+		_set_state(ZombieState.CHASE)
+	
+	return true
+
+func _coordinate_with_horde(delta: float) -> void:
+	_horde_update_timer -= delta
+	if _horde_update_timer <= 0.0:
+		_horde_update_timer = 0.5
+		
+		var hd = get_node_or_null("/root/ZombieHordeDirector")
+		if hd != null:
+			var horde_info = hd.get_horde_info(horde_id) if hd.has_method("get_horde_info") else null
+			if horde_info:
+				horde_target = horde_info.get("target", Vector3.ZERO)
+				horde_formation_offset = horde_info.get("formation_offset", Vector3.ZERO)
+				
+				# Adjust position based on horde formation
+				if horde_role == "follower" and horde_target != Vector3.ZERO:
+					var formation_pos = horde_target + horde_formation_offset
+					var to_formation = formation_pos - global_position
+					if to_formation.length() > 3.0:
+						# Adjust movement to maintain formation
+						pass
+
+func _perform_attack() -> void:
+	var player = _get_player()
+	if player == null or not player.has_method("take_damage"):
+		return
+	
+	var damage = attack_damage
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp != null and wp.hazard_mode:
+		damage *= 1.5
+	
+	# Apply damage
+	var knockback = (global_position - player.global_position).normalized() * 2.0
+	player.take_damage(damage, knockback)
+	
+	# Attack effects
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
-		audio.play("deflect", 0.16)
+		audio.play_cue("zombie_attack")
+	
+	# Hit feedback
+	var tween = create_tween()
+	tween.tween_property(_mesh_node, "scale", Vector3(1.1, 0.9, 1.1), 0.05)
+	tween.tween_property(_mesh_node, "scale", Vector3.ONE, 0.1)
+
+func _attack_player(player: Node3D) -> void:
+	# Called from animation or direct
+	_perform_attack()
+
+func _check_stuck() -> bool:
+	_stuck_check_timer -= 1/60.0  # Approximate delta
+	if _stuck_check_timer <= 0.0:
+		_stuck_check_timer = 1.0
+		var moved = (global_position - _stuck_position).length()
+		if moved < 0.1:
+			return true
+		_stuck_position = global_position
+	return false
 
 func _get_player() -> Node3D:
 	var players = get_tree().get_nodes_in_group("player")
@@ -218,145 +607,359 @@ func _get_player() -> Node3D:
 		return players[0] as Node3D
 	return null
 
-func _play_telegraph_flash() -> void:
-	if _warn_ring != null:
-		_warn_ring.visible = true
-	if _mesh_node == null:
+func _pick_new_wander_target() -> void:
+	_wander_timer = _rng.randf_range(3.0, 8.0)
+	var angle = _rng.randf() * TAU
+	var dist = _rng.randf_range(5.0, patrol_radius)
+	_wander_target = _spawn_origin + Vector3(cos(angle), 0, sin(angle)) * dist
+	
+	# Ensure target is on navmesh/ground
+	var space_state = get_world_3d().direct_space_state
+	var query = PhysicsRayQueryParameters3D.create(_wander_target + Vector3(0, 10, 0), _wander_target - Vector3(0, 20, 0))
+	var result = get_world_3d().direct_space_state.intersect_ray(query)
+	if result:
+		_wander_target = result.position
+
+func _set_state(new_state: int) -> void:
+	if new_state == current_state:
 		return
-	var tween = create_tween()
-	tween.tween_property(_mesh_node, "scale", Vector3(1.22, 1.22, 1.22), 0.16)
-	tween.tween_property(_mesh_node, "scale", Vector3.ONE, 0.16)
+	
+	previous_state = current_state
+	current_state = new_state
+	
+	# State entry actions
+	match new_state:
+		ZombieState.IDLE:
+			_idle_timer = 0.0
+		ZombieState.WANDER:
+			_pick_new_wander_target()
+		ZombieState.INVESTIGATE:
+			_investigation_timer = 5.0
+			investigation_started.emit(_last_known_player_pos)
+		ZombieState.CHASE:
+			_was_aggroed = true
+		ZombieState.ATTACK:
+			_attack_timer = 0.0
+		ZombieState.STAGGER:
+			_stagger_timer = 0.3
+		ZombieState.FLEE:
+			pass
+		ZombieState.DEAD:
+			pass
 
-func _execute_strike(player: Node3D) -> void:
+func _set_alert_state(new_state: int) -> void:
+	if new_state == alert_state:
+		return
+	
+	var old_state = alert_state
+	alert_state = new_state
+	alert_state_changed.emit(new_state, old_state)
+	
+	# Visual feedback
 	if _warn_ring != null:
-		_warn_ring.visible = false
-	_attack_timer = attack_cooldown
-	if player != null and is_instance_valid(player):
-		var wp = get_node_or_null("/root/WorldProgression")
-		var eff_dmg: float = attack_damage * (1.5 if (wp != null and wp.hazard_mode) else 1.0)
-		if is_exploder:
-			var pos: Vector3 = global_position
-			var parent: Node = get_parent()
-			DebrisBurst.spawn(parent, pos + Vector3(0, 0.6, 0), Palette.PRIMARY, 14, 5.2, 0.85)
-			FloatingText.spawn(parent, pos + Vector3(0, 1.8, 0), "DRONE BOOM!", Palette.DANGER, 42)
-			if pos.distance_to(player.global_position) <= 4.2 and player.has_method("take_damage"):
-				player.take_damage(eff_dmg)
-			for b in get_tree().get_nodes_in_group("breakable"):
-				if b is BreakableObject and is_instance_valid(b) and pos.distance_to(b.global_position) <= 4.2:
-					b.hit(100.0, 4)
-			queue_free()
-			return
-		if is_ranged:
-			var aim: Vector3 = player.global_position - global_position
-			aim.y = 0.0
-			if aim.length_squared() > 0.001:
-				EnemyBolt.spawn(get_parent(), global_position, aim.normalized(), eff_dmg)
-				var audio_r = get_node_or_null("/root/AudioManager")
-				if audio_r != null:
-					audio_r.play_cue("laser")
-		else:
-			var dist = global_position.distance_to(player.global_position)
-			if dist <= attack_range + 0.6 and player.has_method("take_damage"):
-				player.take_damage(eff_dmg)
-
-func apply_knockback(impulse: Vector3) -> void:
-	if is_boss:
-		velocity += impulse * 0.25
-		_stagger_timer = max(_stagger_timer, 0.08)
-	else:
-		velocity += impulse
-		_stagger_timer = max(_stagger_timer, 0.22)
-
-func hit(damage: float, _attacker_hardness: int) -> Dictionary:
-	current_health = max(0.0, current_health - damage)
-	if not is_boss and current_health > 0.0:
-		_stagger_timer = 0.14
-		if _is_telegraphing:
-			_is_telegraphing = false
-			if _warn_ring != null:
+		match new_state:
+			AlertState.UNAWARE:
 				_warn_ring.visible = false
-				_warn_ring.scale = Vector3.ONE
-	if is_boss and not _enraged and current_health > 0.0 and current_health <= max_health * 0.5:
-		_enraged = true
-		move_speed *= 1.35
-		attack_cooldown *= 0.65
-		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.3, 0), "PHASE 2: ENRAGED!", Palette.DANGER, 44)
-		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 1.2, 0), Palette.DANGER, 14, 5.0, 0.8)
-		var audio_e = get_node_or_null("/root/AudioManager")
-		if audio_e != null:
-			audio_e.play_cue("boss_enrage")
+			AlertState.SUSPICIOUS:
+				_warn_ring.visible = true
+				_warn_ring.material_override = _create_warn_material(Color(1, 1, 0))  # Yellow
+			AlertState.ALERT:
+				_warn_ring.visible = true
+				_warn_ring.material_override = _create_warn_material(Color(1, 0.5, 0))  # Orange
+			AlertState.COMBAT:
+				_warn_ring.visible = true
+				_warn_ring.material_override = _create_warn_material(Color(1, 0, 0))  # Red
+
+func _create_warn_material(color: Color) -> StandardMaterial3D:
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 0.85
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return mat
+
+func _update_timers(delta: float) -> void:
+	if _attack_timer > 0.0:
+		_attack_timer -= delta
+	if _stagger_timer > 0.0:
+		_stagger_timer -= delta
+	if _stunned_timer > 0.0:
+		_stunned_timer -= delta
+	if _idle_timer > 0.0:
+		_idle_timer -= delta
+	if _investigation_timer > 0.0:
+		_investigation_timer -= delta
+	if _stuck_check_timer > 0.0:
+		_stuck_check_timer -= delta
+	if _invulnerable_timer > 0.0:
+		_invulnerable_timer -= delta
+	if _knockback_velocity.length() > 0.0:
+		_knockback_velocity = _knockback_velocity.lerp(Vector3.ZERO, delta * 5.0)
+
+func _update_visuals(delta: float) -> void:
+	# Update health bar
 	if _hp_bar != null:
-		_hp_bar.set_ratio(current_health / max(max_health, 1.0))
+		_hp_bar.set_ratio(current_health / max_health)
+	
+	# Update warn ring
+	if _warn_ring != null and _warn_ring.visible:
+		if alert_state == AlertState.SUSPICIOUS:
+			_warn_ring.material_override = _create_warn_material(Color(1, 1, 0))
+		elif alert_state == AlertState.ALERT:
+			_warn_ring.material_override = _create_warn_material(Color(1, 0.5, 0))
+		elif alert_state == AlertState.COMBAT:
+			_warn_ring.material_override = _create_warn_material(Color(1, 0, 0))
+	
+	# Boss ring pulse
+	if is_boss and _boss_ring_mat != null:
+		var pulse = 0.7 + 0.3 * sin(Time.get_ticks_msec() * 0.01)
+		_boss_ring_mat.emission_energy_multiplier = 0.7 + 0.3 * sin(Time.get_ticks_msec() * 0.01)
+	
+	# Footstep sounds
+	_footstep_timer -= delta
+	if _footstep_timer <= 0.0 and current_state in [ZombieState.WANDER, ZombieState.CHASE]:
+		_footstep_timer = _footstep_interval
+		var ss = get_node_or_null("/root/SensorySystem")
+		if ss != null:
+			ss.emit_sound_raw(global_position, 0.2, 5.0, "low", "zombie_footstep")
+
+func _physics_movement(delta: float) -> void:
+	# Apply knockback
+	if _knockback_velocity.length() > 0.0:
+		velocity += _knockback_velocity
+	
+	# Gravity
+	if not is_on_floor():
+		velocity.y -= 9.8 * delta
+	else:
+		velocity.y = 0.0
+	
+	move_and_slide()
+
+# Damage System
+
+func hit(damage: float, attacker_hardness: int = 1, knockback: Vector3 = Vector3.ZERO) -> Dictionary:
+	if _invulnerable_timer > 0.0:
+		return {"success": false, "deflected": true}
+	
+	if attacker_hardness < hardness_tier:
+		# Deflection
+		_play_deflect_effect()
+		return {"success": false, "deflected": true, "required_tier": hardness_tier}
+	
+	_invulnerable_timer = 0.3
+	current_health = max(0.0, current_health - damage)
+	_last_damage_time = Time.get_ticks_msec()
+	_last_hit_direction = (global_position - knockback).normalized() if knockback != Vector3.ZERO else Vector3.ZERO
+	
+	if _hp_bar != null:
+		_hp_bar.set_ratio(current_health / max_health)
+	
+	# Stagger chance
+	if randf() < 0.3 and current_health > 0.0:
+		_stagger_timer = 0.3
+		_set_state(ZombieState.STAGGER)
+	
+	# Knockback
+	if knockback != Vector3.ZERO:
+		_knockback_velocity = knockback
+	
+	# Aggro
+	if not is_aggroed:
+		is_aggroed = true
+		_set_alert_state(AlertState.COMBAT)
+		_set_state(ZombieState.CHASE)
+	
+	# Infection chance
+	if _rng.randf() < 0.15:
+		var inf = get_node_or_null("/root/InfectionSystem")
+		if inf != null:
+			inf.on_zombie_bite(zombie_type)
+	
+	# Visual feedback
+	_play_hit_effect()
+	
+	if current_health <= 0.0:
+		_die()
+		return {"success": true, "destroyed": true, "health": 0.0}
+	
+	return {"success": true, "destroyed": false, "health": current_health}
+
+func _play_deflect_effect() -> void:
 	var audio = get_node_or_null("/root/AudioManager")
-	FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.8, 0), "-%d" % int(damage), Palette.TEXT, 40)
+	if audio != null:
+		audio.play("deflect", randf_range(0.08, 0.16))
 	
-	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.8, 0), Palette.DANGER, 5, 3.0, 0.45)
+	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.7, 0), Palette.PRIMARY, 12, 4.2, 0.28)
 	
-	# Apply directional knockback impulse away from player + hit squash
 	var player = _get_player()
 	if player != null:
-		var push = global_position - player.global_position
-		push.y = 0.0
-		if push.length_squared() > 0.001:
-			var kb_mag = 2.0 if is_boss else (4.5 + float(_attacker_hardness) * 0.7)
-			apply_knockback(push.normalized() * kb_mag)
+		FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.8, 0), "DEFLECT (T%d)" % hardness_tier, Palette.DANGER, 34)
+
+func _play_hit_effect() -> void:
+	if _mesh_node == null:
+		return
+	
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("hit_metal", 0.1)
+	
+	# Hit flash
 	if _mesh_node != null:
 		var fmat = StandardMaterial3D.new()
-		fmat.albedo_color = Palette.TEXT
+		fmat.albedo_color = Color(1, 0.2, 0.2)
 		fmat.emission_enabled = true
-		fmat.emission = Palette.DANGER
-		fmat.emission_energy_multiplier = 0.85
+		fmat.emission = Color(1, 0.2, 0.2)
+		fmat.emission_energy_multiplier = 2.0
 		_mesh_node.material_override = fmat
-		var t = create_tween()
-		t.tween_property(_mesh_node, "scale", Vector3(1.18, 0.85, 1.18), 0.05)
-		t.tween_property(_mesh_node, "scale", Vector3.ONE, 0.08)
-		t.tween_callback(func():
+		
+		var tween = create_tween()
+		tween.tween_interval(0.1)
+		tween.tween_callback(func(): 
 			if is_instance_valid(_mesh_node):
 				_mesh_node.material_override = null
 		)
+
+func _die() -> void:
+	current_health = 0.0
+	_set_state(ZombieState.DEAD)
 	
-	if current_health <= 0.0:
-		is_aggroed = false
-		if audio != null:
-			audio.play("break", 0.08)
-		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.7, 0), Palette.PRIMARY, 12, 4.5, 0.9)
-		var save = get_node_or_null("/root/SaveSystem")
-		if save != null:
-			save.stat_enemies_defeated += 1
-		if is_boss:
-			var wp = get_node_or_null("/root/WorldProgression")
-			if wp != null:
-				wp.complete_milestone(wp.current_region, "boss_defeated")
-			FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), "BOSS DEFEATED!", Palette.SUCCESS, 48)
-			Engine.time_scale = 0.25
-			var tree = get_tree()
-			if tree != null:
-				var tween = tree.create_tween()
-				tween.tween_interval(0.35 * 0.25)
-				tween.tween_callback(func():
-					Engine.time_scale = 1.0
-				)
-			if audio != null:
-				audio.play("upgrade", 0.05)
-		_drop_loot()
-		enemy_defeated.emit(enemy_name)
-		queue_free()
-		return {"success": true, "destroyed": true, "enemy": true}
+	# Remove from horde
+	if horde_id >= 0:
+		var hd = get_node_or_null("/root/ZombieHordeDirector")
+		if hd != null and hd.has_method("on_zombie_death"):
+			hd.on_zombie_death(horde_id, get_instance_id())
 	
+	# Unregister sensory listener
+	var ss = get_node_or_null("/root/SensorySystem")
+	if ss != null and _sensory_listener_id >= 0:
+		ss.unregister_listener(_sensory_listener_id)
+	
+	# Death effects
+	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
-		audio.play("hit_metal", 0.12)
-	return {"success": true, "destroyed": false, "enemy": true, "health": current_health}
+		audio.play("break", 0.08)
+	
+	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.6, 0), Palette.PRIMARY, 10, 4.2, 0.9)
+	
+	var save = get_node_or_null("/root/SaveSystem")
+	if save != null:
+		save.stat_enemies_defeated += 1
+		save.trigger_haptic(36)
+	
+	# Drop loot
+	_drop_loot()
+	
+	# Unregister sensory listener
+	var ss = get_node_or_null("/root/SensorySystem")
+	if ss != null and _sensory_listener_id >= 0:
+		ss.unregister_listener(_sensory_listener_id)
+	
+	queue_free()
 
 func _drop_loot() -> void:
+	var count = randi_range(1, 3)
 	var wp = get_node_or_null("/root/WorldProgression")
-	var eff_drop: int = drop_amount * (2 if (wp != null and wp.hazard_mode) else 1)
-	for i in range(eff_drop):
-		var jitter = Vector3(randf_range(-0.7, 0.7), 0.55, randf_range(-0.7, 0.7))
+	if wp != null and wp.hazard_mode:
+		count = int(count * 1.5)
+	
+	for i in range(count):
+		var jitter = Vector3(randf_range(-0.9, 0.9), 0.55, randf_range(-0.9, 0.9))
 		LootPickup.spawn_loot(get_parent(), global_position + jitter, drop_item_id, 1)
+	
 	if not bonus_drop_item_id.is_empty() and bonus_drop_amount > 0:
 		for i in range(bonus_drop_amount):
-			var jitter = Vector3(randf_range(-0.4, 0.4), 0.75, randf_range(-0.4, 0.4))
+			var jitter = Vector3(randf_range(-0.5, 0.5), 0.75, randf_range(-0.5, 0.5))
 			LootPickup.spawn_loot(get_parent(), global_position + jitter, bonus_drop_item_id, 1)
-	if is_boss:
-		LootPickup.spawn_loot(get_parent(), global_position + Vector3(0.0, 0.8, 0.0), "overcharge", 1)
-		LootPickup.spawn_loot(get_parent(), global_position + Vector3(0.4, 0.7, -0.3), "scrap_grenade", 2)
+
+func take_damage(damage: float, knockback: Vector3 = Vector3.ZERO) -> void:
+	hit(damage, 999, knockback)
+
+func apply_knockback(impulse: Vector3) -> void:
+	_knockback_velocity += impulse
+
+# Horde Management
+
+func join_horde(horde_id_new: int, role: String = "member") -> void:
+	horde_id = horde_id_new
+	horde_role = role
+
+func leave_horde() -> void:
+	horde_id = -1
+	horde_role = "none"
+
+func set_horde_target(target: Vector3) -> void:
+	horde_target = target
+
+# Damage from infection
+func apply_infection_damage(amount: float) -> void:
+	take_damage(amount)
+
+# Sensory Callbacks (called from SensorySystem)
+func on_sound_detected(source: String, position: Vector3, volume: float) -> void:
+	_last_known_sound_pos = position
+	_suspicion_level = min(1.0, _suspicion_level + volume * 0.5)
+	
+	if alert_state < AlertState.SUSPICIOUS:
+		_set_alert_state(AlertState.SUSPICIOUS)
+		_last_known_sound_pos = position
+
+func on_smell_detected(smell_type: String, position: Vector3, intensity: float) -> void:
+	_last_known_smell_pos = position
+	_suspicion_level = min(1.0, _suspicion_level + intensity * 0.3)
+	
+	if alert_state < AlertState.SUSPICIOUS:
+		_set_alert_state(AlertState.SUSPICIOUS)
+		_last_known_smell_pos = position
+
+# Player Detection by Sensory System
+func on_player_detected(detection_type: String, confidence: float) -> void:
+	_suspicion_level = min(1.0, _suspicion_level + confidence)
+	
+	if detection_type == "visual" and alert_state < AlertState.COMBAT:
+		_set_alert_state(AlertState.COMBAT)
+	elif detection_type == "sound" and alert_state < AlertState.ALERT:
+		_set_alert_state(AlertState.ALERT)
+	elif detection_type == "smell" and alert_state < AlertState.SUSPICIOUS:
+		_set_alert_state(AlertState.SUSPICIOUS)
+
+# Serialization
+func serialize() -> Dictionary:
+	return {
+		"zombie_type": zombie_type,
+		"current_health": current_health,
+		"max_health": max_health,
+		"current_state": current_state,
+		"alert_state": alert_state,
+		"horde_id": horde_id,
+		"horde_role": horde_role,
+		"suspicion_level": _suspicion_level,
+		"alert_state": alert_state
+	}
+
+func deserialize(data: Dictionary) -> void:
+	zombie_type = data.get("zombie_type", zombie_type)
+	current_health = data.get("current_health", max_health)
+	max_health = data.get("max_health", max_health)
+	current_state = data.get("current_state", ZombieState.IDLE)
+	alert_state = data.get("alert_state", AlertState.UNAWARE)
+	horde_id = data.get("horde_id", -1)
+	horde_role = data.get("horde_role", "member")
+	_suspicion_level = data.get("suspicion_level", 0.0)
+	_apply_zombie_definition()
+
+func get_zombie_type() -> String:
+	return zombie_type
+
+func get_sensory_profile() -> Dictionary:
+	return sensory_profile.duplicate()
+
+func is_alert() -> bool:
+	return alert_state >= AlertState.ALERT
+
+func is_in_combat() -> bool:
+	return current_state == ZombieState.COMBAT or current_state == ZombieState.CHASE
+
+func get_threat_level() -> float:
+	return _suspicion_level
