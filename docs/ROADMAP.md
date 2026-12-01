@@ -405,4 +405,8 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **246** | 17 item materials recolor: scrap tiers, tool tiers, perk icons, consumables — unified saturation ladder, distinct tier readability | `scripts/core/Palette.gd`, `scripts/dismantle/ItemCatalog.gd`, HUD icons | Done |
 | **247** | Player/enemy visuals: scavenger equipment colors per tier, enemy archetype silhouettes (ranged/exploder/boss) distinct color coding, boss aura refinement | `scripts/core/Palette.gd`, `scripts/player/ScavengerVisual.gd`, `scripts/combat/EnemyUnit.gd` | Done |
 | **248** | Environmental skies/fog: regional sky gradients harmonized, fog density/color per region, HUD radar color coding (friendly/hostile/neutral/loot) | `scripts/core/Palette.gd`, `scripts/world/RegionBuilder.gd`, `scripts/ui/MinimapRadar.gd` | Done |
-| **249** | Full integration audit, GDD sync, CI green, APK deploy, ADB playtest; verify zero regression in gameplay logic/physics/node hierarchies/UIDs | `tests/gameplay_verification.gd`, `docs/GDD.md`, Phone APK | Done |
+| **250** | Pink Beach House: premium update with vibrant pink/purple scheme, 2 garage doors, balconies with railings, detailed multi-pane windows | `tools/generate_coastal_buildings.py` | Done |
+| **251** | Stone/rock asset pack: coastal, inland, volcanic stones + breakable variants for all regions | `tools/generate_stones.py` (new) | Done |
+| **252** | Update RegionBuilder to register new stone models and coastal assets | `scripts/world/RegionBuilder.gd` | In Progress |
+| **253** | Update DrownedSectorRegion & ChicagoRegion with new stone props | `scripts/world/*.gd` | Planned |
+| **254** | Full integration test, CI green, APK deploy | `tests/gameplay_verification.gd`, Phone APK | Planned |
