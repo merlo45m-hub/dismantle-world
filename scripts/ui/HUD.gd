@@ -97,6 +97,14 @@ func _ready() -> void:
 		flb.pressed.connect(_toggle_field_log)
 		pause_vbox.add_child(flb)
 		pause_vbox.move_child(flb, resume_button.get_index() + 1)
+	if pause_vbox != null and pause_vbox.find_child("SurvivalPanelButton", true, false) == null:
+		var spb = Button.new()
+		spb.name = "SurvivalPanelButton"
+		spb.text = "Survival, Crafting & Quests"
+		spb.pressed.connect(_toggle_survival_overlay)
+		pause_vbox.add_child(spb)
+		pause_vbox.move_child(spb, resume_button.get_index() + 2)
+	_setup_survival_overlay()
 	save_button.pressed.connect(_on_quick_save_pressed)
 	if mute_button != null:
 		mute_button.pressed.connect(_on_mute_pressed)
@@ -358,6 +366,65 @@ func setup_player(player: PlayerController) -> void:
 	_connect_world_systems()
 
 var _survival_label: Label = null
+var _survival_overlay: PanelContainer = null
+var _survival_body: Label = null
+
+func _setup_survival_overlay() -> void:
+	if _survival_overlay != null:
+		return
+	_survival_overlay = PanelContainer.new()
+	_survival_overlay.name = "SurvivalOverlay"
+	_survival_overlay.visible = false
+	_survival_overlay.set_anchors_preset(Control.PRESET_CENTER)
+	_survival_overlay.custom_minimum_size = Vector2(520, 340)
+	var vbox = VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	_survival_overlay.add_child(vbox)
+	var title = Label.new()
+	title.text = "SURVIVAL · CRAFTING · QUESTS"
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Palette.PRIMARY)
+	vbox.add_child(title)
+	_survival_body = Label.new()
+	_survival_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(_survival_body)
+	var close_btn = Button.new()
+	close_btn.text = "Close"
+	close_btn.pressed.connect(func(): _survival_overlay.visible = false)
+	vbox.add_child(close_btn)
+	add_child(_survival_overlay)
+
+func _toggle_survival_overlay() -> void:
+	if _survival_overlay == null:
+		_setup_survival_overlay()
+	_survival_overlay.visible = not _survival_overlay.visible
+	if _survival_overlay.visible:
+		_refresh_survival_overlay()
+
+func _refresh_survival_overlay() -> void:
+	if _survival_body == null:
+		return
+	var lines: Array[String] = []
+	var needs = get_node_or_null("/root/NeedsSystem")
+	if needs != null:
+		var s: Dictionary = needs.get_snapshot()
+		lines.append("Needs: Hunger %d%% | Thirst %d%% | Fatigue %d%% | Sanity %d%% | Temp %.1fC" % [
+			int(s.get("hunger", 100)), int(s.get("thirst", 100)),
+			int(s.get("fatigue", 0)), int(s.get("sanity", 100)),
+			float(s.get("body_temp_c", 37.0))
+		])
+	var qs = get_node_or_null("/root/QuestSystem")
+	if qs != null:
+		lines.append("Active Quests: %d | Completed: %d" % [qs.active_quests.size(), qs.completed_quests.size()])
+	var fac = get_node_or_null("/root/FactionSystem")
+	if fac != null:
+		lines.append("Factions: Survivors (%s) | Scavengers (%s) | Military (%s)" % [
+			fac.get_standing("survivors"), fac.get_standing("scavengers"), fac.get_standing("military")
+		])
+	var bs = get_node_or_null("/root/BaseSystem")
+	if bs != null:
+		lines.append("Claimed Bases: %d" % bs.bases.size())
+	_survival_body.text = "\n\n".join(lines)
 
 func _connect_world_systems() -> void:
 	if _survival_label == null:
