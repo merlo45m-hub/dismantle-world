@@ -444,9 +444,9 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **262** | Chicago landmark generator - 12 iconic skyscrapers with post-apocalyptic damage | `tools/generate_chicago_landmarks.py` | Done |
 | **263** | Update RegionBuilder to register Chicago landmark models | `scripts/world/RegionBuilder.gd` | Done |
 | **264** | Full integration test, CI green, APK deploy | `tests/gameplay_verification.gd`, Phone APK | In Progress |
-| **265** | Chicago Skyline Overhaul - 10+ landmark models with post-apocalyptic damage | `tools/generate_chicago_landmarks.py`, `scripts/world/ChicagoRegion.gd` | Planned |
-| **266** | Dismantling Mechanics Overhaul - tool progression, structural physics, material processing | `scripts/combat/EnemyUnit.gd`, `scripts/dismantle/*`, `scripts/world/RegionBuilder.gd` | Planned |
-| **267** | Survival Systems - base building, resource management, crafting, needs | `scripts/core/*`, `scripts/ui/*` | Planned |
+| **265** | Add 9 new Chicago landmarks (Marina City, Aqua Tower, Tribune Tower, Wrigley Building, Water Tower Place, Civic Opera, Merchandise Mart, Palmolive, LondonHouse) | `tools/generate_chicago_landmarks.py` | Done |
+| **266** | Add 6 Santa Monica coastal assets (Pier, Muscle Beach, Palisades Park, Bike Path, Will Rogers Beach, Route 66 Sign) | `tools/generate_coastal_hifi.py` | Done |
+| **267** | Full integration test, CI green, APK deploy | `tests/gameplay_verification.gd`, Phone APK | Planned |
 | **268** | Dynamic World Events & Narrative System - quests, NPCs, faction dynamics | `scripts/core/EventSystem.gd`, `scripts/core/QuestSystem.gd`, `scripts/core/NPCSystem.gd` | Planned |
 
 ---
