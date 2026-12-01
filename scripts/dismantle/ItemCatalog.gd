@@ -8,6 +8,9 @@ const ITEM_COLORS: Dictionary = {
 	"stone_chunk": Palette.RUST_RAW_CONCRETE,       # Tier 2 - concrete grey
 	"rubber_scrap": Palette.DROWNED_WET_ASPHALT,    # Tier 1 - dark rubber
 	"brick_fragment": Palette.CRATER_REGOLITH,      # Tier 2 - regolith grey
+	"scrap_sand": Palette.DROWNED_WET_ASPHALT,      # Tier 1 - beach sand
+	"scrap_rock": Palette.RUST_RAW_CONCRETE,        # Tier 2 - stone/rock
+	"scrap_concrete": Palette.RUST_RAW_CONCRETE,    # Tier 3 - reinforced concrete
 
 	# Tool Tiers (Tier 2-4)
 	"copper_wire": Palette.RUST_HYDRAULIC_BLUE,      # Tier 2 - hydraulic blue
@@ -86,8 +89,11 @@ const ITEM_DESCRIPTIONS: Dictionary = {
 	"scrap_cloth": "Durable weather-resistant woven fabric salvaged from coastal awnings and beach umbrellas.",
 	"industrial_nails": "Heavy corrosion-resistant iron fasteners salvaged from timber piers and boardwalks.",
 	"brick_fragment": "Crushed masonry shard from collapsed chimneys and walls.",
-	"alloy_shard": "Exotic crystalline fragment from advanced reactor shielding.",
-}
+		"alloy_shard": "Exotic crystalline fragment from advanced reactor shielding.",
+		"scrap_sand": "Fine silicate grains salvaged from dunes and coastal erosion zones.",
+		"scrap_rock": "Weathered stone fragments from cliffs, mesas, and glacial moraines.",
+		"scrap_concrete": "Reinforced aggregate chunks from structural foundations and plateaus."
+	}
 
 static func get_color(item_id: String) -> Color:
 	return ITEM_COLORS.get(item_id, Palette.TEXT_MUTED)
