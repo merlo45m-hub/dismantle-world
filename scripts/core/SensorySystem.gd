@@ -331,8 +331,6 @@ func register_listener(listener_id: int, position: Vector3, hearing_range: float
 		"smell_threshold": smell_threshold,
 		"hearing_multiplier": hearing_multiplier,
 		"smell_multiplier": smell_multiplier,
-		"hearing_sensitivity": profile["hearing_range"] / 15.0,
-		"smell_sensitivity": profile["smell_range"] / 20.0,
 		"alert_state": 0,  # UNAWARE
 		"suspicion_level": 0.0,
 		"last_known_player_pos": Vector3.ZERO,
@@ -340,8 +338,6 @@ func register_listener(listener_id: int, position: Vector3, hearing_range: float
 		"last_alert_change": 0,
 		"active": true,
 		"zombie_type": zombie_type,
-		"hearing_range": profile["hearing_range"],
-		"smell_range": profile["smell_range"],
 		"vision_range": profile["vision_range"]
 	}
 

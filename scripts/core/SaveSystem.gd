@@ -167,7 +167,7 @@ func save_to_disk() -> void:
 		serializable_chunks[k] = Marshalls.raw_to_base64(destroyed_bitsets[k])
 	
 	var data: Dictionary = {
-		"version": 8,
+		"version": 9,
 		"chunks": serializable_chunks,
 		"inventory": saved_inventory,
 		"tool_tier": saved_tool_tier,
@@ -184,7 +184,8 @@ func save_to_disk() -> void:
 		"stat_enemies_defeated": stat_enemies_defeated,
 		"stat_time_played": stat_time_played,
 		"stat_upgrades": saved_stat_upgrades,
-		"explored_cells": explored_cells
+		"explored_cells": explored_cells,
+		"systems": _collect_system_states()
 	}
 	
 	# Atomic write: write to temp file first, then atomically swap
@@ -253,6 +254,23 @@ func load_from_disk() -> void:
 	var ec_data = parsed.get("explored_cells", {})
 	if ec_data is Dictionary:
 		explored_cells = ec_data.duplicate(true)
+	var sys_data = parsed.get("systems", {})
+	if sys_data is Dictionary:
+		_restore_system_states(sys_data)
+
+func _collect_system_states() -> Dictionary:
+	var out: Dictionary = {}
+	for sys_name in ["NeedsSystem", "BaseSystem", "FactionSystem", "EventSystem", "QuestSystem", "NPCSystem"]:
+		var node = get_node_or_null("/root/" + sys_name)
+		if node != null and node.has_method("to_dict"):
+			out[sys_name] = node.to_dict()
+	return out
+
+func _restore_system_states(sys_data: Dictionary) -> void:
+	for sys_name in sys_data:
+		var node = get_node_or_null("/root/" + str(sys_name))
+		if node != null and node.has_method("from_dict") and sys_data[sys_name] is Dictionary:
+			node.from_dict(sys_data[sys_name])
 
 func reset_save() -> void:
 	destroyed_bitsets.clear()

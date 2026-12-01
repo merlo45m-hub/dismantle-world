@@ -934,8 +934,7 @@ func serialize() -> Dictionary:
 		"alert_state": alert_state,
 		"horde_id": horde_id,
 		"horde_role": horde_role,
-		"suspicion_level": _suspicion_level,
-		"alert_state": alert_state
+		"suspicion_level": _suspicion_level
 	}
 
 func deserialize(data: Dictionary) -> void:
