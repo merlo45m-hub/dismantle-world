@@ -2032,13 +2032,17 @@ func add_carbide_carbon(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1
 	
 	# Stepped gold crown
 	var crown_levels = [
-		(140.0, 2.0, 2.0, 6.0),
-		(147.0, 1.7, 1.7, 5.0),
-		(152.5, 1.4, 1.4, 4.0),
-		(156.5, 1.1, 1.1, 3.0),
-		(159.5, 0.8, 0.8, 2.0),
+		[140.0, 2.0, 2.0, 6.0],
+		[147.0, 1.7, 1.7, 5.0],
+		[152.5, 1.4, 1.4, 4.0],
+		[156.5, 1.1, 1.1, 3.0],
+		[159.5, 0.8, 0.8, 2.0],
 	]
-	for cz, sx, sy, h in crown_levels:
+	for cl in crown_levels:
+		var cz: float = cl[0]
+		var sx: float = cl[1]
+		var sy: float = cl[2]
+		var h: float = cl[3]
 		var box = MeshInstance3D.new()
 		var bmesh = BoxMesh.new()
 		bmesh.size = Vector3(sx, sy, h) * scale_f
