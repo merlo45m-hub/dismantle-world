@@ -1654,7 +1654,7 @@ func setup_post_processing() -> WorldEnvironment:
 	
 	# Tonemap
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.exposure = 1.0
+	env.tonemap_exposure = 1.0
 	
 	# Color correction (via custom compositor effect)
 	if ResourceLoader.exists("res://assets/shaders/bloom_color_grade.gdshader"):
