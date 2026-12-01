@@ -95,7 +95,7 @@ PALETTE_COLORS = {
     "debris_plastic": (0.65, 0.65, 0.68),
     "debris_cloth": (0.55, 0.50, 0.55),
     "debris_tech": (0.25, 0.55, 0.65),
-    # New Santa Monica colors
+    # New Santa Monica colors (v2.7.0+)
     "sign_red": (0.85, 0.15, 0.15),
     "sign_blue": (0.10, 0.30, 0.80),
     "sign_white": (0.95, 0.95, 0.92),
@@ -108,6 +108,20 @@ PALETTE_COLORS = {
     "bench_wood": (0.40, 0.30, 0.20),
     "lamp_shade": (0.90, 0.85, 0.75),
     "sign_green": (0.15, 0.65, 0.25),
+    # Additional Santa Monica colors (v2.8.0+)
+    "marble_white": (0.95, 0.95, 0.94),
+    "pool_blue": (0.10, 0.60, 0.85),
+    "gold_leaf": (0.95, 0.85, 0.15),
+    "carousel_platform": (0.80, 0.70, 0.50),
+    "kiosk_green": (0.15, 0.55, 0.25),
+    "roof_green": (0.10, 0.40, 0.15),
+    "map_display": (0.20, 0.20, 0.25),
+    "line_white": (0.95, 0.95, 0.95),
+    "net_white": (0.90, 0.90, 0.92),
+    "pole_gray": (0.45, 0.45, 0.45),
+    "sand_wet": (0.55, 0.48, 0.40),
+    "window_glass": (0.20, 0.35, 0.55),
+    "marble_white": (0.95, 0.95, 0.94),
 }
 
 PALETTE_UV_MAP = {}
@@ -706,6 +720,223 @@ def build_santa_monica_sign_hifi(output_path: str):
     b.finish(output_path)
 
 
+def build_hotel_casa_del_mar_hifi(output_path: str):
+    """Hotel Casa del Mar - Luxury beach hotel, Italian Renaissance"""
+    b = UVBuilder("HotelCasaDelMar")
+
+    # Main building - two wings
+    for wx in [-20.0, 20.0]:
+        # Main tower
+        for floor in range(12):
+            z = floor * 1.0
+            b.add_box((wx, 0, z), (15.0, 10.0, 1.0), "house_cream")
+        # Roof
+        b.add_box((wx, 0, 12.0), (16.0, 11.0, 1.0), "roof_gray")
+
+    # Central lobby
+    b.add_box((0, 0, 0), (20.0, 15.0, 4.0), "house_cream")
+    # Grand entrance
+    b.add_box((0, 4.0, -8.0), (8.0, 2.0, 2.0), "marble_white")
+
+    # Pool area
+    b.add_box((0, 0.1, 15.0), (25.0, 0.2, 20.0), "pool_blue")
+    # Pool deck
+    b.add_box((0, 0, 15.0), (28.0, 0.1, 23.0), "concrete_light")
+
+    # Beach access
+    b.add_box((0, 0, 35.0), (30.0, 0.05, 20.0), "sand_warm")
+
+    # Beach umbrellas and chairs
+    for i in range(8):
+        x = -12.0 + i * 3.5
+        b.add_cylinder((x, 0, 40.0), 0.03, 2.0, "umb_pole", segments=6)
+        b.add_cone((x, 2.0, 40.0), 1.5, 0.3, "umb_white", segments=8)
+
+    b.finish(output_path)
+
+
+def build_looff_hippodrome_hifi(output_path: str):
+    """Looff Hippodrome - Historic 1922 carousel building"""
+    b = UVBuilder("LooffHippodrome")
+
+    # Octagonal building
+    for seg in range(8):
+        angle = seg * 2 * math.pi / 8
+        b.add_box(
+            (6.0 * math.cos(angle), 0, 6.0 * math.sin(angle)),
+            (0.5, 4.0, 6.0), "carousel_blue", rot_y=angle
+        )
+
+    # Cupola roof
+    b.add_cone((0, 0, 4.0), 6.5, 2.0, "carousel_red", segments=16)
+    # Finial
+    b.add_cone((0, 0, 6.0), 0.5, 1.0, "gold_leaf", segments=8)
+
+    # Windows
+    for seg in range(8):
+        angle = seg * 2 * math.pi / 8
+        b.add_box(
+            (4.0 * math.cos(angle), 1.0, 4.0 * math.sin(angle)),
+            (2.0, 0.04, 2.0), "window_lit", rot_y=angle
+        )
+
+    # Entrance
+    b.add_box((7.0, 0, 0), (2.0, 3.0, 3.0), "carousel_red")
+
+    # Carousel inside (just base)
+    b.add_cylinder((0, 0.5, 0), 5.0, 0.5, "carousel_platform", segments=32)
+
+    b.finish(output_path)
+
+
+def build_venice_skate_park_hifi(output_path: str):
+    """Venice Beach Skate Park - Bowls, ramps, street course"""
+    b = UVBuilder("VeniceSkatePark")
+
+    # Main concrete pad
+    b.add_box((0, 0.05, 0), (30.0, 0.1, 30.0), "asphalt_dark")
+
+    # Main bowl
+    b.add_box((0, 0, 0), (20.0, 3.0, 20.0), "concrete_mid")
+    # Bowl cutout (approximated)
+    for layer in range(3):
+        h = layer * 1.0
+        inset = layer * 1.5
+        b.add_box((0, h, 0), (20.0 - inset*2, 1.0, 20.0 - inset*2), "concrete_light")
+
+    # Snake run
+    for i in range(5):
+        x = -20.0 + i * 10.0
+        b.add_box((x, 0, 22.0), (8.0, 1.5, 6.0), "concrete_mid")
+
+    # Street course - stairs
+    for i in range(6):
+        x = -15.0 + i * 3.0
+        b.add_box((x, 0.3, -20.0), (2.5, 0.3, 1.0), "concrete_mid")
+
+    # Handrails
+    for x in [-15.0, -12.5]:
+        for i in range(6):
+            z = -20.0 + i * 1.5
+            b.add_cylinder((x, 0.5, z), 0.03, 0.8, "grate_metal", segments=6)
+
+    # Skate park sign
+    b.add_box((0, 4.0, -25.0), (4.0, 1.0, 0.5), "sign_white")
+
+    b.finish(output_path)
+
+
+def build_third_street_promenade_kiosk_hifi(output_path: str):
+    """Third Street Promenade - Info kiosk with map"""
+    b = UVBuilder("ThirdStPromenadeKiosk")
+
+    # Kiosk base
+    b.add_box((0, 0.5, 0), (2.0, 1.5, 1.0), "kiosk_green")
+
+    # Roof
+    b.add_box((0, 2.0, 0), (2.5, 0.3, 1.5), "roof_green")
+
+    # Map panel
+    b.add_box((0, 1.0, 0.55), (1.5, 1.0, 0.1), "map_display")
+
+    # Side panels
+    for sx in [-1.1, 1.1]:
+        b.add_box((sx, 1.0, 0), (0.1, 1.2, 0.8), "kiosk_green")
+
+    # Bench
+    b.add_box((0, 0.45, -2.0), (2.0, 0.5, 0.6), "bench_wood")
+    b.add_box((0, 0.9, -1.8), (2.0, 0.5, 0.1), "bench_wood")
+
+    b.finish(output_path)
+
+
+def build_beach_volleyball_court_hifi(output_path: str):
+    """Beach Volleyball Court - Sand, net, lines"""
+    b = UVBuilder("BeachVolleyballCourt")
+
+    # Sand court
+    b.add_box((0, 0.05, 0), (10.0, 0.1, 20.0), "sand_warm")
+
+    # Court lines
+    # Boundary
+    b.add_box((0, 0.06, 0), (10.0, 0.01, 0.05), "line_white")  # End
+    b.add_box((0, 0.06, 20.0), (10.0, 0.01, 0.05), "line_white")
+    b.add_box((-5.0, 0.06, 0), (0.05, 0.01, 20.0), "line_white")  # Side
+    b.add_box((5.0, 0.06, 0), (0.05, 0.01, 20.0), "line_white")
+    # Center line
+    b.add_box((0, 0.06, 10.0), (10.0, 0.01, 0.05), "line_white")
+    # Attack lines
+    b.add_box((0, 0.06, 3.0), (10.0, 0.01, 0.05), "line_white")
+    b.add_box((0, 0.06, 17.0), (10.0, 0.01, 0.05), "line_white")
+
+    # Net
+    b.add_box((0, 1.2, 10.0), (10.0, 0.02, 0.05), "net_white")
+    # Net posts
+    for sx in [-5.5, 5.5]:
+        b.add_cylinder((sx, 0, 10.0), 0.05, 3.0, "pole_gray", segments=8)
+
+    # Sand depth (visual)
+    for z in range(-5, 25, 4):
+        for x in range(-5, 10, 3):
+            b.add_box((x + 0.5, 0.03, z + 0.5), (0.5, 0.02, 0.5), "sand_wet")
+
+    b.finish(output_path)
+
+
+def build_lifeguard_tower_modern_hifi(output_path: str):
+    """Modern Lifeguard Tower - Sleek, glass"""
+    b = UVBuilder("LifeguardTowerModern")
+
+    # Tower base
+    b.add_box((0, 0, 0), (3.0, 3.0, 2.0), "concrete_light")
+
+    # Glass tower
+    for floor in range(4):
+        z = floor * 2.5
+        b.add_box((0, 0, z), (2.5, 2.5, 2.5), "window_glass")
+
+    # Observation deck
+    b.add_box((0, 0, 10.0), (3.5, 3.5, 2.0), "concrete_light")
+
+    # Roof
+    b.add_cone((0, 0, 12.0), 2.0, 1.0, "roof_gray", segments=8)
+
+    # Stairs
+    for i in range(10):
+        b.add_box((-1.5, 0.15 * i, -1.5 + i * 0.3), (0.5, 0.15, 0.3), "concrete_light")
+
+    b.finish(output_path)
+
+
+def build_lifeguard_tower_classic_hifi(output_path: str):
+    """Classic Lifeguard Tower - Wood, traditional"""
+    b = UVBuilder("LifeguardTowerClassic")
+
+    # Wooden base
+    b.add_box((0, 0, 0), (2.5, 2.5, 1.5), "tower_timber")
+
+    # Tower shaft
+    for floor in range(3):
+        z = floor * 2.0
+        b.add_box((0, 0, z), (2.0, 2.0, 2.0), "tower_timber")
+
+    # Observation room
+    b.add_box((0, 0, 6.0), (2.5, 2.5, 2.0), "tower_timber")
+    # Windows
+    for cx in [-0.8, 0.8]:
+        for cz in [-0.8, 0.8]:
+            b.add_box((cx, 6.5, cz), (0.8, 0.8, 0.04), "window_glass")
+
+    # Roof
+    b.add_cone((0, 0, 8.0), 1.5, 1.0, "roof_gray", segments=8)
+
+    # Ladder
+    for i in range(8):
+        b.add_box((1.2, 0.2 * i, -1.3 + i * 0.25), (0.1, 0.1, 0.25), "tower_timber")
+
+    b.finish(output_path)
+
+
 if __name__ == "__main__":
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     custom_dir = os.path.join(base_dir, "assets", "models", "custom")
@@ -732,4 +963,12 @@ if __name__ == "__main__":
     build_bike_path_hifi(os.path.join(custom_dir, "bike_path.glb"))
     build_will_rogers_beach_hifi(os.path.join(custom_dir, "will_rogers_beach.glb"))
     build_santa_monica_sign_hifi(os.path.join(custom_dir, "santa_monica_sign.glb"))
+    # Additional Santa Monica Assets (v2.8.0+)
+    build_hotel_casa_del_mar_hifi(os.path.join(custom_dir, "hotel_casa_del_mar.glb"))
+    build_looff_hippodrome_hifi(os.path.join(custom_dir, "looff_hippodrome.glb"))
+    build_venice_skate_park_hifi(os.path.join(custom_dir, "venice_skate_park.glb"))
+    build_third_street_promenade_kiosk_hifi(os.path.join(custom_dir, "third_st_promenade_kiosk.glb"))
+    build_beach_volleyball_court_hifi(os.path.join(custom_dir, "beach_volleyball_court.glb"))
+    build_lifeguard_tower_modern_hifi(os.path.join(custom_dir, "lifeguard_tower_modern.glb"))
+    build_lifeguard_tower_classic_hifi(os.path.join(custom_dir, "lifeguard_tower_classic.glb"))
     print("=== HIGH-FIDELITY MESH GENERATION & EXPORT COMPLETE ===")

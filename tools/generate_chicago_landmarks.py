@@ -919,6 +919,145 @@ def build_londonhouse(out_path):
     b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_londonhouse.glb")
 
 
+def build_st_regis_chicago(out_path):
+    """St. Regis Chicago (Vista Tower) - 3 interconnected curved towers"""
+    b = UVBuilder("StRegisChicago")
+
+    # Three curved towers at different heights
+    tower_heights = [90.0, 70.0, 50.0]
+    tower_offsets = [(0, 0), (15.0, 10.0), (-12.0, -8.0)]
+
+    for i, (height, (ox, oz)) in enumerate(zip(tower_heights, tower_offsets)):
+        # Curved tower - stack of slightly rotated boxes
+        for floor in range(int(height * 2)):
+            z = floor * 0.5
+            # Curved floor plate
+            for angle in range(0, 360, 15):
+                rad = math.radians(angle)
+                x = ox + 6.0 * math.cos(rad)
+                z_pos = oz + 6.0 * math.sin(rad)
+                b.add_box((x, 0, z_pos), (0.6, 0.6, 0.5), "building_light", rot_y=rad)
+        # Crown
+        b.add_cone((ox, 0, height + 2.0), 3.0, 3.0, "steel_blue", segments=16)
+
+    # Connecting podium
+    b.add_box((0, 0, 0), (40.0, 0.5, 30.0), "concrete_light")
+
+    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_st_regis.glb")
+
+
+def build_crain_communications(out_path):
+    """Crain Communications Building - Slanted roof, blue accent"""
+    b = UVBuilder("CrainCommunications")
+
+    # Main tower
+    b.add_box((0, 0, 50.0), (3.0, 3.0, 100.0), "building_mid")
+
+    # Slanted roof section
+    for i in range(15):
+        z = 150.0 + i * 1.0
+        scale = 1.0 - i * 0.03
+        b.add_box((0, 0, z), (3.0 * scale, 3.0 * scale, 1.0), "building_mid")
+
+    # Blue accent crown
+    b.add_box((0, 0, 165.0), (2.5, 2.5, 5.0), "blue_accent")
+
+    # Window grid
+    for floor in range(150):
+        z = floor * 1.0
+        for col in range(4):
+            x = -1.2 + col * 0.8
+            b.add_box((x, 0, z), (0.5, 0.04, 1.0), "window_lit")
+
+    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_crain_communications.glb")
+
+
+def build_smurfit_stone(out_path):
+    """Smurfit-Stone Building - Angular crown, gold edge"""
+    b = UVBuilder("SmurfitStone")
+
+    # Main shaft
+    b.add_box((0, 0, 50.0), (3.5, 3.5, 100.0), "building_mid")
+
+    # Angular crown - 4 splayed corners
+    for angle in [math.pi/4, 3*math.pi/4, 5*math.pi/4, 7*math.pi/4]:
+        b.add_cone(
+            (8.0 * math.cos(angle), 0, 150.0 + 8.0 * math.sin(angle)),
+            2.0, 8.0, "warm_amber", segments=8
+        )
+
+    # Gold edge lighting
+    for angle in range(0, 360, 10):
+        rad = math.radians(angle)
+        b.add_box(
+            (7.0 * math.cos(rad), 0, 155.0 + 7.0 * math.sin(rad)),
+            (0.2, 0.2, 0.5), "warm_amber", rot_y=rad
+        )
+
+    # Window grid
+    for floor in range(150):
+        z = floor * 1.0
+        for col in range(4):
+            x = -1.4 + col * 0.9
+            b.add_box((x, 0, z), (0.5, 0.04, 1.0), "window_lit")
+
+    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_smurfit_stone.glb")
+
+
+def build_150_north_riverside(out_path):
+    """150 North Riverside - Curved glass, narrow base"""
+    b = UVBuilder("150NorthRiverside")
+
+    # Narrow base
+    b.add_box((0, 0, 0), (4.0, 8.0, 10.0), "concrete_mid")
+
+    # Curved tower - tapering
+    for floor in range(54):
+        z = floor * 1.0
+        # Curved footprint
+        for angle in range(0, 360, 10):
+            rad = math.radians(angle)
+            x = 6.0 * math.cos(rad)
+            z_pos = 8.0 * math.sin(rad)
+            b.add_box((x, 0, z + 10.0), (0.5, 0.5, 1.0), "building_light", rot_y=rad)
+
+    # Crown
+    b.add_cone((0, 0, 64.0), 3.0, 3.0, "steel_blue", segments=16)
+
+    # Window grid
+    for floor in range(64):
+        z = floor * 1.0
+        for col in range(6):
+            x = -1.7 + col * 0.68
+            b.add_box((x, 0, z), (0.5, 0.04, 1.0), "window_lit")
+
+    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_150_n_riverside.glb")
+
+
+def build_legacy_millennium_park(out_path):
+    """The Legacy at Millennium Park - Curved facade, luxury"""
+    b = UVBuilder("LegacyMillenniumPark")
+
+    # Curved tower
+    for floor in range(72):
+        z = floor * 1.0
+        # Gentle curve
+        curve = math.sin(floor * 0.1) * 1.5
+        b.add_box((curve, 0, z), (10.0, 8.0, 1.0), "building_light")
+
+    # Crown
+    b.add_box((0, 0, 72.0), (11.0, 9.0, 3.0), "steel_blue")
+
+    # Window grid
+    for floor in range(72):
+        z = floor * 1.0
+        for col in range(4):
+            x = -4.0 + col * 2.6
+            b.add_box((x + curve, 0, z), (2.0, 0.04, 1.0), "window_lit")
+
+    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_legacy_millennium_park.glb")
+
+
 if __name__ == "__main__":
     base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     custom_dir = os.path.join(base, "assets", "models", "custom")
@@ -951,6 +1090,12 @@ if __name__ == "__main__":
     build_merchandise_mart(os.path.join(custom_dir, "chicago_merchandise_mart.glb"))
     build_palmolive_building(os.path.join(custom_dir, "chicago_palmolive_building.glb"))
     build_londonhouse(os.path.join(custom_dir, "chicago_londonhouse.glb"))
+    # Additional Chicago Landmarks (v2.8.0+)
+    build_st_regis_chicago(os.path.join(custom_dir, "chicago_st_regis.glb"))
+    build_crain_communications(os.path.join(custom_dir, "chicago_crain_communications.glb"))
+    build_smurfit_stone(os.path.join(custom_dir, "chicago_smurfit_stone.glb"))
+    build_150_north_riverside(os.path.join(custom_dir, "chicago_150_n_riverside.glb"))
+    build_legacy_millennium_park(os.path.join(custom_dir, "chicago_legacy_millennium_park.glb"))
 
     # Infrastructure
     build_michigan_ave_bridge(os.path.join(custom_dir, "chicago_michigan_ave_bridge.glb"))
