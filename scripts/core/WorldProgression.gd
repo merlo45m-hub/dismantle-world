@@ -70,7 +70,9 @@ func cycle_weather() -> void:
 		weather_timer = 45.0
 	
 	weather_changed.emit(active_weather, get_weather_desc(), weather_scrap_bonus)
-	RegionBuilder.apply_weather_to_particles(get_tree(), active_weather)
+	var rb_script = load("res://scripts/world/RegionBuilder.gd")
+	if rb_script != null and rb_script.has_method("apply_weather_to_particles"):
+		rb_script.apply_weather_to_particles(get_tree(), active_weather)
 
 func get_weather_desc() -> String:
 	match active_weather:
