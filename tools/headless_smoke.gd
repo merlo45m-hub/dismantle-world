@@ -1,9 +1,9 @@
 extends SceneTree
 
 func _init() -> void:
-	var main_packed: PackedScene = load("res://scenes/Main.tscn")
+	var main_packed: PackedScene = load("res://scenes/main/main.tscn")
 	if main_packed == null:
-		push_error("SMOKE_FAIL: Could not load res://scenes/Main.tscn")
+		push_error("SMOKE_FAIL: Could not load res://scenes/main/main.tscn")
 		quit(1)
 		return
 
