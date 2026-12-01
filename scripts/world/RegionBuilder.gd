@@ -1874,12 +1874,16 @@ func add_willis_tower(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0
 	
 	# Fallback procedural
 	var sections = [
-		(20.0, 6.9, 6.9, 40.0),
-		(65.0, 5.2, 5.2, 30.0),
-		(97.0, 3.8, 3.8, 24.0),
-		(123.0, 2.8, 2.8, 20.0),
+		[20.0, 6.9, 6.9, 40.0],
+		[65.0, 5.2, 5.2, 30.0],
+		[97.0, 3.8, 3.8, 24.0],
+		[123.0, 2.8, 2.8, 20.0],
 	]
-	for cz, sx, sy, h in sections:
+	for sec in sections:
+		var cz: float = sec[0]
+		var sx: float = sec[1]
+		var sy: float = sec[2]
+		var h: float = sec[3]
 		var box = MeshInstance3D.new()
 		var bmesh = BoxMesh.new()
 		bmesh.size = Vector3(sx, sy, h) * scale_f
