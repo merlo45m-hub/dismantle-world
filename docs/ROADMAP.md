@@ -424,7 +424,7 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **259** | Update DrownedSectorRegion & ChicagoRegion with new mountain/hill props | `scripts/world/*.gd` | Done |
 | **260** | Update RustBasinRegion & CraterColonyRegion with mountain/hill props | `scripts/world/*.gd` | Done |
 | **261** | CI Integration Fix - fallback primitive models for terrain assets | `scripts/world/RegionBuilder.gd` | Done |
-| **262** | Test suite validation & CI green | GitHub Actions | In Progress |
+| **262** | Test suite validation & CI green (Godot 4.3 compatibility) | GitHub Actions | In Progress — passes on Godot 4.7, investigating 4.3 |
 | **259** | Survival Systems - base building, resource management, crafting, needs | `scripts/core/*`, `scripts/ui/*` | Planned |
 | **260** | Dynamic World Events & Narrative System - quests, NPCs, faction dynamics | `scripts/core/EventSystem.gd`, `scripts/core/QuestSystem.gd`, `scripts/core/NPCSystem.gd` | Planned |
 
