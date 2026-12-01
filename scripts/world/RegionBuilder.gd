@@ -1780,14 +1780,14 @@ func _apply_chicago_shader(root_node: Node, model_key: String) -> void:
 		mat.set_shader_parameter("window_size", 0.35)
 		mat.set_shader_parameter("lit_window_ratio", 0.65)
 		mat.set_shader_parameter("emissive_intensity", 1.8)
-			mat.set_shader_parameter("lit_window_color", Color(0.96, 0.88, 0.48))
-			mat.set_shader_parameter("dark_window_color", Color(0.12, 0.14, 0.18))
-			mat.set_shader_parameter("frame_color", Color(0.18, 0.20, 0.24))
-			mat.set_shader_parameter("frame_width", 0.02)
-			mat.set_shader_parameter("building_height_scale", 1.0)
-		# Chicago Landmarks v2.8.0+
-		elif model_key in ["chicago_st_regis", "chicago_crain_communications", "chicago_smurfit_stone", "chicago_150_n_riverside", "chicago_legacy_millennium_park"]:
-			var palette_tex = load("res://assets/textures/chicago_palette.png")
+		mat.set_shader_parameter("lit_window_color", Color(0.96, 0.88, 0.48))
+		mat.set_shader_parameter("dark_window_color", Color(0.12, 0.14, 0.18))
+		mat.set_shader_parameter("frame_color", Color(0.18, 0.20, 0.24))
+		mat.set_shader_parameter("frame_width", 0.02)
+		mat.set_shader_parameter("building_height_scale", 1.0)
+	# Chicago Landmarks v2.8.0+
+	elif model_key in ["chicago_st_regis", "chicago_crain_communications", "chicago_smurfit_stone", "chicago_150_n_riverside", "chicago_legacy_millennium_park"]:
+		var palette_tex = load("res://assets/textures/chicago_palette.png")
 			if palette_tex:
 				mat.set_shader_parameter("palette_texture", palette_tex)
 			mat.set_shader_parameter("window_spacing", 1.5)
