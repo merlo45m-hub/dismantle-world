@@ -355,6 +355,31 @@ func setup_player(player: PlayerController) -> void:
 	player.player_respawned.connect(func(): show_banner("RESPAWNED AT REGIONAL CAMP", Palette.WARNING))
 	_on_player_health_changed(player.current_health, player.max_health)
 	_on_player_stamina_changed(player.current_stamina, player.max_stamina)
+	_connect_world_systems()
+
+func _connect_world_systems() -> void:
+	var needs = get_node_or_null("/root/NeedsSystem")
+	if needs != null:
+		needs.critical_need.connect(func(need_name: String, _val: float):
+			show_banner("CRITICAL: %s" % need_name.to_upper(), Palette.DANGER)
+		)
+	var evs = get_node_or_null("/root/EventSystem")
+	if evs != null:
+		evs.event_started.connect(func(_eid: String, data: Dictionary):
+			show_banner("WORLD EVENT: %s" % str(data.get("type", "event")).replace("_", " ").to_upper(), Palette.WARNING)
+		)
+		evs.event_resolved.connect(func(_eid: String, success: bool, _rew: Dictionary):
+			if success:
+				show_banner("WORLD EVENT CLEARED!", Palette.SUCCESS)
+		)
+	var qs = get_node_or_null("/root/QuestSystem")
+	if qs != null:
+		qs.quest_started.connect(func(qid: String):
+			show_banner("QUEST STARTED: %s" % qid.replace("_", " ").to_upper(), Palette.INFO)
+		)
+		qs.quest_completed.connect(func(qid: String, _end: String):
+			show_banner("QUEST COMPLETE: %s" % qid.replace("_", " ").to_upper(), Palette.SUCCESS)
+		)
 
 func _on_target_changed(info: Dictionary) -> void:
 	if target_panel == null or target_label == null:

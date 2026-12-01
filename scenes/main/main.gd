@@ -8,6 +8,7 @@ var camera_offset: Vector3 = Vector3(0, 12.5, 9.5)
 var _look_ahead: Vector3 = Vector3.ZERO
 var _shake_intensity: float = 0.0
 var _shake_timer: float = 0.0
+var _needs_tick_timer: float = 0.0
 
 func _ready() -> void:
 	add_to_group("camera_host")
@@ -50,3 +51,11 @@ func _process(delta: float) -> void:
 				_shake_intensity = 0.0
 		else:
 			camera.global_position = base_pos
+	_needs_tick_timer += delta
+	if _needs_tick_timer >= 10.0:
+		_needs_tick_timer = 0.0
+		var needs = get_node_or_null("/root/NeedsSystem")
+		if needs != null:
+			var dnc = get_node_or_null("/root/DayNightCycle")
+			var is_night: bool = (dnc != null and str(dnc.get("current_phase")) == "night")
+			needs.tick(0.05, 22.0, false, is_night)
