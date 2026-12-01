@@ -79,7 +79,29 @@ func _ready() -> void:
 	add_pier_timber_piling(Vector3(-22.0, -1.1, 4.0), 3.8)
 	add_pier_timber_piling(Vector3(22.0, -1.1, -8.0), 3.8)
 	add_pier_timber_piling(Vector3(22.0, -1.1, 4.0), 3.8)
-	
+
+	# New Stone Props - Coastal Stones
+	# Sea-worn boulders (various sizes)
+	add_landmark("stone_seaworn_boulder_l", Vector3(-28.0, -1.1, -6.0), 0.0, 2.0)
+	add_landmark("stone_seaworn_boulder_m", Vector3(-30.0, -1.1, 2.0), 45.0, 1.2)
+	add_landmark("stone_seaworn_boulder_m", Vector3(28.0, -1.1, -4.0), -30.0, 1.2)
+	add_landmark("stone_seaworn_boulder_s", Vector3(-32.0, -1.1, 8.0), 0.0, 0.6)
+	add_landmark("stone_seaworn_boulder_s", Vector3(32.0, -1.1, -10.0), 0.0, 0.6)
+
+	# Pier stones (foundation elements)
+	add_landmark("stone_pier_stone", Vector3(-24.0, -1.1, -10.0), 0.0, 1.0)
+	add_landmark("stone_pier_stone", Vector3(24.0, -1.1, -10.0), 0.0, 1.0)
+
+	# Beach cobbles (scatter)
+	for x in range(-30, 35, 8):
+	    add_landmark("stone_beach_cobbles", Vector3(float(x), -1.1, -14.0), 0.0, 0.3)
+
+	# Coastal breakables - new stone variants
+	add_breakable(19, "stone_seaworn_boulder_m", Vector3(-10.0, 0, 12.0), 3, 120.0, "scrap_wood", 2, 4, Vector3(1.2, 1.2, 1.2), 1.2, "scrap_resin", 1)
+	add_breakable(20, "stone_seaworn_boulder_s", Vector3(10.0, 0, 12.0), 3, 80.0, "scrap_wood", 1, 3, Vector3(0.8, 0.8, 0.8), 1.0, "scrap_resin", 1)
+	add_breakable(21, "stone_pier_stone", Vector3(-15.0, 0, -12.0), 3, 100.0, "scrap_iron", 2, 3, Vector3(1.0, 1.5, 1.0), 1.2)
+	add_breakable(22, "stone_beach_cobbles", Vector3(15.0, 0, 10.0), 1, 30.0, "scrap_wood", 1, 2, Vector3(0.5, 0.5, 0.5), 1.0)
+
 	# Coastal Breakables (IDs 14-16: Beach Umbrella, Surfboard & Pier Piling)
 	add_breakable_beach_umbrella(14, Vector3(12.0, 0, 8.0), -20.0, Palette.ACCENT)
 	add_breakable_surfboard(15, Vector3(13.2, 0, 7.8), -35.0, Palette.PRIMARY)

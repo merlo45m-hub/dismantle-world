@@ -63,6 +63,55 @@ func _ready() -> void:
 		add_boulder(Vector3(-40.0, 0, z), 1.0, Color(0.627, 0.165, 0.102))  # crimson
 		add_boulder(Vector3(40.0, 0, z), 1.0, Color(0.878, 0.471, 0.102))   # orange
 	
+	for z in range(-35, 45, 10):
+		add_boulder(Vector3(-40.0, 0, z), 1.0, Color(0.627, 0.165, 0.102))  # crimson
+		add_boulder(Vector3(40.0, 0, z), 1.0, Color(0.878, 0.471, 0.102))   # orange
+	
+	# New Stone Props - Chicago Stones
+	# Basalt columns (modern architectural elements)
+	add_landmark("stone_basalt_column_m", Vector3(-28.0, 0, -30.0), 0.0, 1.0)
+	add_landmark("stone_basalt_column_m", Vector3(28.0, 0, -30.0), 0.0, 1.0)
+	add_landmark("stone_basalt_column_s", Vector3(-32.0, 0, 20.0), 0.0, 0.6)
+	add_landmark("stone_basalt_column_s", Vector3(32.0, 0, 20.0), 0.0, 0.6)
+	
+	# Limestone blocks (architectural accents)
+	add_landmark("stone_limestone_block_m", Vector3(-20.0, 0, -20.0), 0.0, 1.0)
+	add_landmark("stone_limestone_block_m", Vector3(20.0, 0, -20.0), 0.0, 1.0)
+	
+	# Granite boulders (park accents)
+	add_landmark("stone_granite_boulder_m", Vector3(-30.0, 0, -10.0), 45.0, 1.2)
+	add_landmark("stone_granite_boulder_m", Vector3(30.0, 0, -10.0), -45.0, 1.2)
+	add_landmark("stone_granite_boulder_s", Vector3(-35.0, 0, 15.0), 0.0, 0.8)
+	add_landmark("stone_granite_boulder_s", Vector3(35.0, 0, 15.0), 0.0, 0.8)
+	
+	# Sandstone slabs (plaza accents)
+	add_landmark("stone_sandstone_slab_m", Vector3(-15.0, 0, 30.0), 0.0, 1.0)
+	add_landmark("stone_sandstone_slab_m", Vector3(15.0, 0, 30.0), 0.0, 1.0)
+	
+	# Stepping stones (pathway through plaza)
+	for i in range(5):
+		add_landmark("stone_stepping", Vector3(-25.0 + i * 10.0, 0, 28.0), 0.0, 0.4)
+	
+	# Dry stone wall segments (perimeter)
+	for i in range(3):
+		add_landmark("stone_dry_wall", Vector3(-38.0, 0, -30.0 + i * 5.0), 90.0, 1.0)
+		add_landmark("stone_dry_wall", Vector3(38.0, 0, -30.0 + i * 5.0), 90.0, 1.0)
+	
+	# Cairn trail markers
+	add_landmark("stone_cairn", Vector3(-25.0, 0, -25.0), 0.0, 1.0)
+	add_landmark("stone_cairn", Vector3(25.0, 0, -25.0), 0.0, 1.0)
+	
+	# Stone benches (seating areas)
+	add_landmark("stone_bench", Vector3(-18.0, 0, 20.0), 0.0, 1.0)
+	add_landmark("stone_bench", Vector3(18.0, 0, 20.0), 0.0, 1.0)
+	
+	# Millstone (sculpture feature)
+	add_landmark("stone_millstone", Vector3(0.0, 0, -25.0), 0.0, 0.8)
+	
+	# Foundation ruin (ruined architectural remnant)
+	add_landmark("stone_foundation_ruin", Vector3(-22.0, 0, -35.0), 0.0, 1.0)
+	add_landmark("stone_foundation_ruin", Vector3(22.0, 0, -35.0), 0.0, 1.0)
+
 	# Streetlights around perimeter
 	for x in [-38.0, 38.0]:
 		for z in [-35.0, 0.0, 35.0]:
