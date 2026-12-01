@@ -410,3 +410,10 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **252** | Update RegionBuilder to register new stone models and coastal assets | `scripts/world/RegionBuilder.gd` | Done |
 | **253** | Update DrownedSectorRegion & ChicagoRegion with new stone props | `scripts/world/*.gd` | Done |
 | **254** | Full integration test, CI green, APK deploy | `tests/gameplay_verification.gd`, Phone APK | In Progress |
+| **255** | ZombieHordeDirector autoload - dynamic spawning, horde events, population control | `scripts/core/ZombieHordeDirector.gd` | Done |
+| **256** | InfectionSystem autoload - infection tracking, stages, symptoms, cures | `scripts/core/InfectionSystem.gd` | Done |
+| **257** | DayNightCycle & WeatherSystem autoloads - time, weather, environmental effects | `scripts/core/DayNightCycle.gd`, `scripts/core/WeatherSystem.gd` | Done |
+| **258** | SensorySystem autoload - sound propagation, smell tracking, stealth mechanics | `scripts/core/SensorySystem.gd` | Done |
+| **259** | Enhanced EnemyUnit with zombie state machine (idle/wander/investigate/chase/attack/flee/stagger/dead) | `scripts/combat/EnemyUnit.gd` | Done |
+| **260** | Zombie type definitions and sensory profiles per region | `scripts/core/ZombieHordeDirector.gd` | Done |
+| **261** | Integration testing and CI pipeline validation | GitHub Actions | Planned |
