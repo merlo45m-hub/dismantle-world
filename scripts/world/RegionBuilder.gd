@@ -1660,7 +1660,6 @@ func setup_post_processing() -> WorldEnvironment:
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.05
 	env.adjustment_saturation = 1.1
-		env.compositor_effects.append(comp_effect)
 	
 	we.environment = env
 	add_child(we)
