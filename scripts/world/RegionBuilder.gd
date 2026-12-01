@@ -2170,13 +2170,17 @@ func add_smurfit_stone(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.
 	
 	# Angular crown
 	var crown_levels = [
-		(175.0, 1.8, 1.8, 5.0),
-		(181.0, 1.4, 1.4, 4.0),
-		(185.5, 1.0, 1.0, 3.0),
-		(188.5, 0.6, 0.6, 2.0),
-		(190.5, 0.3, 0.3, 1.5),
+		[175.0, 1.8, 1.8, 5.0],
+		[181.0, 1.4, 1.4, 4.0],
+		[185.5, 1.0, 1.0, 3.0],
+		[188.5, 0.6, 0.6, 2.0],
+		[190.5, 0.3, 0.3, 1.5],
 	]
-	for cz, sx, sy, h in crown_levels:
+	for cl in crown_levels:
+		var cz: float = cl[0]
+		var sx: float = cl[1]
+		var sy: float = cl[2]
+		var h: float = cl[3]
 		var box = MeshInstance3D.new()
 		var bmesh = BoxMesh.new()
 		bmesh.size = Vector3(sx, sy, h) * scale_f
