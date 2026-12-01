@@ -66,6 +66,8 @@ enum ZombieState {
 @export var drop_item_id: String = "scrap_metal"
 @export var drop_amount: int = 3
 @export var hardness_tier: int = 1
+@export var bonus_drop_item_id: String = ""
+@export var bonus_drop_amount: int = 0
 
 ## Zombie-Specific Properties
 var zombie_type: String = "generic"
@@ -197,7 +199,9 @@ func _apply_zombie_definition() -> void:
 		hardness_tier = zombie_definition.get("hardness", hardness_tier)
 
 func _setup_sensory_profile() -> void:
-	var profile = ZombieHordeDirector.ZOMBIE_SENSORY_PROFILES.get(zombie_type, {
+	var hd = get_node_or_null("/root/ZombieHordeDirector")
+	var profiles: Dictionary = hd.ZOMBIE_SENSORY_PROFILES if hd != null else {}
+	var profile = profiles.get(zombie_type, {
 		"hearing_range": 15.0, "smell_range": 20.0, 
 		"vision_range": 15.0, "alertness": 0.5,
 		"hearing_sensitivity": 1.0, "smell_sensitivity": 1.0
@@ -820,7 +824,7 @@ func _die() -> void:
 			hd.on_zombie_death(horde_id, get_instance_id())
 	
 	# Unregister sensory listener
-	sensory_sys = get_node_or_null("/root/SensorySystem")
+	var sensory_sys = get_node_or_null("/root/SensorySystem")
 	if sensory_sys != null and _sensory_listener_id >= 0:
 		sensory_sys.unregister_listener(_sensory_listener_id)
 	
@@ -840,7 +844,7 @@ func _die() -> void:
 	_drop_loot()
 	
 	# Unregister sensory listener
-	sensory_sys = get_node_or_null("/root/SensorySystem")
+	var sensory_sys = get_node_or_null("/root/SensorySystem")
 	if sensory_sys != null and _sensory_listener_id >= 0:
 		sensory_sys.unregister_listener(_sensory_listener_id)
 	
