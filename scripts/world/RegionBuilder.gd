@@ -1656,23 +1656,10 @@ func setup_post_processing() -> WorldEnvironment:
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.0
 	
-	# Color correction (via custom compositor effect)
-	if ResourceLoader.exists("res://assets/shaders/bloom_color_grade.gdshader"):
-		var comp_effect = CompositorEffect.new()
-		comp_effect.shader = load("res://assets/shaders/bloom_color_grade.gdshader")
-		comp_effect.set_uniform("bloom_threshold", 0.85)
-		comp_effect.set_uniform("bloom_intensity", 0.45)
-		comp_effect.set_uniform("bloom_radius", 6.0)
-		comp_effect.set_uniform("bloom_iterations", 5)
-		comp_effect.set_uniform("exposure", 1.0)
-		comp_effect.set_uniform("contrast", 1.05)
-		comp_effect.set_uniform("saturation", 1.1)
-		comp_effect.set_uniform("color_grade_lift", Vector3(0.0, 0.0, 0.0))
-		comp_effect.set_uniform("color_grade_gamma", Vector3(1.0, 1.0, 1.0))
-		comp_effect.set_uniform("color_grade_gain", Vector3(1.0, 1.0, 1.0))
-		comp_effect.set_uniform("vignette_strength", 0.15)
-		comp_effect.set_uniform("vignette_radius", 0.85)
-		comp_effect.set_uniform("vignette_softness", 0.35)
+	# Color correction (built-in Environment adjustments)
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.05
+	env.adjustment_saturation = 1.1
 		env.compositor_effects.append(comp_effect)
 	
 	we.environment = env
