@@ -817,7 +817,7 @@ func _die() -> void:
 			hd.on_zombie_death(horde_id, get_instance_id())
 	
 	# Unregister sensory listener
-	var sensory_sys = get_node_or_null("/root/SensorySystem")
+	sensory_sys = get_node_or_null("/root/SensorySystem")
 	if sensory_sys != null and _sensory_listener_id >= 0:
 		sensory_sys.unregister_listener(_sensory_listener_id)
 	
@@ -837,7 +837,7 @@ func _die() -> void:
 	_drop_loot()
 	
 	# Unregister sensory listener
-	var sensory_sys = get_node_or_null("/root/SensorySystem")
+	sensory_sys = get_node_or_null("/root/SensorySystem")
 	if sensory_sys != null and _sensory_listener_id >= 0:
 		sensory_sys.unregister_listener(_sensory_listener_id)
 	
