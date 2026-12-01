@@ -26,7 +26,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo -S -p '' apt-get update -y
-          sudo -S -p '' apt-get install -y wget unzip xvfb libgl1-mesa-glx libxrender1 libxi6 libxrandr2 libxxf86vm1 libglib2.0-0 libsm6 libxext6 libxrender-dev libgl1-mesa-dev libxcursor1 libxfixes3
+          sudo -S -p '' apt-get install -y wget unzip xvfb libgl1-mesa-glx libxrender1 libxi6 libxrandr2 libxxf86vm1 libglib2.0-0 libsm6 libxext6 libxrender-dev libgl1-mesa-dev libxcursor1 libxfixes3 libxinerama1 libxi6 libxrandr2 libxss1 libxtst6 2>/dev/null || true
 
       - name: Download Blender
         run: |
