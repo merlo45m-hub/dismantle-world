@@ -17,6 +17,7 @@ SaveSystem="*res://scripts/core/SaveSystem.gd"
 InventoryManager="*res://scripts/core/InventoryManager.gd"
 WorldProgression="*res://scripts/core/WorldProgression.gd"
 WorldHopManager="*res://scripts/core/WorldHopManager.gd"
+ToolSystem="*res://scripts/core/ToolSystem.gd"
 
 [gui]
 

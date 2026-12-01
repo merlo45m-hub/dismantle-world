@@ -496,7 +496,8 @@ func _update_target_ring() -> void:
 				"tier": best_node.hardness_tier,
 				"hp": int(best_node.current_health),
 				"max_hp": int(best_node.max_health),
-				"can_hit": can_hit
+				"can_hit": can_hit,
+				"structural_analysis": best_node.get_structural_analysis()
 			})
 	else:
 		_target_ring.visible = false
@@ -672,7 +673,11 @@ func attack() -> Dictionary:
 		if collider is BreakableObject:
 			_face_target(collider)
 			DebrisBurst.spawn(get_parent(), global_position + Vector3(sin(rotation.y), 0.9, cos(rotation.y)) * 1.1, Palette.ACCENT, 3, 1.5, 0.22)
-			var res = collider.hit(damage, tier)
+			var res = collider.hit(damage, tier, is_crit)
+			var ts = get_node_or_null("/root/ToolSystem")
+			if ts != null:
+				ts.degrade_tool(1.0)
+				ts.consume_energy(1.5)
 			if res.get("success", false):
 				if res.get("destroyed", false):
 					register_dismantle_action()
@@ -697,7 +702,11 @@ func attack() -> Dictionary:
 	if closest_target != null:
 		_face_target(closest_target)
 		_lunge_toward(closest_target)
-		var res = closest_target.hit(damage, tier)
+		var res = closest_target.hit(damage, tier, is_crit)
+		var ts = get_node_or_null("/root/ToolSystem")
+		if ts != null:
+			ts.degrade_tool(1.0)
+			ts.consume_energy(1.5)
 		if res.get("success", false):
 			if res.get("destroyed", false):
 				register_dismantle_action()

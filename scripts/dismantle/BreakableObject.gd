@@ -6,6 +6,7 @@ const DebrisChunk = preload("res://scripts/dismantle/DebrisChunk.gd")
 signal hit_received(damage: float, remaining_health: float)
 signal deflected(required_tier: int)
 signal broken()
+signal damage_stage_changed(stage: int)
 
 @export var object_id: int = 0
 @export var hardness_tier: int = HardnessData.Tier.FRAGILE
@@ -18,9 +19,15 @@ signal broken()
 @export var explosive_on_break: bool = false
 @export var drops_medkit_on_break: bool = false
 @export var regrow_on_hop: bool = false
+@export var weak_spot_multiplier: float = 1.75
+@export var contamination_type: String = ""
+@export var structural_collapse_radius: float = 0.0
 @export var mesh_path: NodePath
 
 var current_health: float = 50.0
+var structural_integrity: float = 100.0
+var damage_stage: int = 0
+var _last_hit_weak_spot: bool = false
 var chunk_coord: Vector2i = Vector2i.ZERO
 var _region_id: int = 1
 var _mesh_node: Node3D = null
@@ -59,7 +66,43 @@ func _refresh_hp_bar_color() -> void:
 	var c = Palette.SECONDARY if tier >= hardness_tier else Palette.DANGER
 	_hp_bar.set_color(c)
 
-func hit(damage: float, attacker_hardness: int) -> Dictionary:
+func get_structural_analysis() -> Dictionary:
+	var est_min: int = drop_amount_min
+	var est_max: int = drop_amount_max
+	var rec_tool: String = HardnessData.get_tool_name(hardness_tier)
+	var ts = get_node_or_null("/root/ToolSystem")
+	if ts != null and ts.has_method("recommend_tool_for_hardness"):
+		var rec: Dictionary = ts.recommend_tool_for_hardness(hardness_tier)
+		rec_tool = str(rec.get("name", rec_tool))
+	return {
+		"integrity_pct": int(round(structural_integrity)),
+		"damage_stage": damage_stage,
+		"weak_spot_multiplier": weak_spot_multiplier,
+		"drop_item_id": drop_item_id,
+		"estimated_yield": int(round(float(est_min + est_max) * 0.5)),
+		"recommended_tool": rec_tool,
+		"contamination": contamination_type
+	}
+
+func _update_damage_stage() -> void:
+	var ratio: float = current_health / max(max_health, 1.0)
+	structural_integrity = clampf(ratio * 100.0, 0.0, 100.0)
+	var next_stage: int = 0
+	if ratio <= 0.25:
+		next_stage = 3
+	elif ratio <= 0.50:
+		next_stage = 2
+	elif ratio <= 0.75:
+		next_stage = 1
+	if next_stage != damage_stage:
+		damage_stage = next_stage
+		damage_stage_changed.emit(damage_stage)
+		if _mesh_node != null and damage_stage >= 2 and not _damaged_tilted:
+			_damaged_tilted = true
+			_mesh_node.rotation_degrees.z = randf_range(-7.5, 7.5)
+			_mesh_node.scale *= 0.94
+
+func hit(damage: float, attacker_hardness: int, weak_spot: bool = false) -> Dictionary:
 	var audio = get_node_or_null("/root/AudioManager")
 	if attacker_hardness < hardness_tier:
 		deflected.emit(hardness_tier)
@@ -79,16 +122,16 @@ func hit(damage: float, attacker_hardness: int) -> Dictionary:
 			"required_tier": hardness_tier
 		}
 	
-	current_health = max(0.0, current_health - damage)
-	if not _damaged_tilted and current_health > 0.0 and current_health <= max_health * 0.5 and _mesh_node != null:
-		_damaged_tilted = true
-		_mesh_node.rotation_degrees.z = randf_range(-7.5, 7.5)
-		_mesh_node.scale *= 0.94
+	_last_hit_weak_spot = weak_spot
+	var effective_damage: float = damage * (weak_spot_multiplier if weak_spot else 1.0)
+	current_health = max(0.0, current_health - effective_damage)
+	_update_damage_stage()
 	if _hp_bar != null:
 		_hp_bar.set_ratio(current_health / max(max_health, 1.0))
-	hit_received.emit(damage, current_health)
+	hit_received.emit(effective_damage, current_health)
 	_play_hit_squash()
-	FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.6, 0), "-%d" % int(damage), Palette.TEXT, 36)
+	var dmg_label: String = "-%d WEAK!" % int(effective_damage) if weak_spot else "-%d" % int(effective_damage)
+	FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.6, 0), dmg_label, Palette.PRIMARY if weak_spot else Palette.TEXT, 36)
 	
 	var debris_color = ItemCatalog.get_color(drop_item_id)
 	if current_health <= 0.0:
@@ -99,7 +142,9 @@ func hit(damage: float, attacker_hardness: int) -> Dictionary:
 		_break_down()
 		return {
 			"success": true,
-			"destroyed": true
+			"destroyed": true,
+			"weak_spot": weak_spot,
+			"damage_stage": damage_stage
 		}
 	
 	if audio != null:
@@ -110,7 +155,9 @@ func hit(damage: float, attacker_hardness: int) -> Dictionary:
 	return {
 		"success": true,
 		"destroyed": false,
-		"health": current_health
+		"health": current_health,
+		"integrity": structural_integrity,
+		"damage_stage": damage_stage
 	}
 
 func _play_hit_squash() -> void:
@@ -161,6 +208,11 @@ func _break_down() -> void:
 	
 	if explosive_on_break:
 		_detonate_barrel()
+	elif structural_collapse_radius > 0.0 and is_inside_tree():
+		for b in get_tree().get_nodes_in_group("breakable"):
+			if b is BreakableObject and b != self and is_instance_valid(b) and not b._broken_started:
+				if global_position.distance_to(b.global_position) <= structural_collapse_radius:
+					b.hit(round(max_health * 0.45), hardness_tier)
 	
 	_spawn_drops()
 	queue_free()
@@ -184,6 +236,14 @@ func _detonate_barrel() -> void:
 
 func _spawn_drops() -> void:
 	var count = randi_range(drop_amount_min, drop_amount_max)
+	if _last_hit_weak_spot:
+		count = int(ceil(float(count) * 1.25))
+	var ts = get_node_or_null("/root/ToolSystem")
+	if ts != null and ts.has_method("get_effective_stats"):
+		var eff: float = float(ts.get_effective_stats().get("efficiency", 1.0))
+		if eff > 1.0:
+			count = int(ceil(float(count) * eff))
+		ts.add_mastery_xp(10 * hardness_tier)
 	var wp = get_node_or_null("/root/WorldProgression")
 	if wp != null:
 		if wp.hazard_mode:

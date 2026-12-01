@@ -369,7 +369,15 @@ func _on_target_changed(info: Dictionary) -> void:
 	var max_hp = int(info.get("max_hp", 0))
 	var can_hit = bool(info.get("can_hit", true))
 	if tier > 0:
-		target_label.text = "%s (T%d)  |  HP %d/%d" % [t_name, tier, hp, max_hp]
+		var text: String = "%s (T%d)  |  HP %d/%d" % [t_name, tier, hp, max_hp]
+		if info.has("structural_analysis"):
+			var sa: Dictionary = info["structural_analysis"]
+			var yield_amt: int = int(sa.get("estimated_yield", 0))
+			if can_hit:
+				text += "  |  %d%%  |  ~%d yield" % [int(sa.get("integrity_pct", 100)), yield_amt]
+			else:
+				text += "  |  Need %s" % str(sa.get("recommended_tool", "Upgrade"))
+		target_label.text = text
 	else:
 		target_label.text = "%s  |  HP %d/%d" % [t_name, hp, max_hp]
 	target_label.add_theme_color_override("font_color", Palette.SECONDARY if can_hit else Palette.DANGER)

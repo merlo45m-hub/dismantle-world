@@ -63,5 +63,47 @@ func _init() -> void:
 			save.reset_save()
 		print("[SmokeTest] WorldProgression gating verified.")
 	
+	# 6. Verify ToolSystem (5 categories, durability, energy, mods, mastery, recommendation)
+	var ts = root.get_node_or_null("ToolSystem")
+	assert(ts != null, "ToolSystem autoload must be present")
+	assert(ts.TOOL_CATALOG.size() >= 15, "ToolSystem must define all 5 tool tier categories")
+	ts.unlock_tool("angle_grinder")
+	assert(ts.equip_tool("angle_grinder"))
+	assert(ts.install_mod("angle_grinder", {"id": "carbide_disc", "damage_bonus": 0.2, "efficiency_bonus": 0.15}))
+	var stats = ts.get_effective_stats("angle_grinder")
+	assert(stats["damage"] > 75.0, "Mod should increase effective damage")
+	assert(ts.degrade_tool(10.0, "angle_grinder") < 170.0)
+	assert(ts.repair_tool("angle_grinder"))
+	assert(ts.consume_energy(20.0, "angle_grinder"))
+	assert(ts.recharge_tool(-1.0, "angle_grinder"))
+	assert(ts.add_mastery_xp(150, "angle_grinder") >= 2, "Mastery XP should level up tool")
+	var rec = ts.recommend_tool_for_hardness(4)
+	assert(rec["tool_id"] == "angle_grinder" and rec["unlocked"])
+	print("[SmokeTest] ToolSystem verified.")
+	
+	# 7. Verify MaterialProcessor (purity tiers, byproducts, contamination)
+	var proc_res = MaterialProcessor.process_material("scrap_metal", 4, 1.5)
+	assert(proc_res["success"] and proc_res["output_id"] == "refined_metal")
+	assert(proc_res["purity"] == MaterialProcessor.Purity.REFINED)
+	assert(proc_res["byproduct_id"] == "slag")
+	var contam_res = MaterialProcessor.process_material("copper_wire", 4, 1.0, "radiation")
+	assert(contam_res["success"] and contam_res["decontaminated"])
+	assert(contam_res["purity"] == MaterialProcessor.Purity.PURE)
+	print("[SmokeTest] MaterialProcessor verified.")
+	
+	# 8. Verify BreakableObject structural integrity, damage stages, weak spots & analysis
+	var brk = BreakableObject.new()
+	brk.max_health = 100.0
+	brk.current_health = 100.0
+	brk.hardness_tier = HardnessData.Tier.FRAGILE
+	var sa = brk.get_structural_analysis()
+	assert(sa["integrity_pct"] == 100 and sa["damage_stage"] == 0)
+	var h1 = brk.hit(30.0, 1, false)
+	assert(h1["success"] and not h1["destroyed"] and h1["damage_stage"] == 1)
+	var h2 = brk.hit(20.0, 1, true)
+	assert(h2["success"] and brk.current_health < 40.0 and brk.damage_stage >= 2)
+	brk.free()
+	print("[SmokeTest] BreakableObject structural system verified.")
+	
 	print("[SmokeTest] ALL CHECKS PASSED.")
 	quit(0)
