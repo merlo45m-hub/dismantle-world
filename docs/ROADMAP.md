@@ -446,7 +446,9 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **264** | Full integration test, CI green, APK deploy | `tests/gameplay_verification.gd`, Phone APK | In Progress |
 | **265** | Add 9 new Chicago landmarks (Marina City, Aqua Tower, Tribune Tower, Wrigley Building, Water Tower Place, Civic Opera, Merchandise Mart, Palmolive, LondonHouse) | `tools/generate_chicago_landmarks.py` | Done |
 | **266** | Add 6 Santa Monica coastal assets (Pier, Muscle Beach, Palisades Park, Bike Path, Will Rogers Beach, Route 66 Sign) | `tools/generate_coastal_hifi.py` | Done |
-| **267** | Full integration test, CI green, APK deploy | `tests/gameplay_verification.gd`, Phone APK | Planned |
+| **267** | Add 5 Chicago landmarks (St. Regis, Crain Communications, Smurfit-Stone, 150 N Riverside, Legacy at Millennium Park) | `tools/generate_chicago_landmarks.py` | Done |
+| **268** | Add 7 Santa Monica assets (Hotel Casa del Mar, Looff Hippodrome, Venice Skate Park, 3rd St Promenade Kiosk, Beach Volleyball Court, Modern/Classic Lifeguard Towers) | `tools/generate_coastal_hifi.py` | Done |
+| **269** | Full integration test, CI green, APK deploy | `tests/gameplay_verification.gd`, Phone APK | Planned |
 | **268** | Dynamic World Events & Narrative System - quests, NPCs, faction dynamics | `scripts/core/EventSystem.gd`, `scripts/core/QuestSystem.gd`, `scripts/core/NPCSystem.gd` | Planned |
 
 ---
