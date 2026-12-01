@@ -32,17 +32,22 @@ func _init() -> void:
 		quit(1)
 		return
 
-	# Test hitting a breakable object to destruction
+	# Test hitting a breakable object to destruction and verify LootPickup spawns
 	var target: Node = breakables[0]
 	if target.has_method("take_damage"):
 		target.take_damage(9999.0, 5, Vector3.ZERO)
-		print("SMOKE_INFO: Destroyed breakable %s" % target.name)
+		await process_frame
+		var pickups := get_nodes_in_group("loot_pickup")
+		print("SMOKE_INFO: Destroyed breakable %s, loot_pickups=%d" % [target.name, pickups.size()])
 
-	# Verify InventoryManager
+	# Verify InventoryManager & Tool Upgrade
 	var inv: Node = root.get_node_or_null("InventoryManager")
 	if inv != null and inv.has_method("add_item"):
-		inv.add_item("scrap_metal", 5)
+		inv.add_item("scrap_metal", 25)
 		print("SMOKE_INFO: InventoryManager scrap_metal=%s" % str(inv.get_item_count("scrap_metal")))
+		if inv.has_method("upgrade_tool"):
+			var upgraded = inv.upgrade_tool()
+			print("SMOKE_INFO: upgrade_tool=%s tier=%s" % [str(upgraded), str(inv.tool_tier)])
 
 	# Verify ToolSystem
 	var ts: Node = root.get_node_or_null("ToolSystem")
