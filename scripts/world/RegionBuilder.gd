@@ -1648,9 +1648,9 @@ func setup_post_processing() -> WorldEnvironment:
 	
 	# Bloom (built-in)
 	env.glow_enabled = true
-	env.bloom_intensity = 0.45
-	env.bloom_threshold = 0.85
-	env.bloom_scale = 1.0
+	env.glow_intensity = 0.45
+	env.glow_hdr_threshold = 0.85
+	env.glow_hdr_scale = 1.0
 	
 	# Tonemap
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
