@@ -1817,6 +1817,7 @@ func _apply_chicago_shader(root_node: Node, model_key: String) -> void:
 			mat.set_shader_parameter("palette_texture", palette_tex)
 		mat.set_shader_parameter("roughness_override", 0.58)
 		mat.set_shader_parameter("metallic_override", 0.08)
+	for child in root_node.find_children("*", "MeshInstance3D", true, false):
 		var mi = child as MeshInstance3D
 		if mi != null:
 			mi.material_override = mat
