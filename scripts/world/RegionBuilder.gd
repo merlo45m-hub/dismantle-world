@@ -1817,9 +1817,9 @@ func _apply_chicago_shader(root_node: Node, model_key: String) -> void:
 			mat.set_shader_parameter("palette_texture", palette_tex)
 		mat.set_shader_parameter("roughness_override", 0.58)
 		mat.set_shader_parameter("metallic_override", 0.08)
-		var mi = child as MeshInstance3D
-		if mi != null:
-			mi.material_override = mat
+	var mi = child as MeshInstance3D
+	if mi != null:
+		mi.material_override = mat
 
 func add_cloud_gate(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
 	var root = Node3D.new()

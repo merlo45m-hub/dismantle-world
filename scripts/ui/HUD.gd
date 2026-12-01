@@ -375,8 +375,8 @@ func _setup_survival_overlay() -> void:
 	_survival_overlay = PanelContainer.new()
 	_survival_overlay.name = "SurvivalOverlay"
 	_survival_overlay.visible = false
-	_survival_overlay.set_anchors_preset(Control.PRESET_CENTER)
 	_survival_overlay.custom_minimum_size = Vector2(520, 340)
+	_survival_overlay.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 	var vbox = VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 10)
 	_survival_overlay.add_child(vbox)
