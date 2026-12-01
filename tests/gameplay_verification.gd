@@ -221,7 +221,7 @@ func _run_suite() -> void:
 	await process_frame
 	_expect(wp.current_region == 2, "Hopped to Region 2 (Drowned Sector)")
 	_expect(whm.current_region_node.name == "DrownedSector", "DrownedSector scene mounted")
-	_expect(get_nodes_in_group("breakable").size() == 20, "DrownedSector spawned all 20 breakables (incl. Coastal Boardwalk, Santa Monica props & West Drydock Vault)")
+	_expect(get_nodes_in_group("breakable").size() == 26, "DrownedSector spawned all 26 breakables (incl. Coastal Boardwalk, Santa Monica props, West Drydock Vault, dunes, cliffs)")
 	
 	_expect(not wp.can_hop(3), "Region 3 locked before Submersible repair")
 	inv.add_item("titanium_plate", 16)
@@ -233,7 +233,7 @@ func _run_suite() -> void:
 	await process_frame
 	_expect(wp.current_region == 3, "Hopped to Region 3 (Crater Colony)")
 	_expect(whm.current_region_node.name == "CraterColony", "CraterColony scene mounted")
-	_expect(get_nodes_in_group("breakable").size() == 15, "CraterColony spawned all 15 breakables (incl. East Reactor Bunker)")
+	_expect(get_nodes_in_group("breakable").size() == 19, "CraterColony spawned all 19 breakables (incl. East Reactor Bunker, volcanic peaks, glacial moraines, mesas)")
 	
 	# Verify Extraction Victory
 	_expect(not wp.can_hop(4), "Orbital Extraction locked before Shuttle repair")
@@ -259,7 +259,7 @@ func _run_suite() -> void:
 	await process_frame
 	await process_frame
 	var r1_reloaded = get_nodes_in_group("breakable")
-	_expect(r1_reloaded.size() == 26, "RustBasin reload persisted destroyed crate (26 remaining, got %d)" % r1_reloaded.size())
+	_expect(r1_reloaded.size() == 29, "RustBasin reload persisted destroyed crate (29 remaining, got %d)" % r1_reloaded.size())
 	_expect(hud.find_child("TargetPanel", true, false) != null, "HUD has TargetPanel")
 	_expect(hud.find_child("MuteButton", true, false) != null, "PauseOverlay has MuteButton")
 	_expect(hud.find_child("DamageFlash", true, false) != null, "HUD has DamageFlash vignette")
