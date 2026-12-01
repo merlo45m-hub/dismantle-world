@@ -30,9 +30,9 @@ jobs:
 
       - name: Download Blender
         run: |
-          wget -q https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
-          tar -xf blender-4.2.3-linux-x64.tar.xz
-          echo "$(pwd)/blender-4.2.3-linux-x64" >> $GITHUB_PATH
+          wget -q https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz || wget -q https://download.blender.org/release/Blender4.1/blender-4.1.1-linux-x64.tar.xz
+          tar -xf blender-*.tar.xz
+          echo "$(pwd)/blender-*" >> $GITHUB_PATH
 
       - name: Generate Chicago Landmarks
         run: |
