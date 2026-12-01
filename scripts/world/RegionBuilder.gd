@@ -2064,6 +2064,37 @@ func _apply_chicago_shader(root_node: Node, model_key: String) -> void:
 		"carbide_carbon": shader_path = "res://assets/shaders/art_deco_crown.gdshader"
 		"crain_communications": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
 		"smurfit_stone": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
+		# New Chicago Landmarks v2.7.0+
+		"chicago_marina_city": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
+		"chicago_aqua_tower": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
+		"chicago_tribune_tower": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
+		"chicago_wrigley_building": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
+		"chicago_water_tower_place": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
+		"chicago_civic_opera": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
+		"chicago_merchandise_mart": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
+		"chicago_palmolive_building": shader_path = "res://assets/shaders/art_deco_crown.gdshader"
+		"chicago_londonhouse": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
+		# Chicago Landmarks v2.8.0+
+		"chicago_st_regis": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
+		"chicago_crain_communications": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
+		"chicago_smurfit_stone": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
+		"chicago_150_n_riverside": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
+		"chicago_legacy_millennium_park": shader_path = "res://assets/shaders/skyscraper_window_grid.gdshader"
+		# Santa Monica Assets v2.7.0+
+		"santa_monica_pier": shader_path = "res://assets/shaders/palette_surface.gdshader"
+		"muscle_beach_gym": shader_path = "res://assets/shaders/palette_surface.gdshader"
+		"palisades_park_bench": shader_path = "res://assets/shaders/palette_surface.gdshader"
+		"bike_path": shader_path = "res://assets/shaders/palette_surface.gdshader"
+		"will_rogers_beach": shader_path = "res://assets/shaders/palette_surface.gdshader"
+		"santa_monica_sign": shader_path = "res://assets/shaders/palette_surface.gdshader"
+		# Santa Monica Assets v2.8.0+
+		"hotel_casa_del_mar": shader_path = "res://assets/shaders/palette_surface.gdshader"
+		"looff_hippodrome": shader_path = "res://assets/shaders/palette_surface.gdshader"
+		"venice_skate_park": shader_path = "res://assets/shaders/palette_surface.gdshader"
+		"third_st_promenade_kiosk": shader_path = "res://assets/shaders/palette_surface.gdshader"
+		"beach_volleyball_court": shader_path = "res://assets/shaders/palette_surface.gdshader"
+		"lifeguard_tower_modern": shader_path = "res://assets/shaders/palette_surface.gdshader"
+		"lifeguard_tower_classic": shader_path = "res://assets/shaders/palette_surface.gdshader"
 		_: return
 	
 	if not ResourceLoader.exists(shader_path):
@@ -2105,20 +2136,64 @@ func _apply_chicago_shader(root_node: Node, model_key: String) -> void:
 		mat.set_shader_parameter("edge_glow_intensity", 2.5)
 		mat.set_shader_parameter("pulsation_speed", 0.3)
 	elif model_key in ["crain_communications", "smurfit_stone"]:
-		var palette_tex = load("res://assets/textures/chicago_palette.png")
-		if palette_tex:
-			mat.set_shader_parameter("palette_texture", palette_tex)
-		mat.set_shader_parameter("window_spacing", 1.5)
-		mat.set_shader_parameter("window_size", 0.35)
-		mat.set_shader_parameter("lit_window_ratio", 0.65)
-		mat.set_shader_parameter("emissive_intensity", 1.8)
-		mat.set_shader_parameter("lit_window_color", Color(0.96, 0.88, 0.48))
-		mat.set_shader_parameter("dark_window_color", Color(0.12, 0.14, 0.18))
-		mat.set_shader_parameter("frame_color", Color(0.18, 0.20, 0.24))
-		mat.set_shader_parameter("frame_width", 0.02)
-		mat.set_shader_parameter("building_height_scale", 1.0)
-	
-	for child in root_node.find_children("*", "MeshInstance3D", true, false):
+			var palette_tex = load("res://assets/textures/chicago_palette.png")
+			if palette_tex:
+				mat.set_shader_parameter("palette_texture", palette_tex)
+			mat.set_shader_parameter("window_spacing", 1.5)
+			mat.set_shader_parameter("window_size", 0.35)
+			mat.set_shader_parameter("lit_window_ratio", 0.65)
+			mat.set_shader_parameter("emissive_intensity", 1.8)
+			mat.set_shader_parameter("lit_window_color", Color(0.96, 0.88, 0.48))
+			mat.set_shader_parameter("dark_window_color", Color(0.12, 0.14, 0.18))
+			mat.set_shader_parameter("frame_color", Color(0.18, 0.20, 0.24))
+			mat.set_shader_parameter("frame_width", 0.02)
+			mat.set_shader_parameter("building_height_scale", 1.0)
+		# New Chicago Landmarks v2.7.0+ - all use skyscraper_window_grid
+		elif model_key in ["chicago_marina_city", "chicago_aqua_tower", "chicago_tribune_tower", "chicago_wrigley_building", "chicago_water_tower_place", "chicago_civic_opera", "chicago_merchandise_mart", "chicago_londonhouse"]:
+			var palette_tex = load("res://assets/textures/chicago_palette.png")
+			if palette_tex:
+				mat.set_shader_parameter("palette_texture", palette_tex)
+			mat.set_shader_parameter("window_spacing", 1.5)
+			mat.set_shader_parameter("window_size", 0.35)
+			mat.set_shader_parameter("lit_window_ratio", 0.65)
+			mat.set_shader_parameter("emissive_intensity", 1.8)
+			mat.set_shader_parameter("lit_window_color", Color(0.96, 0.88, 0.48))
+			mat.set_shader_parameter("dark_window_color", Color(0.12, 0.14, 0.18))
+			mat.set_shader_parameter("frame_color", Color(0.18, 0.20, 0.24))
+			mat.set_shader_parameter("frame_width", 0.02)
+			mat.set_shader_parameter("building_height_scale", 1.0)
+		# Chicago Landmarks v2.8.0+
+		elif model_key in ["chicago_st_regis", "chicago_crain_communications", "chicago_smurfit_stone", "chicago_150_n_riverside", "chicago_legacy_millennium_park"]:
+			var palette_tex = load("res://assets/textures/chicago_palette.png")
+			if palette_tex:
+				mat.set_shader_parameter("palette_texture", palette_tex)
+			mat.set_shader_parameter("window_spacing", 1.5)
+			mat.set_shader_parameter("window_size", 0.35)
+			mat.set_shader_parameter("lit_window_ratio", 0.65)
+			mat.set_shader_parameter("emissive_intensity", 1.8)
+			mat.set_shader_parameter("lit_window_color", Color(0.96, 0.88, 0.48))
+			mat.set_shader_parameter("dark_window_color", Color(0.12, 0.14, 0.18))
+			mat.set_shader_parameter("frame_color", Color(0.18, 0.20, 0.24))
+			mat.set_shader_parameter("frame_width", 0.02)
+			mat.set_shader_parameter("building_height_scale", 1.0)
+		# Chicago Landmarks - special cases
+		elif model_key == "chicago_palmolive_building":
+			var palette_tex = load("res://assets/textures/chicago_palette.png")
+			if palette_tex:
+				mat.set_shader_parameter("palette_texture", palette_tex)
+			mat.set_shader_parameter("crown_step_height", 2.0)
+			mat.set_shader_parameter("crown_step_depth", 0.8)
+			mat.set_shader_parameter("gold_intensity", 1.5)
+			mat.set_shader_parameter("edge_glow_width", 0.05)
+			mat.set_shader_parameter("edge_glow_intensity", 2.5)
+			mat.set_shader_parameter("pulsation_speed", 0.3)
+		# Santa Monica Assets - use palette_surface shader
+		elif model_key in ["santa_monica_pier", "muscle_beach_gym", "palisades_park_bench", "bike_path", "will_rogers_beach", "santa_monica_sign", "hotel_casa_del_mar", "looff_hippodrome", "venice_skate_park", "third_st_promenade_kiosk", "beach_volleyball_court", "lifeguard_tower_modern", "lifeguard_tower_classic"]:
+			var palette_tex = load("res://assets/textures/coastal_palette.png")
+			if palette_tex:
+				mat.set_shader_parameter("palette_texture", palette_tex)
+			mat.set_shader_parameter("roughness_override", 0.58)
+			mat.set_shader_parameter("metallic_override", 0.08)
 		var mi = child as MeshInstance3D
 		if mi != null:
 			mi.material_override = mat
