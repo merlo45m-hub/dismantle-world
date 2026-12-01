@@ -112,6 +112,23 @@ func _ready() -> void:
 	add_landmark("stone_foundation_ruin", Vector3(-22.0, 0, -35.0), 0.0, 1.0)
 	add_landmark("stone_foundation_ruin", Vector3(22.0, 0, -35.0), 0.0, 1.0)
 
+	# Rolling hills (park terrain - gentle slopes around Millennium Park)
+	add_landmark("terrain_rolling_hill_m", Vector3(-35.0, 0, -40.0), 0.0, 1.5)
+	add_landmark("terrain_rolling_hill_m", Vector3(35.0, 0, -40.0), 0.0, 1.5)
+	add_landmark("terrain_rolling_hill_s", Vector3(-42.0, 0, 30.0), 0.0, 1.0)
+	add_landmark("terrain_rolling_hill_s", Vector3(42.0, 0, 30.0), 0.0, 1.0)
+
+	# Hills chain (park ridges)
+	add_landmark("terrain_rolling_hills_chain_m", Vector3(0, 0, -45.0), 90.0, 1.5)
+
+	# Glacial moraines (foundation ruins - Chicago was built on glacial terrain)
+	add_landmark("terrain_glacial_moraine_m", Vector3(-38.0, 0, -38.0), 0.0, 1.5)
+	add_landmark("terrain_glacial_moraine_m", Vector3(38.0, 0, -38.0), 0.0, 1.5)
+
+	# Mesas (building foundations - flat-topped remnants)
+	add_landmark("terrain_mesa_m", Vector3(-30.0, 0, 38.0), 0.0, 1.2)
+	add_landmark("terrain_mesa_m", Vector3(30.0, 0, 38.0), 0.0, 1.2)
+
 	# Streetlights around perimeter
 	for x in [-38.0, 38.0]:
 		for z in [-35.0, 0.0, 35.0]:
@@ -236,7 +253,22 @@ func _ready() -> void:
 	# Crystal clusters near Bean (blue hour reflections)
 	add_crystal_cluster(Vector3(-8.0, 0, 5.0), Color(0.102, 0.353, 0.541))
 	add_crystal_cluster(Vector3(8.0, 0, 5.0), Color(0.102, 0.353, 0.541))
-	
+
+	# Rolling hills breakables
+	add_breakable(21, "terrain_rolling_hill_m", Vector3(-32.0, 0, -38.0), 2, 80.0, "scrap_rock", 2, 3, Vector3(2.0, 1.5, 2.0), 1.3)
+	add_breakable(22, "terrain_rolling_hill_s", Vector3(40.0, 0, 28.0), 1, 40.0, "scrap_rock", 1, 2, Vector3(1.2, 1.0, 1.2), 1.1)
+
+	# Hills chain breakable
+	add_breakable(23, "terrain_rolling_hills_chain_m", Vector3(0, 0, -42.0), 3, 150.0, "scrap_rock", 3, 5, Vector3(4.0, 2.0, 4.0), 1.5)
+
+	# Glacial moraine breakables
+	add_breakable(24, "terrain_glacial_moraine_m", Vector3(-36.0, 0, -36.0), 3, 120.0, "scrap_rock", 3, 4, Vector3(2.5, 2.0, 2.5), 1.4, "brick_fragment", 2)
+	add_breakable(25, "terrain_glacial_moraine_m", Vector3(36.0, 0, -36.0), 3, 120.0, "scrap_rock", 3, 4, Vector3(2.5, 2.0, 2.5), 1.4, "brick_fragment", 2)
+
+	# Mesa breakables
+	add_breakable(26, "terrain_mesa_m", Vector3(-28.0, 0, 36.0), 4, 160.0, "scrap_concrete", 4, 6, Vector3(3.0, 2.0, 3.0), 1.5, "industrial_nails", 2)
+	add_breakable(27, "terrain_mesa_m", Vector3(28.0, 0, 36.0), 4, 160.0, "scrap_concrete", 4, 6, Vector3(3.0, 2.0, 3.0), 1.5, "industrial_nails", 2)
+
 	# Sub-sector signs
 	add_zone_sign(Vector3(-20.0, 0, -30.0), "GRANT PARK", Palette.SECONDARY)
 	add_zone_sign(Vector3(20.0, 0, -30.0), "LOOP DISTRICT", Palette.SECONDARY)

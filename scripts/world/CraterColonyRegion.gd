@@ -70,3 +70,29 @@ func _ready() -> void:
 	add_crystal_cluster(Vector3(-19.5, 0, -13.5), Palette.INFO)
 	add_crystal_cluster(Vector3(19.5, 0, -13.5), Palette.SECONDARY)
 	add_boulder(Vector3(-20.0, 0, 8.5), 1.7, Palette.BORDER)
+
+	# Jagged volcanic peaks (Crater Colony volcanic terrain)
+	add_landmark("terrain_jagged_peak_xl", Vector3(-35.0, 0, -35.0), 0.0, 2.5)
+	add_landmark("terrain_jagged_peak_xl", Vector3(35.0, 0, -35.0), 0.0, 2.5)
+	add_landmark("terrain_jagged_peak_l", Vector3(-30.0, 0, 35.0), 0.0, 2.0)
+	add_landmark("terrain_jagged_peak_l", Vector3(30.0, 0, 35.0), 0.0, 2.0)
+
+	# Glacial moraines (ancient glacial terrain beneath the colony)
+	add_landmark("terrain_glacial_moraine_l", Vector3(-32.0, 0, -38.0), 0.0, 1.8)
+	add_landmark("terrain_glacial_moraine_l", Vector3(32.0, 0, -38.0), 0.0, 1.8)
+
+	# Mesas (flat-topped volcanic plateaus)
+	add_landmark("terrain_mesa_l", Vector3(-28.0, 0, 38.0), 0.0, 1.5)
+	add_landmark("terrain_mesa_l", Vector3(28.0, 0, 38.0), 0.0, 1.5)
+
+	# Volcanic peaks breakables
+	add_breakable(14, "terrain_jagged_peak_xl", Vector3(-32.0, 0, -32.0), 6, 400.0, "scrap_rock", 5, 7, Vector3(5.0, 4.0, 5.0), 2.5, "fusion_cell", 1)
+	add_breakable(15, "terrain_jagged_peak_l", Vector3(28.0, 0, 33.0), 5, 280.0, "scrap_rock", 4, 6, Vector3(4.0, 3.5, 4.0), 2.0)
+
+	# Glacial moraine breakables
+	add_breakable(16, "terrain_glacial_moraine_l", Vector3(-30.0, 0, -36.0), 4, 180.0, "scrap_rock", 3, 5, Vector3(3.5, 2.5, 3.5), 1.8, "brick_fragment", 3)
+	add_breakable(17, "terrain_glacial_moraine_l", Vector3(30.0, 0, -36.0), 4, 180.0, "scrap_rock", 3, 5, Vector3(3.5, 2.5, 3.5), 1.8, "brick_fragment", 3)
+
+	# Mesa breakables
+	add_breakable(18, "terrain_mesa_l", Vector3(-26.0, 0, 36.0), 5, 250.0, "scrap_concrete", 5, 7, Vector3(4.5, 3.0, 4.5), 2.2, "industrial_nails", 2)
+	add_breakable(19, "terrain_mesa_l", Vector3(26.0, 0, 36.0), 5, 250.0, "scrap_concrete", 5, 7, Vector3(4.5, 3.0, 4.5), 2.2, "industrial_nails", 2)

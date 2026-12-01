@@ -82,7 +82,31 @@ func _ready() -> void:
 	add_breakable(23, "tank", Vector3(21.5, 0, 0.5), 4, 160.0, "copper_wire", 4, 6, Vector3(2.0, 2.8, 2.0), 1.4, "induction_motor", 1)
 	add_medkit(Vector3(19.5, 0, 2.5))
 	add_enemy("Salvage Marauder", Vector3(19.0, 0.2, -2.0), 95.0, 3.3, 12.0, Palette.DANGER, "copper_wire", 3)
-	
+
+	# Rolling hills (industrial wasteland terrain)
+	add_landmark("terrain_rolling_hill_l", Vector3(-30.0, 0, -30.0), 0.0, 2.0)
+	add_landmark("terrain_rolling_hill_l", Vector3(30.0, 0, -30.0), 0.0, 2.0)
+	add_landmark("terrain_rolling_hill_m", Vector3(-28.0, 0, 30.0), 0.0, 1.5)
+	add_landmark("terrain_rolling_hill_m", Vector3(28.0, 0, 30.0), 0.0, 1.5)
+
+	# Mesas (industrial plateaus)
+	add_landmark("terrain_mesa_l", Vector3(-25.0, 0, -35.0), 0.0, 1.8)
+	add_landmark("terrain_mesa_l", Vector3(25.0, 0, -35.0), 0.0, 1.8)
+
+	# Hills chain (ridge lines)
+	add_landmark("terrain_rolling_hills_chain_m", Vector3(0, 0, -40.0), 90.0, 1.8)
+
 	# Explosive Red Barrels near enemy patrols
 	add_explosive_barrel(24, Vector3(-5.0, 0, -11.5))
 	add_explosive_barrel(25, Vector3(5.0, 0, -11.5))
+
+	# Rolling hills breakables
+	add_breakable(26, "terrain_rolling_hill_l", Vector3(-28.0, 0, -28.0), 3, 120.0, "scrap_rock", 3, 4, Vector3(3.0, 2.5, 3.0), 1.5)
+	add_breakable(27, "terrain_rolling_hill_m", Vector3(26.0, 0, 28.0), 2, 80.0, "scrap_rock", 2, 3, Vector3(2.0, 1.5, 2.0), 1.3)
+
+	# Mesa breakables
+	add_breakable(28, "terrain_mesa_l", Vector3(-23.0, 0, -33.0), 4, 200.0, "scrap_concrete", 5, 7, Vector3(4.0, 3.0, 4.0), 2.0, "industrial_nails", 2)
+	add_breakable(29, "terrain_mesa_l", Vector3(23.0, 0, -33.0), 4, 200.0, "scrap_concrete", 5, 7, Vector3(4.0, 3.0, 4.0), 2.0, "industrial_nails", 2)
+
+	# Hills chain breakable
+	add_breakable(30, "terrain_rolling_hills_chain_m", Vector3(0, 0, -38.0), 3, 180.0, "scrap_rock", 4, 5, Vector3(5.0, 2.0, 5.0), 1.8)

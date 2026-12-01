@@ -96,11 +96,30 @@ func _ready() -> void:
 	for x in range(-30, 35, 8):
 	    add_landmark("stone_beach_cobbles", Vector3(float(x), -1.1, -14.0), 0.0, 0.3)
 
+	# Rolling dunes (beach area)
+	for x in range(-25, 30, 10):
+	    add_landmark("terrain_sand_dune_m", Vector3(float(x), -1.1, -20.0), 0.0, 1.0)
+	    add_landmark("terrain_sand_dune_s", Vector3(float(x) + 4.0, -1.1, -18.0), 0.0, 0.5)
+
+	# Coastal cliffs
+	add_landmark("terrain_coastal_cliff_l", Vector3(-35.0, -1.1, -20.0), 0.0, 2.0)
+	add_landmark("terrain_coastal_cliff_l", Vector3(35.0, -1.1, -20.0), 0.0, 2.0)
+	add_landmark("terrain_coastal_cliff_m", Vector3(-30.0, -1.1, 15.0), 0.0, 1.5)
+	add_landmark("terrain_coastal_cliff_m", Vector3(30.0, -1.1, 15.0), 0.0, 1.5)
+
 	# Coastal breakables - new stone variants
 	add_breakable(19, "stone_seaworn_boulder_m", Vector3(-10.0, 0, 12.0), 3, 120.0, "scrap_wood", 2, 4, Vector3(1.2, 1.2, 1.2), 1.2, "scrap_resin", 1)
 	add_breakable(20, "stone_seaworn_boulder_s", Vector3(10.0, 0, 12.0), 3, 80.0, "scrap_wood", 1, 3, Vector3(0.8, 0.8, 0.8), 1.0, "scrap_resin", 1)
 	add_breakable(21, "stone_pier_stone", Vector3(-15.0, 0, -12.0), 3, 100.0, "scrap_iron", 2, 3, Vector3(1.0, 1.5, 1.0), 1.2)
 	add_breakable(22, "stone_beach_cobbles", Vector3(15.0, 0, 10.0), 1, 30.0, "scrap_wood", 1, 2, Vector3(0.5, 0.5, 0.5), 1.0)
+
+	# Rolling dunes breakables
+	add_breakable(23, "terrain_sand_dune_m", Vector3(-20.0, 0, -18.0), 1, 40.0, "scrap_sand", 2, 3, Vector3(1.0, 1.0, 1.0), 1.2)
+	add_breakable(24, "terrain_sand_dune_s", Vector3(20.0, 0, -18.0), 1, 25.0, "scrap_sand", 1, 2, Vector3(0.6, 0.6, 0.6), 1.0)
+
+	# Coastal cliff breakables
+	add_breakable(25, "terrain_coastal_cliff_m", Vector3(-32.0, 0, -18.0), 4, 150.0, "scrap_rock", 3, 5, Vector3(2.0, 3.0, 2.0), 1.5)
+	add_breakable(26, "terrain_coastal_cliff_l", Vector3(32.0, 0, -18.0), 5, 300.0, "scrap_rock", 5, 7, Vector3(3.0, 5.0, 3.0), 2.0)
 
 	# Coastal Breakables (IDs 14-16: Beach Umbrella, Surfboard & Pier Piling)
 	add_breakable_beach_umbrella(14, Vector3(12.0, 0, 8.0), -20.0, Palette.ACCENT)
