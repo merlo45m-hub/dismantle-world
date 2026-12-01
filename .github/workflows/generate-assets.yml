@@ -26,13 +26,16 @@ jobs:
       - name: Install dependencies
         run: |
           sudo -S -p '' apt-get update -y
-          sudo -S -p '' apt-get install -y wget unzip xvfb libgl1-mesa-glx libxrender1 libxi6 libxrandr2 libxxf86vm1 libglib2.0-0 libsm6 libxext6 libxrender-dev libgl1-mesa-dev libxcursor1 libxfixes3 libxinerama1 libxi6 libxrandr2 libxss1 libxtst6 2>/dev/null || true
+          sudo -S -p '' apt-get install -y wget unzip xvfb libgl1 libxrender1 libxi6 libxrandr2 libxxf86vm1 libglib2.0-0 libsm6 libxext6 libxrender-dev libgl1-mesa-dev libxcursor1 libxfixes3 libxinerama1 libxss1 libxtst6 libxkbcommon0 2>/dev/null || true
 
       - name: Download Blender
         run: |
-          wget -q https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz || wget -q https://download.blender.org/release/Blender4.1/blender-4.1.1-linux-x64.tar.xz
-          tar -xf blender-*.tar.xz
-          echo "$(pwd)/blender-*" >> $GITHUB_PATH
+          mkdir -p /tmp/blender
+          wget -q -O /tmp/blender/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz || wget -q -O /tmp/blender/blender.tar.xz https://download.blender.org/release/Blender4.1/blender-4.1.1-linux-x64.tar.xz
+          tar -xf /tmp/blender/blender.tar.xz -C /tmp/blender
+          BLENDER_BIN_DIR=$(find /tmp/blender -maxdepth 1 -type d -name 'blender-*' | head -n 1)
+          echo "$BLENDER_BIN_DIR" >> "$GITHUB_PATH"
+          "$BLENDER_BIN_DIR/blender" --version
 
       - name: Generate Chicago Landmarks
         run: |
