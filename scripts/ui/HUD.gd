@@ -388,6 +388,49 @@ func _setup_survival_overlay() -> void:
 	_survival_body = Label.new()
 	_survival_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(_survival_body)
+	var actions = HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	var eat_btn = Button.new()
+	eat_btn.text = "Eat Ration"
+	eat_btn.pressed.connect(func():
+		var inv = get_node_or_null("/root/InventoryManager")
+		var needs = get_node_or_null("/root/NeedsSystem")
+		if inv != null and needs != null and inv.get_count("ration_pack") > 0:
+			inv.remove_item("ration_pack", 1)
+			needs.eat(30.0)
+			show_banner("ATE RATION (+30 HUNGER)", Palette.SUCCESS)
+		else:
+			show_banner("NO RATION PACKS", Palette.WARNING)
+		_refresh_survival_overlay()
+	)
+	actions.add_child(eat_btn)
+	var craft_btn = Button.new()
+	craft_btn.text = "Craft Medkit"
+	craft_btn.pressed.connect(func():
+		var inv = get_node_or_null("/root/InventoryManager")
+		var cs = get_node_or_null("/root/CraftingSystem")
+		if inv != null and cs != null and cs.craft("medkit", inv, 1, 1).get("success", false):
+			show_banner("CRAFTED MEDKIT", Palette.SUCCESS)
+		else:
+			show_banner("NEED 3 WOOD + 2 METAL", Palette.WARNING)
+		_refresh_survival_overlay()
+	)
+	actions.add_child(craft_btn)
+	var base_btn = Button.new()
+	base_btn.text = "Claim Base"
+	base_btn.pressed.connect(func():
+		var bs = get_node_or_null("/root/BaseSystem")
+		var wp = get_node_or_null("/root/WorldProgression")
+		var reg: int = int(wp.current_region) if wp != null else 1
+		var bid: String = "base_r%d" % reg
+		if bs != null and bs.claim_territory(bid, Vector3.ZERO, 18.0):
+			show_banner("CLAIMED BASE: %s" % bid.to_upper(), Palette.SUCCESS)
+		else:
+			show_banner("BASE ALREADY CLAIMED", Palette.INFO)
+		_refresh_survival_overlay()
+	)
+	actions.add_child(base_btn)
+	vbox.add_child(actions)
 	var close_btn = Button.new()
 	close_btn.text = "Close"
 	close_btn.pressed.connect(func(): _survival_overlay.visible = false)
