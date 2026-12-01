@@ -36,10 +36,10 @@ except ImportError:
 
 # Triangle budgets per size class
 TRI_BUDGETS = {
-    'small': 2000,
-    'medium': 4000,
-    'large': 6000,
-    'xlarge': 8000,
+    's': 2000,
+    'm': 4000,
+    'l': 6000,
+    'xl': 8000,
 }
 
 # Palette colors (from Palette.gd v2.4.0)
@@ -79,10 +79,10 @@ except ImportError:
 
 # Triangle budgets per size class
 TRI_BUDGETS = {
-    'small': 2000,
-    'medium': 4000,
-    'large': 6000,
-    'xlarge': 8000,
+    's': 2000,
+    'm': 4000,
+    'l': 6000,
+    'xl': 8000,
 }
 
 # Material cache
@@ -223,12 +223,12 @@ class MountainBuilder:
 
 # ===== TERRAIN GENERATORS =====
 
-def build_rolling_hill(out_path, size='medium', variant=0):
+def build_rolling_hill(out_path, size='m', variant=0):
     """Rolling hill - gentle slopes, grassy top"""
-    b = UVBuilder(f"RollingHill_{size}_v{variant}", tri_budget=size)
+    b = MountainBuilder(f"RollingHill_{size}", tri_budget=size)
     
-    scales = {'small': 10.0, 'medium': 40.0, 'large': 100.0, 'xlarge': 150.0}
-    scale = {'small': 10.0, 'medium': 40.0, 'large': 100.0, 'xlarge': 150.0}[size]
+    scales = {'s': 10.0, 'm': 40.0, 'l': 100.0, 'xl': 150.0}
+    scale = scales[size]
     height = scale * 0.3
     
     # Base hill shape - elongated dome
@@ -259,14 +259,14 @@ def build_rolling_hill(out_path, size='medium', variant=0):
         if v.co.z < 0:
             v.co.z = 0
     
-    b = UVBuilder(f"RollingHill_{size}_v{variant}")
+    b = MountainBuilder(f"RollingHill_{size}")
     b.bm = bm
-    b.finish(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_rolling_hill_{size}_{variant}.glb")
+    b.finish(out_path)
 
 
 def build_mesa(out_path, size='medium', variant=0):
     """Mesa / Butte - flat-topped, steep cliffs, layered sedimentary"""
-    b = UVBuilder(f"Mesa_{size}_v{variant}", tri_budget='large')
+    b = MountainBuilder(f"Mesa_{size}_v{variant}", tri_budget='large')
     
     scales = {'small': 30.0, 'medium': 60.0, 'large': 120.0, 'xlarge': 200.0}
     w = scales.get(size, 60.0)
@@ -297,7 +297,7 @@ def build_mesa(out_path, size='medium', variant=0):
 
 def build_rolling_dune(out_path, size='medium', variant=0):
     """Rolling sand dune with vegetation"""
-    b = UVBuilder(f"SandDune_{size}_v{variant}", tri_budget='medium')
+    b = MountainBuilder(f"SandDune_{size}_v{variant}", tri_budget='medium')
     
     scales = {'small': 8.0, 'medium': 25.0, 'large': 50.0}
     scale = {'small': 8.0, 'medium': 25.0, 'large': 50.0}[size]
@@ -324,7 +324,7 @@ def build_rolling_dune(out_path, size='medium', variant=0):
 
 def build_coastal_cliff(out_path, size='large', variant=0):
     """Coastal cliff - vertical drop to water, sea caves, erosion"""
-    b = UVBuilder(f"CoastalCliff_{size}_v{variant}", tri_budget='xlarge')
+    b = MountainBuilder(f"CoastalCliff_{size}_v{variant}", tri_budget='xlarge')
     
     scales = {'small': 30.0, 'medium': 60.0, 'large': 120.0, 'xlarge': 200.0}
     h = {'small': 30.0, 'medium': 60.0, 'large': 120.0, 'xlarge': 200.0}[size]
@@ -356,7 +356,7 @@ def build_coastal_cliff(out_path, size='large', variant=0):
         b.add_tapered_box((x, 0, 5.0), (4.0, 4.0), (1.0, 1.0), 15.0, "cliff_dark")
     
     # Use a simple builder approach
-    b = UVBuilder(f"CoastalCliff_{size}_v{variant}", tri_budget='xlarge')
+    b = MountainBuilder(f"CoastalCliff_{size}_v{variant}", tri_budget='xlarge')
     
     # Main cliff
     b.add_box((0, 0, -h/2), (w, d, h), "cliff_dark")
@@ -376,7 +376,7 @@ def build_coastal_cliff(out_path, size='large', variant=0):
 
 def build_jagged_peak(out_path, size='large', variant=0):
     """Jagged volcanic peak - sharp, angular, crystalline"""
-    b = UVBuilder(f"JaggedPeak_{size}_v{variant}", tri_budget='xlarge')
+    b = MountainBuilder(f"JaggedPeak_{size}_v{variant}", tri_budget='xlarge')
     
     scales = {'small': 30.0, 'medium': 60.0, 'large': 120.0, 'xlarge': 200.0}
     h = {'small': 40.0, 'medium': 80.0, 'large': 180.0, 'xlarge': 250.0}[size]
@@ -423,7 +423,7 @@ def build_jagged_peak(out_path, size='large', variant=0):
 
 def build_glacial_moraine(out_path, size='large', variant=0):
     """Glacial moraine / Drumlin - elongated hill from glacial action"""
-    b = UVBuilder(f"GlacialMoraine_{size}_v{variant}", tri_budget='large')
+    b = MountainBuilder(f"GlacialMoraine_{size}_v{variant}", tri_budget='large')
     
     scales = {'small': 20.0, 'medium': 50.0, 'large': 150.0, 'xlarge': 300.0}
     L = {'small': 40.0, 'medium': 100.0, 'large': 300.0, 'xlarge': 500.0}[size]
@@ -452,7 +452,7 @@ def build_glacial_moraine(out_path, size='large', variant=0):
 
 def build_rolling_hills_chain(out_path, size='large', variant=0):
     """Chain of rolling hills"""
-    b = UVBuilder(f"RollingHillsChain_{size}_v{variant}", tri_budget='xlarge')
+    b = MountainBuilder(f"RollingHillsChain_{size}_v{variant}", tri_budget='xlarge')
     
     scales = {'small': 40.0, 'medium': 120.0, 'large': 300.0, 'xlarge': 500.0}
     L = {'small': 60.0, 'medium': 200.0, 'large': 500.0, 'xlarge': 800.0}[size]
@@ -482,43 +482,31 @@ if __name__ == "__main__":
     print("=== MOUNTAIN/HILL TERRAIN GENERATION START ===")
     
     # Rolling Hills
-    for v in range(2):
-        for size in ['small', 'medium', 'large']:
-            build_rolling_hill(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_rolling_hill_{size}_{v}.glb", size, v)
-    
-    # Mesas / Buttes
-    for v in range(2):
-        for size in ['medium', 'large']:
-            build_mesa(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_mesa_{size}_{v}.glb", size, v)
-    
-    # Rolling Dunes
-    for v in range(2):
-        for size in ['small', 'medium']:
-            build_rolling_dune(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_sand_dune_{size}_{v}.glb", size, v)
-    
-    # Coastal Cliffs
-    for v in range(2):
-        for size in ['medium', 'large']:
-            build_coastal_cliff(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_coastal_cliff_{size}_{v}.glb", size, v)
-    
-    # Jagged Volcanic Peaks
-    for v in range(2):
-        for size in ['medium', 'large', 'xlarge']:
-            build_jagged_peak(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_jagged_peak_{size}_{v}.glb", size, v)
-    
-    # Glacial Moraines / Drumlins
-    for v in range(2):
-        for size in ['medium', 'large']:
-            build_glacial_moraine(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_glacial_moraine_{size}_{v}.glb", size, v)
+    for size in ['s', 'm', 'l', 'xl']:
+        build_rolling_hill(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_rolling_hill_{size}.glb", size, 0)
     
     # Rolling Hills Chain
-    for v in range(1):
-        for size in ['medium', 'large']:
-            build_rolling_hills_chain(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_rolling_hills_chain_{size}_{v}.glb", size, v)
+    for size in ['m', 'l']:
+        build_rolling_hills_chain(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_rolling_hills_chain_{size}.glb", size, 0)
     
-    # Coastal Cliffs (additional variants)
-    for v in range(1):
-        for size in ['large', 'xlarge']:
-            build_coastal_cliff(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_coastal_cliff_{size}_{v}.glb", size, v)
+    # Mesas / Buttes
+    for size in ['m', 'l']:
+        build_mesa(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_mesa_{size}.glb", size, 0)
+    
+    # Rolling Dunes
+    for size in ['s', 'm']:
+        build_rolling_dune(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_sand_dune_{size}.glb", size, 0)
+    
+    # Coastal Cliffs
+    for size in ['m', 'l', 'xl']:
+        build_coastal_cliff(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_coastal_cliff_{size}.glb", size, 0)
+    
+    # Jagged Volcanic Peaks
+    for size in ['m', 'l', 'xl']:
+        build_jagged_peak(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_jagged_peak_{size}.glb", size, 0)
+    
+    # Glacial Moraines / Drumlins
+    for size in ['m', 'l']:
+        build_glacial_moraine(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_glacial_moraine_{size}.glb", size, 0)
     
     print("=== MOUNTAIN/HILL TERRAIN GENERATION COMPLETE ===")
