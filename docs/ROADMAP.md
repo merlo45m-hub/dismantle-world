@@ -408,5 +408,5 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **250** | Pink Beach House: premium update with vibrant pink/purple scheme, 2 garage doors, balconies with railings, detailed multi-pane windows | `tools/generate_coastal_buildings.py` | Done |
 | **251** | Stone/rock asset pack: coastal, inland, volcanic stones + breakable variants for all regions | `tools/generate_stones.py` (new) | Done |
 | **252** | Update RegionBuilder to register new stone models and coastal assets | `scripts/world/RegionBuilder.gd` | Done |
-| **253** | Update DrownedSectorRegion & ChicagoRegion with new stone props | `scripts/world/*.gd` | In Progress |
-| **254** | Full integration test, CI green, APK deploy | `tests/gameplay_verification.gd`, Phone APK | Planned |
+| **253** | Update DrownedSectorRegion & ChicagoRegion with new stone props | `scripts/world/*.gd` | Done |
+| **254** | Full integration test, CI green, APK deploy | `tests/gameplay_verification.gd`, Phone APK | In Progress |
