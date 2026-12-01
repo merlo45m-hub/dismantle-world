@@ -418,8 +418,8 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **253** | Update DrownedSectorRegion & ChicagoRegion with new stone props | `scripts/world/*.gd` | Done |
 | **254** | Full integration test, CI green, APK deploy | `tests/gameplay_verification.gd`, Phone APK | Done |
 | **255** | Chicago landmark generator - 12 iconic skyscrapers with post-apocalyptic damage | `tools/generate_chicago_landmarks.py` | Done |
-| **256** | Update RegionBuilder to register Chicago landmark models | `scripts/world/RegionBuilder.gd` | In Progress |
-| **257** | Full integration test, CI green, APK deploy | `tests/gameplay_verification.gd`, Phone APK | Planned |
+| **256** | Update RegionBuilder to register Chicago landmark models | `scripts/world/RegionBuilder.gd` | Done |
+| **257** | Full integration test, CI green, APK deploy | `tests/gameplay_verification.gd`, Phone APK | In Progress |
 
 ---
 
