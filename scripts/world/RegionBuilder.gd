@@ -1772,14 +1772,14 @@ func _apply_chicago_shader(root_node: Node, model_key: String) -> void:
 			mat.set_shader_parameter("frame_width", 0.02)
 			mat.set_shader_parameter("building_height_scale", 1.0)
 		# New Chicago Landmarks v2.7.0+ - all use skyscraper_window_grid
-		elif model_key in ["chicago_marina_city", "chicago_aqua_tower", "chicago_tribune_tower", "chicago_wrigley_building", "chicago_water_tower_place", "chicago_civic_opera", "chicago_merchandise_mart", "chicago_londonhouse"]:
-			var palette_tex = load("res://assets/textures/chicago_palette.png")
-			if palette_tex:
-				mat.set_shader_parameter("palette_texture", palette_tex)
-			mat.set_shader_parameter("window_spacing", 1.5)
-			mat.set_shader_parameter("window_size", 0.35)
-			mat.set_shader_parameter("lit_window_ratio", 0.65)
-			mat.set_shader_parameter("emissive_intensity", 1.8)
+	elif model_key in ["chicago_marina_city", "chicago_aqua_tower", "chicago_tribune_tower", "chicago_wrigley_building", "chicago_water_tower_place", "chicago_civic_opera", "chicago_merchandise_mart", "chicago_londonhouse"]:
+		var palette_tex = load("res://assets/textures/chicago_palette.png")
+		if palette_tex:
+			mat.set_shader_parameter("palette_texture", palette_tex)
+		mat.set_shader_parameter("window_spacing", 1.5)
+		mat.set_shader_parameter("window_size", 0.35)
+		mat.set_shader_parameter("lit_window_ratio", 0.65)
+		mat.set_shader_parameter("emissive_intensity", 1.8)
 			mat.set_shader_parameter("lit_window_color", Color(0.96, 0.88, 0.48))
 			mat.set_shader_parameter("dark_window_color", Color(0.12, 0.14, 0.18))
 			mat.set_shader_parameter("frame_color", Color(0.18, 0.20, 0.24))

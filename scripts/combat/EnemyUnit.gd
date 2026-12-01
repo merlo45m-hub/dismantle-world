@@ -308,15 +308,15 @@ func _update_sensory_state(delta: float) -> void:
 				_set_alert_state(AlertState.SUSPICIOUS)
 	
 	# Check sensory system for alerts
-	var ss = get_node_or_null("/root/SensorySystem")
-	if ss != null and _sensory_listener_id >= 0:
-		var state = ss.get_listener_state(get_instance_id())
+	var sensory_sys = get_node_or_null("/root/SensorySystem")
+	if sensory_sys != null and _sensory_listener_id >= 0:
+		var state = sensory_sys.get_listener_state(get_instance_id())
 		if state:
 			# Update position
-			ss.update_listener_position(get_instance_id(), global_position)
+			sensory_sys.update_listener_position(get_instance_id(), global_position)
 			
 			# Check alert state from sensory system
-			var alert_state_ss = ss.get_listener_alert_state(get_instance_id())
+			var alert_state_ss = sensory_sys.get_listener_alert_state(get_instance_id())
 			if alert_state_ss > alert_state:
 				_set_alert_state(alert_state_ss)
 				_suspicion_level = max(_suspicion_level, 0.5)
