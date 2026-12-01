@@ -1817,9 +1817,9 @@ func _apply_chicago_shader(root_node: Node, model_key: String) -> void:
 			mat.set_shader_parameter("palette_texture", palette_tex)
 		mat.set_shader_parameter("roughness_override", 0.58)
 		mat.set_shader_parameter("metallic_override", 0.08)
-	var mi = child as MeshInstance3D
-	if mi != null:
-		mi.material_override = mat
+		var mi = child as MeshInstance3D
+		if mi != null:
+			mi.material_override = mat
 
 func add_cloud_gate(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
 	var root = Node3D.new()
@@ -2131,7 +2131,7 @@ func add_crain_communications(pos: Vector3, rot_y_deg: float = 0.0, scale_f: flo
 		lmat.emission_energy_multiplier = 2.0
 		cyl.material = lmat
 		light.mesh = cyl
-		light.position = Vector3(math.cos(angle) * scale_f, 182.0 * scale_f, math.sin(angle) * scale_f)
+		light.position = Vector3(cos(angle) * scale_f, 182.0 * scale_f, sin(angle) * scale_f)
 		root.add_child(light)
 	
 	add_child(root)
@@ -2201,7 +2201,7 @@ func add_smurfit_stone(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.
 	cyl.height = 3.0 * scale_f
 	var smat = StandardMaterial3D.new()
 	smat.albedo_color = Color(0.83, 0.66, 0.23)
-	mat.metallic = 0.7
+	smat.metallic = 0.7
 	cyl.material = smat
 	spire.mesh = cyl
 	spire.position = Vector3(0, 192.0 * scale_f, 0)
@@ -2220,7 +2220,7 @@ func add_smurfit_stone(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.
 			emat.emission_energy_multiplier = 1.5
 			ebox.material = emat
 			edge.mesh = ebox
-			edge.position = Vector3(1.8 * math.cos(angle) * scale_f, level_cz * scale_f, 1.8 * math.sin(angle) * scale_f)
+			edge.position = Vector3(1.8 * cos(angle) * scale_f, level_cz * scale_f, 1.8 * sin(angle) * scale_f)
 			root.add_child(edge)
 	
 	add_child(root)
@@ -2374,7 +2374,7 @@ func add_breakable_cloud_gate(obj_id: int, pos: Vector3, rot_y_deg: float = 0.0,
 	var b = BreakableObject.new()
 	b.name = "Breakable_%d" % obj_id
 	b.object_id = obj_id
-	b.hardness_tier = HardnessData.Tier.EXOTIC_ALLOYS
+	b.hardness_tier = HardnessData.Tier.EXOTIC
 	b.max_health = 500.0
 	b.drop_item_id = "superconductor"
 	b.drop_amount_min = 3
@@ -2427,7 +2427,7 @@ func add_breakable_willis_tower(obj_id: int, pos: Vector3, rot_y_deg: float = 0.
 	var b = BreakableObject.new()
 	b.name = "Breakable_%d" % obj_id
 	b.object_id = obj_id
-	b.hardness_tier = HardnessData.Tier.EXOTIC_ALLOYS
+	b.hardness_tier = HardnessData.Tier.EXOTIC
 	b.max_health = 600.0
 	b.drop_item_id = "superconductor"
 	b.drop_amount_min = 5
@@ -2466,7 +2466,7 @@ func add_breakable_carbon_carbon(obj_id: int, pos: Vector3, rot_y_deg: float = 0
 	var b = BreakableObject.new()
 	b.name = "Breakable_%d" % obj_id
 	b.object_id = obj_id
-	b.hardness_tier = HardnessData.Tier.REINFORCED_COMPOSITE
+	b.hardness_tier = HardnessData.Tier.REINFORCED
 	b.max_health = 300.0
 	b.drop_item_id = "titanium_plate"
 	b.drop_amount_min = 4
