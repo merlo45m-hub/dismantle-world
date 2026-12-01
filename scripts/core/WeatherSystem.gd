@@ -17,7 +17,7 @@ const WEATHER_STATES: Array[Dictionary] = [
 	{"name": "acid_rain", "weight": 0.1, "min_duration": 180.0, "max_duration": 600.0},
 	{"name": "radiation_fog", "weight": 0.1, "min_duration": 240.0, "max_duration": 720.0},
 	{"name": "nuclear_winter", "weight": 0.05, "min_duration": 600.0, "max_duration": 1800.0}
-}
+]
 
 ## Weather Properties
 const WEATHER_PROPERTIES: Dictionary = {

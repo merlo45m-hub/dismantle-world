@@ -105,7 +105,6 @@ var _enraged: bool = false
 var _is_telegraphing: bool = false
 var _was_aggroed: bool = false
 var is_aggroed: bool = false
-var _boss_ring_mat: StandardMaterial3D = null
 var _invulnerable_timer: float = 0.0
 var _knockback_velocity: Vector3 = Vector3.ZERO
 var _last_damage_time: float = 0.0
@@ -123,21 +122,10 @@ var _sensory_listener_id: int = -1
 var _last_sound_check: float = 0.0
 var _last_smell_check: float = 0.0
 var _suspicion_level: float = 0.0
-var _last_known_player_pos: Vector3 = Vector3.ZERO
 var _last_known_sound_pos: Vector3 = Vector3.ZERO
 var _last_known_smell_pos: Vector3 = Vector3.ZERO
 var _suspicion_decay_rate: float = 0.05  # per second
 var _alert_decay_rate: float = 0.02
-
-## Sensory Profile
-var sensory_profile: Dictionary = {
-	"hearing_range": 15.0,
-	"smell_range": 20.0,
-	"vision_range": 15.0,
-	"hearing_sensitivity": 1.0,
-	"smell_sensitivity": 1.0,
-	"alertness": 0.5
-}
 
 ## Animation/Sound
 var _footstep_timer: float = 0.0

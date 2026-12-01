@@ -20,7 +20,7 @@ const PHASES: Array[Dictionary] = [
 	{"name": "dusk", "start_hour": 18.0, "end_hour": 21.0, "color": Color(1.0, 0.5, 0.3)},
 	{"name": "night", "start_hour": 21.0, "end_hour": 24.0, "color": Color(0.1, 0.1, 0.2)},
 	{"name": "night", "start_hour": 0.0, "end_hour": 5.0, "color": Color(0.05, 0.05, 0.15)}
-}
+]
 
 var current_time: float = 12.0  # Start at noon (12:00)
 var current_phase: String = "day"
