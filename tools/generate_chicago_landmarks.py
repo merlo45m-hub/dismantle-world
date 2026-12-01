@@ -1103,3 +1103,4 @@ if __name__ == "__main__":
     build_union_station(os.path.join(custom_dir, "chicago_union_station.glb"))
 
     print("=== CHICAGO LANDMARK GENERATION COMPLETE ===")
+# Trigger generate-assets workflow
