@@ -103,16 +103,37 @@ const MODELS: Dictionary = {
 	"terrain_jagged_peak_xl": "res://assets/models/props/terrain_jagged_peak_xl.glb",
 	"terrain_glacial_moraine_m": "res://assets/models/props/terrain_glacial_moraine_m.glb",
 	"terrain_glacial_moraine_l": "res://assets/models/props/terrain_glacial_moraine_l.glb",
-	"terrain_rolling_hills_chain_m": "res://assets/models/props/terrain_rolling_hills_chain_m.glb",
-	"terrain_rolling_hills_chain_l": "res://assets/models/props/terrain_rolling_hills_chain_l.glb",
-	"terrain_coastal_cliff_m": "res://assets/models/props/terrain_coastal_cliff_m.glb",
-	"terrain_coastal_cliff_l": "res://assets/models/props/terrain_coastal_cliff_l.glb",
-	"terrain_coastal_cliff_xl": "res://assets/models/props/terrain_coastal_cliff_xl.glb",
-	"terrain_jagged_peak_m": "res://assets/models/props/terrain_jagged_peak_m.glb",
-	"terrain_jagged_peak_l": "res://assets/models/props/terrain_jagged_peak_l.glb",
-	"terrain_jagged_peak_xl": "res://assets/models/props/terrain_jagged_peak_xl.glb",
-	"terrain_glacial_moraine_m": "res://assets/models/props/terrain_glacial_moraine_m.glb",
-	"terrain_glacial_moraine_l": "res://assets/models/props/terrain_glacial_moraine_l.glb",
+	# Chicago Landmarks v2.7.0+
+	"chicago_marina_city": "res://assets/models/custom/chicago_marina_city.glb",
+	"chicago_aqua_tower": "res://assets/models/custom/chicago_aqua_tower.glb",
+	"chicago_tribune_tower": "res://assets/models/custom/chicago_tribune_tower.glb",
+	"chicago_wrigley_building": "res://assets/models/custom/chicago_wrigley_building.glb",
+	"chicago_water_tower_place": "res://assets/models/custom/chicago_water_tower_place.glb",
+	"chicago_civic_opera": "res://assets/models/custom/chicago_civic_opera.glb",
+	"chicago_merchandise_mart": "res://assets/models/custom/chicago_merchandise_mart.glb",
+	"chicago_palmolive_building": "res://assets/models/custom/chicago_palmolive_building.glb",
+	"chicago_londonhouse": "res://assets/models/custom/chicago_londonhouse.glb",
+	# Chicago Landmarks v2.8.0+
+	"chicago_st_regis": "res://assets/models/custom/chicago_st_regis.glb",
+	"chicago_crain_communications": "res://assets/models/custom/chicago_crain_communications.glb",
+	"chicago_smurfit_stone": "res://assets/models/custom/chicago_smurfit_stone.glb",
+	"chicago_150_n_riverside": "res://assets/models/custom/chicago_150_n_riverside.glb",
+	"chicago_legacy_millennium_park": "res://assets/models/custom/chicago_legacy_millennium_park.glb",
+	# Santa Monica Assets v2.7.0+
+	"santa_monica_pier": "res://assets/models/custom/santa_monica_pier.glb",
+	"muscle_beach_gym": "res://assets/models/custom/muscle_beach_gym.glb",
+	"palisades_park_bench": "res://assets/models/custom/palisades_park_bench.glb",
+	"bike_path": "res://assets/models/custom/bike_path.glb",
+	"will_rogers_beach": "res://assets/models/custom/will_rogers_beach.glb",
+	"santa_monica_sign": "res://assets/models/custom/santa_monica_sign.glb",
+	# Santa Monica Assets v2.8.0+
+	"hotel_casa_del_mar": "res://assets/models/custom/hotel_casa_del_mar.glb",
+	"looff_hippodrome": "res://assets/models/custom/looff_hippodrome.glb",
+	"venice_skate_park": "res://assets/models/custom/venice_skate_park.glb",
+	"third_st_promenade_kiosk": "res://assets/models/custom/third_st_promenade_kiosk.glb",
+	"beach_volleyball_court": "res://assets/models/custom/beach_volleyball_court.glb",
+	"lifeguard_tower_modern": "res://assets/models/custom/lifeguard_tower_modern.glb",
+	"lifeguard_tower_classic": "res://assets/models/custom/lifeguard_tower_classic.glb",
 }
 
 const CUSTOM_MODEL_KEYS: Array = [
@@ -127,6 +148,13 @@ const CUSTOM_MODEL_KEYS: Array = [
 	"chicago_blue_cross", "chicago_chase_tower", "chicago_300_nlasalle",
 	"chicago_leo_burnett", "chicago_michigan_ave_bridge", "chicago_wrigley_field",
 	"chicago_union_station",
+	# Chicago Landmarks v2.7.0+
+	"chicago_marina_city", "chicago_aqua_tower", "chicago_tribune_tower",
+	"chicago_wrigley_building", "chicago_water_tower_place", "chicago_civic_opera",
+	"chicago_merchandise_mart", "chicago_palmolive_building", "chicago_londonhouse",
+	# Chicago Landmarks v2.8.0+
+	"chicago_st_regis", "chicago_crain_communications", "chicago_smurfit_stone",
+	"chicago_150_n_riverside", "chicago_legacy_millennium_park",
 	# Stone assets
 	"stone_seaworn_boulder_s", "stone_seaworn_boulder_m", "stone_seaworn_boulder_l", "stone_seaworn_boulder_xl",
 	"stone_pier_stone", "stone_beach_cobbles",
@@ -147,6 +175,13 @@ const CUSTOM_MODEL_KEYS: Array = [
 	"terrain_jagged_peak_m", "terrain_jagged_peak_l", "terrain_jagged_peak_xl",
 	"terrain_glacial_moraine_m", "terrain_glacial_moraine_l",
 	"terrain_rolling_hills_chain_m", "terrain_rolling_hills_chain_l",
+	# Santa Monica Assets v2.7.0+
+	"santa_monica_pier", "muscle_beach_gym", "palisades_park_bench",
+	"bike_path", "will_rogers_beach", "santa_monica_sign",
+	# Santa Monica Assets v2.8.0+
+	"hotel_casa_del_mar", "looff_hippodrome", "venice_skate_park",
+	"third_st_promenade_kiosk", "beach_volleyball_court",
+	"lifeguard_tower_modern", "lifeguard_tower_classic",
 ]
 
 const PROP_PALETTE: Dictionary = {
@@ -259,6 +294,37 @@ const PROP_PALETTE: Dictionary = {
 	"terrain_glacial_moraine_l": Palette.CRATER_REGOLITH,
 	"terrain_rolling_hills_chain_m": Palette.RUST_RAW_CONCRETE,
 	"terrain_rolling_hills_chain_l": Palette.RUST_RAW_CONCRETE,
+	# Chicago Landmarks v2.7.0+
+	"chicago_marina_city": Palette.TEXT_MUTED,
+	"chicago_aqua_tower": Palette.CHICAGO_STEEL_BLUE,
+	"chicago_tribune_tower": Palette.BORDER,
+	"chicago_wrigley_building": Palette.SECONDARY,
+	"chicago_water_tower_place": Palette.CHICAGO_STEEL_BLUE,
+	"chicago_civic_opera": Palette.BORDER,
+	"chicago_merchandise_mart": Palette.TEXT_MUTED,
+	"chicago_palmolive_building": Palette.BORDER,
+	"chicago_londonhouse": Palette.CHICAGO_STEEL_BLUE,
+	# Chicago Landmarks v2.8.0+
+	"chicago_st_regis": Palette.SECONDARY,
+	"chicago_crain_communications": Palette.TEXT_MUTED,
+	"chicago_smurfit_stone": Palette.BORDER,
+	"chicago_150_n_riverside": Palette.CHICAGO_STEEL_BLUE,
+	"chicago_legacy_millennium_park": Palette.CHICAGO_STEEL_BLUE,
+	# Santa Monica Assets v2.7.0+
+	"santa_monica_pier": Palette.DROWNED_MURKY_TEAL,
+	"muscle_beach_gym": Palette.RUST_RAW_CONCRETE,
+	"palisades_park_bench": Palette.DROWNED_WET_ASPHALT,
+	"bike_path": Palette.DROWNED_WET_ASPHALT,
+	"will_rogers_beach": Palette.DROWNED_MURKY_TEAL,
+	"santa_monica_sign": Palette.BORDER,
+	# Santa Monica Assets v2.8.0+
+	"hotel_casa_del_mar": Palette.SECONDARY,
+	"looff_hippodrome": Palette.PRIMARY,
+	"venice_skate_park": Palette.RUST_RAW_CONCRETE,
+	"third_st_promenade_kiosk": Palette.INFO,
+	"beach_volleyball_court": Palette.DROWNED_WET_ASPHALT,
+	"lifeguard_tower_modern": Palette.PRIMARY,
+	"lifeguard_tower_classic": Palette.RUST_RAW_CONCRETE,
 }
 
 var _mat_cache: Dictionary = {}
