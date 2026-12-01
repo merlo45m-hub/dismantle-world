@@ -420,8 +420,8 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **255** | Chicago landmark generator - 12 iconic skyscrapers with post-apocalyptic damage | `tools/generate_chicago_landmarks.py` | Done |
 | **256** | Update RegionBuilder to register Chicago landmark models | `scripts/world/RegionBuilder.gd` | Done |
 | **257** | Full integration test, CI green, APK deploy | `tests/gameplay_verification.gd`, Phone APK | In Progress |
-| **258** | Chicago Skyline Overhaul - 10+ landmark models with post-apocalyptic damage | `tools/generate_chicago_landmarks.py`, `scripts/world/ChicagoRegion.gd` | Planned |
-| **259** | Dismantling Mechanics Overhaul - tool progression, structural physics, material processing | `scripts/combat/EnemyUnit.gd`, `scripts/dismantle/*`, `scripts/world/RegionBuilder.gd` | Planned |
+| **258** | Mountain/Hill terrain generator - 6 terrain types across all regions | `tools/generate_mountains.py`, `scripts/world/RegionBuilder.gd` | Done |
+| **259** | Update DrownedSectorRegion & ChicagoRegion with new mountain/hill props | `scripts/world/*.gd` | Planned |
 | **259** | Survival Systems - base building, resource management, crafting, needs | `scripts/core/*`, `scripts/ui/*` | Planned |
 | **260** | Dynamic World Events & Narrative System - quests, NPCs, faction dynamics | `scripts/core/EventSystem.gd`, `scripts/core/QuestSystem.gd`, `scripts/core/NPCSystem.gd` | Planned |
 
