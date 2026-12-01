@@ -410,18 +410,66 @@ func add_streetlamp(pos: Vector3, glow_color: Color = Palette.ACCENT) -> Node3D:
 
 func add_landmark(model_key: String, pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 2.5) -> Node3D:
 	var path: String = MODELS.get(model_key, "")
-	if path.is_empty() or not ResourceLoader.exists(path):
-		return null
-	var packed = load(path) as PackedScene
-	if packed == null:
-		return null
-	var inst = packed.instantiate() as Node3D
+	var inst: Node3D
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var packed = load(path) as PackedScene
+		if packed != null:
+			inst = packed.instantiate() as Node3D
+	if inst == null:
+		# Fallback: create a simple primitive mesh based on model key
+		inst = _create_fallback_model(model_key)
+		if inst == null:
+			return null
 	inst.position = pos
 	inst.rotation_degrees.y = rot_y_deg
 	inst.scale = Vector3.ONE * scale_f
 	_apply_prop_palette(inst, model_key)
 	add_child(inst)
 	return inst
+
+func _create_fallback_model(model_key: String) -> Node3D:
+	# Create simple fallback models for mountain/hill terrain
+	var mi = MeshInstance3D.new()
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = PROP_PALETTE.get(model_key, Palette.METAL_MID)
+	mat.roughness = 0.7
+	mi.material_override = mat
+	
+	if model_key.begins_with("terrain_rolling_hill"):
+		var box = BoxMesh.new()
+		box.size = Vector3(8.0, 3.0, 8.0)
+		mi.mesh = box
+	elif model_key.begins_with("terrain_rolling_hills_chain"):
+		var box = BoxMesh.new()
+		box.size = Vector3(20.0, 3.0, 12.0)
+		mi.mesh = box
+	elif model_key.begins_with("terrain_mesa"):
+		var box = BoxMesh.new()
+		box.size = Vector3(12.0, 5.0, 8.0)
+		mi.mesh = box
+	elif model_key.begins_with("terrain_sand_dune"):
+		var box = BoxMesh.new()
+		box.size = Vector3(6.0, 2.5, 4.0)
+		mi.mesh = box
+	elif model_key.begins_with("terrain_coastal_cliff"):
+		var box = BoxMesh.new()
+		box.size = Vector3(15.0, 10.0, 8.0)
+		mi.mesh = box
+	elif model_key.begins_with("terrain_jagged_peak"):
+		var box = BoxMesh.new()
+		box.size = Vector3(10.0, 12.0, 10.0)
+		mi.mesh = box
+	elif model_key.begins_with("terrain_glacial_moraine"):
+		var box = BoxMesh.new()
+		box.size = Vector3(10.0, 3.0, 8.0)
+		mi.mesh = box
+	else:
+		# Generic fallback
+		var box = BoxMesh.new()
+		box.size = Vector3(2.0, 2.0, 2.0)
+		mi.mesh = box
+	
+	return mi
 
 func add_breakable(
 	obj_id: int,
@@ -468,6 +516,13 @@ func add_breakable(
 			inst.scale = Vector3.ONE * model_scale
 			_apply_prop_palette(inst, model_key)
 			holder.add_child(inst)
+	else:
+		# Fallback for mountain/hill terrain models
+		if model_key.begins_with("terrain_"):
+			var inst = _create_fallback_model(model_key)
+			if inst != null:
+				inst.scale = Vector3.ONE * model_scale
+				holder.add_child(inst)
 	b.add_child(holder)
 	b.mesh_path = NodePath("Model")
 	
