@@ -217,25 +217,25 @@ func _run_suite() -> void:
 	_expect(wp.can_hop(2), "Region 2 unlocked after Tram repair")
 	
 	whm.request_hop(2)
-		await process_frame
-		await process_frame
-		await process_frame
-		_expect(wp.current_region == 2, "Hopped to Region 2 (Drowned Sector)")
-		_expect(whm.current_region_node.name == "DrownedSector", "DrownedSector scene mounted")
-		_expect(get_nodes_in_group("breakable").size() == 26, "DrownedSector spawned all 26 breakables (incl. Coastal Boardwalk, Santa Monica props, West Drydock Vault, dunes, cliffs)")
+	await process_frame
+	await process_frame
+	await process_frame
+	_expect(wp.current_region == 2, "Hopped to Region 2 (Drowned Sector)")
+	_expect(whm.current_region_node.name == "DrownedSector", "DrownedSector scene mounted")
+	_expect(get_nodes_in_group("breakable").size() == 26, "DrownedSector spawned all 26 breakables (incl. Coastal Boardwalk, Santa Monica props, West Drydock Vault, dunes, cliffs)")
 
-		_expect(not wp.can_hop(3), "Region 3 locked before Submersible repair")
-		inv.add_item("titanium_plate", 16)
-		inv.add_item("hydraulic_pump", 6)
-		inv.add_item("ceramic_turbine", 1)
-		_expect(wp.repair_transport(3), "Cargo Submersible repaired")
-		whm.request_hop(3)
-		await process_frame
-		await process_frame
-		await process_frame
-		_expect(wp.current_region == 3, "Hopped to Region 3 (Crater Colony)")
-		_expect(whm.current_region_node.name == "CraterColony", "CraterColony scene mounted")
-		_expect(get_nodes_in_group("breakable").size() == 19, "CraterColony spawned all 19 breakables (incl. East Reactor Bunker, volcanic peaks, glacial moraines, mesas)")
+	_expect(not wp.can_hop(3), "Region 3 locked before Submersible repair")
+	inv.add_item("titanium_plate", 16)
+	inv.add_item("hydraulic_pump", 6)
+	inv.add_item("ceramic_turbine", 1)
+	_expect(wp.repair_transport(3), "Cargo Submersible repaired")
+	whm.request_hop(3)
+	await process_frame
+	await process_frame
+	await process_frame
+	_expect(wp.current_region == 3, "Hopped to Region 3 (Crater Colony)")
+	_expect(whm.current_region_node.name == "CraterColony", "CraterColony scene mounted")
+	_expect(get_nodes_in_group("breakable").size() == 19, "CraterColony spawned all 19 breakables (incl. East Reactor Bunker, volcanic peaks, glacial moraines, mesas)")
 	
 	# Verify Extraction Victory
 	_expect(not wp.can_hop(4), "Orbital Extraction locked before Shuttle repair")
