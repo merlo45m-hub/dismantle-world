@@ -18,6 +18,9 @@ InventoryManager="*res://scripts/core/InventoryManager.gd"
 WorldProgression="*res://scripts/core/WorldProgression.gd"
 WorldHopManager="*res://scripts/core/WorldHopManager.gd"
 ToolSystem="*res://scripts/core/ToolSystem.gd"
+NeedsSystem="*res://scripts/core/NeedsSystem.gd"
+BaseSystem="*res://scripts/core/BaseSystem.gd"
+CraftingSystem="*res://scripts/core/CraftingSystem.gd"
 
 [gui]
 
