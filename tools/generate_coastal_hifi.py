@@ -95,6 +95,19 @@ PALETTE_COLORS = {
     "debris_plastic": (0.65, 0.65, 0.68),
     "debris_cloth": (0.55, 0.50, 0.55),
     "debris_tech": (0.25, 0.55, 0.65),
+    # New Santa Monica colors
+    "sign_red": (0.85, 0.15, 0.15),
+    "sign_blue": (0.10, 0.30, 0.80),
+    "sign_white": (0.95, 0.95, 0.92),
+    "sign_pole": (0.45, 0.45, 0.45),
+    "carousel_blue": (0.10, 0.30, 0.70),
+    "carousel_red": (0.80, 0.10, 0.10),
+    "shop_blue": (0.20, 0.40, 0.70),
+    "shop_yellow": (0.90, 0.75, 0.20),
+    "entrance_blue": (0.15, 0.35, 0.80),
+    "bench_wood": (0.40, 0.30, 0.20),
+    "lamp_shade": (0.90, 0.85, 0.75),
+    "sign_green": (0.15, 0.65, 0.25),
 }
 
 PALETTE_UV_MAP = {}
@@ -522,6 +535,177 @@ def build_pier_piling_hifi(output_path: str):
     b.finish(output_path)
 
 
+def build_santa_monica_pier_hifi(output_path: str):
+    """Santa Monica Pier - Iconic pier with sign, carousel, shops"""
+    b = UVBuilder("SantaMonicaPier")
+
+    # Main pier deck
+    b.add_box((0, 0.5, 0), (15.0, 2.0, 60.0), "asphalt_dark")
+
+    # Support pilings
+    for i in range(12):
+        z = -25.0 + i * 5.0
+        for sx in [-6.5, 6.5]:
+            b.add_cone((sx, 0, z), 0.4, 0.3, 4.0, "tower_timber", segments=8)
+
+    # Santa Monica Sign
+    b.add_box((0, 4.0, 28.0), (8.0, 1.0, 0.5), "sign_red")
+    b.add_box((0, 3.0, 28.5), (7.0, 0.5, 0.3), "sign_white")
+
+    # Carousel building
+    b.add_cylinder((0, 0, -20.0), 5.0, 3.0, "carousel_blue", segments=16)
+    b.add_cone((0, 0, -17.0), 5.5, 1.0, "carousel_red", segments=16)
+
+    # Shops along pier
+    for i in range(6):
+        z = -22.0 + i * 9.0
+        b.add_box((-7.0, 0, z), (2.5, 2.5, 4.0), "shop_blue")
+        b.add_box((7.0, 0, z), (2.5, 2.5, 4.0), "shop_yellow")
+
+    # Fishing railings
+    for sx in [-7.5, 7.5]:
+        for z in range(-28, 30, 2):
+            b.add_box((sx, 0.5, z), (0.05, 1.0, 0.8), "grate_metal")
+
+    # Pacific Park entrance
+    b.add_box((0, 0, 30.0), (4.0, 1.0, 3.0), "entrance_blue")
+
+    b.finish(output_path)
+
+
+def build_muscle_beach_gym_hifi(output_path: str):
+    """Muscle Beach - Outdoor gym with rings, bars, weights"""
+    b = UVBuilder("MuscleBeachGym")
+
+    # Platform
+    b.add_box((0, 0.1, 0), (12.0, 0.3, 10.0), "concrete_curb")
+
+    # Rings frame
+    b.add_box((0, 2.5, 0), (8.0, 0.1, 4.0), "grate_metal")
+    for x in [-3.5, 3.5]:
+        b.add_cylinder((x, 0, 0), 0.05, 2.5, "grate_metal", segments=8)
+
+    # Pull-up bars
+    for z in [-3.0, 3.0]:
+        # Horizontal bar along X axis
+        b.add_box((0, 2.2, z), (4.0, 0.05, 0.05), "grate_metal")
+
+    # Parallel bars
+    for x in [-2.0, 2.0]:
+        # Horizontal bar along Z axis
+        b.add_box((x, 1.0, 0), (0.06, 0.06, 3.0), "grate_metal")
+
+    # Weight benches
+    for z in [-5.0, 5.0]:
+        b.add_box((0, 0.4, z), (2.0, 0.5, 1.2), "grate_metal")
+
+    # Sign
+    b.add_box((0, 3.0, -8.0), (4.0, 1.0, 0.5), "sign_white")
+
+    b.finish(output_path)
+
+
+def build_palisades_park_bench_hifi(output_path: str):
+    """Palisades Park - Ocean view benches, walking paths"""
+    b = UVBuilder("PalisadesParkBench")
+
+    # Bench
+    b.add_box((0, 0.45, 0), (2.0, 0.5, 0.6), "bench_wood")
+    b.add_box((0, 0.9, 0.2), (2.0, 0.5, 0.1), "bench_wood")  # Backrest
+
+    # Lamp post
+    b.add_cylinder((1.5, 0, 0), 0.04, 3.5, "grate_metal", segments=6)
+    b.add_box((1.5, 3.5, 0), (0.5, 0.5, 0.1), "lamp_shade")
+
+    # Ocean view railing
+    for z in range(-3, 4, 2):
+        b.add_box((0, 0.5, z), (2.5, 0.05, 0.05), "grate_metal")
+
+    b.finish(output_path)
+
+
+def build_bike_path_hifi(output_path: str):
+    """Santa Monica Bike Path - Dedicated lane with markings"""
+    b = UVBuilder("BikePath")
+
+    # Asphalt path
+    b.add_box((0, 0.05, 0), (3.0, 0.1, 20.0), "asphalt_dark")
+
+    # Lane markings
+    for z in range(-10, 11, 4):
+        b.add_box((0, 0.11, z), (0.1, 0.01, 1.0), "lane_white")
+
+    # Bike symbols
+    for z in [-8, 0, 8]:
+        b.add_box((0, 0.12, z), (0.5, 0.01, 1.0), "lane_white")
+        b.add_box((-0.5, 0.12, z), (0.01, 0.5, 0.01), "lane_white")
+
+    # Palm trees along path
+    for z in range(-8, 12, 4):
+        b.add_cylinder((-2.0, 0, z), 0.15, 4.0, "palm_bark_dark", segments=8)
+        for frond in range(6):
+            ang = frond * math.pi / 3
+            b.add_box(
+                (math.cos(ang) * 1.5, 4.0, math.sin(ang) * 1.5),
+                (0.05, 2.0, 0.05), "palm_frond_mid", rot_y=ang
+            )
+
+    b.finish(output_path)
+
+
+def build_will_rogers_beach_hifi(output_path: str):
+    """Will Rogers State Beach - Ranch house, polo field, beach"""
+    b = UVBuilder("WillRogersBeach")
+
+    # Ranch house
+    b.add_box((0, 0, 0), (10.0, 4.0, 8.0), "house_cream")
+    b.add_box((0, 4.0, 0), (9.0, 1.0, 7.0), "roof_gray")
+
+    # Porch
+    b.add_box((0, 1.0, 4.5), (8.0, 1.0, 3.0), "concrete_light")
+    for x in [-3.5, 3.5]:
+        b.add_cylinder((x, 0, 4.5), 0.1, 2.5, "tower_timber", segments=8)
+
+    # Polo field (just poles)
+    for x in [-15, 15]:
+        for z in [-20, 20]:
+            b.add_cylinder((x, 0, z), 0.2, 8.0, "grate_metal", segments=8)
+
+    # Beach area
+    b.add_box((0, 0, 20.0), (30.0, 0.05, 30.0), "sand_warm")
+
+    # Lifeguard tower
+    b.add_cylinder((20.0, 0, 25.0), 0.5, 6.0, "tower_timber", segments=6)
+    b.add_box((20.0, 6.5, 25.0), (2.0, 1.5, 2.0), "tower_teal")
+
+    b.finish(output_path)
+
+
+def build_santa_monica_sign_hifi(output_path: str):
+    """End of Route 66 Santa Monica Sign"""
+    b = UVBuilder("SantaMonicaSign")
+
+    # Posts
+    for x in [-4.0, 4.0]:
+        b.add_cylinder((x, 0, 0), 0.3, 6.0, "sign_pole", segments=8)
+        # Base
+        b.add_cylinder((x, 0, 0), 0.6, 0.5, "concrete_curb", segments=16)
+
+    # Crossbeam
+    b.add_box((0, 5.5, 0), (6.0, 0.3, 1.5), "sign_pole")
+
+    # Sign panel
+    b.add_box((0, 3.5, 0), (5.0, 2.5, 0.2), "sign_blue")
+    # Text area
+    b.add_box((0, 3.5, 0.25), (4.5, 2.0, 0.1), "sign_white")
+
+    # Route 66 shield
+    b.add_box((0, 5.5, 0.3), (1.5, 1.5, 0.2), "sign_red")
+    b.add_box((0, 5.5, 0.5), (1.2, 1.2, 0.1), "sign_white")
+
+    b.finish(output_path)
+
+
 if __name__ == "__main__":
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     custom_dir = os.path.join(base_dir, "assets", "models", "custom")
@@ -540,4 +724,12 @@ if __name__ == "__main__":
     build_beach_umbrella_hifi(os.path.join(custom_dir, "breakable_beach_umbrella.glb"))
     build_surfboard_hifi(os.path.join(custom_dir, "breakable_surfboard.glb"))
     build_pier_piling_hifi(os.path.join(custom_dir, "breakable_pier_piling.glb"))
+    
+    # Santa Monica Additional Assets (v2.7.0+)
+    build_santa_monica_pier_hifi(os.path.join(custom_dir, "santa_monica_pier.glb"))
+    build_muscle_beach_gym_hifi(os.path.join(custom_dir, "muscle_beach_gym.glb"))
+    build_palisades_park_bench_hifi(os.path.join(custom_dir, "palisades_park_bench.glb"))
+    build_bike_path_hifi(os.path.join(custom_dir, "bike_path.glb"))
+    build_will_rogers_beach_hifi(os.path.join(custom_dir, "will_rogers_beach.glb"))
+    build_santa_monica_sign_hifi(os.path.join(custom_dir, "santa_monica_sign.glb"))
     print("=== HIGH-FIDELITY MESH GENERATION & EXPORT COMPLETE ===")
