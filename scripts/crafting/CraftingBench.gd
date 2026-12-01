@@ -9,6 +9,7 @@ signal bench_unavailable(bench: CraftingBench)
 var _player_nearby: bool = false
 
 func _ready() -> void:
+	add_to_group("crafting_bench")
 	collision_layer = 4
 	collision_mask = 2
 	body_entered.connect(_on_body_entered)

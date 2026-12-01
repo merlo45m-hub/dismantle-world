@@ -57,6 +57,9 @@ func _init() -> void:
 	var benches := get_nodes_in_group("crafting_bench")
 	var enemies := get_nodes_in_group("enemy")
 	print("SMOKE_INFO: benches=%d enemies=%d" % [benches.size(), enemies.size()])
+	if benches.size() > 0 and benches[0].has_method("rest_and_save"):
+		benches[0].rest_and_save()
+		print("SMOKE_INFO: Tested CraftingBench.rest_and_save()")
 	if enemies.size() > 0 and enemies[0].has_method("take_damage"):
 		enemies[0].take_damage(9999.0, Vector3.ZERO)
 		print("SMOKE_INFO: Damaged enemy %s" % enemies[0].name)
