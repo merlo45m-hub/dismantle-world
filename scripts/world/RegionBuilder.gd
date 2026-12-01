@@ -1799,24 +1799,24 @@ func _apply_chicago_shader(root_node: Node, model_key: String) -> void:
 		mat.set_shader_parameter("frame_color", Color(0.18, 0.20, 0.24))
 		mat.set_shader_parameter("frame_width", 0.02)
 		mat.set_shader_parameter("building_height_scale", 1.0)
-		# Chicago Landmarks - special cases
-		elif model_key == "chicago_palmolive_building":
+	# Chicago Landmarks - special cases
+	elif model_key == "chicago_palmolive_building":
 		var palette_tex = load("res://assets/textures/chicago_palette.png")
 		if palette_tex:
-				mat.set_shader_parameter("palette_texture", palette_tex)
+			mat.set_shader_parameter("palette_texture", palette_tex)
 		mat.set_shader_parameter("crown_step_height", 2.0)
 		mat.set_shader_parameter("crown_step_depth", 0.8)
 		mat.set_shader_parameter("gold_intensity", 1.5)
 		mat.set_shader_parameter("edge_glow_width", 0.05)
 		mat.set_shader_parameter("edge_glow_intensity", 2.5)
 		mat.set_shader_parameter("pulsation_speed", 0.3)
-		# Santa Monica Assets - use palette_surface shader
-		elif model_key in ["santa_monica_pier", "muscle_beach_gym", "palisades_park_bench", "bike_path", "will_rogers_beach", "santa_monica_sign", "hotel_casa_del_mar", "looff_hippodrome", "venice_skate_park", "third_st_promenade_kiosk", "beach_volleyball_court", "lifeguard_tower_modern", "lifeguard_tower_classic"]:
+	# Santa Monica Assets - use palette_surface shader
+	elif model_key in ["santa_monica_pier", "muscle_beach_gym", "palisades_park_bench", "bike_path", "will_rogers_beach", "santa_monica_sign", "hotel_casa_del_mar", "looff_hippodrome", "venice_skate_park", "third_st_promenade_kiosk", "beach_volleyball_court", "lifeguard_tower_modern", "lifeguard_tower_classic"]:
 		var palette_tex = load("res://assets/textures/coastal_palette.png")
-			if palette_tex:
-				mat.set_shader_parameter("palette_texture", palette_tex)
-			mat.set_shader_parameter("roughness_override", 0.58)
-			mat.set_shader_parameter("metallic_override", 0.08)
+		if palette_tex:
+			mat.set_shader_parameter("palette_texture", palette_tex)
+		mat.set_shader_parameter("roughness_override", 0.58)
+		mat.set_shader_parameter("metallic_override", 0.08)
 		var mi = child as MeshInstance3D
 		if mi != null:
 			mi.material_override = mat

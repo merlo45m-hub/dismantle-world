@@ -430,7 +430,7 @@ func _connect_world_systems() -> void:
 	if _survival_label == null:
 		_survival_label = Label.new()
 		_survival_label.name = "SurvivalStatusLabel"
-		_survival_label.position = Vector2(18, 128)
+		_survival_label.position = Vector2(18, 260)
 		_survival_label.add_theme_font_size_override("font_size", 14)
 		_survival_label.add_theme_color_override("font_color", Palette.TEXT_MUTED)
 		add_child(_survival_label)
