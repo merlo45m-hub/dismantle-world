@@ -32,11 +32,22 @@ func _init() -> void:
 		quit(1)
 		return
 
-	# Test hitting a breakable object directly
+	# Test hitting a breakable object to destruction
 	var target: Node = breakables[0]
 	if target.has_method("take_damage"):
-		target.take_damage(10.0, 1, Vector3.ZERO)
-		print("SMOKE_INFO: Damaged breakable %s" % target.name)
+		target.take_damage(9999.0, 5, Vector3.ZERO)
+		print("SMOKE_INFO: Destroyed breakable %s" % target.name)
+
+	# Verify InventoryManager
+	var inv: Node = root.get_node_or_null("InventoryManager")
+	if inv != null and inv.has_method("add_item"):
+		inv.add_item("scrap_metal", 5)
+		print("SMOKE_INFO: InventoryManager scrap_metal=%s" % str(inv.get_item_count("scrap_metal")))
+
+	# Verify CraftingBench & EnemyUnit presence
+	var benches := get_nodes_in_group("crafting_bench")
+	var enemies := get_nodes_in_group("enemy")
+	print("SMOKE_INFO: benches=%d enemies=%d" % [benches.size(), enemies.size()])
 
 	print("SMOKE_PASS")
 	quit(0)
