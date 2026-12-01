@@ -46,7 +46,8 @@ enum ZombieState {
 	ATTACK = 4,
 	FLEE = 5,
 	STAGGER = 6,
-	DEAD = 7
+	DEAD = 7,
+	COMBAT = 8
 }
 
 ## Exports
@@ -68,6 +69,8 @@ enum ZombieState {
 
 ## Zombie-Specific Properties
 var zombie_type: String = "generic"
+var current_health: float = 100.0
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var zombie_definition: Dictionary = {}
 var sensory_profile: Dictionary = {}
 
@@ -842,6 +845,9 @@ func _die() -> void:
 		sensory_sys.unregister_listener(_sensory_listener_id)
 	
 	queue_free()
+
+func _update_horde_behavior(_delta: float = 0.0) -> void:
+	pass
 
 func _drop_loot() -> void:
 	var count = randi_range(1, 3)
