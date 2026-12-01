@@ -420,6 +420,10 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **255** | Chicago landmark generator - 12 iconic skyscrapers with post-apocalyptic damage | `tools/generate_chicago_landmarks.py` | Done |
 | **256** | Update RegionBuilder to register Chicago landmark models | `scripts/world/RegionBuilder.gd` | Done |
 | **257** | Full integration test, CI green, APK deploy | `tests/gameplay_verification.gd`, Phone APK | In Progress |
+| **258** | Chicago Skyline Overhaul - 10+ landmark models with post-apocalyptic damage | `tools/generate_chicago_landmarks.py`, `scripts/world/ChicagoRegion.gd` | Planned |
+| **259** | Dismantling Mechanics Overhaul - tool progression, structural physics, material processing | `scripts/combat/EnemyUnit.gd`, `scripts/dismantle/*`, `scripts/world/RegionBuilder.gd` | Planned |
+| **259** | Survival Systems - base building, resource management, crafting, needs | `scripts/core/*`, `scripts/ui/*` | Planned |
+| **260** | Dynamic World Events & Narrative System - quests, NPCs, faction dynamics | `scripts/core/EventSystem.gd`, `scripts/core/QuestSystem.gd`, `scripts/core/NPCSystem.gd` | Planned |
 
 ---
 
@@ -435,8 +439,12 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **260** | Zombie type definitions and sensory profiles per region | `scripts/core/ZombieHordeDirector.gd` | Done |
 | **261** | Integration testing and CI pipeline validation | GitHub Actions | Planned |
 | **262** | Chicago landmark generator - 12 iconic skyscrapers with post-apocalyptic damage | `tools/generate_chicago_landmarks.py` | Done |
-| **263** | Update RegionBuilder to register Chicago landmark models | `scripts/world/RegionBuilder.gd` | In Progress |
-| **264** | Full integration test, CI green, APK deploy | `tests/gameplay_verification.gd`, Phone APK | Planned |
+| **263** | Update RegionBuilder to register Chicago landmark models | `scripts/world/RegionBuilder.gd` | Done |
+| **264** | Full integration test, CI green, APK deploy | `tests/gameplay_verification.gd`, Phone APK | In Progress |
+| **265** | Chicago Skyline Overhaul - 10+ landmark models with post-apocalyptic damage | `tools/generate_chicago_landmarks.py`, `scripts/world/ChicagoRegion.gd` | Planned |
+| **266** | Dismantling Mechanics Overhaul - tool progression, structural physics, material processing | `scripts/combat/EnemyUnit.gd`, `scripts/dismantle/*`, `scripts/world/RegionBuilder.gd` | Planned |
+| **267** | Survival Systems - base building, resource management, crafting, needs | `scripts/core/*`, `scripts/ui/*` | Planned |
+| **268** | Dynamic World Events & Narrative System - quests, NPCs, faction dynamics | `scripts/core/EventSystem.gd`, `scripts/core/QuestSystem.gd`, `scripts/core/NPCSystem.gd` | Planned |
 
 ---
 
@@ -465,24 +473,23 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 
 ## Next Steps
 
-1. **Complete RegionBuilder registration** for Chicago landmark models (iteration 256/263)
-2. **Run integration tests** and verify CI pipeline (iteration 254/261/264)
-3. **Deploy APK** and verify on physical device
-4. Begin work on v2.6.0 Zombie Apocalypse Update (issues #37-#45)
+1. **Complete integration test & CI validation** (iteration 257/264)
+2. **Deploy APK** and verify on physical device
+3. **Begin work on v2.6.0 Zombie Apocalypse Update** (issues #37-#45)
 
 ---
 
 ## Key Metrics
 
-- **Total Iterations Completed**: 255/264 (96%)
+- **Total Iterations Completed**: 256/268 (95%)
 - **Assets Created**: 50+ models, 15+ shaders, 5 autoloads
 - **Lines of Code Added**: ~15,000+
 - **Test Assertions**: 260+
-- **GitHub Issues**: 17 created, 4 closed
-- **Commits**: 30+ since v2.0.0
+- **GitHub Issues**: 17 created, 5 closed
+- **Commits**: 35+ since v2.0.0
 
 ---
 
 *Last Updated: 2026-12-01*
 *Current Branch: main*
-*Latest Commit: ef9a27a*
+*Latest Commit: 29de6a4*
