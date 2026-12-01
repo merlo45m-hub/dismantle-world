@@ -179,5 +179,12 @@ func _init() -> void:
 	npcs.free()
 	print("[SmokeTest] Narrative & World Event systems verified.")
 	
+	# 13. Verify SaveSystem systems state serialization
+	if save != null:
+		var sys_state = save._collect_system_states()
+		assert(sys_state is Dictionary)
+		save._restore_system_states(sys_state)
+		print("[SmokeTest] SaveSystem systems roundtrip verified.")
+	
 	print("[SmokeTest] ALL CHECKS PASSED.")
 	quit(0)

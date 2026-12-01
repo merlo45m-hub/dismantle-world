@@ -357,9 +357,26 @@ func setup_player(player: PlayerController) -> void:
 	_on_player_stamina_changed(player.current_stamina, player.max_stamina)
 	_connect_world_systems()
 
+var _survival_label: Label = null
+
 func _connect_world_systems() -> void:
+	if _survival_label == null:
+		_survival_label = Label.new()
+		_survival_label.name = "SurvivalStatusLabel"
+		_survival_label.position = Vector2(18, 128)
+		_survival_label.add_theme_font_size_override("font_size", 14)
+		_survival_label.add_theme_color_override("font_color", Palette.TEXT_MUTED)
+		add_child(_survival_label)
 	var needs = get_node_or_null("/root/NeedsSystem")
 	if needs != null:
+		needs.needs_changed.connect(func(snap: Dictionary):
+			if _survival_label != null:
+				_survival_label.text = "HUNGER %d%%  |  THIRST %d%%  |  TEMP %.1fC" % [
+					int(snap.get("hunger", 100)),
+					int(snap.get("thirst", 100)),
+					float(snap.get("body_temp_c", 37.0))
+				]
+		)
 		needs.critical_need.connect(func(need_name: String, _val: float):
 			show_banner("CRITICAL: %s" % need_name.to_upper(), Palette.DANGER)
 		)
