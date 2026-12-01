@@ -423,6 +423,8 @@ All items below are tracked against GitHub and gated by the 4-stage verification
 | **258** | Mountain/Hill terrain generator - 6 terrain types across all regions | `tools/generate_mountains.py`, `scripts/world/RegionBuilder.gd` | Done |
 | **259** | Update DrownedSectorRegion & ChicagoRegion with new mountain/hill props | `scripts/world/*.gd` | Done |
 | **260** | Update RustBasinRegion & CraterColonyRegion with mountain/hill props | `scripts/world/*.gd` | Done |
+| **261** | CI Integration Fix - fallback primitive models for terrain assets | `scripts/world/RegionBuilder.gd` | Done |
+| **262** | Test suite validation & CI green | GitHub Actions | In Progress |
 | **259** | Survival Systems - base building, resource management, crafting, needs | `scripts/core/*`, `scripts/ui/*` | Planned |
 | **260** | Dynamic World Events & Narrative System - quests, NPCs, faction dynamics | `scripts/core/EventSystem.gd`, `scripts/core/QuestSystem.gd`, `scripts/core/NPCSystem.gd` | Planned |
 
