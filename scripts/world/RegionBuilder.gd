@@ -1647,7 +1647,7 @@ func setup_post_processing() -> WorldEnvironment:
 	var env = Environment.new()
 	
 	# Bloom (built-in)
-	env.bloom_enabled = true
+	env.glow_enabled = true
 	env.bloom_intensity = 0.45
 	env.bloom_threshold = 0.85
 	env.bloom_scale = 1.0
