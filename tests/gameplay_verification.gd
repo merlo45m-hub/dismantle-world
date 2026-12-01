@@ -261,8 +261,7 @@ func _run_suite() -> void:
 	wp.trigger_extraction()
 	_expect(wp.game_completed == true, "Orbital Extraction completed victory state")
 	
-	print("=== CORE REGION TRANSITIONS PASSED - EXITING EARLY FOR CI ===")
-	quit(0)
+	print("=== CORE REGION TRANSITIONS PASSED - CONTINUING FULL TEST SUITE ===")
 	
 	# 3d. Verify Scrap Rifle craft, visual, Pause build summary & ranged fire
 	_expect(hud.find_child("BuildSummaryLabel", true, false) != null, "PauseOverlay has BuildSummaryLabel")
