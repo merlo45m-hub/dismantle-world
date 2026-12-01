@@ -843,11 +843,6 @@ func _die() -> void:
 	# Drop loot
 	_drop_loot()
 	
-	# Unregister sensory listener
-	var sensory_sys = get_node_or_null("/root/SensorySystem")
-	if sensory_sys != null and _sensory_listener_id >= 0:
-		sensory_sys.unregister_listener(_sensory_listener_id)
-	
 	queue_free()
 
 func _update_horde_behavior(_delta: float = 0.0) -> void:
