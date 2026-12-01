@@ -153,5 +153,31 @@ func _init() -> void:
 	craft.free()
 	print("[SmokeTest] CraftingSystem verified.")
 	
+	# 12. Verify FactionSystem, EventSystem, QuestSystem, NPCSystem (#41)
+	var fac = load("res://scripts/core/FactionSystem.gd").new()
+	assert(fac.adjust_reputation("survivors", 30) == 55)
+	assert(fac.get_standing("survivors") == "allied")
+	assert(fac.set_zone_controller("drowned_sector", "survivors"))
+	fac.free()
+	
+	var evs = load("res://scripts/core/EventSystem.gd").new()
+	var ev = evs.trigger_event("horde_attack", 1, 2)
+	assert(ev.get("active", false))
+	var ev_res = evs.resolve_event(str(ev["id"]), true)
+	assert(ev_res["success"] and ev_res["chained_event"] == "supply_drop")
+	evs.free()
+	
+	var qs = load("res://scripts/core/QuestSystem.gd").new()
+	assert(qs.start_quest("act4_resolution"))
+	assert(not qs.advance_objective("act4_resolution", "diplomacy")["completed"])
+	assert(qs.advance_objective("act4_resolution", "diplomacy")["completed"])
+	qs.free()
+	
+	var npcs = load("res://scripts/core/NPCSystem.gd").new()
+	assert(npcs.get_schedule_activity(10) == "work")
+	assert(npcs.run_dialogue_check("doc_elena", "charm", 3, 3)["success"])
+	npcs.free()
+	print("[SmokeTest] Narrative & World Event systems verified.")
+	
 	print("[SmokeTest] ALL CHECKS PASSED.")
 	quit(0)

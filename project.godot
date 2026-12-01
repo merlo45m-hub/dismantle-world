@@ -21,6 +21,10 @@ ToolSystem="*res://scripts/core/ToolSystem.gd"
 NeedsSystem="*res://scripts/core/NeedsSystem.gd"
 BaseSystem="*res://scripts/core/BaseSystem.gd"
 CraftingSystem="*res://scripts/core/CraftingSystem.gd"
+FactionSystem="*res://scripts/core/FactionSystem.gd"
+EventSystem="*res://scripts/core/EventSystem.gd"
+QuestSystem="*res://scripts/core/QuestSystem.gd"
+NPCSystem="*res://scripts/core/NPCSystem.gd"
 
 [gui]
 
