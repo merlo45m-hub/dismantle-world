@@ -1104,3 +1104,4 @@ if __name__ == "__main__":
 
     print("=== CHICAGO LANDMARK GENERATION COMPLETE ===")
 # Trigger generate-assets workflow
+# Trigger generate-assets workflow v2
