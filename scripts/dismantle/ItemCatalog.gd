@@ -22,8 +22,6 @@ const ITEM_COLORS: Dictionary = {
 	"industrial_nails": Palette.METAL_MID,           # Tier 2 - steel nails
 
 	# High-Tier Tech (Tier 4-6)
-	"electronic_board": Palette.DROWNED_COPPER,      # Tier 3 - verdigris
-	"induction_motor": Palette.RUST_HYDRAULIC_BLUE,  # Tier 3 - motor blue
 	"titanium_plate": Palette.TEXT_MUTED,            # Tier 4 - muted silver
 	"hydraulic_pump": Palette.INFO,                  # Tier 3 - info blue
 	"ceramic_turbine": Palette.CRATER_REACTOR_CYAN,  # Tier 5 - reactor cyan
@@ -36,12 +34,6 @@ const ITEM_COLORS: Dictionary = {
 	"overcharge": Palette.PRIMARY,                   # Overcharge orange
 	"scrap_grenade": Palette.PRIMARY,                # Explosive orange
 	"scrap_tripmine": Palette.WARNING,               # Trap warning
-	"overcharge": Palette.PRIMARY,                   # Power-up orange
-	"scrap_grenade": Palette.PRIMARY,                # Grenade orange
-	"scrap_tripmine": Palette.WARNING,               # Trap warning
-	"rubber_scrap": Palette.DROWNED_WET_ASPHALT,     # Tier 1 rubber
-	"scrap_cloth": Palette.DROWNED_BUOY_GREEN,       # Tier 1 cloth
-	"industrial_nails": Palette.METAL_MID,           # Tier 2 nails
 }
 
 const RARE_ITEMS: Array[String] = [
@@ -74,26 +66,12 @@ const ITEM_DESCRIPTIONS: Dictionary = {
 	"scrap_cloth": "Durable weather-resistant woven fabric salvaged from coastal awnings and beach umbrellas.",
 	"industrial_nails": "Heavy corrosion-resistant iron fasteners salvaged from timber piers and boardwalks.",
 	"stone_chunk": "Dense mineral fragment from crumbling masonry and bedrock.",
-	"rubber_scrap": "Flexible insulating polymer salvaged from cables and seals.",
-	"electronic_board": "Complex solid-state circuitry salvaged from computing bays.",
-	"induction_motor": "Heavy magnetic core required for advanced mechanical tools.",
-	"titanium_plate": "High-density heat-treated armor plate for harsh environments.",
-	"superconductor": "Cryo-aligned alloy for zero-resistance energy conduit systems.",
-	"fusion_cell": "Dense plasma fuel capsule powering orbital extraction ships.",
-	"medkit": "Sterile nano-gel dressing restoring 45 vital health.",
-	"overcharge": "Volatile energy cell supercharging player speed and attack speed.",
-	"scrap_grenade": "High-yield shaped charge breaching dense obstacles and groups.",
-	"scrap_tripmine": "Proximity-fused defensive ordnance dealing 180 blast damage.",
-	"scrap_plastic": "Lightweight composite polymer salvaged from coastal gear and containers.",
-	"scrap_resin": "Hardened aerodynamic synthetic resin salvaged from surfboards and high-speed hulls.",
-	"scrap_cloth": "Durable weather-resistant woven fabric salvaged from coastal awnings and beach umbrellas.",
-	"industrial_nails": "Heavy corrosion-resistant iron fasteners salvaged from timber piers and boardwalks.",
 	"brick_fragment": "Crushed masonry shard from collapsed chimneys and walls.",
-		"alloy_shard": "Exotic crystalline fragment from advanced reactor shielding.",
-		"scrap_sand": "Fine silicate grains salvaged from dunes and coastal erosion zones.",
-		"scrap_rock": "Weathered stone fragments from cliffs, mesas, and glacial moraines.",
-		"scrap_concrete": "Reinforced aggregate chunks from structural foundations and plateaus."
-	}
+	"alloy_shard": "Exotic crystalline fragment from advanced reactor shielding.",
+	"scrap_sand": "Fine silicate grains salvaged from dunes and coastal erosion zones.",
+	"scrap_rock": "Weathered stone fragments from cliffs, mesas, and glacial moraines.",
+	"scrap_concrete": "Reinforced aggregate chunks from structural foundations and plateaus."
+}
 
 static func get_color(item_id: String) -> Color:
 	return ITEM_COLORS.get(item_id, Palette.TEXT_MUTED)
