@@ -44,10 +44,31 @@ func _init() -> void:
 		inv.add_item("scrap_metal", 5)
 		print("SMOKE_INFO: InventoryManager scrap_metal=%s" % str(inv.get_item_count("scrap_metal")))
 
-	# Verify CraftingBench & EnemyUnit presence
+	# Verify ToolSystem
+	var ts: Node = root.get_node_or_null("ToolSystem")
+	if ts != null:
+		var stats: Dictionary = ts.get_effective_stats()
+		ts.add_mastery_xp(10)
+		ts.degrade_tool(1.0)
+		ts.repair_tool()
+		print("SMOKE_INFO: ToolSystem stats_keys=%d" % stats.size())
+
+	# Verify CraftingBench & EnemyUnit presence and combat
 	var benches := get_nodes_in_group("crafting_bench")
 	var enemies := get_nodes_in_group("enemy")
 	print("SMOKE_INFO: benches=%d enemies=%d" % [benches.size(), enemies.size()])
+	if enemies.size() > 0 and enemies[0].has_method("take_damage"):
+		enemies[0].take_damage(9999.0, Vector3.ZERO)
+		print("SMOKE_INFO: Damaged enemy %s" % enemies[0].name)
+
+	# Verify all other regions mount cleanly via WorldHopManager
+	var whm: Node = root.get_node_or_null("WorldHopManager")
+	if whm != null:
+		for reg_id in [1, 2, 3]:
+			whm._mount_region(reg_id, false)
+			await process_frame
+			var reg_breakables := get_nodes_in_group("breakable")
+			print("SMOKE_INFO: Region %d mounted, breakables=%d" % [reg_id, reg_breakables.size()])
 
 	print("SMOKE_PASS")
 	quit(0)
