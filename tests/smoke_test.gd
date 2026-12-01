@@ -96,12 +96,14 @@ func _init() -> void:
 	brk.max_health = 100.0
 	brk.current_health = 100.0
 	brk.hardness_tier = HardnessData.Tier.FRAGILE
+	root.add_child(brk)
 	var sa = brk.get_structural_analysis()
 	assert(sa["integrity_pct"] == 100 and sa["damage_stage"] == 0)
 	var h1 = brk.hit(30.0, 1, false)
 	assert(h1["success"] and not h1["destroyed"] and h1["damage_stage"] == 1)
 	var h2 = brk.hit(20.0, 1, true)
 	assert(h2["success"] and brk.current_health < 40.0 and brk.damage_stage >= 2)
+	root.remove_child(brk)
 	brk.free()
 	print("[SmokeTest] BreakableObject structural system verified.")
 	
