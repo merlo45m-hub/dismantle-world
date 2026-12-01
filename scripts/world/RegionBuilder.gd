@@ -40,6 +40,20 @@ const MODELS: Dictionary = {
 	"smurfit_stone": "res://assets/models/custom/smurfit_stone.glb",
 	"st_regis": "res://assets/models/custom/st_regis.glb",
 	"john_hancock": "res://assets/models/custom/john_hancock.glb",
+	# Chicago Landmarks (v2.6.0)
+	"chicago_willis_tower": "res://assets/models/custom/chicago_willis_tower.glb",
+	"chicago_john_hancock": "res://assets/models/custom/chicago_john_hancock.glb",
+	"chicago_aon_center": "res://assets/models/custom/chicago_aon_center.glb",
+	"chicago_trump_tower": "res://assets/models/custom/chicago_trump_tower.glb",
+	"chicago_two_prudential": "res://assets/models/custom/chicago_two_prudential.glb",
+	"chicago_one_prudential": "res://assets/models/custom/chicago_one_prudential.glb",
+	"chicago_blue_cross": "res://assets/models/custom/chicago_blue_cross.glb",
+	"chicago_chase_tower": "res://assets/models/custom/chicago_chase_tower.glb",
+	"chicago_300_nlasalle": "res://assets/models/custom/chicago_300_nlasalle.glb",
+	"chicago_leo_burnett": "res://assets/models/custom/chicago_leo_burnett.glb",
+	"chicago_michigan_ave_bridge": "res://assets/models/custom/chicago_michigan_ave_bridge.glb",
+	"chicago_wrigley_field": "res://assets/models/custom/chicago_wrigley_field.glb",
+	"chicago_union_station": "res://assets/models/custom/chicago_union_station.glb",
 	# Stone assets - Coastal
 	"stone_seaworn_boulder_s": "res://assets/models/props/stone_seaworn_boulder_s.glb",
 	"stone_seaworn_boulder_m": "res://assets/models/props/stone_seaworn_boulder_m.glb",
@@ -94,6 +108,12 @@ const CUSTOM_MODEL_KEYS: Array = [
 	"breakable_beach_umbrella", "breakable_surfboard", "breakable_pier_piling",
 	"cloud_gate", "willis_tower", "trump_tower", "aon_center",
 	"carbide_carbon", "crain_communications", "smurfit_stone", "st_regis", "john_hancock",
+	# Chicago Landmarks (v2.6.0)
+	"chicago_willis_tower", "chicago_john_hancock", "chicago_aon_center",
+	"chicago_trump_tower", "chicago_two_prudential", "chicago_one_prudential",
+	"chicago_blue_cross", "chicago_chase_tower", "chicago_300_nlasalle",
+	"chicago_leo_burnett", "chicago_michigan_ave_bridge", "chicago_wrigley_field",
+	"chicago_union_station",
 	# Stone assets
 	"stone_seaworn_boulder_s", "stone_seaworn_boulder_m", "stone_seaworn_boulder_l", "stone_seaworn_boulder_xl",
 	"stone_pier_stone", "stone_beach_cobbles",
@@ -181,7 +201,21 @@ const PROP_PALETTE: Dictionary = {
 	"crain_communications": Palette.TEXT_MUTED,
 	"smurfit_stone": Palette.BORDER,
 	"st_regis": Palette.TEXT_MUTED,
-	"john_hancock": Palette.TEXT_MUTED
+	"john_hancock": Palette.TEXT_MUTED,
+	# Chicago Landmarks (v2.6.0)
+	"chicago_willis_tower": Palette.TEXT_MUTED,
+	"chicago_john_hancock": Palette.TEXT_MUTED,
+	"chicago_aon_center": Palette.TEXT_MUTED,
+	"chicago_trump_tower": Palette.TEXT_MUTED,
+	"chicago_two_prudential": Palette.TEXT_MUTED,
+	"chicago_one_prudential": Palette.TEXT_MUTED,
+	"chicago_blue_cross": Palette.BORDER,
+	"chicago_chase_tower": Palette.TEXT_MUTED,
+	"chicago_300_nlasalle": Palette.TEXT_MUTED,
+	"chicago_leo_burnett": Palette.TEXT_MUTED,
+	"chicago_michigan_ave_bridge": Palette.BORDER,
+	"chicago_wrigley_field": Palette.PRIMARY,
+	"chicago_union_station": Palette.INFO
 }
 
 var _mat_cache: Dictionary = {}
