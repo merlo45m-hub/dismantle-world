@@ -94,12 +94,12 @@ func _ready() -> void:
 
 	# Beach cobbles (scatter)
 	for x in range(-30, 35, 8):
-	    add_landmark("stone_beach_cobbles", Vector3(float(x), -1.1, -14.0), 0.0, 0.3)
+		add_landmark("stone_beach_cobbles", Vector3(float(x), -1.1, -14.0), 0.0, 0.3)
 
 	# Rolling dunes (beach area)
 	for x in range(-25, 30, 10):
-	    add_landmark("terrain_sand_dune_m", Vector3(float(x), -1.1, -20.0), 0.0, 1.0)
-	    add_landmark("terrain_sand_dune_s", Vector3(float(x) + 4.0, -1.1, -18.0), 0.0, 0.5)
+		add_landmark("terrain_sand_dune_m", Vector3(float(x), -1.1, -20.0), 0.0, 1.0)
+		add_landmark("terrain_sand_dune_s", Vector3(float(x) + 4.0, -1.1, -18.0), 0.0, 0.5)
 
 	# Coastal cliffs
 	add_landmark("terrain_coastal_cliff_l", Vector3(-35.0, -1.1, -20.0), 0.0, 2.0)

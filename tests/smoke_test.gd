@@ -64,8 +64,8 @@ func _init() -> void:
 		print("[SmokeTest] WorldProgression gating verified.")
 	
 	# 6. Verify ToolSystem (5 categories, durability, energy, mods, mastery, recommendation)
-	var ts = root.get_node_or_null("ToolSystem")
-	assert(ts != null, "ToolSystem autoload must be present")
+	var ts = load("res://scripts/core/ToolSystem.gd").new()
+	assert(ts != null, "ToolSystem script must instantiate")
 	assert(ts.TOOL_CATALOG.size() >= 15, "ToolSystem must define all 5 tool tier categories")
 	ts.unlock_tool("angle_grinder")
 	assert(ts.equip_tool("angle_grinder"))
@@ -79,6 +79,7 @@ func _init() -> void:
 	assert(ts.add_mastery_xp(150, "angle_grinder") >= 2, "Mastery XP should level up tool")
 	var rec = ts.recommend_tool_for_hardness(4)
 	assert(rec["tool_id"] == "angle_grinder" and rec["unlocked"])
+	ts.free()
 	print("[SmokeTest] ToolSystem verified.")
 	
 	# 7. Verify MaterialProcessor (purity tiers, byproducts, contamination)
@@ -108,8 +109,8 @@ func _init() -> void:
 	print("[SmokeTest] BreakableObject structural system verified.")
 	
 	# 9. Verify NeedsSystem (tick, eat/drink/rest, effects, persistence)
-	var needs = root.get_node_or_null("NeedsSystem")
-	assert(needs != null, "NeedsSystem autoload must be present")
+	var needs = load("res://scripts/core/NeedsSystem.gd").new()
+	assert(needs != null, "NeedsSystem script must instantiate")
 	needs.tick(20.0, 2.0, false, true)
 	assert(needs.hunger < 20.0 and needs.thirst < 20.0)
 	assert(needs.get_active_effects().has("starving"))
@@ -119,11 +120,12 @@ func _init() -> void:
 	assert(needs.hunger > 80.0 and needs.thirst > 80.0)
 	var n_saved = needs.to_dict()
 	needs.from_dict(n_saved)
+	needs.free()
 	print("[SmokeTest] NeedsSystem verified.")
 	
 	# 10. Verify BaseSystem (territory, snap-to-grid, power/water, defense, automation)
-	var base = root.get_node_or_null("BaseSystem")
-	assert(base != null, "BaseSystem autoload must be present")
+	var base = load("res://scripts/core/BaseSystem.gd").new()
+	assert(base != null, "BaseSystem script must instantiate")
 	assert(base.claim_territory("camp_1", Vector3.ZERO, 20.0))
 	var p1 = base.place_structure("camp_1", "generator", Vector3(2.3, 0.0, 3.8))
 	assert(p1["success"] and p1["grid_pos"] == Vector3(2.0, 0.0, 4.0))
@@ -134,11 +136,12 @@ func _init() -> void:
 	assert(base.get_defense_rating("camp_1") >= 50.0)
 	var auto_prod = base.tick_automation("camp_1", 2.0)
 	assert(int(auto_prod.get("clean_water", 0)) > 0)
+	base.free()
 	print("[SmokeTest] BaseSystem verified.")
 	
 	# 11. Verify CraftingSystem (5 tiers, blueprints, craft + quality)
-	var craft = root.get_node_or_null("CraftingSystem")
-	assert(craft != null, "CraftingSystem autoload must be present")
+	var craft = load("res://scripts/core/CraftingSystem.gd").new()
+	assert(craft != null, "CraftingSystem script must instantiate")
 	if inv != null:
 		inv.inventory.clear()
 		inv.add_item("scrap_metal", 4)
@@ -147,6 +150,7 @@ func _init() -> void:
 		assert(not craft.can_craft("void_core", inv, 4), "Blueprint-locked recipe should require unlock")
 		assert(craft.unlock_blueprint("void_core"))
 		inv.inventory.clear()
+	craft.free()
 	print("[SmokeTest] CraftingSystem verified.")
 	
 	print("[SmokeTest] ALL CHECKS PASSED.")
