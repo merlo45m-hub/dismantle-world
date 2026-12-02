@@ -303,10 +303,10 @@ func setup_player(player: PlayerController) -> void:
 		mb.anchor_top = 1.0
 		mb.anchor_right = 1.0
 		mb.anchor_bottom = 1.0
-		mb.offset_left = -390.0
-		mb.offset_top = -195.0
-		mb.offset_right = -285.0
-		mb.offset_bottom = -120.0
+		mb.offset_left = -350.0
+		mb.offset_top = -175.0
+		mb.offset_right = -255.0
+		mb.offset_bottom = -110.0
 		mb.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		mb.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		mb.add_theme_font_size_override("font_size", 15)
@@ -328,10 +328,10 @@ func setup_player(player: PlayerController) -> void:
 		mag_btn.anchor_top = 1.0
 		mag_btn.anchor_right = 1.0
 		mag_btn.anchor_bottom = 1.0
-		mag_btn.offset_left = -390.0
-		mag_btn.offset_top = -280.0
-		mag_btn.offset_right = -285.0
-		mag_btn.offset_bottom = -205.0
+		mag_btn.offset_left = -350.0
+		mag_btn.offset_top = -248.0
+		mag_btn.offset_right = -255.0
+		mag_btn.offset_bottom = -183.0
 		mag_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		mag_btn.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		mag_btn.add_theme_font_size_override("font_size", 14)
