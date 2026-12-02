@@ -261,15 +261,15 @@ func _init() -> void:
 			quit(1)
 			return
 
-	var save_sys: Node = root.get_node_or_null("SaveSystem")
-	if save_sys != null:
-		save_sys.select_slot(3)
-		save_sys.save_to_disk()
-		save_sys.load_from_disk()
-		var sum3: Dictionary = save_sys.get_slot_summary(3)
+	var save_rt: Node = root.get_node_or_null("SaveSystem")
+	if save_rt != null:
+		save_rt.select_slot(3)
+		save_rt.save_to_disk()
+		save_rt.load_from_disk()
+		var sum3: Dictionary = save_rt.get_slot_summary(3)
 		print("SMOKE_INFO: SaveSystem slot3 exists=%s" % str(sum3.get("exists", false)))
-		save_sys.reset_save()
-		save_sys.select_slot(1)
+		save_rt.reset_save()
+		save_rt.select_slot(1)
 
 	FloatingText.clear_pool()
 	DebrisBurst.clear_pool()
