@@ -287,16 +287,12 @@ func _update_smell_propagation(delta: float) -> void:
 		if smell["duration"] > 0 and current_time - smell["timestamp"] > smell["duration"] * 1000:
 			to_remove.append(i)
 	
-	for i in to_remove.reverse():
+	to_remove.reverse()
+	for i in to_remove:
 		_smell_sources.remove_at(i)
 
-func _update_wind(delta: float) -> void:
+func _update_wind(_delta: float = 0.0) -> void:
 	# Slowly changing wind direction
-	var time = Time.get_ticks_msec() * 0.0001
-	_wind_direction = Vector2(cos(time * 0.5), sin(time * 0.5)).normalized()
-	_wind_speed = 2.0 + sin(time * 0.1) * 1.5
-
-func _update_wind() -> void:
 	var time = Time.get_ticks_msec() * 0.0001
 	_wind_direction = Vector2(cos(time * 0.5), sin(time * 0.5)).normalized()
 	_wind_speed = 2.0 + sin(time * 0.1) * 1.5
