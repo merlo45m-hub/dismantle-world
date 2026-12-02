@@ -370,6 +370,12 @@ func _get_effective_input_dir() -> Vector3:
 			kb.x += 1.0
 		if kb.length() > 0.1:
 			v = kb.normalized()
+		elif Input.get_connected_joypads().size() > 0:
+			var jx: float = Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
+			var jy: float = Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
+			var jv := Vector2(jx, jy)
+			if jv.length() > 0.2:
+				v = jv.limit_length(1.0)
 	return Vector3(v.x, 0.0, v.y)
 
 func _physics_process(delta: float) -> void:

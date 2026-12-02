@@ -850,6 +850,14 @@ func _physics_movement(delta: float) -> void:
 
 # Damage System
 
+func get_status_tags() -> String:
+	var tags: Array[String] = []
+	if _burn_timer > 0.0:
+		tags.append("[BURN]")
+	if _stagger_timer > 0.0:
+		tags.append("[SHOCK]")
+	return " ".join(tags)
+
 func apply_shock(duration: float = 0.9) -> void:
 	if current_health <= 0.0 or current_state == ZombieState.DEAD:
 		return
@@ -911,6 +919,10 @@ func hit(damage: float, attacker_hardness: int = 1, knockback: Vector3 = Vector3
 		if audio_boss != null:
 			audio_boss.play_cue("boss_enrage")
 		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.5, 0), "BOSS ENRAGED!", Palette.DANGER, 44)
+		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.4, 0), Palette.DANGER, 14, 5.2, 0.7)
+		var p_slam = _get_player()
+		if p_slam != null and global_position.distance_to(p_slam.global_position) <= 4.0 and p_slam.has_method("take_damage"):
+			p_slam.take_damage(15.0)
 	
 	if current_health <= 0.0:
 		_die()

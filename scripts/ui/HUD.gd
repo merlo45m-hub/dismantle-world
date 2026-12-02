@@ -495,6 +495,34 @@ func _setup_survival_overlay() -> void:
 	)
 	actions.add_child(tesla_btn)
 	vbox.add_child(actions)
+	var base_row = HBoxContainer.new()
+	base_row.add_theme_constant_override("separation", 8)
+	for pair in [["Solar Panel", "solar_panel"], ["Purifier", "water_purifier"], ["Greenhouse", "greenhouse"], ["Steel Wall", "steel_wall"]]:
+		var btn_label: String = pair[0]
+		var struct_id: String = pair[1]
+		var b = Button.new()
+		b.text = btn_label
+		b.pressed.connect(func():
+			var bs = get_node_or_null("/root/BaseSystem")
+			var inv = get_node_or_null("/root/InventoryManager")
+			var wp = get_node_or_null("/root/WorldProgression")
+			var reg: int = int(wp.current_region) if wp != null else 1
+			var bid: String = "base_r%d" % reg
+			var pos: Vector3 = _player_ref.global_position if is_instance_valid(_player_ref) else Vector3.ZERO
+			if bs == null or not bs.bases.has(bid):
+				show_banner("CLAIM BASE FIRST", Palette.WARNING)
+			elif inv != null and inv.spend_resources(bs.STRUCTURE_CATALOG[struct_id]["cost"]):
+				var res: Dictionary = bs.place_structure(bid, struct_id, pos)
+				if res.get("success", false):
+					show_banner("BUILT: %s!" % btn_label.to_upper(), Palette.SUCCESS)
+				else:
+					show_banner("OUT OF BASE RANGE", Palette.WARNING)
+			else:
+				show_banner("INSUFFICIENT MATERIALS", Palette.WARNING)
+			_refresh_survival_overlay()
+		)
+		base_row.add_child(b)
+	vbox.add_child(base_row)
 	var close_btn = Button.new()
 	close_btn.text = "Close"
 	close_btn.pressed.connect(func(): _survival_overlay.visible = false)
