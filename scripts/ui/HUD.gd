@@ -529,6 +529,17 @@ func _connect_world_systems() -> void:
 			if success:
 				show_banner("WORLD EVENT CLEARED!", Palette.SUCCESS)
 		)
+	var zhd = get_node_or_null("/root/ZombieHordeDirector")
+	if zhd != null:
+		zhd.horde_event_started.connect(func(_rid: int, intensity: float):
+			var audio_h = get_node_or_null("/root/AudioManager")
+			if audio_h != null:
+				audio_h.play_cue("klaxon")
+			show_banner("HORDE INBOUND! (x%.1f)" % intensity, Palette.DANGER)
+		)
+		zhd.horde_event_ended.connect(func(_rid: int):
+			show_banner("HORDE REPELLED", Palette.SUCCESS)
+		)
 	var qs = get_node_or_null("/root/QuestSystem")
 	if qs != null:
 		if _quest_chip_label == null:

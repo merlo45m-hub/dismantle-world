@@ -196,7 +196,9 @@ func _init() -> void:
 	# Verify ZombieHordeDirector
 	var zhd: Node = root.get_node_or_null("ZombieHordeDirector")
 	if zhd != null:
-		print("SMOKE_INFO: ZombieHordeDirector active=true")
+		zhd.trigger_horde_event(1, 1.0, 20.0)
+		var h_status: Dictionary = zhd.get_horde_status(1)
+		print("SMOKE_INFO: ZombieHordeDirector active=%s zombies=%s" % [str(h_status.get("horde_active", false)), str(h_status.get("active_count", 0))])
 
 	# Verify all other regions mount cleanly via WorldHopManager
 	var whm: Node = root.get_node_or_null("WorldHopManager")
