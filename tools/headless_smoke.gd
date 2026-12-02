@@ -200,5 +200,6 @@ func _init() -> void:
 	DebrisChunk.clear_all()
 	main_node.queue_free()
 	await process_frame
+	await process_frame
 	print("SMOKE_PASS")
 	quit(0)

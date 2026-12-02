@@ -576,7 +576,7 @@ func _spawn_finisher_shockwave(damage: float, tier: int) -> void:
 	tween.tween_callback(shockwave.queue_free)
 	
 	for e in get_tree().get_nodes_in_group("enemy"):
-		if e is EnemyUnit and is_instance_valid(e):
+		if e is EnemyUnit and is_instance_valid(e) and e.current_health > 0.0:
 			var dist = global_position.distance_to(e.global_position)
 			if dist <= 2.8:
 				var push = e.global_position - global_position
@@ -653,7 +653,7 @@ func attack() -> Dictionary:
 	var best_enemy: EnemyUnit = null
 	var best_enemy_dist: float = attack_range
 	for e in get_tree().get_nodes_in_group("enemy"):
-		if e is EnemyUnit and is_instance_valid(e):
+		if e is EnemyUnit and is_instance_valid(e) and e.current_health > 0.0:
 			var dist = global_position.distance_to(e.global_position)
 			if dist <= best_enemy_dist:
 				best_enemy_dist = dist
