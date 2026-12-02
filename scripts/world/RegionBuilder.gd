@@ -422,13 +422,23 @@ func add_road_strip(pos: Vector3, size: Vector2, color: Color = Palette.SURFACE)
 	var stripe_mesh = BoxMesh.new()
 	stripe_mesh.size = Vector3(0.20, 0.02, 1.4)
 	stripe_mesh.material = stripe_mat
+	var stripe_positions: Array[float] = []
 	var z_pos: float = -size.y * 0.42
 	while z_pos <= size.y * 0.42:
-		var sm = MeshInstance3D.new()
-		sm.mesh = stripe_mesh
-		sm.position = Vector3(0, 0.015, z_pos)
-		mi.add_child(sm)
+		stripe_positions.append(z_pos)
 		z_pos += 3.2
+	if not stripe_positions.is_empty():
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = stripe_mesh
+		mm.instance_count = stripe_positions.size()
+		for i in range(stripe_positions.size()):
+			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(0, 0.015, stripe_positions[i])))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visibility_range_end = 120.0
+		mi.add_child(mmi)
 	add_child(mi)
 	return mi
 

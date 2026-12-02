@@ -42,6 +42,11 @@ func discover() -> void:
 	var wp = get_node_or_null("/root/WorldProgression")
 	if wp != null:
 		wp.complete_milestone(_region_id, "poi_" + poi_id)
+	var qs = get_node_or_null("/root/QuestSystem")
+	if qs != null:
+		if not qs.active_quests.has("side_survivor_cache") and not qs.completed_quests.has("side_survivor_cache"):
+			qs.start_quest("side_survivor_cache")
+		qs.advance_objective("side_survivor_cache", "stealth")
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
 		inv.add_item(reward_item_id, reward_amount)

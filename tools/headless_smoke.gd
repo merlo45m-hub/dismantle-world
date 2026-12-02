@@ -148,6 +148,15 @@ func _init() -> void:
 		str(base_sys != null), str(save_sys != null)
 	])
 
+	if qs != null:
+		qs.start_quest("act1_arrival")
+		var q_res: Dictionary = qs.advance_objective("act1_arrival", "combat")
+		print("SMOKE_INFO: QuestSystem act1_arrival step=%s" % str(q_res.get("step", 0)))
+	if base_sys != null:
+		var claimed: bool = base_sys.claim_territory("rust_camp", Vector3.ZERO)
+		var placed: Dictionary = base_sys.place_structure("rust_camp", "auto_turret", Vector3(2.0, 0.0, 2.0))
+		print("SMOKE_INFO: BaseSystem claimed=%s turret=%s" % [str(claimed), str(placed.get("success", false))])
+
 	if wp != null and wp.has_method("evaluate_expedition_rating"):
 		wp.cycle_weather()
 		var rating: Dictionary = wp.evaluate_expedition_rating()
