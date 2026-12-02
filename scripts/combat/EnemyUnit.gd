@@ -825,6 +825,19 @@ func _play_deflect_effect() -> void:
 	if player != null:
 		FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.8, 0), "DEFLECT (T%d)" % hardness_tier, Palette.DANGER, 34)
 
+static var _hit_flash_mat: StandardMaterial3D = null
+
+func _get_hit_flash_mat() -> StandardMaterial3D:
+	if _hit_flash_mat != null:
+		return _hit_flash_mat
+	var fmat = StandardMaterial3D.new()
+	fmat.albedo_color = Color(1, 0.2, 0.2)
+	fmat.emission_enabled = true
+	fmat.emission = Color(1, 0.2, 0.2)
+	fmat.emission_energy_multiplier = 2.0
+	_hit_flash_mat = fmat
+	return _hit_flash_mat
+
 func _play_hit_effect() -> void:
 	if _mesh_node == null:
 		return
@@ -835,12 +848,7 @@ func _play_hit_effect() -> void:
 	
 	# Hit flash
 	if _mesh_node != null:
-		var fmat = StandardMaterial3D.new()
-		fmat.albedo_color = Color(1, 0.2, 0.2)
-		fmat.emission_enabled = true
-		fmat.emission = Color(1, 0.2, 0.2)
-		fmat.emission_energy_multiplier = 2.0
-		_mesh_node.material_override = fmat
+		_mesh_node.material_override = _get_hit_flash_mat()
 		
 		var tween = create_tween()
 		tween.tween_interval(0.1)
