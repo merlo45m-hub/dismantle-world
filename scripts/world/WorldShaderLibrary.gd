@@ -23,6 +23,9 @@ const COASTAL_PALETTE_MODELS: Array[String] = [
 
 static var _shader_cache: Dictionary = {}
 
+static func clear_cache() -> void:
+	_shader_cache.clear()
+
 static func _get_shader(path: String) -> Shader:
 	if _shader_cache.has(path):
 		return _shader_cache[path] as Shader

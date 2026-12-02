@@ -1009,6 +1009,9 @@ func _play_deflect_effect() -> void:
 
 static var _hit_flash_mat: StandardMaterial3D = null
 
+static func clear_caches() -> void:
+	_hit_flash_mat = null
+
 func _get_hit_flash_mat() -> StandardMaterial3D:
 	if _hit_flash_mat != null:
 		return _hit_flash_mat

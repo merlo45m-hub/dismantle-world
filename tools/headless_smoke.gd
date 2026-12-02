@@ -344,9 +344,18 @@ func _init() -> void:
 			quit(1)
 			return
 
+	# SaveSystem empty/legacy v8 migration guard + 60-frame soak
+	if save_rt != null:
+		save_rt._restore_system_states({})
+	for _soak in range(60):
+		await process_frame
+
 	FloatingText.clear_pool()
 	DebrisBurst.clear_pool()
 	DebrisChunk.clear_all()
+	Palette.clear_caches()
+	preload("res://scripts/world/WorldShaderLibrary.gd").clear_cache()
+	preload("res://scripts/combat/EnemyUnit.gd").clear_caches()
 	main_node.queue_free()
 	await process_frame
 	await process_frame

@@ -67,6 +67,9 @@ const CHICAGO_BUILDING_DARK: Color = Color(0.188, 0.204, 0.204, 1.0)     # #3034
 # Reusable Outline Materials for state feedback (Unlit, no glow)
 static var _outline_materials: Dictionary = {}
 
+static func clear_caches() -> void:
+	_outline_materials.clear()
+
 static func get_outline_material(state_color: Color, thickness: float = 0.035) -> StandardMaterial3D:
 	var key: String = "%s_%.3f" % [state_color.to_html(false), thickness]
 	if _outline_materials.has(key):
