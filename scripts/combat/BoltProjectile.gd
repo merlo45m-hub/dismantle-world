@@ -6,8 +6,9 @@ var _speed: float = 24.0
 var _damage: float = 38.0
 var _traveled: float = 0.0
 var _max_range: float = 16.0
+var _shock_duration: float = 0.0
 
-static func spawn(parent: Node, origin: Vector3, direction: Vector3, damage: float = 38.0) -> BoltProjectile:
+static func spawn(parent: Node, origin: Vector3, direction: Vector3, damage: float = 38.0, shock_duration: float = 0.0) -> BoltProjectile:
 	if parent == null:
 		return null
 	var b = BoltProjectile.new()
@@ -15,6 +16,7 @@ static func spawn(parent: Node, origin: Vector3, direction: Vector3, damage: flo
 	if b._dir.length_squared() < 0.001:
 		b._dir = Vector3.FORWARD
 	b._damage = damage
+	b._shock_duration = shock_duration
 	parent.add_child(b)
 	b.global_position = origin + Vector3(0, 0.95, 0) + b._dir * 0.65
 	b.rotation.y = atan2(b._dir.x, b._dir.z)
@@ -45,6 +47,8 @@ func _process(delta: float) -> void:
 				var d = Vector2(global_position.x - e.global_position.x, global_position.z - e.global_position.z).length()
 				if d <= 0.95:
 					e.hit(_damage, 1)
+					if _shock_duration > 0.0 and e.has_method("apply_shock"):
+						e.apply_shock(_shock_duration)
 					DebrisBurst.spawn(get_parent(), global_position, Palette.INFO, 4, 2.5, 0.35)
 					queue_free()
 					return

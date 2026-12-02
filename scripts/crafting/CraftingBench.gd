@@ -35,6 +35,14 @@ func rest_and_save() -> void:
 			ts.repair_tool()
 		if ts.has_method("recharge_tool"):
 			ts.recharge_tool()
+	var bs = get_node_or_null("/root/BaseSystem")
+	var wp = get_node_or_null("/root/WorldProgression")
+	var inv = get_node_or_null("/root/InventoryManager")
+	if bs != null and wp != null and inv != null:
+		var bid: String = "base_r%d" % int(wp.current_region)
+		var prod: Dictionary = bs.tick_automation(bid, 2.0)
+		for item_id in prod:
+			inv.add_item(str(item_id), int(prod[item_id]))
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		save.save_all()

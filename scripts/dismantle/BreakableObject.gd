@@ -173,6 +173,8 @@ func hit(damage: float, attacker_hardness: int, weak_spot: bool = false) -> Dict
 	
 	var debris_color = ItemCatalog.get_color(drop_item_id)
 	if current_health > 0.0:
+		if audio != null:
+			audio.play("hit_wood" if hardness_tier <= 1 else "hit_metal", 0.08)
 		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.5, 0), debris_color, 4, 2.8, 0.45)
 	if current_health <= 0.0:
 		if audio != null:

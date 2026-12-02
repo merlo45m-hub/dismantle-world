@@ -98,7 +98,7 @@ func _process(delta: float) -> void:
 		dir = dir.normalized()
 		if _head_node != null:
 			_head_node.rotation.y = atan2(dir.x, dir.z)
-		BoltProjectile.spawn(get_parent(), global_position, dir, bolt_damage)
+		BoltProjectile.spawn(get_parent(), global_position, dir, bolt_damage, 0.9 if is_tesla else 0.0)
 		var audio = get_node_or_null("/root/AudioManager")
 		if audio != null:
 			audio.play_cue("laser")
