@@ -465,7 +465,8 @@ func serialize() -> Dictionary:
 		"difficulty_multiplier": difficulty_multiplier
 	}
 	
-	for region_id, data in region_data:
+	for region_id in region_data:
+		var data = region_data[region_id]
 		state.region_data[str(region_id)] = {
 			"max_population": data.max_population,
 			"current_population": data.current_population,
@@ -479,7 +480,9 @@ func serialize() -> Dictionary:
 func deserialize(state: Dictionary) -> void:
 	difficulty_multiplier = state.get("difficulty_multiplier", 1.0)
 	
-	for region_id_str, data in state.get("region_data", {}):
+	var saved_regions: Dictionary = state.get("region_data", {})
+	for region_id_str in saved_regions:
+		var data = saved_regions[region_id_str]
 		var region_id = int(region_id_str)
 		if region_data.has(region_id):
 			region_data[region_id].max_population = data.get("max_population", MAX_ZOMBIES_PER_REGION)
