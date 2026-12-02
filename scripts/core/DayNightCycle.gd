@@ -76,7 +76,7 @@ func _on_phase_changed(new_phase: String, old_phase: String) -> void:
 
 func _format_time(hour: float) -> String:
 	var h = int(hour)
-	var m = int(fract(hour) * 60.0)
+	var m = int(fmod(hour, 1.0) * 60.0)
 	return "%02d:%02d" % [h, m]
 
 ## Public API
