@@ -992,6 +992,9 @@ func _trigger_boss_phase2_special(player_ref: Node3D) -> void:
 			spawn_pos.z = clampf(spawn_pos.z, ab.position.y + 1.0, ab.end.y - 1.0)
 		minion.position = spawn_pos
 		parent_node.add_child(minion)
+		var audio_sum = get_node_or_null("/root/AudioManager")
+		if audio_sum != null:
+			audio_sum.play_cue("boss_summon")
 		FloatingText.spawn(parent_node, global_position + Vector3(0, 3.0, 0), "MINION SUMMONED!", Palette.WARNING, 36)
 
 func _play_deflect_effect() -> void:

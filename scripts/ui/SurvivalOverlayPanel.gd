@@ -34,6 +34,51 @@ static func build(hud: CanvasLayer) -> Dictionary:
 		hud._refresh_survival_overlay()
 	)
 	actions.add_child(eat_btn)
+	var drink_btn := Button.new()
+	drink_btn.text = "Drink Water"
+	drink_btn.pressed.connect(func():
+		var inv = hud.get_node_or_null("/root/InventoryManager")
+		var needs = hud.get_node_or_null("/root/NeedsSystem")
+		if inv != null and needs != null and inv.get_item_count("clean_water") > 0:
+			inv.remove_item("clean_water", 1)
+			needs.drink(35.0)
+			hud.show_banner("DRANK CLEAN WATER (+35 THIRST)", Palette.INFO)
+		else:
+			hud.show_banner("NO CLEAN WATER", Palette.WARNING)
+		hud._refresh_survival_overlay()
+	)
+	actions.add_child(drink_btn)
+	var cure_btn := Button.new()
+	cure_btn.text = "Cure Infection"
+	cure_btn.pressed.connect(func():
+		var inv = hud.get_node_or_null("/root/InventoryManager")
+		var inf = hud.get_node_or_null("/root/InfectionSystem")
+		if inv != null and inf != null and inv.get_item_count("antibiotics") > 0:
+			if inf.use_cure_item("antibiotics"):
+				inv.remove_item("antibiotics", 1)
+				hud.show_banner("INFECTION TREATED!", Palette.SUCCESS)
+			else:
+				hud.show_banner("NO INFECTION TO TREAT", Palette.INFO)
+		else:
+			hud.show_banner("NO ANTIBIOTICS", Palette.WARNING)
+		hud._refresh_survival_overlay()
+	)
+	actions.add_child(cure_btn)
+	var collect_btn := Button.new()
+	collect_btn.text = "Collect Storage"
+	collect_btn.pressed.connect(func():
+		var bs = hud.get_node_or_null("/root/BaseSystem")
+		var wp = hud.get_node_or_null("/root/WorldProgression")
+		var reg: int = int(wp.current_region) if wp != null else 1
+		var bid: String = "base_r%d" % reg
+		var col: Dictionary = bs.collect_storage(bid) if bs != null else {}
+		if col.is_empty():
+			hud.show_banner("CAMP STORAGE EMPTY", Palette.INFO)
+		else:
+			hud.show_banner("COLLECTED CAMP STORAGE!", Palette.SUCCESS)
+		hud._refresh_survival_overlay()
+	)
+	actions.add_child(collect_btn)
 	var craft_btn := Button.new()
 	craft_btn.text = "Craft Medkit"
 	craft_btn.pressed.connect(func():

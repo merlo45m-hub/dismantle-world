@@ -326,6 +326,18 @@ func _init() -> void:
 			quit(1)
 			return
 
+	var inf_cure: Node = root.get_node_or_null("InfectionSystem")
+	var needs_rt: Node = root.get_node_or_null("NeedsSystem")
+	if inf_cure != null and needs_rt != null:
+		needs_rt.drink(35.0)
+		inf_cure.on_zombie_bite("zombie_bite_generic")
+		var cured_ok: bool = inf_cure.use_cure_item("antibiotics")
+		print("SMOKE_INFO: InfectionSystem cure_ok=%s level=%.1f" % [str(cured_ok), float(inf_cure.infection_level)])
+		if not cured_ok:
+			push_error("InfectionSystem.use_cure_item failed")
+			quit(1)
+			return
+
 	FloatingText.clear_pool()
 	DebrisBurst.clear_pool()
 	DebrisChunk.clear_all()
