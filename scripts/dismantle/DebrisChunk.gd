@@ -82,6 +82,7 @@ func _configure(tier: int, item_id: String) -> void:
 	box.material = _mat
 	_mesh_inst = MeshInstance3D.new()
 	_mesh_inst.mesh = box
+	_mesh_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_mesh_inst.visibility_range_end = 55.0
 	_mesh_inst.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	add_child(_mesh_inst)

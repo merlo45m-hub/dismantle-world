@@ -45,6 +45,7 @@ static func spawn_loot(parent: Node, pos: Vector3, id: String, qty: int = 1) -> 
 	mat.emission_energy_multiplier = 0.85 if is_rare else 0.25
 	box.material = mat
 	mesh_inst.mesh = box
+	mesh_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh_inst.visibility_range_end = 65.0
 	mesh_inst.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	pickup.add_child(mesh_inst)

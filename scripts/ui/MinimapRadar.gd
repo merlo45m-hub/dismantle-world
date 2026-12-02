@@ -2,6 +2,7 @@ class_name MinimapRadar
 extends Control
 
 @export var world_scale: float = 2.6 # pixels per meter
+var _redraw_timer: float = 0.0
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -13,8 +14,11 @@ func toggle_zoom() -> void:
 	world_scale = 1.6 if world_scale > 2.0 else 2.6
 	queue_redraw()
 
-func _process(_delta: float) -> void:
-	queue_redraw()
+func _process(delta: float) -> void:
+	_redraw_timer += delta
+	if _redraw_timer >= 0.065:
+		_redraw_timer = 0.0
+		queue_redraw()
 
 func _draw() -> void:
 	var center = size * 0.5
@@ -27,7 +31,7 @@ func _draw() -> void:
 	draw_line(center - Vector2(0, radius * 0.8), center + Vector2(0, radius * 0.8), Color(Palette.TEXT_MUTED.r, Palette.TEXT_MUTED.g, Palette.TEXT_MUTED.b, 0.18), 1.0)
 	
 	var players = get_tree().get_nodes_in_group("player")
-	if players.is_empty() or not (players[0] is Node3D):
+	if players.is_empty() or not is_instance_valid(players[0]) or not (players[0] is Node3D):
 		return
 	var p = players[0] as Node3D
 	var ppos = p.global_position
