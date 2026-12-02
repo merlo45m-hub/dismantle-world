@@ -977,19 +977,19 @@ func _trigger_boss_phase2_special(player_ref: Node3D) -> void:
 		if player_ref != null and global_position.distance_to(player_ref.global_position) <= 7.5 and player_ref.has_method("take_damage"):
 			player_ref.take_damage(10.0)
 	else:
-		var minion := get_script().new()
+		var minion = get_script().new()
 		minion.enemy_name = "Boss Minion"
 		minion.max_health = maxf(45.0, max_health * 0.22)
 		minion.move_speed = move_speed * 1.15
 		minion.attack_damage = maxf(10.0, attack_damage * 0.65)
 		minion.hardness_tier = maxi(1, hardness_tier - 1)
 		minion.is_boss = false
-		minion.arena_bounds = arena_bounds
 		minion.scale = Vector3(0.85, 0.85, 0.85)
 		var spawn_pos := global_position + Vector3(2.4, 0.0, 1.4)
-		if arena_bounds != Rect2():
-			spawn_pos.x = clampf(spawn_pos.x, arena_bounds.position.x + 1.0, arena_bounds.end.x - 1.0)
-			spawn_pos.z = clampf(spawn_pos.z, arena_bounds.position.y + 1.0, arena_bounds.end.y - 1.0)
+		if parent_node.get("arena_bounds") is Rect2:
+			var ab: Rect2 = parent_node.get("arena_bounds")
+			spawn_pos.x = clampf(spawn_pos.x, ab.position.x + 1.0, ab.end.x - 1.0)
+			spawn_pos.z = clampf(spawn_pos.z, ab.position.y + 1.0, ab.end.y - 1.0)
 		minion.position = spawn_pos
 		parent_node.add_child(minion)
 		FloatingText.spawn(parent_node, global_position + Vector3(0, 3.0, 0), "MINION SUMMONED!", Palette.WARNING, 36)
