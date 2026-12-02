@@ -59,6 +59,7 @@ func _ready() -> void:
 	add_medkit(Vector3(-8.0, 0, 1.0))
 	add_medkit(Vector3(8.5, 0, -9.0))
 	add_ambient_particles(Palette.SECONDARY, 0.9)
+	add_gaussian_anomaly(Vector3(0.0, 0.9, -12.5), 72, 1.8, Palette.SECONDARY)
 	
 	# West Drydock Vault (gated by Tier 5 Bulkhead Barrier)
 	add_breakable(10, "barrier_hazard", Vector3(-14.5, 0, -2.0), 5, 190.0, "titanium_plate", 4, 6, Vector3(2.2, 1.3, 0.6), 1.4)

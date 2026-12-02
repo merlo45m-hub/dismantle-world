@@ -29,6 +29,7 @@ func _ready() -> void:
 	
 	# Cloud Gate (The Bean) - CENTERPIECE
 	add_cloud_gate(Vector3(0, 0, 5.0), 0.0, 1.0)
+	add_gaussian_anomaly(Vector3(0.0, 1.5, 5.0), 80, 2.2, Palette.ACCENT)
 	
 	# Willis Tower (Sears Tower) - distant skyline, twin antennas visible
 	add_willis_tower(Vector3(35.0, 0, -40.0), 0.0, 0.8)

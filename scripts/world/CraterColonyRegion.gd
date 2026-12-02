@@ -53,6 +53,7 @@ func _ready() -> void:
 	add_medkit(Vector3(-9.5, 0, -1.0))
 	add_medkit(Vector3(9.5, 0, -1.0))
 	add_ambient_particles(Palette.INFO, 1.1)
+	add_gaussian_anomaly(Vector3(0.0, 1.4, -15.5), 80, 2.0, Palette.INFO)
 	
 	# East Reactor Bunker (gated by Tier 5 Security Barrier)
 	add_breakable(10, "barrier_hazard", Vector3(15.5, 0, -3.5), 5, 220.0, "titanium_plate", 4, 6, Vector3(2.2, 1.3, 0.6), 1.4)

@@ -1,6 +1,8 @@
 class_name RegionBuilder
 extends Node3D
 
+const GaussianSplat4DScript = preload("res://scripts/world/GaussianSplat4D.gd")
+
 const MODELS: Dictionary = {
 	"crate_small": "res://assets/models/props/crate_small.glb",
 	"crate_large": "res://assets/models/props/crate_large.glb",
@@ -746,8 +748,24 @@ func add_transport_hub(pos: Vector3, target_region: int, title: String, beacon_c
 	hub.add_child(pillar)
 	
 	hub.add_child(_make_world_label(title.to_upper(), 4.1, Palette.TEXT))
+	var hub_splat = GaussianSplat4DScript.new()
+	hub_splat.name = "HubSplatAura"
+	hub_splat.position = Vector3(0.0, 3.5, 0.0)
+	hub_splat.splat_size = 0.09
+	hub_splat.populate_procedural_anomaly(36, 0.9, beacon_color)
+	hub.add_child(hub_splat)
 	add_child(hub)
 	return hub
+
+
+func add_gaussian_anomaly(pos: Vector3, count: int = 72, radius: float = 1.6, color: Color = Palette.INFO) -> MultiMeshInstance3D:
+	var splat = GaussianSplat4DScript.new()
+	splat.name = "GaussianAnomaly"
+	splat.position = pos
+	splat.splat_size = 0.11
+	splat.populate_procedural_anomaly(count, radius, color)
+	add_child(splat)
+	return splat
 
 func add_enemy(
 	e_name: String,
