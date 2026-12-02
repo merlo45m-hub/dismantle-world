@@ -114,6 +114,7 @@ func _setup_target_ring() -> void:
 	_target_ring_mat.emission_energy_multiplier = 0.85
 	torus.material = _target_ring_mat
 	_target_ring.mesh = torus
+	_target_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_target_ring.top_level = true
 	_target_ring.visible = false
 	add_child(_target_ring)

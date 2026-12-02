@@ -241,6 +241,8 @@ func _setup_warn_ring() -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	torus.material = mat
 	_warn_ring.mesh = torus
+	_warn_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_warn_ring.visibility_range_end = 60.0
 	_warn_ring.position = Vector3(0, 0.08, 0)
 	_warn_ring.visible = false
 	add_child(_warn_ring)
@@ -260,6 +262,8 @@ func _setup_boss_ring() -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	torus.material = mat
 	ring.mesh = torus
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.visibility_range_end = 60.0
 	ring.position = Vector3(0, 0.06, 0)
 	add_child(ring)
 	_boss_ring_mat = mat
