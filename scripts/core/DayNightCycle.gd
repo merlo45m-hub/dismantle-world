@@ -145,10 +145,6 @@ func get_time_until_phase(target_phase: String) -> float:
 		current += 24.0
 	return (target_hour - current) * HOUR_DURATION_SECONDS / time_scale
 
-func set_time_scale(scale: float) -> void:
-	time_scale = clamp(scale, 0.0, 10.0)
-	time_scale_changed.emit(time_scale)
-
 func get_time_until_dawn() -> float:
 	return get_time_until_phase("dawn")
 
