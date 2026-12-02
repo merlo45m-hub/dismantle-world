@@ -144,6 +144,11 @@ func _init() -> void:
 		var rating: Dictionary = wp.evaluate_expedition_rating()
 		print("SMOKE_INFO: expedition_rating=%s" % str(rating.get("rank", rating.get("grade", "OK"))))
 
+	var pois := get_nodes_in_group("poi")
+	if pois.size() > 0 and pois[0].has_method("discover"):
+		pois[0].discover()
+		print("SMOKE_INFO: POI discovered=%s count=%d" % [str(pois[0].discovered), pois.size()])
+
 	# Verify LinkTower & TransportHub progression
 	var towers := get_nodes_in_group("link_tower")
 	var hubs := get_nodes_in_group("transport_hub")

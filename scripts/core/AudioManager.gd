@@ -22,6 +22,7 @@ var _boss_pulse_timer: float = 0.0
 var _boss_beat_count: int = 0
 var _ambient_player: AudioStreamPlayer = null
 var _current_ambient_region: int = -1
+var _last_play_ms: Dictionary = {}
 
 func _ready() -> void:
 	for key in SFX_FILES:
@@ -162,6 +163,11 @@ func get_volume_label() -> String:
 func play(sfx_name: String, pitch_jitter: float = 0.08, volume_db: float = -4.0) -> void:
 	if not _streams.has(sfx_name) or _players.is_empty():
 		return
+	var now_ms: int = Time.get_ticks_msec()
+	var prev_ms: int = int(_last_play_ms.get(sfx_name, -1000))
+	if now_ms - prev_ms < 30:
+		return
+	_last_play_ms[sfx_name] = now_ms
 	var p: AudioStreamPlayer = _players[_next_player]
 	_next_player = (_next_player + 1) % _players.size()
 	p.stream = _streams[sfx_name]
