@@ -35,6 +35,10 @@ static func setup_post_processing(region: Node3D) -> WorldEnvironment:
 			env.fog_density = 0.0085
 			env.fog_light_color = Color(0.16, 0.14, 0.14)
 
+	var dnc = region.get_node_or_null("/root/DayNightCycle")
+	if dnc != null and dnc.has_method("get_ambient_light_multiplier"):
+		env.ambient_light_energy = clampf(float(dnc.get_ambient_light_multiplier()), 0.2, 1.2)
+
 	we.environment = env
 	region.add_child(we)
 	setup_weather_particles(region, reg_fog)
