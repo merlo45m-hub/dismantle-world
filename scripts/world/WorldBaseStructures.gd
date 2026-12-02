@@ -54,8 +54,12 @@ static func bind_region(region: Node3D) -> void:
 			var sid: String = str(s.get("id", ""))
 			var p_arr: Array = s.get("pos", [0.0, 0.0, 0.0])
 			spawn_mesh(region, sid, Vector3(float(p_arr[0]), float(p_arr[1]), float(p_arr[2])), turret_script)
-	bs.structure_placed.connect(func(placed_bid: String, sid: String, gpos: Vector3):
+	var on_placed := func(placed_bid: String, sid: String, gpos: Vector3):
 		if not is_instance_valid(region) or not region.is_inside_tree() or placed_bid != bid:
 			return
 		spawn_mesh(region, sid, gpos, turret_script)
+	bs.structure_placed.connect(on_placed)
+	region.tree_exiting.connect(func():
+		if is_instance_valid(bs) and bs.structure_placed.is_connected(on_placed):
+			bs.structure_placed.disconnect(on_placed)
 	)
