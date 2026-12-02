@@ -114,6 +114,11 @@ func _init() -> void:
 		var rep_ok: bool = hubs[0].try_repair()
 		print("SMOKE_INFO: TransportHub repaired=%s is_repaired=%s" % [str(rep_ok), str(hubs[0].is_repaired())])
 
+	# Verify ZombieHordeDirector
+	var zhd: Node = root.get_node_or_null("ZombieHordeDirector")
+	if zhd != null:
+		print("SMOKE_INFO: ZombieHordeDirector active=true")
+
 	# Verify all other regions mount cleanly via WorldHopManager
 	var whm: Node = root.get_node_or_null("WorldHopManager")
 	if whm != null:
