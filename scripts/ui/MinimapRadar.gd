@@ -157,8 +157,8 @@ func _draw() -> void:
 			var ev: Dictionary = evs.active_events[eid]
 			if str(ev.get("type", "")) == "supply_drop" and int(ev.get("region_id", 1)) == cur_region:
 				var p_arr: Array = ev.get("pos", [0.0, 0.0, 0.0])
-				var rel_ev := Vector2(float(p_arr[0]) - ppos.x, float(p_arr[2]) - ppos.z)
-				var pt_ev := center + rel_ev * world_scale
+				var rel_ev: Vector2 = Vector2(float(p_arr[0]) - ppos.x, float(p_arr[2]) - ppos.z)
+				var pt_ev: Vector2 = center + rel_ev * world_scale
 				if pt_ev.distance_to(center) <= radius - 4.0:
 					draw_rect(Rect2(pt_ev - Vector2(3.5, 3.5), Vector2(7.0, 7.0)), Palette.WARNING)
 					draw_arc(pt_ev, 6.0 + 1.5 * sin(Time.get_ticks_msec() * 0.01), 0.0, TAU, 14, Palette.WARNING, 1.4)
@@ -166,8 +166,8 @@ func _draw() -> void:
 	var bid: String = "base_r%d" % cur_region
 	if bs != null and bs.bases.has(bid):
 		var c_arr: Array = bs.bases[bid].get("center", [0.0, 0.0, 0.0])
-		var rel_b := Vector2(float(c_arr[0]) - ppos.x, float(c_arr[2]) - ppos.z)
-		var pt_b := center + rel_b * world_scale
+		var rel_b: Vector2 = Vector2(float(c_arr[0]) - ppos.x, float(c_arr[2]) - ppos.z)
+		var pt_b: Vector2 = center + rel_b * world_scale
 		var rad_b: float = float(bs.bases[bid].get("radius", 18.0)) * world_scale
 		if pt_b.distance_to(center) <= radius:
 			draw_arc(pt_b, minf(rad_b, radius - 4.0), 0.0, TAU, 24, Color(Palette.SUCCESS.r, Palette.SUCCESS.g, Palette.SUCCESS.b, 0.35), 1.2)
