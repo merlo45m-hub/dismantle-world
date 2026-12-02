@@ -426,8 +426,25 @@ func _refresh_survival_overlay() -> void:
 			fac.get_standing("survivors"), fac.get_standing("scavengers"), fac.get_standing("military")
 		])
 	var bs = get_node_or_null("/root/BaseSystem")
+	var wp = get_node_or_null("/root/WorldProgression")
+	var reg: int = int(wp.current_region) if wp != null else 1
+	var bid: String = "base_r%d" % reg
 	if bs != null:
-		lines.append("Claimed Bases: %d" % bs.bases.size())
+		if bs.bases.has(bid):
+			var bsum: Dictionary = bs.get_base_summary(bid)
+			lines.append("Base %s: Def %.0f | Power %.0f | Water %.0f" % [
+				bid.to_upper(), float(bsum.get("defense_rating", 0.0)),
+				float(bsum.get("power_net", 0.0)), float(bsum.get("water_net", 0.0))
+			])
+		else:
+			lines.append("Claimed Bases: %d" % bs.bases.size())
+	var inf = get_node_or_null("/root/InfectionSystem")
+	var cs = get_node_or_null("/root/CraftingSystem")
+	var ts = get_node_or_null("/root/ToolSystem")
+	var bp_count: int = cs.unlocked_blueprints.size() if cs != null else 0
+	var syn_t: int = int(ts.get_effective_stats().get("synergy_tier", 0)) if ts != null else 0
+	var inf_lvl: float = float(inf.infection_level) if inf != null else 0.0
+	lines.append("Infection: %.1f%% | Blueprints: %d | Tool Synergy: T%d" % [inf_lvl, bp_count, syn_t])
 	_survival_body.text = "\n\n".join(lines)
 
 func _connect_world_systems() -> void:
@@ -457,6 +474,17 @@ func _connect_world_systems() -> void:
 		)
 		needs.critical_need.connect(func(need_name: String, _val: float):
 			show_banner("CRITICAL: %s" % need_name.to_upper(), Palette.DANGER)
+		)
+	var inf_hud = get_node_or_null("/root/InfectionSystem")
+	if inf_hud != null:
+		inf_hud.stage_changed.connect(func(new_stage: int, _old_stage: int):
+			if new_stage > 0:
+				show_banner("INFECTION STAGE %d!" % new_stage, Palette.DANGER)
+		)
+	var cs_hud = get_node_or_null("/root/CraftingSystem")
+	if cs_hud != null:
+		cs_hud.blueprint_unlocked.connect(func(recipe_id: String):
+			show_banner("BLUEPRINT UNLOCKED: %s" % recipe_id.to_upper(), Palette.INFO)
 		)
 	var evs = get_node_or_null("/root/EventSystem")
 	if evs != null:
