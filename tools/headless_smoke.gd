@@ -109,10 +109,14 @@ func _init() -> void:
 		benches[0].rest_and_save()
 		print("SMOKE_INFO: Tested CraftingBench.rest_and_save()")
 	if enemies.size() > 0 and enemies[0].has_method("take_damage"):
+		if enemies[0].has_method("apply_corrosion"):
+			enemies[0].apply_corrosion(4.0)
 		if enemies[0].has_method("apply_burn"):
 			enemies[0].apply_burn(8.0, 2.0)
+		if enemies[0].has_method("apply_shock"):
+			enemies[0].apply_shock(0.9)
 		enemies[0].take_damage(9999.0, Vector3.ZERO)
-		print("SMOKE_INFO: Damaged enemy %s" % enemies[0].name)
+		print("SMOKE_INFO: Damaged enemy %s (corrosion+overload tested)" % enemies[0].name)
 
 	if player.has_method("heal_full"):
 		player.take_damage(10.0)

@@ -797,8 +797,23 @@ func _update_timers(delta: float) -> void:
 			if current_health <= 0.0:
 				_die()
 
+func _trigger_overload() -> void:
+	if current_health <= 0.0 or current_state == ZombieState.DEAD:
+		return
+	_burn_timer = 0.0
+	current_health = max(0.0, current_health - 35.0)
+	if _hp_bar != null:
+		_hp_bar.set_ratio(current_health / max(max_health, 1.0))
+	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.8, 0), Palette.INFO, 10, 4.5, 0.65)
+	FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.3, 0), "OVERLOAD! -35", Palette.ACCENT, 38)
+	if current_health <= 0.0:
+		_die()
+
 func apply_burn(dps: float = 8.0, duration: float = 2.5) -> void:
 	if current_health <= 0.0 or current_state == ZombieState.DEAD:
+		return
+	if _stagger_timer > 0.0:
+		_trigger_overload()
 		return
 	_burn_dps = max(_burn_dps, dps)
 	_burn_timer = max(_burn_timer, duration)
@@ -871,6 +886,9 @@ func get_status_tags() -> String:
 
 func apply_shock(duration: float = 0.9) -> void:
 	if current_health <= 0.0 or current_state == ZombieState.DEAD:
+		return
+	if _burn_timer > 0.0:
+		_trigger_overload()
 		return
 	_stagger_timer = max(_stagger_timer, duration)
 	_set_state(ZombieState.STAGGER)
