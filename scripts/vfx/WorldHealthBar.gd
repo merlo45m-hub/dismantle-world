@@ -5,6 +5,8 @@ var _fill: MeshInstance3D = null
 var _width: float = 1.2
 
 static func attach(parent: Node3D, y_offset: float = 2.0, bar_color: Color = Palette.SECONDARY, width: float = 1.2) -> WorldHealthBar:
+	if parent == null:
+		return null
 	var bar = WorldHealthBar.new()
 	bar._width = width
 	bar.position = Vector3(0, y_offset, 0)
@@ -24,6 +26,8 @@ func _build(bar_color: Color) -> void:
 	bg_m.no_depth_test = true
 	bg_q.material = bg_m
 	bg.mesh = bg_q
+	bg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bg.visibility_range_end = 45.0
 	add_child(bg)
 	
 	_fill = MeshInstance3D.new()
@@ -36,6 +40,8 @@ func _build(bar_color: Color) -> void:
 	f_m.no_depth_test = true
 	f_q.material = f_m
 	_fill.mesh = f_q
+	_fill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_fill.visibility_range_end = 45.0
 	_fill.position = Vector3(0, 0, 0.02)
 	add_child(_fill)
 
