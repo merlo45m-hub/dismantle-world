@@ -121,6 +121,10 @@ func _init() -> void:
 		var r_fire: bool = player.fire_rifle()
 		var atk: Dictionary = player.attack()
 		print("SMOKE_INFO: PlayerController combat mag=%s grenade=%s mine=%s rifle=%s atk=%s" % [str(mag.size()), str(g_throw), str(m_dep), str(r_fire), str(atk.size())])
+		# 30-frame physics/VFX soak check
+		for _f in range(30):
+			await process_frame
+		print("SMOKE_INFO: 30-frame soak OK")
 
 	# Verify all core autoloads & SaveSystem
 	var wp: Node = root.get_node_or_null("WorldProgression")

@@ -207,9 +207,12 @@ func dodge() -> void:
 	dodge_cooldown_changed.emit(false)
 	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.25, 0), Palette.TEXT_MUTED, 6, 2.2, 0.4)
 	if visual != null:
-		visual.scale = Vector3(0.88, 1.08, 1.18)
-		var dt = create_tween()
-		dt.tween_property(visual, "scale", Vector3.ONE, 0.20)
+		if visual.has_method("play_dodge_anim"):
+			visual.play_dodge_anim()
+		else:
+			visual.scale = Vector3(0.88, 1.08, 1.18)
+			var dt = create_tween()
+			dt.tween_property(visual, "scale", Vector3.ONE, 0.20)
 	var input_dir = _get_effective_input_dir()
 	if input_dir.length() > 0.1:
 		_dodge_dir = input_dir.normalized()

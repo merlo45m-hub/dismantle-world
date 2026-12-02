@@ -231,6 +231,15 @@ func _build_drone_node() -> void:
 	
 	add_child(drone_node)
 
+func play_dodge_anim() -> void:
+	scale = Vector3(0.86, 1.06, 1.22)
+	var t := create_tween()
+	t.set_parallel(true)
+	t.tween_property(self, "scale", Vector3.ONE, 0.22)
+	if torso != null:
+		torso.rotation_degrees.x = 28.0
+		t.tween_property(torso, "rotation_degrees:x", 0.0, 0.22)
+
 func animate_walk(speed_ratio: float, delta: float) -> void:
 	if left_leg == null or right_leg == null:
 		return
