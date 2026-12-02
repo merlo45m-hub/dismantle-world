@@ -296,6 +296,24 @@ func _apply_pbr_detail(mat: StandardMaterial3D) -> void:
 	mat.rim_enabled = true
 	mat.rim = 0.25
 	mat.rim_tint = 0.5
+	match zombie_type:
+		"bloater", "bloated_drowned":
+			mat.emission_enabled = true
+			mat.emission = Color(0.35, 0.85, 0.25)
+			mat.emission_energy_multiplier = 0.35
+		"welder_zombie":
+			mat.emission_enabled = true
+			mat.emission = Palette.PRIMARY
+			mat.emission_energy_multiplier = 0.45
+		"irradiated_mutant", "hazmat_worker":
+			mat.emission_enabled = true
+			mat.emission = Color(0.55, 0.95, 0.2)
+			mat.emission_energy_multiplier = 0.4
+		"tank", "hulk", "hulk_mutant":
+			mat.metallic = max(mat.metallic, 0.45)
+			mat.emission_enabled = true
+			mat.emission = Palette.WARNING
+			mat.emission_energy_multiplier = 0.25
 
 func _setup_mesh() -> void:
 	# Will be set up by RegionBuilder when spawning
