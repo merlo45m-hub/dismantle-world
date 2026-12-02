@@ -41,7 +41,7 @@ func _process(delta: float) -> void:
 	
 	if is_inside_tree():
 		for e in get_tree().get_nodes_in_group("enemy"):
-			if e is EnemyUnit and is_instance_valid(e):
+			if e is EnemyUnit and is_instance_valid(e) and e.current_health > 0.0:
 				var d = Vector2(global_position.x - e.global_position.x, global_position.z - e.global_position.z).length()
 				if d <= 0.95:
 					e.hit(_damage, 1)
