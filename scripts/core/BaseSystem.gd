@@ -20,6 +20,7 @@ const STRUCTURE_CATALOG: Dictionary = {
 	"solar_panel": {"category": "utility", "hp": 140.0, "power": 15.0, "water": 0.0, "defense": 0.0, "cost": {"copper_wire": 6, "electronic_board": 2}},
 	"water_purifier": {"category": "utility", "hp": 160.0, "power": -5.0, "water": 12.0, "defense": 0.0, "cost": {"scrap_metal": 6, "scrap_plastic": 4}},
 	"greenhouse": {"category": "utility", "hp": 180.0, "power": -4.0, "water": -6.0, "defense": 0.0, "cost": {"scrap_wood": 8, "scrap_plastic": 6}},
+	"auto_smelter": {"category": "utility", "hp": 180.0, "power": -2.0, "water": 0.0, "defense": 0.0, "cost": {"scrap_metal": 12, "electronic_board": 1}},
 	"workshop": {"category": "workstation", "hp": 250.0, "power": -3.0, "water": 0.0, "defense": 0.0, "cost": {"scrap_metal": 12, "scrap_wood": 6}},
 	"storage_crate": {"category": "storage", "hp": 120.0, "power": 0.0, "water": 0.0, "defense": 0.0, "cost": {"scrap_wood": 4, "scrap_metal": 2}},
 	"bed": {"category": "living", "hp": 100.0, "power": 0.0, "water": 0.0, "defense": 0.0, "cost": {"scrap_wood": 6}}
@@ -124,6 +125,11 @@ func tick_automation(base_id: String, hours: float) -> Dictionary:
 			if food > 0:
 				storage["ration_pack"] = int(storage.get("ration_pack", 0)) + food
 				produced["ration_pack"] = int(produced.get("ration_pack", 0)) + food
+		elif s["id"] == "auto_smelter" and power_net >= 0.0:
+			var smelted: int = int(floor(2.0 * hours))
+			if smelted > 0:
+				storage["refined_metal"] = int(storage.get("refined_metal", 0)) + smelted
+				produced["refined_metal"] = int(produced.get("refined_metal", 0)) + smelted
 	return produced
 
 func collect_storage(base_id: String) -> Dictionary:

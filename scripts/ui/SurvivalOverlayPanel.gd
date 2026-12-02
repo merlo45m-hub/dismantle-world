@@ -120,7 +120,7 @@ static func build(hud: CanvasLayer) -> Dictionary:
 	vbox.add_child(actions)
 	var base_row := HBoxContainer.new()
 	base_row.add_theme_constant_override("separation", 8)
-	for pair in [["Solar Panel", "solar_panel"], ["Purifier", "water_purifier"], ["Greenhouse", "greenhouse"], ["Steel Wall", "steel_wall"]]:
+	for pair in [["Solar Panel", "solar_panel"], ["Purifier", "water_purifier"], ["Greenhouse", "greenhouse"], ["Steel Wall", "steel_wall"], ["Smelter", "auto_smelter"]]:
 		var btn_label: String = pair[0]
 		var struct_id: String = pair[1]
 		var b := Button.new()

@@ -5,11 +5,15 @@ static func spawn_mesh(parent: Node3D, sid: String, gpos: Vector3, turret_script
 	if sid == "auto_turret" or sid == "tesla_turret":
 		if turret_script != null:
 			turret_script.spawn(parent, gpos, sid == "tesla_turret")
-	elif sid in ["generator", "storage_crate", "solar_panel", "water_purifier", "greenhouse", "steel_wall"]:
+	elif sid in ["generator", "storage_crate", "solar_panel", "water_purifier", "greenhouse", "steel_wall", "auto_smelter"]:
 		var mi := MeshInstance3D.new()
 		var bm := BoxMesh.new()
 		var mat := StandardMaterial3D.new()
 		match sid:
+			"auto_smelter":
+				bm.size = Vector3(1.2, 1.3, 1.1)
+				mat.albedo_color = Palette.PRIMARY
+				mat.metallic = 0.68
 			"generator":
 				bm.size = Vector3(1.1, 0.9, 0.8)
 				mat.albedo_color = Palette.WARNING

@@ -891,9 +891,31 @@ func apply_shock(duration: float = 0.9) -> void:
 	if _burn_timer > 0.0:
 		_trigger_overload()
 		return
+	if _corrosion_timer > 0.0:
+		_trigger_acid_arc()
+		return
 	_stagger_timer = max(_stagger_timer, duration)
 	_set_state(ZombieState.STAGGER)
 	FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.0, 0), "SHOCKED!", Palette.INFO, 30)
+
+func _trigger_acid_arc() -> void:
+	_corrosion_timer = 0.0
+	FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), "ACID ARC!", Palette.INFO, 38)
+	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.8, 0), Palette.INFO, 12, 5.0, 0.5)
+	var audio_arc = get_node_or_null("/root/AudioManager")
+	if audio_arc != null:
+		audio_arc.play_cue("overload")
+	var tree := get_tree()
+	var hit_cnt: int = 0
+	if tree != null:
+		for e in tree.get_nodes_in_group("enemy"):
+			if e is Node3D and is_instance_valid(e) and e != self and e.global_position.distance_to(global_position) <= 3.5:
+				if e.has_method("hit"):
+					e.hit(24.0, 6, Vector3.ZERO)
+					hit_cnt += 1
+					if hit_cnt >= 2:
+						break
+	hit(24.0, 6, Vector3.ZERO)
 
 func hit(damage: float, attacker_hardness: int = 1, knockback: Vector3 = Vector3.ZERO) -> Dictionary:
 	if current_health <= 0.0 or current_state == ZombieState.DEAD:

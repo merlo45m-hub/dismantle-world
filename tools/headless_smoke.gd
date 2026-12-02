@@ -258,11 +258,12 @@ func _init() -> void:
 	if base_sys != null:
 		base_sys.place_structure("rust_camp", "solar_panel", Vector3(2.0, 0.0, -2.0))
 		base_sys.place_structure("rust_camp", "water_purifier", Vector3(-2.0, 0.0, -2.0))
+		base_sys.place_structure("rust_camp", "auto_smelter", Vector3(0.0, 0.0, -4.0))
 		var prod: Dictionary = base_sys.tick_automation("rust_camp", 2.0)
 		var col: Dictionary = base_sys.collect_storage("rust_camp")
 		print("SMOKE_INFO: BaseSystem prod=%s col=%s" % [str(prod), str(col)])
-		if int(col.get("clean_water", 0)) <= 0:
-			push_error("BaseSystem automation produced no clean_water")
+		if int(col.get("clean_water", 0)) <= 0 or int(col.get("refined_metal", 0)) <= 0:
+			push_error("BaseSystem automation produced missing resources")
 			quit(1)
 			return
 
