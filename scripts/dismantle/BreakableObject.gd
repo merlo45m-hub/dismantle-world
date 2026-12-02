@@ -299,6 +299,9 @@ func _spawn_drops() -> void:
 			count = int(ceil(float(count) * 1.5))
 		if wp.weather_scrap_bonus > 1.0:
 			count = int(ceil(float(count) * wp.weather_scrap_bonus))
+	var p_node = get_tree().get_first_node_in_group("player")
+	if p_node != null and p_node.get("streak_count") != null and int(p_node.get("streak_count")) >= 4:
+		count += 1
 	for i in range(count):
 		var jitter = Vector3(randf_range(-0.9, 0.9), 0.55, randf_range(-0.9, 0.9))
 		LootPickup.spawn_loot(get_parent(), global_position + jitter, drop_item_id, 1)

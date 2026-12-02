@@ -39,6 +39,8 @@ var _magnet_cooldown: float = 0.0
 const MAGNET_COOLDOWN_MAX: float = 4.0
 var streak_count: int = 0
 var streak_timer: float = 0.0
+var _counter_ready_timer: float = 0.0
+var _perfect_evade_triggered: bool = false
 const STREAK_WINDOW: float = 2.4
 var _footstep_timer: float = 0.36
 var _grenade_ready_notified: bool = true
@@ -205,6 +207,7 @@ func dodge() -> void:
 	_invuln_timer = 0.28
 	_dodge_cooldown = 0.85
 	_dodge_ready_notified = false
+	_perfect_evade_triggered = false
 	dodge_cooldown_changed.emit(false)
 	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.25, 0), Palette.TEXT_MUTED, 6, 2.2, 0.4)
 	if visual != null:
@@ -286,6 +289,11 @@ func register_dismantle_action() -> void:
 
 func take_damage(amount: float) -> void:
 	if _invuln_timer > 0.0:
+		if _dodge_timer > 0.0 and not _perfect_evade_triggered:
+			_perfect_evade_triggered = true
+			_counter_ready_timer = 1.6
+			refund_stamina(12.0)
+			FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), "PERFECT EVADE!", Palette.INFO, 38)
 		return
 	current_health = max(0.0, current_health - amount)
 	_invuln_timer = 0.35
@@ -412,6 +420,8 @@ func _physics_process(delta: float) -> void:
 			dodge_cooldown_changed.emit(true)
 	if _overcharge_timer > 0.0:
 		_overcharge_timer = max(0.0, _overcharge_timer - delta)
+	if _counter_ready_timer > 0.0:
+		_counter_ready_timer = max(0.0, _counter_ready_timer - delta)
 		if _overcharge_timer <= 0.0 and visual != null and visual.has_method("set_overcharge_glow"):
 			visual.set_overcharge_glow(false)
 		overcharge_changed.emit(_overcharge_timer)
@@ -667,6 +677,11 @@ func attack() -> Dictionary:
 	_spawn_swing_arc(tier)
 	var base_damage = inv.equipped_tool_damage if inv != null else 25.0
 	var damage = round(base_damage * _get_damage_multiplier() * (1.5 if is_crit else 1.0))
+	if _counter_ready_timer > 0.0:
+		_counter_ready_timer = 0.0
+		damage = round(damage * 1.65)
+		trigger_hit_stop(0.04, 0.08)
+		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.5, 0), "COUNTER!", Palette.WARNING, 42)
 	if is_crit:
 		_trigger_camera_shake(0.14, 0.10)
 		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), "CRIT!", Palette.PRIMARY, 40)

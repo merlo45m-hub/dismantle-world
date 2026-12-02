@@ -296,6 +296,18 @@ func _init() -> void:
 		var adv: Dictionary = qs_chain.advance_active_main_quest("combat")
 		print("SMOKE_INFO: QuestSystem advance_active_main_quest=%s" % str(adv.get("success", false)))
 
+	if is_instance_valid(player):
+		player._dodge_cooldown = 0.0
+		player.current_stamina = player.max_stamina
+		player.dodge()
+		player.take_damage(12.0)
+		var counter_armed: bool = player._counter_ready_timer > 0.0
+		print("SMOKE_INFO: PerfectEvade counter_armed=%s" % str(counter_armed))
+		if not counter_armed:
+			push_error("Perfect Evade failed to arm counter window")
+			quit(1)
+			return
+
 	FloatingText.clear_pool()
 	DebrisBurst.clear_pool()
 	DebrisChunk.clear_all()
