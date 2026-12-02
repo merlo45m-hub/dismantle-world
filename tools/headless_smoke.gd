@@ -1,5 +1,7 @@
 extends SceneTree
 
+const BaseTurretScript = preload("res://scripts/combat/BaseTurret.gd")
+
 func _init() -> void:
 	var main_packed: PackedScene = load("res://scenes/main/main.tscn")
 	if main_packed == null:
@@ -157,7 +159,7 @@ func _init() -> void:
 		var claimed: bool = base_sys.claim_territory("rust_camp", Vector3.ZERO)
 		var placed: Dictionary = base_sys.place_structure("rust_camp", "auto_turret", Vector3(2.0, 0.0, 2.0))
 		var summary: Dictionary = base_sys.get_base_summary("rust_camp")
-		var turret := BaseTurret.spawn(player.get_parent(), Vector3(2.0, 0.0, 2.0), false)
+		var turret: Node3D = BaseTurretScript.spawn(player.get_parent(), Vector3(2.0, 0.0, 2.0), false)
 		print("SMOKE_INFO: BaseSystem claimed=%s turret=%s def=%.1f spawned=%s" % [
 			str(claimed), str(placed.get("success", false)),
 			float(summary.get("defense_rating", 0.0)), str(turret != null)
