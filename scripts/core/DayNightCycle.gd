@@ -226,8 +226,12 @@ func get_phase_duration(phase_name: String) -> float:
 	return 0.0
 
 func get_time_until_next_phase() -> float:
-	var phase_data = PHASES.find(lambda p: p["name"] == current_phase)
-	if not phase_data:
+	var phase_data: Dictionary = {}
+	for p in PHASES:
+		if p["name"] == current_phase:
+			phase_data = p
+			break
+	if phase_data.is_empty():
 		return 0.0
 	
 	var end_hour = phase_data["end_hour"]
