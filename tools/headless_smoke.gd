@@ -156,7 +156,12 @@ func _init() -> void:
 	if base_sys != null:
 		var claimed: bool = base_sys.claim_territory("rust_camp", Vector3.ZERO)
 		var placed: Dictionary = base_sys.place_structure("rust_camp", "auto_turret", Vector3(2.0, 0.0, 2.0))
-		print("SMOKE_INFO: BaseSystem claimed=%s turret=%s" % [str(claimed), str(placed.get("success", false))])
+		var summary: Dictionary = base_sys.get_base_summary("rust_camp")
+		var turret := BaseTurret.spawn(player.get_parent(), Vector3(2.0, 0.0, 2.0), false)
+		print("SMOKE_INFO: BaseSystem claimed=%s turret=%s def=%.1f spawned=%s" % [
+			str(claimed), str(placed.get("success", false)),
+			float(summary.get("defense_rating", 0.0)), str(turret != null)
+		])
 
 	if wp != null and wp.has_method("evaluate_expedition_rating"):
 		wp.cycle_weather()

@@ -366,6 +366,7 @@ func setup_player(player: PlayerController) -> void:
 	_connect_world_systems()
 
 var _survival_label: Label = null
+var _quest_chip_label: Label = null
 var _survival_overlay: PanelContainer = null
 var _survival_body: Label = null
 
@@ -508,12 +509,42 @@ func _connect_world_systems() -> void:
 		)
 	var qs = get_node_or_null("/root/QuestSystem")
 	if qs != null:
+		if _quest_chip_label == null:
+			_quest_chip_label = Label.new()
+			_quest_chip_label.name = "QuestChipLabel"
+			_quest_chip_label.position = Vector2(18, 286)
+			_quest_chip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_quest_chip_label.add_theme_font_size_override("font_size", 14)
+			_quest_chip_label.add_theme_constant_override("outline_size", 4)
+			_quest_chip_label.add_theme_color_override("font_color", Palette.INFO)
+			add_child(_quest_chip_label)
+		_refresh_quest_chip()
 		qs.quest_started.connect(func(qid: String):
 			show_banner("QUEST STARTED: %s" % qid.replace("_", " ").to_upper(), Palette.INFO)
+			_refresh_quest_chip()
+		)
+		qs.quest_updated.connect(func(_qid: String, _step: int):
+			_refresh_quest_chip()
 		)
 		qs.quest_completed.connect(func(qid: String, _end: String):
 			show_banner("QUEST COMPLETE: %s" % qid.replace("_", " ").to_upper(), Palette.SUCCESS)
+			_refresh_quest_chip()
 		)
+
+func _refresh_quest_chip() -> void:
+	if _quest_chip_label == null:
+		return
+	var qs = get_node_or_null("/root/QuestSystem")
+	if qs == null or qs.active_quests.is_empty():
+		_quest_chip_label.text = ""
+		return
+	var qid: String = str(qs.active_quests.keys()[0])
+	var q: Dictionary = qs.active_quests[qid]
+	_quest_chip_label.text = "QUEST: %s (%d/%d)" % [
+		qid.replace("_", " ").to_upper(),
+		int(q.get("step", 0)),
+		int(q.get("total_steps", 1))
+	]
 
 func _on_target_changed(info: Dictionary) -> void:
 	if target_panel == null or target_label == null:

@@ -88,6 +88,7 @@ var _hp_bar: WorldHealthBar = null
 var _warn_ring: MeshInstance3D = null
 var _hp_bar_color: Color = Color(1, 0, 0)
 var _boss_ring_mat: StandardMaterial3D = null
+var _boss_enraged: bool = false
 
 ## AI State
 var _spawn_origin: Vector3 = Vector3.ZERO
@@ -811,6 +812,18 @@ func hit(damage: float, attacker_hardness: int = 1, knockback: Vector3 = Vector3
 	
 	# Visual feedback
 	_play_hit_effect()
+
+	if is_boss and not _boss_enraged and current_health > 0.0 and current_health <= max_health * 0.5:
+		_boss_enraged = true
+		move_speed *= 1.22
+		if _boss_ring_mat != null:
+			_boss_ring_mat.albedo_color = Palette.DANGER
+			_boss_ring_mat.emission = Palette.DANGER
+			_boss_ring_mat.emission_energy_multiplier = 1.4
+		var audio_boss = get_node_or_null("/root/AudioManager")
+		if audio_boss != null:
+			audio_boss.play_cue("boss_enrage")
+		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.5, 0), "BOSS ENRAGED!", Palette.DANGER, 44)
 	
 	if current_health <= 0.0:
 		_die()

@@ -126,6 +126,16 @@ func tick_automation(base_id: String, hours: float) -> Dictionary:
 				produced["ration_pack"] = int(produced.get("ration_pack", 0)) + food
 	return produced
 
+func get_base_summary(base_id: String) -> Dictionary:
+	if not bases.has(base_id):
+		return {}
+	return {
+		"power_net": get_power_balance(base_id),
+		"water_net": get_water_balance(base_id),
+		"defense_rating": get_defense_rating(base_id),
+		"structure_count": bases[base_id]["structures"].size()
+	}
+
 func to_dict() -> Dictionary:
 	return {"bases": bases.duplicate(true)}
 
