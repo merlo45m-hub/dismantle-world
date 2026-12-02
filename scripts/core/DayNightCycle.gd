@@ -131,8 +131,12 @@ func get_phase_progress() -> float:
 	return 0.0
 
 func get_time_until_phase(target_phase: String) -> float:
-	var target_phase_data = PHASES.find(lambda p: p["name"] == target_phase)
-	if not target_phase_data:
+	var target_phase_data: Dictionary = {}
+	for p in PHASES:
+		if p["name"] == target_phase:
+			target_phase_data = p
+			break
+	if target_phase_data.is_empty():
 		return -1.0
 	
 	var target_hour = target_phase_data["start_hour"]
