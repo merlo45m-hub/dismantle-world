@@ -9,10 +9,11 @@ extends Node3D
 var _fire_timer: float = 0.25
 var _head_node: Node3D = null
 
-static func spawn(parent: Node, pos: Vector3, tesla: bool = false) -> BaseTurret:
+static func spawn(parent: Node, pos: Vector3, tesla: bool = false) -> Node3D:
 	if parent == null or not parent.is_inside_tree():
 		return null
-	var turret := BaseTurret.new()
+	var script = load("res://scripts/combat/BaseTurret.gd")
+	var turret: Node3D = script.new()
 	turret.is_tesla = tesla
 	turret.bolt_damage = 38.0 if tesla else 24.0
 	turret.fire_interval = 0.65 if tesla else 0.85
