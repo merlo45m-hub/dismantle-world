@@ -175,9 +175,11 @@ func _detonate() -> void:
 		
 		# Damage enemies in blast radius
 		for e in get_tree().get_nodes_in_group("enemy"):
-			if e is EnemyUnit and is_instance_valid(e):
+			if e is EnemyUnit and is_instance_valid(e) and e.current_health > 0.0:
 				if pos.distance_to(e.global_position) <= _blast_radius:
 					e.hit(_damage, _hardness)
+					if e.current_health > 0.0 and e.has_method("apply_corrosion"):
+						e.apply_corrosion(4.0)
 					var push = e.global_position - pos
 					push.y = 0.0
 					if push.length_squared() > 0.001:

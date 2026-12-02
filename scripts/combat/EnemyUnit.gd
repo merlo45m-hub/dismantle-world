@@ -865,6 +865,8 @@ func get_status_tags() -> String:
 		tags.append("[BURN]")
 	if _stagger_timer > 0.0:
 		tags.append("[SHOCK]")
+	if _corrosion_timer > 0.0:
+		tags.append("[CORR]")
 	return " ".join(tags)
 
 func apply_shock(duration: float = 0.9) -> void:
