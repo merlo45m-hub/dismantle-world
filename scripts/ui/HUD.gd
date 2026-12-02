@@ -1025,8 +1025,8 @@ func _refresh_field_log() -> void:
 	
 	var lines: Array[String] = []
 	lines.append("=== REGIONAL DISMANTLE PROGRESS ===")
-	var r_names = {1: "Rust Basin", 2: "Drowned Sector", 3: "Crater Colony"}
-	for rid in [1, 2, 3]:
+	var r_names = {1: "Rust Basin", 2: "Drowned Sector", 3: "Crater Colony", 4: "Chicago"}
+	for rid in [1, 2, 3, 4]:
 		var r_name = r_names.get(rid, "Unknown")
 		var tower_on = wp != null and wp.has_milestone(rid, "link_tower_active")
 		var boss_down = wp != null and wp.has_milestone(rid, "boss_defeated")
@@ -1054,6 +1054,17 @@ func _refresh_field_log() -> void:
 		lines.append("• %s%s (In Pack: %d)\n   %s" % [display_name, rare_tag, held, desc])
 	
 	field_log_content_label.text = "\n".join(lines)
+
+var _touch_opacity_step: int = 2
+
+func cycle_touch_opacity() -> float:
+	_touch_opacity_step = (_touch_opacity_step + 1) % 3
+	var alpha: float = [0.45, 0.72, 1.0][_touch_opacity_step]
+	for node in find_children("*", "TouchVirtualJoystick", true, false):
+		if node.has_method("set_touch_opacity"):
+			node.set_touch_opacity(alpha)
+	show_banner("TOUCH OPACITY: %d%%" % int(alpha * 100.0), Palette.INFO)
+	return alpha
 
 func _refresh_pause_menu() -> void:
 	var wp = get_node_or_null("/root/WorldProgression")

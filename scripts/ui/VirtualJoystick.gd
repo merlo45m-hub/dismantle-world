@@ -63,3 +63,9 @@ func _draw() -> void:
 	draw_circle(_center, max_radius, Color(Palette.BORDER.r, Palette.BORDER.g, Palette.BORDER.b, 0.45))
 	# Inner knob circle
 	draw_circle(_current_pos, max_radius * 0.4, Color(Palette.TEXT_MUTED.r, Palette.TEXT_MUTED.g, Palette.TEXT_MUTED.b, 0.65))
+
+func set_touch_opacity(alpha: float) -> void:
+	modulate.a = clampf(alpha, 0.25, 1.0)
+
+func set_joystick_scale(scale_val: float) -> void:
+	scale = Vector2.ONE * clampf(scale_val, 0.75, 1.35)

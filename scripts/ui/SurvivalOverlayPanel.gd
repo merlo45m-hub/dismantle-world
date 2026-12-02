@@ -167,6 +167,13 @@ static func build(hud: CanvasLayer) -> Dictionary:
 		hud._refresh_survival_overlay()
 	)
 	trader_row.add_child(drop_btn)
+	var opacity_btn := Button.new()
+	opacity_btn.text = "Touch Opacity"
+	opacity_btn.pressed.connect(func():
+		if hud.has_method("cycle_touch_opacity"):
+			hud.cycle_touch_opacity()
+	)
+	trader_row.add_child(opacity_btn)
 	vbox.add_child(trader_row)
 	var close_btn := Button.new()
 	close_btn.text = "Close"
