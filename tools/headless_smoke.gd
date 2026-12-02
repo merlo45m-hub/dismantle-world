@@ -44,10 +44,18 @@ func _init() -> void:
 	var inv: Node = root.get_node_or_null("InventoryManager")
 	if inv != null and inv.has_method("add_item"):
 		inv.add_item("scrap_metal", 25)
-		print("SMOKE_INFO: InventoryManager scrap_metal=%s" % str(inv.get_item_count("scrap_metal")))
+		if inv.has_method("get_next_upgrade"):
+			var next_up: Dictionary = inv.get_next_upgrade()
+			var cost: Dictionary = next_up.get("cost", {})
+			for mat in cost:
+				inv.add_item(str(mat), int(cost[mat]))
 		if inv.has_method("try_upgrade_next_tool"):
 			var upgraded = inv.try_upgrade_next_tool()
 			print("SMOKE_INFO: try_upgrade_next_tool=%s tier=%s" % [str(upgraded), str(inv.equipped_tool_tier)])
+			if not upgraded or inv.equipped_tool_tier < 2:
+				push_error("SMOKE_FAIL: Tool upgrade to tier 2 failed")
+				quit(1)
+				return
 
 	# Verify ToolSystem
 	var ts: Node = root.get_node_or_null("ToolSystem")
