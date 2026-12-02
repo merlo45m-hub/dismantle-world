@@ -13,7 +13,7 @@ var _trail: CPUParticles3D = null
 var _current_vel: Vector3 = Vector3.ZERO
 
 static func spawn_loot(parent: Node, pos: Vector3, id: String, qty: int = 1) -> void:
-	if parent == null:
+	if parent == null or not parent.is_inside_tree():
 		return
 	var pickup = LootPickup.new()
 	pickup.item_id = id

@@ -878,6 +878,12 @@ func _die() -> void:
 	
 	# Drop loot
 	_drop_loot()
+
+	if is_boss:
+		var wp_boss = get_node_or_null("/root/WorldProgression")
+		if wp_boss != null:
+			wp_boss.complete_milestone(wp_boss.current_region, "boss_defeated")
+		LootPickup.spawn_loot(get_parent(), global_position + Vector3(0, 0.7, 0), "medkit", 1)
 	
 	queue_free()
 
