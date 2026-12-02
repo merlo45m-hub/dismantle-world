@@ -89,6 +89,9 @@ var _warn_ring: MeshInstance3D = null
 var _hp_bar_color: Color = Color(1, 0, 0)
 var _boss_ring_mat: StandardMaterial3D = null
 var _boss_enraged: bool = false
+var _burn_timer: float = 0.0
+var _burn_dps: float = 0.0
+var _burn_tick_accum: float = 0.0
 
 ## AI State
 var _spawn_origin: Vector3 = Vector3.ZERO
@@ -781,6 +784,22 @@ func _update_timers(delta: float) -> void:
 		_invulnerable_timer -= delta
 	if _knockback_velocity.length() > 0.0:
 		_knockback_velocity = _knockback_velocity.lerp(Vector3.ZERO, delta * 5.0)
+	if _burn_timer > 0.0 and current_health > 0.0 and current_state != ZombieState.DEAD:
+		_burn_timer -= delta
+		_burn_tick_accum += delta
+		if _burn_tick_accum >= 0.5:
+			_burn_tick_accum = 0.0
+			current_health = max(0.0, current_health - _burn_dps * 0.5)
+			DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.8, 0), Palette.PRIMARY, 3, 1.5, 0.3)
+			if current_health <= 0.0:
+				_die()
+
+func apply_burn(dps: float = 8.0, duration: float = 2.5) -> void:
+	if current_health <= 0.0 or current_state == ZombieState.DEAD:
+		return
+	_burn_dps = max(_burn_dps, dps)
+	_burn_timer = max(_burn_timer, duration)
+	FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.0, 0), "BURN!", Palette.PRIMARY, 28)
 
 func _update_visuals(delta: float) -> void:
 	# Update health bar

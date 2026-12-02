@@ -59,8 +59,9 @@ func _refresh_status() -> void:
 		var tier = int(summary.get("tool_tier", 1))
 		var reg_name = "Rust Basin"
 		match reg:
-			2: reg_name = "Drowned Sector"
+			2: reg_name = "Chicago"
 			3: reg_name = "Crater Colony"
+			4: reg_name = "Drowned Sector"
 		var d_cnt = int(summary.get("dismantled", 0))
 		var t_str = str(summary.get("time_str", "00:00"))
 		status_label.text = "[Slot %d] Saved: R%d (%s)  |  Tool T%d  |  Time: %s\nDismantled: %d" % [slot_num, reg, reg_name, tier, t_str, d_cnt]

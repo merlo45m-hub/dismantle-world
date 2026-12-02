@@ -1847,14 +1847,36 @@ func _spawn_base_structure_mesh(sid: String, gpos: Vector3, turret_script: Scrip
 	if sid == "auto_turret" or sid == "tesla_turret":
 		if turret_script != null:
 			turret_script.spawn(self, gpos, sid == "tesla_turret")
-	elif sid == "generator" or sid == "storage_crate":
+	elif sid == "generator" or sid == "storage_crate" or sid == "solar_panel" or sid == "water_purifier" or sid == "greenhouse" or sid == "steel_wall":
 		var mi := MeshInstance3D.new()
 		var bm := BoxMesh.new()
-		bm.size = Vector3(1.1, 0.9, 0.8) if sid == "generator" else Vector3(0.95, 0.7, 0.95)
 		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Palette.WARNING if sid == "generator" else Palette.METAL_MID
-		mat.metallic = 0.55 if sid == "generator" else 0.35
-		mat.roughness = 0.45
+		match sid:
+			"generator":
+				bm.size = Vector3(1.1, 0.9, 0.8)
+				mat.albedo_color = Palette.WARNING
+				mat.metallic = 0.55
+			"solar_panel":
+				bm.size = Vector3(1.3, 0.25, 1.1)
+				mat.albedo_color = Palette.INFO
+				mat.metallic = 0.72
+			"water_purifier":
+				bm.size = Vector3(0.95, 1.1, 0.95)
+				mat.albedo_color = Palette.SECONDARY
+				mat.metallic = 0.45
+			"greenhouse":
+				bm.size = Vector3(1.5, 1.2, 1.5)
+				mat.albedo_color = Palette.SUCCESS
+				mat.metallic = 0.15
+			"steel_wall":
+				bm.size = Vector3(1.9, 1.5, 0.45)
+				mat.albedo_color = Palette.BORDER
+				mat.metallic = 0.65
+			_:
+				bm.size = Vector3(0.95, 0.7, 0.95)
+				mat.albedo_color = Palette.METAL_MID
+				mat.metallic = 0.35
+		mat.roughness = 0.42
 		bm.material = mat
 		mi.mesh = bm
 		mi.position = Vector3(gpos.x, bm.size.y * 0.5, gpos.z)

@@ -109,6 +109,8 @@ func _init() -> void:
 		benches[0].rest_and_save()
 		print("SMOKE_INFO: Tested CraftingBench.rest_and_save()")
 	if enemies.size() > 0 and enemies[0].has_method("take_damage"):
+		if enemies[0].has_method("apply_burn"):
+			enemies[0].apply_burn(8.0, 2.0)
 		enemies[0].take_damage(9999.0, Vector3.ZERO)
 		print("SMOKE_INFO: Damaged enemy %s" % enemies[0].name)
 
