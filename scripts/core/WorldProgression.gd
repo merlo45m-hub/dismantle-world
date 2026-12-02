@@ -216,6 +216,10 @@ func start_extraction_sequence(duration: float = 15.0) -> void:
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play_cue("klaxon")
+		audio.set_combat_intensity(1.0)
+	var zhd = get_node_or_null("/root/ZombieHordeDirector")
+	if zhd != null:
+		zhd.trigger_horde_event(current_region, 1.35, duration)
 
 func trigger_extraction() -> void:
 	extraction_countdown = -1.0
@@ -223,6 +227,13 @@ func trigger_extraction() -> void:
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play("hop", 0.02)
+		audio.set_combat_intensity(0.0)
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null:
+		inv.add_item("titanium_scrap", 5)
+	var fs = get_node_or_null("/root/FactionSystem")
+	if fs != null:
+		fs.adjust_reputation("survivors", 25)
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		save.save_all()

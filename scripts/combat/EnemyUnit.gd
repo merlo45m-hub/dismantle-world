@@ -915,9 +915,9 @@ func hit(damage: float, attacker_hardness: int = 1, knockback: Vector3 = Vector3
 	if _hp_bar != null:
 		_hp_bar.set_ratio(current_health / max(max_health, 1.0))
 	
-	# Stagger chance
-	if randf() < 0.3 and current_health > 0.0:
-		_stagger_timer = 0.3
+	# Stagger chance (guaranteed on heavy hits or strong knockback)
+	if current_health > 0.0 and (eff_dmg >= 45.0 or knockback.length() >= 8.0 or randf() < 0.3):
+		_stagger_timer = max(_stagger_timer, 0.45 if (eff_dmg >= 45.0 or knockback.length() >= 8.0) else 0.3)
 		_set_state(ZombieState.STAGGER)
 	
 	# Knockback (clamped to arena-safe speed)
