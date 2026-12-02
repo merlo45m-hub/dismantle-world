@@ -88,6 +88,10 @@ func _init() -> void:
 		enemies[0].take_damage(9999.0, Vector3.ZERO)
 		print("SMOKE_INFO: Damaged enemy %s" % enemies[0].name)
 
+	if player.has_method("heal_full"):
+		player.heal_full()
+		print("SMOKE_INFO: PlayerController.heal_full() OK")
+
 	# Verify all other regions mount cleanly via WorldHopManager
 	var whm: Node = root.get_node_or_null("WorldHopManager")
 	if whm != null:
