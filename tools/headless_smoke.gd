@@ -267,7 +267,11 @@ func _init() -> void:
 		save_rt.save_to_disk()
 		save_rt.load_from_disk()
 		var sum3: Dictionary = save_rt.get_slot_summary(3)
-		print("SMOKE_INFO: SaveSystem slot3 exists=%s" % str(sum3.get("exists", false)))
+		print("SMOKE_INFO: SaveSystem slot3 has_save=%s" % str(sum3.get("has_save", false)))
+		if not bool(sum3.get("has_save", false)):
+			push_error("SaveSystem slot 3 round-trip failed")
+			quit(1)
+			return
 		save_rt.reset_save()
 		save_rt.select_slot(1)
 

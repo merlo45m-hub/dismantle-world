@@ -76,8 +76,9 @@ func flash_hit() -> void:
 	if _flash_hit_mat == null:
 		_flash_hit_mat = _mat(Palette.DANGER, 0.3, 0.0, true, 0.8)
 	torso.material_override = _flash_hit_mat
+	torso.rotation_degrees.x = -14.0
 	var t = create_tween()
-	t.tween_interval(0.12)
+	t.tween_property(torso, "rotation_degrees:x", 0.0, 0.16)
 	t.tween_callback(func():
 		if is_instance_valid(torso):
 			torso.material_override = null
@@ -260,6 +261,7 @@ func animate_walk(speed_ratio: float, delta: float) -> void:
 		right_leg.rotation_degrees.x = -swing
 		if torso != null:
 			torso.position.y = 0.02 + abs(sin(_walk_phase)) * 0.05
+			torso.rotation_degrees.x = lerp(torso.rotation_degrees.x, clamp(speed_ratio, 0.0, 1.3) * 8.0, 10.0 * delta)
 		if _walk_phase - _last_step_phase >= PI:
 			_last_step_phase = _walk_phase
 			var audio = get_node_or_null("/root/AudioManager")
@@ -271,6 +273,7 @@ func animate_walk(speed_ratio: float, delta: float) -> void:
 		right_leg.rotation_degrees.x = lerp(right_leg.rotation_degrees.x, 0.0, 12.0 * delta)
 		if torso != null:
 			torso.position.y = lerp(torso.position.y, 0.02, 12.0 * delta)
+			torso.rotation_degrees.x = lerp(torso.rotation_degrees.x, 0.0, 12.0 * delta)
 
 func update_tool_visual(tier: int) -> void:
 	var parent = get_parent()

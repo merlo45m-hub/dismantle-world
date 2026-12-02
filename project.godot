@@ -25,6 +25,7 @@ FactionSystem="*res://scripts/core/FactionSystem.gd"
 EventSystem="*res://scripts/core/EventSystem.gd"
 QuestSystem="*res://scripts/core/QuestSystem.gd"
 NPCSystem="*res://scripts/core/NPCSystem.gd"
+InfectionSystem="*res://scripts/core/InfectionSystem.gd"
 
 [gui]
 
