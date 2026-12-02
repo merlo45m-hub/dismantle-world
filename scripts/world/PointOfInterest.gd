@@ -54,6 +54,13 @@ func discover() -> void:
 	var fac = get_node_or_null("/root/FactionSystem")
 	if fac != null and fac.has_method("adjust_reputation"):
 		fac.adjust_reputation("scavengers", 5)
+	var cs = get_node_or_null("/root/CraftingSystem")
+	if cs != null:
+		for bp in ["antibiotics", "plasma_cell", "carbide_mod", "void_core", "exo_frame"]:
+			if not cs.has_blueprint(bp):
+				cs.unlock_blueprint(bp)
+				FloatingText.spawn(get_parent(), global_position + Vector3(0, 3.1, 0), "BLUEPRINT: %s" % bp.to_upper(), Palette.INFO, 36)
+				break
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play_cue("poi")

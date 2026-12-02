@@ -1,25 +1,26 @@
 # Dismantle World — Engineering Handoff & Current Status
 
-**Baseline Commit:** `dc25429` (`main`)
-**Engine:** Godot 4.7 (`scripts/` ~13.5k LOC GDScript)
-**CI & Headless Verification:** Passing (`tools/gd_lint.py`, `tools/headless_smoke.gd` on VPS Godot 4.7, GitHub Actions CI `46930339319`)
+**Baseline Commit:** `66c76cd` (`main`, advancing with POI blueprint unlocks & MaterialProcessor smoke test)
+**Engine:** Godot 4.7 (`scripts/` GDScript)
+**CI & Headless Verification:** Passing (`tools/gd_lint.py`, full-repo `--check-only` sweep, `tools/headless_smoke.gd` on VPS Godot 4.7)
 
 ---
 
 ## 1. Current Verified State
-- **4 Playable Regions:** `RustBasinRegion` (32 breakables), `ChicagoRegion` (30 breakables + landmark shaders), `CraterColonyRegion` (26 breakables), and `DrownedSectorRegion` (21 breakables + `water_shimmer.gdshader`).
+- **4 Playable Regions:** `RustBasinRegion` (30–32 breakables + East Salvage Annex), `ChicagoRegion` (25 breakables + Loop Transit Checkpoint + landmark shaders), `CraterColonyRegion` (25 breakables + North-East Reactor Vault), and `DrownedSectorRegion` (28 breakables + West Pier Salvage Cache + `water_shimmer.gdshader`).
+- **Modular Architecture:** Extracted [WorldBaseStructures.gd](file:///data/data/com.termux/files/home/dismantle-world/scripts/world/WorldBaseStructures.gd), [WorldCoastalProps.gd](file:///data/data/com.termux/files/home/dismantle-world/scripts/world/WorldCoastalProps.gd), and [SurvivalOverlayPanel.gd](file:///data/data/com.termux/files/home/dismantle-world/scripts/ui/SurvivalOverlayPanel.gd) from `RegionBuilder.gd` and `HUD.gd`.
 - **3D Art, PBR & Optimization:**
-  - Procedural `FastNoiseLite` PBR normal maps, rim lighting, and world-space triplanar UVs across `ScavengerVisual.gd`, `EnemyUnit.gd`, `BreakableObject.gd`, `LootPickup.gd`, and `RegionBuilder.gd`.
+  - Procedural `FastNoiseLite` PBR normal maps, rim lighting, and world-space triplanar UVs across `ScavengerVisual.gd` (with hit-react recoil & sprint lean), `EnemyUnit.gd`, `BreakableObject.gd`, `LootPickup.gd`, and `RegionBuilder.gd`.
   - Distance-fade LOD culling (`45m`–`140m`) and shadow-caster pruning on pickups, debris chunks, world health bars, floating text, combat telegraph rings, and world labels.
   - `MultiMeshInstance3D` batching for road lane stripes and perimeter wall pilasters, plus cached shaders (`_shader_cache`) and cached hit-flash/pulse materials.
   - Region-tuned atmospheric fog and `CPUParticles3D` weather ambiance.
 - **Combat, Gadgets & Base Defense:**
-  - `PlayerController.gd`: 3-hit combo + finisher shockwave, dodge i-frames (`+12` stamina evade refund) + dodge-roll animation, `MAG` loot vacuum, `ScrapGrenade`, `ScrapTripmine`, `BoltProjectile` rifle, `WASD`/gamepad left-stick/`VirtualJoystick` parity, and `arena_bounds` XZ clamping.
-  - `EnemyUnit.gd`: Sensory state machine, `0.35s` attack telegraph flash, Boss Phase 2 enrage (`<= 50%` HP speed boost + crimson AoE slam), Tesla Shock stun (`apply_shock`), Thermal Burn DoT (`apply_burn`), and archetype emissive distinction.
-  - `BaseTurret.gd` & `BaseSystem.gd`: In-world 3D `auto_turret` / `tesla_turret` auto-targeting + `generator`, `solar_panel`, `water_purifier`, `greenhouse`, `storage_crate`, and `steel_wall` meshes wired to HUD deploy buttons and `CraftingBench.rest_and_save()` automation ticks.
-- **UI, Audio & Persistence:**
-  - `HUD.gd` & `MinimapRadar.gd`: Compact top-4 `InventoryPanel`, `QuestChipLabel`, color-thresholded survival telemetry (`HUNGER | THIRST | TEMP`), upgrade-ready workbench radar beacon pulse, `ZombieHordeDirector` klaxon/banner alerts, and modal input isolation (`is_modal_open()`).
-  - `AudioManager.gd`: 30ms per-SFX polyphony throttle and material-distinct `hit_wood` / `hit_metal` impact audio.
+  - `PlayerController.gd`: 3-hit combo + finisher shockwave, dodge i-frames + **Perfect Evade** stamina refund & `1.65x` **Counter-Strike** (`0.04s` hitstop), combo streak salvage yield bonus (`>= 4` streak), `MAG` loot vacuum, `ScrapGrenade`, `ScrapTripmine` (`[CORR]` corrosion), `BoltProjectile` rifle, `WASD`/gamepad/`VirtualJoystick` parity, and `arena_bounds` XZ clamping.
+  - `EnemyUnit.gd`: Sensory state machine, `0.35s` attack telegraph flash, Phase 2 boss shockwave + ranged barrage / minion summon, heavy/counter guaranteed stagger, `[SHOCK]` + `[BURN]` **Overload** combo, `[CORR]` 1.25x vuln, and archetype emissive distinction.
+  - `BaseTurret.gd` & `BaseSystem.gd`: In-world 3D `auto_turret` / `tesla_turret` auto-targeting + `generator`, `solar_panel`, `water_purifier`, `greenhouse`, `storage_crate`, and `steel_wall` meshes, `collect_storage()`, and `CraftingBench.rest_and_save()` ticks.
+- **Systems, Traders, Events & Persistence:**
+  - All 10 core autoloads (`WorldProgression`, `QuestSystem` multi-act chaining, `NeedsSystem`, `InfectionSystem`, `CraftingSystem` batch craft + POI blueprint unlocks, `NPCSystem` faction-discounted camp trading, `FactionSystem`, `EventSystem` dynamic supply drops, `BaseSystem`, `SaveSystem`) active and verified in `headless_smoke.gd`.
+  - `AudioManager.gd`: 30ms per-SFX polyphony throttle, combat/overload/supply_drop/trade cues, and `set_combat_intensity()` dynamic ambient scaling.
   - `SaveSystem.gd`: 3-slot atomic `.tmp` saves and `title_screen.gd` profile previews for all 4 regions.
 
 ---
