@@ -89,6 +89,7 @@ var _warn_ring: MeshInstance3D = null
 var _hp_bar_color: Color = Color(1, 0, 0)
 var _boss_ring_mat: StandardMaterial3D = null
 var _boss_enraged: bool = false
+var _boss_summoned: bool = false
 var _burn_timer: float = 0.0
 var _burn_dps: float = 0.0
 var _burn_tick_accum: float = 0.0
@@ -953,12 +954,45 @@ func hit(damage: float, attacker_hardness: int = 1, knockback: Vector3 = Vector3
 		var p_slam = _get_player()
 		if p_slam != null and global_position.distance_to(p_slam.global_position) <= 4.0 and p_slam.has_method("take_damage"):
 			p_slam.take_damage(15.0)
+		_trigger_boss_phase2_special(p_slam)
 	
 	if current_health <= 0.0:
 		_die()
 		return {"success": true, "destroyed": true, "health": 0.0}
 	
 	return {"success": true, "destroyed": false, "health": current_health}
+
+func _trigger_boss_phase2_special(player_ref: Node3D) -> void:
+	if _boss_summoned:
+		return
+	_boss_summoned = true
+	var parent_node := get_parent()
+	if parent_node == null:
+		return
+	if is_ranged or "tech" in zombie_type or "harbor" in zombie_type:
+		for ang in [-0.45, 0.0, 0.45]:
+			var burst_pos := global_position + Vector3(sin(ang) * 2.5, 0.8, cos(ang) * 2.5)
+			DebrisBurst.spawn(parent_node, burst_pos, Palette.WARNING, 8, 6.0, 0.45)
+		FloatingText.spawn(parent_node, global_position + Vector3(0, 3.0, 0), "BARRAGE!", Palette.WARNING, 38)
+		if player_ref != null and global_position.distance_to(player_ref.global_position) <= 7.5 and player_ref.has_method("take_damage"):
+			player_ref.take_damage(10.0)
+	else:
+		var minion := get_script().new()
+		minion.enemy_name = "Boss Minion"
+		minion.max_health = maxf(45.0, max_health * 0.22)
+		minion.move_speed = move_speed * 1.15
+		minion.attack_damage = maxf(10.0, attack_damage * 0.65)
+		minion.hardness_tier = maxi(1, hardness_tier - 1)
+		minion.is_boss = false
+		minion.arena_bounds = arena_bounds
+		minion.scale = Vector3(0.85, 0.85, 0.85)
+		var spawn_pos := global_position + Vector3(2.4, 0.0, 1.4)
+		if arena_bounds != Rect2():
+			spawn_pos.x = clampf(spawn_pos.x, arena_bounds.position.x + 1.0, arena_bounds.end.x - 1.0)
+			spawn_pos.z = clampf(spawn_pos.z, arena_bounds.position.y + 1.0, arena_bounds.end.y - 1.0)
+		minion.position = spawn_pos
+		parent_node.add_child(minion)
+		FloatingText.spawn(parent_node, global_position + Vector3(0, 3.0, 0), "MINION SUMMONED!", Palette.WARNING, 36)
 
 func _play_deflect_effect() -> void:
 	var audio = get_node_or_null("/root/AudioManager")

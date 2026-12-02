@@ -545,6 +545,21 @@ func _setup_survival_overlay() -> void:
 			_refresh_survival_overlay()
 		)
 		trader_row.add_child(tb)
+	var drop_btn = Button.new()
+	drop_btn.text = "Supply Drop"
+	drop_btn.pressed.connect(func():
+		var evs = get_node_or_null("/root/EventSystem")
+		var wp = get_node_or_null("/root/WorldProgression")
+		var reg: int = int(wp.current_region) if wp != null else 1
+		var pos: Vector3 = _player_ref.global_position if is_instance_valid(_player_ref) else Vector3.ZERO
+		if evs != null:
+			if evs.active_events.size() >= 2:
+				show_banner("CLEAR ACTIVE DROPS FIRST", Palette.WARNING)
+			else:
+				evs.trigger_supply_drop(reg, pos + Vector3(3.5, 0.0, 3.5))
+		_refresh_survival_overlay()
+	)
+	trader_row.add_child(drop_btn)
 	vbox.add_child(trader_row)
 	var close_btn = Button.new()
 	close_btn.text = "Close"

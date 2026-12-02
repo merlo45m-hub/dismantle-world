@@ -212,7 +212,8 @@ func _init() -> void:
 	if zhd != null:
 		zhd.trigger_horde_event(1, 1.0, 20.0)
 		var h_status: Dictionary = zhd.get_horde_status(1)
-		print("SMOKE_INFO: ZombieHordeDirector active=%s zombies=%s" % [str(h_status.get("horde_active", false)), str(h_status.get("active_count", 0))])
+		var h_esc: float = zhd.get_horde_escalation(1)
+		print("SMOKE_INFO: ZombieHordeDirector active=%s zombies=%s esc=%.2f" % [str(h_status.get("horde_active", false)), str(h_status.get("active_count", 0)), h_esc])
 
 	# Verify all other regions mount cleanly via WorldHopManager
 	var whm: Node = root.get_node_or_null("WorldHopManager")
@@ -235,6 +236,17 @@ func _init() -> void:
 		print("SMOKE_INFO: NPCSystem trade ok=%s cost=%s" % [str(trade_res.get("success", false)), str(trade_res.get("cost", 0))])
 		if not bool(trade_res.get("success", false)):
 			push_error("NPCSystem trade failed")
+			quit(1)
+			return
+
+	var evs_sys: Node = root.get_node_or_null("EventSystem")
+	if evs_sys != null:
+		var drop_ev: Dictionary = evs_sys.trigger_supply_drop(4, Vector3(5.0, 0.0, -5.0))
+		var drop_id: String = str(drop_ev.get("id", ""))
+		var res_ev: Dictionary = evs_sys.resolve_event(drop_id, true)
+		print("SMOKE_INFO: EventSystem drop=%s resolved=%s" % [drop_id, str(res_ev.get("success", false))])
+		if not bool(res_ev.get("success", false)):
+			push_error("EventSystem supply drop resolve failed")
 			quit(1)
 			return
 

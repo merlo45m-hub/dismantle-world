@@ -1808,6 +1808,7 @@ func setup_post_processing() -> WorldEnvironment:
 	add_child(we)
 	_setup_weather_particles(reg_fog)
 	_bind_base_turrets()
+	_bind_world_events(reg_fog)
 	return we
 
 func _setup_weather_particles(reg_id: int) -> void:
@@ -1855,6 +1856,31 @@ func _spawn_base_structure_mesh(sid: String, gpos: Vector3, turret_script: Scrip
 
 func _bind_base_turrets() -> void:
 	BASE_STRUCTURES.bind_region(self)
+
+func _bind_world_events(reg_id: int) -> void:
+	var evs = get_node_or_null("/root/EventSystem")
+	if evs == null:
+		return
+	var spawn_drop := func(eid: String, data: Dictionary) -> void:
+		if not is_inside_tree():
+			return
+		if str(data.get("type", "")) != "supply_drop" or int(data.get("region_id", 1)) != reg_id:
+			return
+		var p_arr: Array = data.get("pos", [6.0, 0.0, -6.0])
+		var pos := Vector3(float(p_arr[0]), float(p_arr[1]), float(p_arr[2]))
+		var crate = add_breakable(900 + abs(eid.hash()) % 900, "crate_large", pos, 1, 45.0, "electronic_board", 2, 3, Vector3(1.2, 1.2, 1.2), 1.3, "scrap_metal", 4, true)
+		if crate != null:
+			FloatingText.spawn(self, pos + Vector3(0.0, 2.0, 0.0), "SUPPLY DROP!", Palette.WARNING, 38)
+			DebrisBurst.spawn(self, pos + Vector3(0.0, 0.5, 0.0), Palette.WARNING, 10, 4.0, 0.45)
+			crate.tree_exiting.connect(func():
+				if evs != null and evs.active_events.has(eid) and crate.current_health <= 0.0:
+					evs.resolve_event(eid, true)
+			)
+	for eid in evs.active_events:
+		spawn_drop.call(str(eid), evs.active_events[eid])
+	evs.event_started.connect(func(eid: String, data: Dictionary):
+		spawn_drop.call(eid, data)
+	)
 
 func _apply_chicago_shader(root_node: Node, model_key: String) -> void:
 	var shader_path = ""

@@ -185,6 +185,18 @@ func _get_spawn_interval_multiplier(region_id: int) -> float:
 	
 	return max(0.2, multiplier)
 
+func get_horde_escalation(region_id: int) -> float:
+	var scale_val: float = difficulty_multiplier
+	var dnc = get_node_or_null("/root/DayNightCycle")
+	if dnc != null and dnc.get_phase() == "night":
+		scale_val *= 1.5
+	var evs = get_node_or_null("/root/EventSystem")
+	if evs != null:
+		scale_val += float(evs.active_events.size()) * 0.25
+	if region_data.has(region_id) and bool(region_data[region_id].get("horde_active", false)):
+		scale_val *= 1.25
+	return clampf(scale_val, 0.5, 4.0)
+
 func _try_passive_spawn(region_id: int) -> void:
 	var data = region_data[region_id]
 	if data.current_population >= data.max_population:

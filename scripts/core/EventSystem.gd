@@ -34,6 +34,13 @@ func trigger_event(event_type: String, region_id: int = 1, player_level: int = 1
 	event_started.emit(eid, data)
 	return data
 
+func trigger_supply_drop(region_id: int = 1, drop_pos: Vector3 = Vector3(6.0, 0.0, -6.0)) -> Dictionary:
+	var data: Dictionary = trigger_event("supply_drop", region_id, 1)
+	if not data.is_empty() and data.has("id"):
+		data["pos"] = [drop_pos.x, drop_pos.y, drop_pos.z]
+		active_events[str(data["id"])] = data
+	return data
+
 func resolve_event(event_id: String, success: bool) -> Dictionary:
 	if not active_events.has(event_id):
 		return {"success": false, "reason": "not_found"}
@@ -45,6 +52,12 @@ func resolve_event(event_id: String, success: bool) -> Dictionary:
 	var rewards: Dictionary = {}
 	if success:
 		rewards = {"scrap_metal": 5 * int(ev["difficulty"]), "rep_delta": 10}
+		var inv = get_node_or_null("/root/InventoryManager")
+		if inv != null:
+			inv.add_item("scrap_metal", int(rewards["scrap_metal"]))
+		var fs = get_node_or_null("/root/FactionSystem")
+		if fs != null:
+			fs.adjust_reputation("survivors", int(rewards["rep_delta"]))
 	event_resolved.emit(event_id, success, rewards)
 	var next_type: String = str(EVENT_TYPES.get(str(ev["type"]), {}).get("next_event", ""))
 	if success and not next_type.is_empty():
