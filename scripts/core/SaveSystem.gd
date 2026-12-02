@@ -69,6 +69,7 @@ var saved_muted: bool = false
 var saved_volume_step: int = 2
 var saved_haptics: bool = true
 var saved_shake: bool = true
+var saved_touch_opacity: float = 1.0
 var saved_hazard_mode: bool = false
 var stat_objects_dismantled: int = 0
 var stat_enemies_defeated: int = 0
@@ -179,6 +180,7 @@ func save_to_disk() -> void:
 		"volume_step": saved_volume_step,
 		"haptics": saved_haptics,
 		"shake": saved_shake,
+		"touch_opacity": saved_touch_opacity,
 		"hazard_mode": saved_hazard_mode,
 		"stat_objects_dismantled": stat_objects_dismantled,
 		"stat_enemies_defeated": stat_enemies_defeated,
@@ -244,6 +246,7 @@ func load_from_disk() -> void:
 	saved_volume_step = int(parsed.get("volume_step", 0 if saved_muted else 2))
 	saved_haptics = bool(parsed.get("haptics", true))
 	saved_shake = bool(parsed.get("shake", true))
+	saved_touch_opacity = clampf(float(parsed.get("touch_opacity", 1.0)), 0.45, 1.0)
 	saved_hazard_mode = bool(parsed.get("hazard_mode", false))
 	stat_objects_dismantled = int(parsed.get("stat_objects_dismantled", 0))
 	stat_enemies_defeated = int(parsed.get("stat_enemies_defeated", 0))

@@ -308,6 +308,12 @@ func setup_player(player: PlayerController) -> void:
 	_player_ref = player
 	if joystick != null:
 		joystick.analog_moved.connect(func(v: Vector2): player.move_input = Vector2.ZERO if is_modal_open() else v)
+		var save_j = get_node_or_null("/root/SaveSystem")
+		if save_j != null:
+			if joystick.has_method("set_touch_opacity"):
+				joystick.set_touch_opacity(save_j.saved_touch_opacity)
+			if save_j.stat_objects_dismantled == 0:
+				show_banner("TIP: DODGE THROUGH HITS FOR 1.65x COUNTER-STRIKE!", Palette.INFO)
 	if attack_button != null:
 		attack_button.button_down.connect(func(): player.set_attack_held(true))
 		attack_button.button_up.connect(func(): player.set_attack_held(false))
@@ -1003,6 +1009,10 @@ func cycle_touch_opacity() -> float:
 	for node in find_children("*", "TouchVirtualJoystick", true, false):
 		if node.has_method("set_touch_opacity"):
 			node.set_touch_opacity(alpha)
+	var save_op = get_node_or_null("/root/SaveSystem")
+	if save_op != null:
+		save_op.saved_touch_opacity = alpha
+		save_op.save_all()
 	show_banner("TOUCH OPACITY: %d%%" % int(alpha * 100.0), Palette.INFO)
 	return alpha
 

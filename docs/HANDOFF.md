@@ -1,6 +1,6 @@
 # Dismantle World — Engineering Handoff & Current Status
 
-**Baseline Commit:** `66c76cd` (`main`, advancing with POI blueprint unlocks & MaterialProcessor smoke test)
+**Baseline Commit:** `a42abf6`+ (`main`, all 5 categories of `next_1000_mcp_plan_v5.md` verified with zero leaks / zero script errors)
 **Engine:** Godot 4.7 (`scripts/` GDScript)
 **CI & Headless Verification:** Passing (`tools/gd_lint.py`, full-repo `--check-only` sweep, `tools/headless_smoke.gd` on VPS Godot 4.7)
 
