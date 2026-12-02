@@ -92,6 +92,13 @@ func _init() -> void:
 		player.heal_full()
 		print("SMOKE_INFO: PlayerController.heal_full() OK")
 
+	# Verify WorldProgression, QuestSystem, NeedsSystem, DayNightCycle autoloads
+	var wp: Node = root.get_node_or_null("WorldProgression")
+	var qs: Node = root.get_node_or_null("QuestSystem")
+	var ns: Node = root.get_node_or_null("NeedsSystem")
+	var dnc: Node = root.get_node_or_null("DayNightCycle")
+	print("SMOKE_INFO: autoloads wp=%s qs=%s ns=%s dnc=%s" % [str(wp != null), str(qs != null), str(ns != null), str(dnc != null)])
+
 	# Verify all other regions mount cleanly via WorldHopManager
 	var whm: Node = root.get_node_or_null("WorldHopManager")
 	if whm != null:
