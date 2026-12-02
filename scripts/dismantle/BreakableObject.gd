@@ -172,9 +172,14 @@ func hit(damage: float, attacker_hardness: int, weak_spot: bool = false) -> Dict
 	FloatingText.spawn(get_parent(), global_position + Vector3(0, 1.6, 0), dmg_label, Palette.PRIMARY if weak_spot else Palette.TEXT, 36)
 	
 	var debris_color = ItemCatalog.get_color(drop_item_id)
+	if current_health > 0.0:
+		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.5, 0), debris_color, 4, 2.8, 0.45)
 	if current_health <= 0.0:
 		if audio != null:
 			audio.play("break", 0.08)
+		var ts_xp = get_node_or_null("/root/ToolSystem")
+		if ts_xp != null and ts_xp.has_method("add_mastery_xp"):
+			ts_xp.add_mastery_xp(5 * max(1, hardness_tier))
 		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.6, 0), debris_color, 10, 4.2, 0.9)
 		DebrisChunk.spawn_burst(get_parent(), global_position, hardness_tier, drop_item_id, 3)
 		_break_down()

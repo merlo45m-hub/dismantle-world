@@ -32,13 +32,18 @@ func _init() -> void:
 		quit(1)
 		return
 
-	# Test hitting a breakable object to destruction and verify LootPickup spawns
+	# Test hitting a breakable object (deflect, weak-spot crit, and destruction)
 	var target: Node = breakables[0]
-	if target.has_method("take_damage"):
-		target.take_damage(9999.0, 5, Vector3.ZERO)
+	if target.has_method("hit"):
+		var deflect_res: Dictionary = target.hit(10.0, 0, false)
+		var crit_res: Dictionary = target.hit(9999.0, 6, true)
 		await process_frame
 		var pickups := get_nodes_in_group("loot_pickup")
-		print("SMOKE_INFO: Destroyed breakable %s, loot_pickups=%d" % [target.name, pickups.size()])
+		print("SMOKE_INFO: Breakable.hit deflect=%s destroyed=%s loot_pickups=%d" % [
+			str(deflect_res.get("deflected", false)),
+			str(crit_res.get("destroyed", false)),
+			pickups.size()
+		])
 
 	# Verify InventoryManager & Tool Upgrade
 	var inv: Node = root.get_node_or_null("InventoryManager")
@@ -163,6 +168,8 @@ func _init() -> void:
 			var reg_breakables := get_nodes_in_group("breakable")
 			print("SMOKE_INFO: Region %d mounted, breakables=%d" % [reg_id, reg_breakables.size()])
 
+	FloatingText.clear_pool()
+	DebrisChunk.clear_all()
 	main_node.queue_free()
 	await process_frame
 	print("SMOKE_PASS")
