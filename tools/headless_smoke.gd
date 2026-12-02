@@ -347,6 +347,9 @@ func _init() -> void:
 	# SaveSystem empty/legacy v8 migration guard + 60-frame soak
 	if save_rt != null:
 		save_rt._restore_system_states({})
+	var siege_res: Dictionary = evs_sys.resolve_base_siege(1, 50.0) if evs_sys != null else {}
+	var z_bonus: Dictionary = root.get_node_or_null("FactionSystem").get_zone_bonus(1) if root.get_node_or_null("FactionSystem") != null else {}
+	print("SMOKE_INFO: BaseSiege=%s FactionZone=%s" % [str(siege_res.get("success", false)), str(z_bonus.get("controller", ""))])
 	for _soak in range(60):
 		await process_frame
 

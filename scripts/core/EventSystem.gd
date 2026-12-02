@@ -41,6 +41,18 @@ func trigger_supply_drop(region_id: int = 1, drop_pos: Vector3 = Vector3(6.0, 0.
 		active_events[str(data["id"])] = data
 	return data
 
+func resolve_base_siege(region_id: int = 1, threat_rating: float = 50.0) -> Dictionary:
+	var ev: Dictionary = trigger_event("horde_attack", region_id, 1)
+	if ev.is_empty() or not ev.has("id"):
+		return {"success": false, "reason": "trigger_failed"}
+	var bs = get_node_or_null("/root/BaseSystem")
+	var bid: String = "base_r%d" % region_id
+	var siege_res: Dictionary = bs.resolve_siege(bid, threat_rating) if bs != null else {"success": false}
+	var won: bool = bool(siege_res.get("success", false))
+	var res: Dictionary = resolve_event(str(ev["id"]), won)
+	res["siege"] = siege_res
+	return res
+
 func resolve_event(event_id: String, success: bool) -> Dictionary:
 	if not active_events.has(event_id):
 		return {"success": false, "reason": "not_found"}

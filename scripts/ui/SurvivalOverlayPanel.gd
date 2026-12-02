@@ -174,6 +174,22 @@ static func build(hud: CanvasLayer) -> Dictionary:
 			hud.cycle_touch_opacity()
 	)
 	trader_row.add_child(opacity_btn)
+	var kane_btn := Button.new()
+	kane_btn.text = "Talk: Kane"
+	kane_btn.pressed.connect(func():
+		var npc = hud.get_node_or_null("/root/NPCSystem")
+		var fs = hud.get_node_or_null("/root/FactionSystem")
+		if npc != null:
+			var res: Dictionary = npc.run_dialogue_check("cmdr_kane", "leadership", 3, 3)
+			if bool(res.get("success", false)):
+				if fs != null:
+					fs.adjust_reputation("military", 8)
+				hud.show_banner("KANE IMPRESSED (+8 MILITARY REP)", Palette.SUCCESS)
+			else:
+				hud.show_banner("KANE UNCONVINCED", Palette.WARNING)
+		hud._refresh_survival_overlay()
+	)
+	trader_row.add_child(kane_btn)
 	vbox.add_child(trader_row)
 	var close_btn := Button.new()
 	close_btn.text = "Close"

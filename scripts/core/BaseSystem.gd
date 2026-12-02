@@ -106,6 +106,19 @@ func get_defense_rating(base_id: String) -> float:
 	rating += float(bases[base_id]["garrison"].size()) * 15.0
 	return rating
 
+func resolve_siege(base_id: String, threat_rating: float = 50.0) -> Dictionary:
+	if not bases.has(base_id):
+		return {"success": false, "reason": "no_base"}
+	var powered: bool = get_power_balance(base_id) >= 0.0
+	var eff_def: float = get_defense_rating(base_id) * (1.0 if powered else 0.5)
+	var repelled: bool = eff_def >= threat_rating
+	var b: Dictionary = bases[base_id]
+	var storage: Dictionary = b.get("storage", {})
+	if repelled:
+		storage["scrap_metal"] = int(storage.get("scrap_metal", 0)) + 5
+		storage["electronic_board"] = int(storage.get("electronic_board", 0)) + 1
+	return {"success": repelled, "defense": eff_def, "powered": powered, "threat": threat_rating}
+
 func tick_automation(base_id: String, hours: float) -> Dictionary:
 	if not bases.has(base_id) or hours <= 0.0:
 		return {}

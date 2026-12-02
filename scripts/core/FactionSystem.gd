@@ -47,6 +47,18 @@ func set_zone_controller(zone_id: String, faction_id: String) -> bool:
 	territory_changed.emit(zone_id, faction_id)
 	return true
 
+func get_zone_bonus(region_id: int) -> Dictionary:
+	var zone_map := {1: "rust_basin", 2: "drowned_sector", 3: "crater_colony", 4: "chicago"}
+	var zid: String = str(zone_map.get(region_id, "rust_basin"))
+	var ctrl: String = str(zone_control.get(zid, "survivors"))
+	return {
+		"zone_id": zid,
+		"controller": ctrl,
+		"trade_discount": 0.10 if ctrl == "scavengers" else 0.0,
+		"scrap_bonus": 0.15 if ctrl == "survivors" else 0.0,
+		"defense_bonus": 20.0 if ctrl == "military" else 0.0
+	}
+
 func to_dict() -> Dictionary:
 	return {
 		"reputation": reputation.duplicate(true),
