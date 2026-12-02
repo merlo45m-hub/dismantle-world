@@ -97,15 +97,38 @@ func _init() -> void:
 		print("SMOKE_INFO: Damaged enemy %s" % enemies[0].name)
 
 	if player.has_method("heal_full"):
+		player.take_damage(10.0)
 		player.heal_full()
-		print("SMOKE_INFO: PlayerController.heal_full() OK")
+		player.dodge()
+		player.activate_overcharge(2.0)
+		var mag: Dictionary = player.pulse_magnet(true)
+		var g_throw: bool = player.throw_grenade()
+		var m_dep: bool = player.deploy_tripmine()
+		var r_fire: bool = player.fire_rifle()
+		var atk: Dictionary = player.attack()
+		print("SMOKE_INFO: PlayerController combat mag=%s grenade=%s mine=%s rifle=%s atk=%s" % [str(mag.size()), str(g_throw), str(m_dep), str(r_fire), str(atk.size())])
 
-	# Verify WorldProgression, QuestSystem, NeedsSystem, DayNightCycle autoloads
+	# Verify all core autoloads & SaveSystem
 	var wp: Node = root.get_node_or_null("WorldProgression")
 	var qs: Node = root.get_node_or_null("QuestSystem")
 	var ns: Node = root.get_node_or_null("NeedsSystem")
-	var dnc: Node = root.get_node_or_null("DayNightCycle")
-	print("SMOKE_INFO: autoloads wp=%s qs=%s ns=%s dnc=%s" % [str(wp != null), str(qs != null), str(ns != null), str(dnc != null)])
+	var inf_sys: Node = root.get_node_or_null("InfectionSystem")
+	var cs: Node = root.get_node_or_null("CraftingSystem")
+	var npc_sys: Node = root.get_node_or_null("NPCSystem")
+	var fac_sys: Node = root.get_node_or_null("FactionSystem")
+	var evt_sys: Node = root.get_node_or_null("EventSystem")
+	var base_sys: Node = root.get_node_or_null("BaseSystem")
+	var save_sys: Node = root.get_node_or_null("SaveSystem")
+	var audio_sys: Node = root.get_node_or_null("AudioManager")
+	if save_sys != null and save_sys.has_method("save_all"):
+		save_sys.save_all()
+	if audio_sys != null and audio_sys.has_method("play"):
+		audio_sys.play("pickup", 0.0)
+	print("SMOKE_INFO: core_systems wp=%s qs=%s ns=%s inf=%s cs=%s npc=%s fac=%s evt=%s base=%s save=%s" % [
+		str(wp != null), str(qs != null), str(ns != null), str(inf_sys != null),
+		str(cs != null), str(npc_sys != null), str(fac_sys != null), str(evt_sys != null),
+		str(base_sys != null), str(save_sys != null)
+	])
 
 	if wp != null and wp.has_method("evaluate_expedition_rating"):
 		var rating: Dictionary = wp.evaluate_expedition_rating()
