@@ -231,9 +231,9 @@ func cure(amount: float, cure_type: String = "unknown") -> float:
 	if cure_type in CURE_ITEMS:
 		var cure_data = CURE_ITEMS[cure_type]
 		var last_time = _last_cure_time.get(cure_type, -cure_data["cooldown"])
-		if Time.get_time_utc_from_system() - last_time < cure_data["cooldown"]:
+		if Time.get_unix_time_from_system() - last_time < cure_data["cooldown"]:
 			return 0.0  # On cooldown
-		_last_cure_time[cure_type] = Time.get_time_utc_from_system()
+		_last_cure_time[cure_type] = Time.get_unix_time_from_system()
 	
 	var actual_cure = min(amount, infection_level)
 	infection_level = max(0.0, infection_level - actual_cure)
