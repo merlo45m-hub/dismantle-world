@@ -346,6 +346,9 @@ func remove_item(item_id: String, amount: int) -> bool:
 func get_item_count(item_id: String) -> int:
 	return int(inventory.get(item_id, 0))
 
+func get_count(item_id: String) -> int:
+	return get_item_count(item_id)
+
 func can_afford(cost_dict: Dictionary) -> bool:
 	for item_id in cost_dict:
 		if get_item_count(item_id) < int(cost_dict[item_id]):

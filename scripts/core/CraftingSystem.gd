@@ -76,7 +76,7 @@ func can_craft(recipe_id: String, inv: Node, workstation_tier: int = 1) -> bool:
 		return false
 	var cost: Dictionary = rec.get("cost", {})
 	for item_id in cost:
-		if int(inv.get_count(item_id)) < int(cost[item_id]):
+		if int(inv.get_item_count(item_id)) < int(cost[item_id]):
 			return false
 	return true
 

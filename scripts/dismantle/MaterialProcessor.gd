@@ -119,7 +119,7 @@ static func process_with_inventory(
 ) -> Dictionary:
 	if inv == null:
 		return {"success": false, "reason": "no_inventory"}
-	var have: int = int(inv.get_count(raw_id)) if inv.has_method("get_count") else 0
+	var have: int = int(inv.get_item_count(raw_id)) if inv.has_method("get_item_count") else 0
 	var res: Dictionary = process_material(raw_id, have, efficiency_bonus, contamination)
 	if not bool(res.get("success", false)):
 		return res

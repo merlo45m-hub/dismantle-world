@@ -25,7 +25,7 @@ static func build(hud: CanvasLayer) -> Dictionary:
 	eat_btn.pressed.connect(func():
 		var inv = hud.get_node_or_null("/root/InventoryManager")
 		var needs = hud.get_node_or_null("/root/NeedsSystem")
-		if inv != null and needs != null and inv.get_count("ration_pack") > 0:
+		if inv != null and needs != null and inv.get_item_count("ration_pack") > 0:
 			inv.remove_item("ration_pack", 1)
 			needs.eat(30.0)
 			hud.show_banner("ATE RATION (+30 HUNGER)", Palette.SUCCESS)
