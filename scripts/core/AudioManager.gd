@@ -197,5 +197,20 @@ func play_cue(cue_name: String) -> void:
 			play("upgrade", 0.08, -3.0)
 		"klaxon":
 			play("hurt", 0.04, 1.0)
+		"overload":
+			play("break", 0.05, 0.5)
+		"supply_drop":
+			play("hop", 0.04, -2.0)
+		"boss_summon":
+			play("hurt", 0.08, -1.0)
+		"trade":
+			play("pickup", 0.05, -3.0)
 		_:
 			play("pickup", 0.08, -5.0)
+
+func set_combat_intensity(intensity: float) -> void:
+	if _ambient_player == null:
+		return
+	var t: float = clampf(intensity, 0.0, 1.0)
+	_ambient_player.pitch_scale = lerpf(1.0, 1.18, t)
+	_ambient_player.volume_db = lerpf(-19.0, -13.0, t)

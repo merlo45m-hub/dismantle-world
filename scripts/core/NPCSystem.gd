@@ -56,6 +56,9 @@ func trade_with_npc(npc_id: String, give_item: String, base_cost: int, receive_i
 		return {"success": false, "reason": "insufficient_resources", "cost": cost}
 	inv.add_item(receive_item, receive_amount)
 	record_memory(npc_id, "trade_%s" % receive_item, 2)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_cue("trade")
 	return {"success": true, "cost": cost, "received": receive_item, "amount": receive_amount}
 
 func mark_npc_dead(npc_id: String) -> void:
