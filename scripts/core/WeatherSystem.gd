@@ -252,9 +252,6 @@ func set_weather_intensity(intensity: float) -> void:
 	weather_intensity = clamp(intensity, 0.0, 2.0)
 	intensity_changed.emit(weather_intensity)
 
-func get_weather_intensity() -> float:
-	return weather_intensity
-
 func trigger_weather(weather: String, duration: float = -1.0, intensity: float = 1.0) -> void:
 	_set_weather(weather, intensity, true)
 	if duration > 0.0:
@@ -273,15 +270,7 @@ func is_hazardous() -> bool:
 	return current_weather in ["ash_storm", "acid_rain", "radiation_fog", "nuclear_winter"]
 
 func get_wind_direction() -> Vector2:
-	# Returns wind direction as Vector2 (normalized)
-	# Could be enhanced with actual wind simulation
 	return Vector2(cos(Time.get_ticks_msec() * 0.0001), sin(Time.get_ticks_msec() * 0.0001)).normalized()
-
-func get_wind_speed() -> float:
-	return get_weather_properties()["wind_speed"]
-
-func get_particle_density() -> float:
-	return get_weather_properties()["particle_density"]
 
 func serialize() -> Dictionary:
 	return {
@@ -302,9 +291,9 @@ func force_weather(weather: String, duration: float = 300.0) -> void:
 	_weather_duration = duration
 
 func get_weather_list() -> Array[String]:
-	var list = []
+	var list: Array[String] = []
 	for w in WEATHER_STATES:
-		list.append(w["name"])
+		list.append(str(w["name"]))
 	return list
 
 func get_weather_info(weather: String) -> Dictionary:
@@ -316,47 +305,8 @@ func get_weather_info(weather: String) -> Dictionary:
 func is_clear() -> bool:
 	return current_weather == "clear"
 
-func is_stormy() -> bool:
-	return current_weather in ["ash_storm", "acid_rain", "nuclear_winter"]
-
-func is_hazardous() -> bool:
-	return current_weather in ["ash_storm", "acid_rain", "radiation_fog", "nuclear_winter"]
-
-func get_wind_direction() -> Vector2:
-	var time = Time.get_ticks_msec() * 0.0001
-	return Vector2(cos(time), sin(time)).normalized()
-
 func get_weather_particle_density() -> float:
 	return get_weather_properties()["particle_density"]
-
-func get_fog_density() -> float:
-	return get_weather_properties()["fog_density"]
-
-func get_color_grade() -> Color:
-	return get_weather_properties()["color_grade"]
-
-func get_fog_color() -> Color:
-	return get_weather_properties()["fog_color"]
-
-func get_wetness() -> float:
-	return get_weather_properties()["wetness"]
-
-func get_wind_speed() -> float:
-	return get_weather_properties()["wind_speed"]
-
-func serialize() -> Dictionary:
-	return {
-		"current_weather": current_weather,
-		"weather_intensity": weather_intensity,
-		"weather_timer": _weather_timer,
-		"weather_duration": _weather_duration
-	}
-
-func deserialize(data: Dictionary) -> void:
-	current_weather = data.get("current_weather", "clear")
-	weather_intensity = data.get("weather_intensity", 1.0)
-	_weather_timer = data.get("weather_timer", 0.0)
-	_weather_duration = data.get("weather_duration", 600.0)
 
 func force_weather_change(weather: String, duration: float = 300.0) -> void:
 	_set_weather(weather, 1.0, true)
@@ -376,9 +326,3 @@ func trigger_nuclear_winter(duration: float = 600.0) -> void:
 
 func trigger_clear_weather(duration: float = 600.0) -> void:
 	force_weather_change("clear", duration)
-
-func get_weather_list() -> Array[String]:
-	var list = []
-	for w in WEATHER_STATES:
-		list.append(w["name"])
-	return list
