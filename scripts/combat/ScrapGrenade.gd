@@ -82,17 +82,17 @@ func _detonate() -> void:
 			if host.has_method("shake_camera"):
 				host.shake_camera(0.38, 0.24)
 				break
-	
-	# Damage enemies in blast radius
-	for e in get_tree().get_nodes_in_group("enemy"):
-		if e is EnemyUnit and is_instance_valid(e):
-			if pos.distance_to(e.global_position) <= _blast_radius:
-				e.hit(_damage, _hardness)
-	
-	# Damage breakables in blast radius
-	for b in get_tree().get_nodes_in_group("breakable"):
-		if b is BreakableObject and is_instance_valid(b):
-			if pos.distance_to(b.global_position) <= _blast_radius:
-				b.hit(_damage, _hardness)
+
+		# Damage enemies in blast radius
+		for e in get_tree().get_nodes_in_group("enemy"):
+			if e is EnemyUnit and is_instance_valid(e) and e.current_health > 0.0:
+				if pos.distance_to(e.global_position) <= _blast_radius:
+					e.hit(_damage, _hardness)
+
+		# Damage breakables in blast radius
+		for b in get_tree().get_nodes_in_group("breakable"):
+			if b is BreakableObject and is_instance_valid(b):
+				if pos.distance_to(b.global_position) <= _blast_radius:
+					b.hit(_damage, _hardness)
 	
 	queue_free()
