@@ -275,11 +275,11 @@ func _init() -> void:
 		save_rt.reset_save()
 		save_rt.select_slot(1)
 
-	var audio_sys: Node = root.get_node_or_null("AudioManager")
-	if audio_sys != null:
-		audio_sys.set_combat_intensity(0.75)
-		audio_sys.play_cue("overload")
-		audio_sys.set_combat_intensity(0.0)
+	var audio_rt: Node = root.get_node_or_null("AudioManager")
+	if audio_rt != null:
+		audio_rt.set_combat_intensity(0.75)
+		audio_rt.play_cue("overload")
+		audio_rt.set_combat_intensity(0.0)
 
 	FloatingText.clear_pool()
 	DebrisBurst.clear_pool()
