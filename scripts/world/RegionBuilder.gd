@@ -635,6 +635,8 @@ func _make_world_label(text: String, y_offset: float, color: Color) -> Label3D:
 	lbl.outline_size = 10
 	lbl.modulate = color
 	lbl.no_depth_test = true
+	lbl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lbl.visibility_range_end = 55.0
 	return lbl
 
 func add_crafting_bench(pos: Vector3, title: String) -> CraftingBench:

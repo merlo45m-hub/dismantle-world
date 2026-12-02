@@ -434,6 +434,13 @@ func _state_wander(delta: float) -> void:
 		velocity.y = 0.0
 	
 	move_and_slide()
+	var whm = get_node_or_null("/root/WorldHopManager")
+	var reg_node: Node = whm.current_region_node if (whm != null and is_instance_valid(whm.current_region_node)) else get_parent()
+	if reg_node != null and reg_node.get("arena_bounds") is Rect2:
+		var ab: Rect2 = reg_node.get("arena_bounds")
+		if ab.size.x > 0.0 and ab.size.y > 0.0:
+			global_position.x = clampf(global_position.x, ab.position.x, ab.position.x + ab.size.x)
+			global_position.z = clampf(global_position.z, ab.position.y, ab.position.y + ab.size.y)
 	
 	# Check for player detection
 	_check_player_detection()
@@ -464,6 +471,13 @@ func _state_investigate(delta: float) -> void:
 		velocity.y = 0.0
 	
 	move_and_slide()
+	var whm = get_node_or_null("/root/WorldHopManager")
+	var reg_node: Node = whm.current_region_node if (whm != null and is_instance_valid(whm.current_region_node)) else get_parent()
+	if reg_node != null and reg_node.get("arena_bounds") is Rect2:
+		var ab: Rect2 = reg_node.get("arena_bounds")
+		if ab.size.x > 0.0 and ab.size.y > 0.0:
+			global_position.x = clampf(global_position.x, ab.position.x, ab.position.x + ab.size.x)
+			global_position.z = clampf(global_position.z, ab.position.y, ab.position.y + ab.size.y)
 	
 	# Check if player detected during investigation
 	if _check_player_detection():
@@ -500,6 +514,13 @@ func _state_chase(delta: float) -> void:
 		velocity.y = 0.0
 	
 	move_and_slide()
+	var whm = get_node_or_null("/root/WorldHopManager")
+	var reg_node: Node = whm.current_region_node if (whm != null and is_instance_valid(whm.current_region_node)) else get_parent()
+	if reg_node != null and reg_node.get("arena_bounds") is Rect2:
+		var ab: Rect2 = reg_node.get("arena_bounds")
+		if ab.size.x > 0.0 and ab.size.y > 0.0:
+			global_position.x = clampf(global_position.x, ab.position.x, ab.position.x + ab.size.x)
+			global_position.z = clampf(global_position.z, ab.position.y, ab.position.y + ab.size.y)
 	
 	# Horde coordination
 	if horde_id >= 0:
@@ -556,6 +577,13 @@ func _state_flee(delta: float) -> void:
 		velocity.y = 0.0
 	
 	move_and_slide()
+	var whm = get_node_or_null("/root/WorldHopManager")
+	var reg_node: Node = whm.current_region_node if (whm != null and is_instance_valid(whm.current_region_node)) else get_parent()
+	if reg_node != null and reg_node.get("arena_bounds") is Rect2:
+		var ab: Rect2 = reg_node.get("arena_bounds")
+		if ab.size.x > 0.0 and ab.size.y > 0.0:
+			global_position.x = clampf(global_position.x, ab.position.x, ab.position.x + ab.size.x)
+			global_position.z = clampf(global_position.z, ab.position.y, ab.position.y + ab.size.y)
 	
 	# Check if safe distance reached
 	if global_position.distance_to(player.global_position) > aggro_range * 2.0:
@@ -793,6 +821,13 @@ func _physics_movement(delta: float) -> void:
 		velocity.y = 0.0
 	
 	move_and_slide()
+	var whm = get_node_or_null("/root/WorldHopManager")
+	var reg_node: Node = whm.current_region_node if (whm != null and is_instance_valid(whm.current_region_node)) else get_parent()
+	if reg_node != null and reg_node.get("arena_bounds") is Rect2:
+		var ab: Rect2 = reg_node.get("arena_bounds")
+		if ab.size.x > 0.0 and ab.size.y > 0.0:
+			global_position.x = clampf(global_position.x, ab.position.x, ab.position.x + ab.size.x)
+			global_position.z = clampf(global_position.z, ab.position.y, ab.position.y + ab.size.y)
 
 # Damage System
 
