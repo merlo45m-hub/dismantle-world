@@ -23,13 +23,15 @@ var _hud: Node = null
 const REGION_SCENES: Dictionary = {
 	1: "res://scenes/world/rust_basin.tscn",
 	2: "res://scenes/world/drowned_sector.tscn",
-	3: "res://scenes/world/crater_colony.tscn"
+	3: "res://scenes/world/crater_colony.tscn",
+	4: "res://scenes/world/chicago.tscn"
 }
 
 const REGION_CLEAR_COLORS: Dictionary = {
 	1: Palette.BG,
 	2: Palette.BG,
-	3: Palette.BG
+	3: Palette.BG,
+	4: Palette.BG
 }
 
 func is_busy() -> bool:

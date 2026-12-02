@@ -227,7 +227,12 @@ func _init() -> void:
 			whm._mount_region(reg_id, false)
 			await process_frame
 			var reg_breakables := get_nodes_in_group("breakable")
-			print("SMOKE_INFO: Region %d mounted, breakables=%d" % [reg_id, reg_breakables.size()])
+			var r_name: String = whm.current_region_node.name if is_instance_valid(whm.current_region_node) else "NONE"
+			print("SMOKE_INFO: Region %d (%s) mounted, breakables=%d" % [reg_id, r_name, reg_breakables.size()])
+			if reg_id == 4 and r_name != "Chicago":
+				push_error("Region 4 failed to mount Chicago scene")
+				quit(1)
+				return
 
 	var trader_npc: Node = root.get_node_or_null("NPCSystem")
 	if trader_npc != null and inv != null:

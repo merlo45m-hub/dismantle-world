@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3 uid="uid://dm_region_chicago"]
+
+[ext_resource type="Script" path="res://scripts/world/ChicagoRegion.gd" id="1_chicago"]
+
+[node name="Chicago" type="Node3D"]
+script = ExtResource("1_chicago")
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 12.0)
