@@ -10,6 +10,23 @@ var drone_node: Node3D = null
 var _walk_phase: float = 0.0
 var _last_step_phase: float = 0.0
 var _drone_angle: float = 0.0
+var _detail_normal_tex: NoiseTexture2D = null
+
+func _get_detail_normal() -> NoiseTexture2D:
+	if _detail_normal_tex != null:
+		return _detail_normal_tex
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = 0.08
+	noise.fractal_octaves = 3
+	var tex := NoiseTexture2D.new()
+	tex.width = 128
+	tex.height = 128
+	tex.as_normal_map = true
+	tex.bump_strength = 2.5
+	tex.noise = noise
+	_detail_normal_tex = tex
+	return _detail_normal_tex
 
 func _ready() -> void:
 	_build_character()
@@ -37,6 +54,12 @@ func _mat(c: Color, rough: float = 0.65, metal: float = 0.1, emit: bool = false,
 	m.albedo_color = c
 	m.roughness = rough
 	m.metallic = metal
+	m.normal_enabled = true
+	m.normal_texture = _get_detail_normal()
+	m.normal_scale = 0.35
+	m.rim_enabled = true
+	m.rim = 0.22
+	m.rim_tint = 0.4
 	if emit:
 		m.emission_enabled = true
 		m.emission = c
