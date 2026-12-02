@@ -3,8 +3,6 @@ extends Node
 ## SensorySystem - Manages sound propagation, smell tracking, and stealth mechanics
 ## Singleton autoload for sensory simulation
 
-class_name SensorySystem
-
 signal sound_detected(listener_id: int, source: String, position: Vector3, volume: float)
 signal smell_detected(listener_id: int, smell_type: String, position: Vector3, intensity: float)
 signal player_detected(zombie_id: int, detection_type: String, confidence: float)

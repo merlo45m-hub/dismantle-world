@@ -350,6 +350,10 @@ func _init() -> void:
 	var siege_res: Dictionary = evs_sys.resolve_base_siege(1, 50.0) if evs_sys != null else {}
 	var z_bonus: Dictionary = root.get_node_or_null("FactionSystem").get_zone_bonus(1) if root.get_node_or_null("FactionSystem") != null else {}
 	print("SMOKE_INFO: BaseSiege=%s FactionZone=%s" % [str(siege_res.get("success", false)), str(z_bonus.get("controller", ""))])
+	var sens_sys: Node = root.get_node_or_null("SensorySystem")
+	if sens_sys != null:
+		sens_sys.emit_sound(Vector3.ZERO, "gunshot", "player", 1.0)
+		print("SMOKE_INFO: SensorySystem sounds=%d" % int(sens_sys.get_active_sound_count()))
 	for _soak in range(60):
 		await process_frame
 

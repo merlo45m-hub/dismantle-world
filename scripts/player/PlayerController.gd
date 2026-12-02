@@ -189,6 +189,9 @@ func fire_rifle() -> bool:
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play("hit_metal", 0.05, -3.0)
+	var sensory = get_node_or_null("/root/SensorySystem")
+	if sensory != null:
+		sensory.emit_sound(global_position, "gunshot", "player", 1.0)
 	_trigger_camera_shake(0.10, 0.08)
 	return true
 
@@ -658,7 +661,11 @@ func attack() -> Dictionary:
 	if _attack_cooldown > 0.0:
 		return {"success": false, "reason": "cooldown"}
 	
-	_attack_cooldown = 0.21 if _overcharge_timer > 0.0 else 0.34
+	var ts_atk = get_node_or_null("/root/ToolSystem")
+	var t_stats: Dictionary = ts_atk.get_effective_stats() if ts_atk != null else {}
+	var spd_mult: float = maxf(0.65, float(t_stats.get("speed", 1.0)))
+	var eff_reach: float = maxf(attack_range, float(t_stats.get("reach", attack_range)))
+	_attack_cooldown = (0.21 if _overcharge_timer > 0.0 else 0.34) / spd_mult
 	if current_stamina > 0.0:
 		current_stamina = max(0.0, current_stamina - 8.0)
 		_stamina_regen_delay = 0.35
@@ -689,7 +696,7 @@ func attack() -> Dictionary:
 	
 	# 1. Prioritize enemies within strike arc
 	var best_enemy: EnemyUnit = null
-	var best_enemy_dist: float = attack_range
+	var best_enemy_dist: float = eff_reach
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if e is EnemyUnit and is_instance_valid(e) and e.current_health > 0.0:
 			var dist = global_position.distance_to(e.global_position)
