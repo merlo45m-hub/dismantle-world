@@ -358,9 +358,23 @@ func _init() -> void:
 	var probe_res: Dictionary = loader_script.try_attach_glb(player as Node3D, "res://assets/models/custom/nonexistent_probe.glb")
 	loader_script.play_anim(null, ["idle"])
 	var fallback_ok: bool = not bool(probe_res.get("loaded", true))
-	print("SMOKE_INFO: CharacterModelLoader fallback_ok=%s" % str(fallback_ok))
-	if not fallback_ok:
-		push_error("CharacterModelLoader fallback check failed")
+	var char_probe := Node3D.new()
+	root.add_child(char_probe)
+	var glb_res: Dictionary = loader_script.try_attach_glb(char_probe, "res://assets/models/custom/scavenger_character.glb")
+	var glb_ok: bool = bool(glb_res.get("loaded", false)) and glb_res.get("skeleton") != null and glb_res.get("anim_player") != null
+	if glb_ok:
+		loader_script.play_anim(glb_res.get("anim_player") as AnimationPlayer, ["walk", "idle"])
+	char_probe.queue_free()
+	var splat_script = preload("res://scripts/world/GaussianSplat4D.gd")
+	var splat_node: MultiMeshInstance3D = splat_script.new()
+	root.add_child(splat_node)
+	var splat_count: int = splat_node.populate_procedural_anomaly(64, 1.5)
+	splat_node._process(0.1)
+	var splat_ok: bool = splat_count == 64 and splat_node.multimesh != null and splat_node.multimesh.instance_count == 64
+	splat_node.queue_free()
+	print("SMOKE_INFO: CharacterModelLoader fallback_ok=%s glb_ok=%s GaussianSplat4D=%s" % [str(fallback_ok), str(glb_ok), str(splat_ok)])
+	if not fallback_ok or not glb_ok or not splat_ok:
+		push_error("CharacterModelLoader or GaussianSplat4D check failed")
 		quit(1)
 		return
 	for _soak in range(60):
