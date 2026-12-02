@@ -58,11 +58,15 @@ func _init() -> void:
 				return
 		# Test crafting grenade & tripmine
 		inv.add_item("scrap_metal", 20)
-		inv.add_item("wire", 20)
-		inv.add_item("electronics", 20)
+		inv.add_item("copper_wire", 5)
+		inv.add_item("electronic_board", 5)
 		var g_ok: bool = inv.try_craft_grenade()
 		var m_ok: bool = inv.try_craft_tripmine()
 		print("SMOKE_INFO: craft_grenade=%s craft_tripmine=%s" % [str(g_ok), str(m_ok)])
+		if not g_ok or not m_ok:
+			push_error("SMOKE_FAIL: Crafting grenade or tripmine failed")
+			quit(1)
+			return
 
 	# Verify ToolSystem
 	var ts: Node = root.get_node_or_null("ToolSystem")
