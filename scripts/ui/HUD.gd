@@ -977,45 +977,12 @@ func _toggle_pause_menu() -> void:
 	if pause_overlay.visible:
 		_refresh_pause_menu()
 
+const FIELD_LOG_CTRL := preload("res://scripts/ui/FieldLogController.gd")
+
 func _setup_field_log_overlay() -> void:
-	field_log_overlay = PanelContainer.new()
-	field_log_overlay.name = "FieldLogOverlay"
-	field_log_overlay.visible = false
-	field_log_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	
-	var margin = MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 60)
-	margin.add_theme_constant_override("margin_right", 60)
-	margin.add_theme_constant_override("margin_top", 40)
-	margin.add_theme_constant_override("margin_bottom", 40)
-	field_log_overlay.add_child(margin)
-	
-	var vbox = VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 12)
-	margin.add_child(vbox)
-	
-	var title_lbl = Label.new()
-	title_lbl.text = "EXPEDITION FIELD LOG & SALVAGE CODEX"
-	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_lbl.add_theme_color_override("font_color", Palette.ACCENT)
-	vbox.add_child(title_lbl)
-	
-	var scroll = ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	vbox.add_child(scroll)
-	
-	field_log_content_label = Label.new()
-	field_log_content_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	field_log_content_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	scroll.add_child(field_log_content_label)
-	
-	var close_btn = Button.new()
-	close_btn.name = "CloseFieldLogButton"
-	close_btn.text = "Return to Expedition Menu"
-	close_btn.pressed.connect(func(): field_log_overlay.visible = false)
-	vbox.add_child(close_btn)
-	
-	add_child(field_log_overlay)
+	var built: Dictionary = FIELD_LOG_CTRL.build(self)
+	field_log_overlay = built["overlay"]
+	field_log_content_label = built["label"]
 	field_log_overlay.add_theme_stylebox_override("panel", _make_box(Color(Palette.BG.r, Palette.BG.g, Palette.BG.b, 0.95), Palette.BORDER, 12, 2))
 
 func _toggle_field_log() -> void:
@@ -1026,43 +993,7 @@ func _toggle_field_log() -> void:
 		_refresh_field_log()
 
 func _refresh_field_log() -> void:
-	if field_log_content_label == null:
-		return
-	var wp = get_node_or_null("/root/WorldProgression")
-	var save = get_node_or_null("/root/SaveSystem")
-	var inv = get_node_or_null("/root/InventoryManager")
-	
-	var lines: Array[String] = []
-	lines.append("=== REGIONAL DISMANTLE PROGRESS ===")
-	var r_names = {1: "Rust Basin", 2: "Drowned Sector", 3: "Crater Colony", 4: "Chicago"}
-	for rid in [1, 2, 3, 4]:
-		var r_name = r_names.get(rid, "Unknown")
-		var tower_on = wp != null and wp.has_milestone(rid, "link_tower_active")
-		var boss_down = wp != null and wp.has_milestone(rid, "boss_defeated")
-		var destroyed = save.get_region_destroyed_count(rid) if save != null else 0
-		var total_b = int(SaveSystem.REGION_TOTAL_BREAKABLES.get(rid, 0))
-		var pct = int((float(destroyed) / max(total_b, 1)) * 100.0)
-		lines.append("• Region %d: %s | Tower: %s | Boss: %s | Salvaged: %d/%d (%d%%)" % [
-			rid, r_name,
-			"ONLINE" if tower_on else "OFFLINE",
-			"DEFEATED" if boss_down else "ACTIVE",
-			destroyed, total_b, pct
-		])
-	
-	lines.append("\n=== SALVAGE MATERIAL CODEX ===")
-	var materials = [
-		"scrap_metal", "scrap_wood", "rubber_scrap", "copper_wire",
-		"electronic_board", "induction_motor", "titanium_plate",
-		"superconductor", "fusion_cell", "overcharge", "scrap_grenade", "scrap_tripmine"
-	]
-	for m in materials:
-		var held = inv.get_item_count(m) if inv != null else 0
-		var display_name = ItemCatalog.get_display_name(m)
-		var desc = ItemCatalog.get_description(m)
-		var rare_tag = " [RARE]" if ItemCatalog.is_rare(m) else ""
-		lines.append("• %s%s (In Pack: %d)\n   %s" % [display_name, rare_tag, held, desc])
-	
-	field_log_content_label.text = "\n".join(lines)
+	FIELD_LOG_CTRL.refresh(self, field_log_content_label)
 
 var _touch_opacity_step: int = 2
 
