@@ -132,6 +132,15 @@ func _build_character() -> void:
 	pack.mesh = pmesh
 	pack.position = Vector3(0.0, 0.05, -0.32)
 	torso.add_child(pack)
+
+	# Backpack metallic frame trim
+	var pack_trim = MeshInstance3D.new()
+	var ptmesh = BoxMesh.new()
+	ptmesh.size = Vector3(0.54, 0.14, 0.31)
+	ptmesh.material = _mat(Palette.METAL_MID, 0.32, 0.75)
+	pack_trim.mesh = ptmesh
+	pack_trim.position = Vector3(0.0, 0.18, -0.32)
+	torso.add_child(pack_trim)
 	
 	# Head + Helmet
 	var head = MeshInstance3D.new()
@@ -208,6 +217,17 @@ func _build_drone_node() -> void:
 	eye_mi.mesh = smesh
 	eye_mi.position = Vector3(0, 0, 0.12)
 	drone_node.add_child(eye_mi)
+
+	# Drone thruster ring
+	var ring_mi = MeshInstance3D.new()
+	var rmesh = CylinderMesh.new()
+	rmesh.top_radius = 0.16
+	rmesh.bottom_radius = 0.14
+	rmesh.height = 0.03
+	rmesh.material = _mat(Palette.ACCENT, 0.28, 0.75, true, 0.45)
+	ring_mi.mesh = rmesh
+	ring_mi.position = Vector3(0, -0.04, 0)
+	drone_node.add_child(ring_mi)
 	
 	add_child(drone_node)
 

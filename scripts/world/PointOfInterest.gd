@@ -26,6 +26,9 @@ func _ready() -> void:
 
 func set_beacon(mesh_node: MeshInstance3D) -> void:
 	_beacon = mesh_node
+	if _beacon != null:
+		_beacon.visibility_range_end = 95.0
+		_beacon.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	_update_visual()
 
 func _on_body_entered(body: Node) -> void:
