@@ -73,6 +73,12 @@ var field_log_content_label: Label = null
 var _player_ref: PlayerController = null
 
 func _ready() -> void:
+	var sm = get_node_or_null("SafeMargin")
+	if sm is Control:
+		(sm as Control).mouse_filter = Control.MOUSE_FILTER_PASS
+	var ctrl = get_node_or_null("SafeMargin/Controls")
+	if ctrl is Control:
+		(ctrl as Control).mouse_filter = Control.MOUSE_FILTER_PASS
 	_setup_field_log_overlay()
 	_apply_industrial_style()
 	notice_banner.modulate.a = 0.0
