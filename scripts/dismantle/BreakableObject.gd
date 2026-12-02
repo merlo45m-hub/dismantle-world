@@ -34,6 +34,43 @@ var _mesh_node: Node3D = null
 var _hp_bar: WorldHealthBar = null
 var _broken_started: bool = false
 var _damaged_tilted: bool = false
+var _prop_detail_normal_tex: NoiseTexture2D = null
+
+func _get_prop_detail_normal() -> NoiseTexture2D:
+	if _prop_detail_normal_tex != null:
+		return _prop_detail_normal_tex
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = 0.065
+	noise.fractal_octaves = 3
+	var tex := NoiseTexture2D.new()
+	tex.width = 128
+	tex.height = 128
+	tex.as_normal_map = true
+	tex.bump_strength = 3.0
+	tex.noise = noise
+	_prop_detail_normal_tex = tex
+	return _prop_detail_normal_tex
+
+func _apply_prop_pbr_and_lod(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		mi.visibility_range_end = 85.0
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		if mi.material_override is StandardMaterial3D:
+			var m := mi.material_override as StandardMaterial3D
+			m.normal_enabled = true
+			m.normal_texture = _get_prop_detail_normal()
+			m.normal_scale = 0.35
+		elif mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			var sm := mi.mesh.surface_get_material(0)
+			if sm is StandardMaterial3D:
+				var m := sm as StandardMaterial3D
+				m.normal_enabled = true
+				m.normal_texture = _get_prop_detail_normal()
+				m.normal_scale = 0.35
+	for child in node.get_children():
+		_apply_prop_pbr_and_lod(child)
 
 func _ready() -> void:
 	current_health = max_health
@@ -41,6 +78,7 @@ func _ready() -> void:
 	
 	if not mesh_path.is_empty():
 		_mesh_node = get_node_or_null(mesh_path)
+	_apply_prop_pbr_and_lod(_mesh_node if _mesh_node != null else self)
 	
 	var wp = get_node_or_null("/root/WorldProgression")
 	if wp != null:

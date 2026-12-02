@@ -288,6 +288,25 @@ const PROP_PALETTE: Dictionary = {
 
 var _mat_cache: Dictionary = {}
 
+var _world_normal_cache: Dictionary = {}
+
+func _get_world_normal_tex(freq: float = 0.08, bump: float = 3.2) -> NoiseTexture2D:
+	var key := "%.3f_%.2f" % [freq, bump]
+	if _world_normal_cache.has(key):
+		return _world_normal_cache[key]
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = freq
+	noise.fractal_octaves = 3
+	var tex := NoiseTexture2D.new()
+	tex.width = 128
+	tex.height = 128
+	tex.as_normal_map = true
+	tex.bump_strength = bump
+	tex.noise = noise
+	_world_normal_cache[key] = tex
+	return tex
+
 func _get_prop_material(model_key: String, metallic_override: float = -1.0) -> StandardMaterial3D:
 	var cache_key = "%s_%.2f" % [model_key, metallic_override]
 	if _mat_cache.has(cache_key):
@@ -295,6 +314,11 @@ func _get_prop_material(model_key: String, metallic_override: float = -1.0) -> S
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = PROP_PALETTE.get(model_key, Palette.METAL_MID)
 	mat.roughness = 0.58
+	mat.normal_enabled = true
+	mat.normal_texture = _get_world_normal_tex(0.08, 3.2)
+	mat.normal_scale = 0.45
+	mat.uv1_triplanar = true
+	mat.uv1_world_triplanar = true
 	if metallic_override >= 0.0:
 		mat.metallic = metallic_override
 	elif model_key in ["tank", "fence", "conveyor", "catwalk", "catwalk_cross", "dumpster", "engine_block"]:
@@ -373,6 +397,11 @@ func add_road_strip(pos: Vector3, size: Vector2, color: Color = Palette.SURFACE)
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.roughness = 0.92
+	mat.normal_enabled = true
+	mat.normal_texture = _get_world_normal_tex(0.18, 4.0)
+	mat.normal_scale = 0.55
+	mat.uv1_triplanar = true
+	mat.uv1_world_triplanar = true
 	plane.material = mat
 	mi.mesh = plane
 	var stripe_mat = StandardMaterial3D.new()

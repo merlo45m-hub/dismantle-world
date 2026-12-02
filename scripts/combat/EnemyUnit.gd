@@ -264,6 +264,34 @@ func _setup_boss_ring() -> void:
 	add_child(ring)
 	_boss_ring_mat = mat
 
+var _enemy_detail_normal_tex: NoiseTexture2D = null
+
+func _get_enemy_detail_normal() -> NoiseTexture2D:
+	if _enemy_detail_normal_tex != null:
+		return _enemy_detail_normal_tex
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = 0.09
+	noise.fractal_octaves = 3
+	var tex := NoiseTexture2D.new()
+	tex.width = 128
+	tex.height = 128
+	tex.as_normal_map = true
+	tex.bump_strength = 2.8
+	tex.noise = noise
+	_enemy_detail_normal_tex = tex
+	return _enemy_detail_normal_tex
+
+func _apply_pbr_detail(mat: StandardMaterial3D) -> void:
+	if mat == null:
+		return
+	mat.normal_enabled = true
+	mat.normal_texture = _get_enemy_detail_normal()
+	mat.normal_scale = 0.4
+	mat.rim_enabled = true
+	mat.rim = 0.25
+	mat.rim_tint = 0.5
+
 func _setup_mesh() -> void:
 	# Will be set up by RegionBuilder when spawning
 	_mesh_node = find_child("MeshInstance3D", true, false) as MeshInstance3D
@@ -273,16 +301,22 @@ func _setup_mesh() -> void:
 		var capsule = CapsuleMesh.new()
 		capsule.radius = 0.4
 		capsule.height = 1.6
-		mesh_mi.mesh = capsule
 		var mat = StandardMaterial3D.new()
 		mat.albedo_color = Color(0.5, 0.3, 0.2)
 		mat.roughness = 0.7
+		_apply_pbr_detail(mat)
 		capsule.material = mat
 		mesh_mi.mesh = capsule
 		mesh_mi.name = "MeshInstance3D"
 		mesh_mi.position = Vector3(0, 0.9, 0)
 		add_child(mesh_mi)
 		_mesh_node = mesh_mi
+	elif _mesh_node.material_override is StandardMaterial3D:
+		_apply_pbr_detail(_mesh_node.material_override as StandardMaterial3D)
+	elif _mesh_node.mesh != null and _mesh_node.mesh.get_surface_count() > 0:
+		var surf_mat := _mesh_node.mesh.surface_get_material(0)
+		if surf_mat is StandardMaterial3D:
+			_apply_pbr_detail(surf_mat as StandardMaterial3D)
 
 func _physics_process(delta: float) -> void:
 	_update_sensory_state(delta)
