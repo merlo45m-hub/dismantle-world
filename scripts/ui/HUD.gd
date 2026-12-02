@@ -25,6 +25,7 @@ extends CanvasLayer
 @onready var travel_r1_btn: Button = $PauseOverlay/Margin/VBox/TravelR1
 @onready var travel_r2_btn: Button = $PauseOverlay/Margin/VBox/TravelR2
 @onready var travel_r3_btn: Button = $PauseOverlay/Margin/VBox/TravelR3
+var travel_r4_btn: Button = null
 @onready var hazard_button: Button = $PauseOverlay/Margin/VBox/HazardButton
 @onready var reset_button: Button = $PauseOverlay/Margin/VBox/ResetButton
 
@@ -121,6 +122,14 @@ func _ready() -> void:
 	travel_r1_btn.pressed.connect(func(): _fast_travel(1))
 	travel_r2_btn.pressed.connect(func(): _fast_travel(2))
 	travel_r3_btn.pressed.connect(func(): _fast_travel(3))
+	if travel_r3_btn.get_parent() != null:
+		travel_r4_btn = Button.new()
+		travel_r4_btn.name = "TravelR4"
+		travel_r4_btn.text = "Fast-Travel: Chicago"
+		travel_r4_btn.pressed.connect(func(): _fast_travel(4))
+		var p_box := travel_r3_btn.get_parent()
+		p_box.add_child(travel_r4_btn)
+		p_box.move_child(travel_r4_btn, travel_r3_btn.get_index() + 1)
 	if hazard_button != null:
 		hazard_button.pressed.connect(_on_hazard_pressed)
 	reset_button.pressed.connect(_on_reset_button_pressed)
@@ -1077,6 +1086,10 @@ func _refresh_pause_menu() -> void:
 	travel_r3_btn.disabled = (not r3_open) or (wp.current_region == 3)
 	travel_r2_btn.text = "Fast-Travel: Drowned Sector" if r2_open else "Fast-Travel: Drowned Sector [LOCKED]"
 	travel_r3_btn.text = "Fast-Travel: Crater Colony" if r3_open else "Fast-Travel: Crater Colony [LOCKED]"
+	if travel_r4_btn != null:
+		var r4_open = wp.can_hop(4)
+		travel_r4_btn.disabled = (not r4_open) or (wp.current_region == 4)
+		travel_r4_btn.text = "Fast-Travel: Chicago" if r4_open else "Fast-Travel: Chicago [LOCKED]"
 	if build_summary_label != null:
 		var inv = get_node_or_null("/root/InventoryManager")
 		var perks_str = "None"
