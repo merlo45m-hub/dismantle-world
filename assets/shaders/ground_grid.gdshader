@@ -33,6 +33,6 @@ void fragment() {
 	float seam = clamp(edge_x + edge_y, 0.0, 1.0);
 	
 	ALBEDO = mix(col, line_color.rgb, seam * 0.65);
-	ROUGHNESS = 0.88;
-	METALLIC = 0.05;
+	ROUGHNESS = clamp(0.84 + 0.08 * n - seam * 0.12, 0.65, 0.95);
+	METALLIC = 0.05 + seam * 0.08;
 }

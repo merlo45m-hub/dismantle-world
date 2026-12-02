@@ -16,6 +16,7 @@ void fragment() {
 	float w2 = sin((wpos.x + wpos.z) * 0.25 - TIME * wave_speed * 1.2);
 	float shimmer = smoothstep(0.35, 0.95, (w1 + w2) * 0.5 + 0.5);
 	ALBEDO = mix(deep_color.rgb, foam_color.rgb, shimmer * 0.55);
-	ROUGHNESS = 0.22;
-	METALLIC = 0.15;
+	NORMAL = normalize(vec3(cos(wpos.x * 0.45 + TIME * wave_speed) * 0.08, 1.0, sin(wpos.z * 0.35 - TIME * wave_speed * 0.7) * 0.08));
+	ROUGHNESS = 0.20 - shimmer * 0.06;
+	METALLIC = 0.18;
 }
