@@ -12,6 +12,8 @@ var rifle_mesh: MeshInstance3D = null
 var drone_node: Node3D = null
 var _custom_model_root: Node3D = null
 var _anim_player: AnimationPlayer = null
+var _hand_attach: BoneAttachment3D = null
+var _rig_tool_mesh: MeshInstance3D = null
 var _walk_phase: float = 0.0
 var _last_step_phase: float = 0.0
 var _drone_angle: float = 0.0
@@ -38,6 +40,7 @@ func _ready() -> void:
 	if model_res.get("loaded", false):
 		_custom_model_root = model_res.get("root") as Node3D
 		_anim_player = model_res.get("anim_player") as AnimationPlayer
+		_setup_rig_attachments(model_res.get("skeleton") as Skeleton3D)
 		CharacterModelLoader.play_anim(_anim_player, ["idle", "Idle"])
 	else:
 		_build_character()
@@ -340,3 +343,33 @@ func update_tool_visual(tier: int) -> void:
 	bm.size = head_size
 	bm.material = _mat(c, 0.35, 0.65, emit, 0.8)
 	tool_mesh.mesh = bm
+	if _rig_tool_mesh != null:
+		_rig_tool_mesh.mesh = bm
+
+
+func _setup_rig_attachments(skel: Skeleton3D) -> void:
+	if skel == null:
+		return
+	var bone_idx := skel.find_bone("Arm.R")
+	if bone_idx < 0:
+		return
+	_hand_attach = BoneAttachment3D.new()
+	_hand_attach.name = "RightHandAttachment"
+	_hand_attach.bone_name = "Arm.R"
+	skel.add_child(_hand_attach)
+
+	_rig_tool_mesh = MeshInstance3D.new()
+	_rig_tool_mesh.name = "RigToolMesh"
+	_rig_tool_mesh.position = Vector3(0.0, 0.42, 0.25)
+	_hand_attach.add_child(_rig_tool_mesh)
+
+	if rifle_mesh == null:
+		rifle_mesh = MeshInstance3D.new()
+		rifle_mesh.name = "RifleMesh"
+		var rmesh = BoxMesh.new()
+		rmesh.size = Vector3(0.10, 0.14, 0.78)
+		rmesh.material = _mat(Palette.INFO, 0.3, 0.65, true, 0.75)
+		rifle_mesh.mesh = rmesh
+		rifle_mesh.position = Vector3(0.08, 0.35, 0.30)
+		rifle_mesh.visible = false
+		_hand_attach.add_child(rifle_mesh)

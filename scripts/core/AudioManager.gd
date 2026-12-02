@@ -214,3 +214,13 @@ func set_combat_intensity(intensity: float) -> void:
 	var t: float = clampf(intensity, 0.0, 1.0)
 	_ambient_player.pitch_scale = lerpf(1.0, 1.18, t)
 	_ambient_player.volume_db = lerpf(-19.0, -13.0, t)
+
+func clear_caches() -> void:
+	for p in _players:
+		if p != null:
+			p.stop()
+			p.stream = null
+	if _ambient_player != null:
+		_ambient_player.stop()
+		_ambient_player.stream = null
+	_streams.clear()

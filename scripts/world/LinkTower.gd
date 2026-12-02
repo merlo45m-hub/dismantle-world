@@ -1,6 +1,8 @@
 class_name LinkTower
 extends Area3D
 
+const GaussianSplat4DScript = preload("res://scripts/world/GaussianSplat4D.gd")
+
 signal tower_activated(region_id: int)
 
 @export var region_id: int = 1
@@ -10,6 +12,7 @@ var is_active: bool = false
 var _beacon_mat: StandardMaterial3D = null
 var _label: Label3D = null
 var _omni_light: OmniLight3D = null
+var _splat_field: MultiMeshInstance3D = null
 
 func _ready() -> void:
 	add_to_group("link_tower")
@@ -20,6 +23,11 @@ func _ready() -> void:
 	var wp = get_node_or_null("/root/WorldProgression")
 	if wp != null and wp.has_milestone(region_id, "link_tower_active"):
 		is_active = true
+	_splat_field = GaussianSplat4DScript.new()
+	_splat_field.name = "TowerSplatField"
+	_splat_field.position = Vector3(0.0, 4.6, 0.0)
+	_splat_field.splat_size = 0.11
+	add_child(_splat_field)
 	_update_visuals()
 
 func setup_visual_refs(bmat: StandardMaterial3D, lbl: Label3D, light: OmniLight3D = null) -> void:
@@ -77,3 +85,6 @@ func _update_visuals() -> void:
 	if _label != null:
 		_label.text = "%s\n[%s]" % [tower_name.to_upper(), "ONLINE" if is_active else "WALK UP TO LINK"]
 		_label.modulate = c.lightened(0.2)
+	if _splat_field != null:
+		_splat_field.time_speed = 2.2 if is_active else 0.75
+		_splat_field.populate_procedural_anomaly(48, 1.15, c)

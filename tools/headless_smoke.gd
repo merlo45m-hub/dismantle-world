@@ -386,6 +386,9 @@ func _init() -> void:
 	preload("res://scripts/core/Palette.gd").clear_caches()
 	preload("res://scripts/world/WorldShaderLibrary.gd").clear_cache()
 	preload("res://scripts/combat/EnemyUnit.gd").clear_caches()
+	var am_rt: Node = root.get_node_or_null("AudioManager")
+	if am_rt != null and am_rt.has_method("clear_caches"):
+		am_rt.clear_caches()
 	main_node.queue_free()
 	await process_frame
 	await process_frame
