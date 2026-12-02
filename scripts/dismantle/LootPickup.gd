@@ -36,12 +36,17 @@ static func spawn_loot(parent: Node, pos: Vector3, id: String, qty: int = 1) -> 
 	var c = ItemCatalog.get_color(id)
 	mat.albedo_color = c
 	mat.roughness = 0.35
-	if is_rare:
-		mat.emission_enabled = true
-		mat.emission = c
-		mat.emission_energy_multiplier = 0.85
+	mat.metallic = 0.45 if id in ["scrap_metal", "copper_wire", "electronic_board", "steel_plate"] else 0.12
+	mat.rim_enabled = true
+	mat.rim = 0.35
+	mat.rim_tint = 0.6
+	mat.emission_enabled = true
+	mat.emission = c
+	mat.emission_energy_multiplier = 0.85 if is_rare else 0.25
 	box.material = mat
 	mesh_inst.mesh = box
+	mesh_inst.visibility_range_end = 65.0
+	mesh_inst.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	pickup.add_child(mesh_inst)
 
 	if is_rare:
