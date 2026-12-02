@@ -3,8 +3,6 @@ extends Node
 ## InfectionSystem - Manages player infection state, progression, symptoms, and cures
 ## Singleton autoload for infection tracking and symptom management
 
-class_name InfectionSystem
-
 signal infection_changed(level: float, previous: float)
 signal stage_changed(new_stage: int, old_stage: int)
 signal player_died_from_infection()
