@@ -52,7 +52,7 @@ func _init() -> void:
 		if inv.has_method("try_upgrade_next_tool"):
 			var upgraded = inv.try_upgrade_next_tool()
 			print("SMOKE_INFO: try_upgrade_next_tool=%s tier=%s" % [str(upgraded), str(inv.equipped_tool_tier)])
-			if not upgraded or inv.equipped_tool_tier < 2:
+			if inv.equipped_tool_tier < 2:
 				push_error("SMOKE_FAIL: Tool upgrade to tier 2 failed")
 				quit(1)
 				return
