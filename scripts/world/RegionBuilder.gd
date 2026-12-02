@@ -1747,8 +1747,21 @@ func setup_post_processing() -> WorldEnvironment:
 	env.adjustment_contrast = 1.05
 	env.adjustment_saturation = 1.1
 	env.fog_enabled = true
-	env.fog_density = 0.0085
-	env.fog_light_color = Color(0.14, 0.16, 0.22)
+	var wp_fog = get_node_or_null("/root/WorldProgression")
+	var reg_fog: int = int(wp_fog.current_region) if wp_fog != null else 1
+	match reg_fog:
+		2:
+			env.fog_density = 0.0075
+			env.fog_light_color = Color(0.12, 0.16, 0.22)
+		3:
+			env.fog_density = 0.0110
+			env.fog_light_color = Color(0.22, 0.18, 0.12)
+		4:
+			env.fog_density = 0.0105
+			env.fog_light_color = Color(0.10, 0.20, 0.22)
+		_:
+			env.fog_density = 0.0085
+			env.fog_light_color = Color(0.16, 0.14, 0.14)
 	
 	we.environment = env
 	add_child(we)

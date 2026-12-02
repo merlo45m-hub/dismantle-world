@@ -51,6 +51,9 @@ func discover() -> void:
 	if inv != null:
 		inv.add_item(reward_item_id, reward_amount)
 		inv.add_item("scrap_metal", 4)
+	var fac = get_node_or_null("/root/FactionSystem")
+	if fac != null and fac.has_method("adjust_reputation"):
+		fac.adjust_reputation("scavengers", 5)
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play_cue("poi")

@@ -908,6 +908,9 @@ func _die() -> void:
 		var wp_boss = get_node_or_null("/root/WorldProgression")
 		if wp_boss != null:
 			wp_boss.complete_milestone(wp_boss.current_region, "boss_defeated")
+		var fac_boss = get_node_or_null("/root/FactionSystem")
+		if fac_boss != null and fac_boss.has_method("adjust_reputation"):
+			fac_boss.adjust_reputation("survivors", 10)
 		LootPickup.spawn_loot(get_parent(), global_position + Vector3(0, 0.7, 0), "medkit", 1)
 	
 	queue_free()
