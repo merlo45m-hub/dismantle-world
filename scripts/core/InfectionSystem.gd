@@ -366,14 +366,6 @@ func deserialize(data: Dictionary) -> void:
 	_check_stage_change()
 	_apply_stage_symptoms()
 
-func grant_natural_immunity() -> void:
-	_has_natural_immunity = true
-	infection_level = 0.0
-	current_stage = 0
-	stage_changed.emit(0, current_stage)
-	infection_changed.emit(0.0, 0.0)
-	print("Natural immunity granted!")
-
 func set_infection_level(level: float) -> void:
 	infection_level = clamp(level, 0.0, MAX_INFECTION)
 	_check_stage_change()
