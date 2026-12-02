@@ -29,6 +29,8 @@ static func spawn(parent: Node, world_pos: Vector3, msg: String, color: Color = 
 		ft.outline_size = 10
 		ft.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		ft.no_depth_test = true
+		ft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ft.visibility_range_end = 45.0
 		if _pool.size() < 12:
 			_pool.append(ft)
 		parent.add_child(ft)

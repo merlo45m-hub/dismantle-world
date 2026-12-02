@@ -467,6 +467,8 @@ func add_streetlamp(pos: Vector3, glow_color: Color = Palette.ACCENT) -> Node3D:
 	bmat.emission_energy_multiplier = 0.85
 	bm.material = bmat
 	bulb.mesh = bm
+	bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bulb.visibility_range_end = 110.0
 	bulb.position = Vector3(0, 4.05, 0)
 	root.add_child(bulb)
 	
