@@ -56,6 +56,13 @@ func _init() -> void:
 				push_error("SMOKE_FAIL: Tool upgrade to tier 2 failed")
 				quit(1)
 				return
+		# Test crafting grenade & tripmine
+		inv.add_item("scrap_metal", 20)
+		inv.add_item("wire", 20)
+		inv.add_item("electronics", 20)
+		var g_ok: bool = inv.try_craft_grenade()
+		var m_ok: bool = inv.try_craft_tripmine()
+		print("SMOKE_INFO: craft_grenade=%s craft_tripmine=%s" % [str(g_ok), str(m_ok)])
 
 	# Verify ToolSystem
 	var ts: Node = root.get_node_or_null("ToolSystem")
