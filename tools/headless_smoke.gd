@@ -62,7 +62,15 @@ func _init() -> void:
 		inv.add_item("electronic_board", 5)
 		var g_ok: bool = inv.try_craft_grenade()
 		var m_ok: bool = inv.try_craft_tripmine()
-		print("SMOKE_INFO: craft_grenade=%s craft_tripmine=%s" % [str(g_ok), str(m_ok)])
+		inv.add_item("scrap_wood", 10)
+		var smelt_ok: bool = inv.try_smelt_wood_to_metal()
+		inv.add_item("scrap_metal", 30)
+		inv.add_item("copper_wire", 10)
+		inv.add_item("electronic_board", 10)
+		inv.add_item("steel_plate", 10)
+		var rifle_ok: bool = inv.try_craft_rifle()
+		var perk_ok: bool = inv.try_craft_next_perk()
+		print("SMOKE_INFO: craft_grenade=%s craft_tripmine=%s smelt=%s rifle=%s perk=%s" % [str(g_ok), str(m_ok), str(smelt_ok), str(rifle_ok), str(perk_ok)])
 		if not g_ok or not m_ok:
 			push_error("SMOKE_FAIL: Crafting grenade or tripmine failed")
 			quit(1)
@@ -128,5 +136,7 @@ func _init() -> void:
 			var reg_breakables := get_nodes_in_group("breakable")
 			print("SMOKE_INFO: Region %d mounted, breakables=%d" % [reg_id, reg_breakables.size()])
 
+	main_node.queue_free()
+	await process_frame
 	print("SMOKE_PASS")
 	quit(0)
