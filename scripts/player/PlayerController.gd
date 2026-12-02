@@ -315,6 +315,12 @@ func heal_full() -> void:
 	current_health = max_health
 	health_changed.emit(current_health, max_health)
 
+func refund_stamina(amount: float) -> void:
+	if amount <= 0.0:
+		return
+	current_stamina = min(max_stamina, current_stamina + amount)
+	stamina_changed.emit(current_stamina, max_stamina)
+
 func _trigger_camera_shake(intensity: float, duration: float) -> void:
 	if not is_inside_tree():
 		return

@@ -42,6 +42,8 @@ func _process(delta: float) -> void:
 		if p != null and Vector2(global_position.x - p.global_position.x, global_position.z - p.global_position.z).length() <= 0.9:
 			if p.get("_invuln_timer") != null and float(p.get("_invuln_timer")) > 0.0:
 				FloatingText.spawn(get_parent(), p.global_position + Vector3(0, 1.9, 0), "EVADED!", Palette.SECONDARY, 34)
+				if p.has_method("refund_stamina"):
+					p.refund_stamina(12.0)
 			elif p.has_method("take_damage"):
 				p.take_damage(_damage)
 			queue_free()

@@ -114,6 +114,7 @@ func _init() -> void:
 		player.take_damage(10.0)
 		player.heal_full()
 		player.dodge()
+		player.refund_stamina(12.0)
 		player.activate_overcharge(2.0)
 		var mag: Dictionary = player.pulse_magnet(true)
 		var g_throw: bool = player.throw_grenade()

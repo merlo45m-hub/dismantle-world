@@ -1746,6 +1746,9 @@ func setup_post_processing() -> WorldEnvironment:
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.05
 	env.adjustment_saturation = 1.1
+	env.fog_enabled = true
+	env.fog_density = 0.0085
+	env.fog_light_color = Color(0.14, 0.16, 0.22)
 	
 	we.environment = env
 	add_child(we)

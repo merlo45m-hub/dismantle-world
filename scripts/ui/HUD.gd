@@ -474,16 +474,23 @@ func _connect_world_systems() -> void:
 		_survival_label = Label.new()
 		_survival_label.name = "SurvivalStatusLabel"
 		_survival_label.position = Vector2(18, 260)
+		_survival_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_survival_label.add_theme_font_size_override("font_size", 14)
+		_survival_label.add_theme_constant_override("outline_size", 4)
 		_survival_label.add_theme_color_override("font_color", Palette.TEXT_MUTED)
 		add_child(_survival_label)
 	var needs = get_node_or_null("/root/NeedsSystem")
 	if needs != null:
 		needs.needs_changed.connect(func(snap: Dictionary):
 			if _survival_label != null:
+				var h: int = int(snap.get("hunger", 100))
+				var t: int = int(snap.get("thirst", 100))
+				var min_need: int = mini(h, t)
+				var col: Color = Palette.DANGER if min_need < 25 else (Palette.WARNING if min_need < 50 else Palette.TEXT_MUTED)
+				_survival_label.add_theme_color_override("font_color", col)
 				_survival_label.text = "HUNGER %d%%  |  THIRST %d%%  |  TEMP %.1fC" % [
-					int(snap.get("hunger", 100)),
-					int(snap.get("thirst", 100)),
+					h,
+					t,
 					float(snap.get("body_temp_c", 37.0))
 				]
 		)
