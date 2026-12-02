@@ -441,22 +441,10 @@ func get_smell_at(position: Vector3) -> float:
 			max_intensity = max(max_intensity, intensity)
 	return max_intensity
 
-func get_wind_direction() -> Vector2:
-	var time = Time.get_ticks_msec() * 0.0001
-	return Vector2(cos(time * 0.5), sin(time * 0.5)).normalized()
-
-func get_wind_speed() -> float:
-	var time = Time.get_ticks_msec() * 0.0001
-	return 2.0 + sin(time * 0.1) * 1.5
-
 func get_wind_direction_vector2() -> Vector2:
 	return get_wind_direction()
 
 ## Utility Functions
-
-func _calculate_wind_effect(from_pos: Vector3, to_pos: Vector2) -> float:
-	# Simplified - would use actual wind direction
-	return 1.0
 
 func get_active_sound_count() -> int:
 	return _sound_sources.size()
@@ -494,19 +482,9 @@ func deserialize(data: Dictionary) -> void:
 	_wind_direction = Vector2(data["wind_direction"][0], data["wind_direction"][1])
 	_wind_speed = data.get("wind_speed", 2.0)
 
-func get_wind_direction_vector2() -> Vector2:
-	var time = Time.get_ticks_msec() * 0.0001
-	return Vector2(cos(time * 0.5), sin(time * 0.5)).normalized()
-
 func get_wind_speed_value() -> float:
 	var time = Time.get_ticks_msec() * 0.0001
 	return 2.0 + sin(time * 0.1) * 1.5
-
-func clear_all_sounds() -> void:
-	_sound_sources.clear()
-
-func clear_all_smells() -> void:
-	_smell_sources.clear()
 
 func clear_all_listeners() -> void:
 	_listeners.clear()
