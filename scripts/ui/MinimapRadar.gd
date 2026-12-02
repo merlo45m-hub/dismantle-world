@@ -109,6 +109,12 @@ func _draw() -> void:
 				var rel = Vector2(child.global_position.x - ppos.x, child.global_position.z - ppos.z)
 				var pt = center + rel.limit_length((radius - 5.0) / world_scale) * world_scale
 				draw_circle(pt, 4.2, Palette.ACCENT)
+				var inv_r = get_node_or_null("/root/InventoryManager")
+				if inv_r != null:
+					var next_up: Dictionary = inv_r.get_next_upgrade()
+					if not next_up.is_empty() and inv_r.can_afford(next_up.get("cost", {})):
+						var up_pulse: float = 7.0 + 1.8 * sin(Time.get_ticks_msec() * 0.01)
+						draw_arc(pt, up_pulse, 0.0, TAU, 16, Color(Palette.ACCENT.r, Palette.ACCENT.g, Palette.ACCENT.b, 0.9), 1.5)
 			elif child is TransportHub:
 				var rel = Vector2(child.global_position.x - ppos.x, child.global_position.z - ppos.z)
 				var pt = center + rel.limit_length((radius - 5.0) / world_scale) * world_scale

@@ -1336,9 +1336,14 @@ func _update_inventory_display() -> void:
 		text += "(empty)"
 	else:
 		var keys = inv.inventory.keys()
-		keys.sort()
+		keys.sort_custom(func(a, b): return int(inv.inventory[a]) > int(inv.inventory[b]))
+		var shown := 0
 		for item in keys:
+			if shown >= 4:
+				text += "+%d more...\n" % (keys.size() - 4)
+				break
 			text += "%s: %d\n" % [ItemCatalog.get_display_name(str(item)), int(inv.inventory[item])]
+			shown += 1
 	inventory_label.text = text
 
 func update_inventory() -> void:
