@@ -317,7 +317,8 @@ func _init() -> void:
 			push_error("CraftingSystem craft_batch failed")
 			quit(1)
 			return
-		var mp_res: Dictionary = MaterialProcessor.process("scrap_metal", inv)
+		var mp_script = preload("res://scripts/dismantle/MaterialProcessor.gd")
+		var mp_res: Dictionary = mp_script.process("scrap_metal", inv)
 		print("SMOKE_INFO: MaterialProcessor ok=%s out=%s" % [str(mp_res.get("success", false)), str(mp_res.get("output_id", ""))])
 		if not bool(mp_res.get("success", false)):
 			push_error("MaterialProcessor.process failed")
