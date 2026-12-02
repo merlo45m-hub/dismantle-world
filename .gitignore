@@ -1,8 +1,11 @@
 # Godot 4 .gitignore
 .godot/
+*.import
+*.uid
 *.translation
 *.tmp
 *.log
+build/
 
 # Exported binaries
 *.apk
