@@ -61,6 +61,11 @@ func _init() -> void:
 				push_error("SMOKE_FAIL: Tool upgrade to tier 2 failed")
 				quit(1)
 				return
+		# Test negative inventory guard
+		if inv.remove_item("scrap_metal", -5):
+			push_error("SMOKE_FAIL: remove_item accepted negative amount")
+			quit(1)
+			return
 		# Test crafting grenade & tripmine
 		inv.add_item("scrap_metal", 20)
 		inv.add_item("copper_wire", 5)
@@ -169,6 +174,7 @@ func _init() -> void:
 			print("SMOKE_INFO: Region %d mounted, breakables=%d" % [reg_id, reg_breakables.size()])
 
 	FloatingText.clear_pool()
+	DebrisBurst.clear_pool()
 	DebrisChunk.clear_all()
 	main_node.queue_free()
 	await process_frame

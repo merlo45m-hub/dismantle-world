@@ -330,6 +330,8 @@ func add_item(item_id: String, amount: int) -> void:
 	item_added.emit(item_id, amount, new_total)
 
 func remove_item(item_id: String, amount: int) -> bool:
+	if amount <= 0:
+		return false
 	var current = int(inventory.get(item_id, 0))
 	if current < amount:
 		return false

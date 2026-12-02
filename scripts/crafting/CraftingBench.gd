@@ -29,6 +29,12 @@ func rest_and_save() -> void:
 	var players = get_tree().get_nodes_in_group("player")
 	if players.size() > 0 and players[0].has_method("heal_full"):
 		players[0].heal_full()
+	var ts = get_node_or_null("/root/ToolSystem")
+	if ts != null:
+		if ts.has_method("repair_tool"):
+			ts.repair_tool()
+		if ts.has_method("recharge_tool"):
+			ts.recharge_tool()
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		save.save_all()

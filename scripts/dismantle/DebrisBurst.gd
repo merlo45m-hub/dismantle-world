@@ -14,7 +14,7 @@ static func clear_pool() -> void:
 	_pool.clear()
 
 static func spawn(parent: Node, origin: Vector3, color: Color, count: int = 8, spread: float = 3.5, lifetime: float = 0.85) -> void:
-	if parent == null:
+	if parent == null or not parent.is_inside_tree():
 		return
 	var burst: DebrisBurst = null
 	for i in range(_pool.size() - 1, -1, -1):

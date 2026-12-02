@@ -319,6 +319,9 @@ func _trigger_camera_shake(intensity: float, duration: float) -> void:
 			host.shake_camera(intensity, duration)
 			break
 
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
 func trigger_hit_stop(duration: float = 0.045, time_scale: float = 0.05) -> void:
 	if not is_inside_tree():
 		return
