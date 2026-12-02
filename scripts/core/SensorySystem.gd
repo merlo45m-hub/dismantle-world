@@ -147,7 +147,7 @@ func _calculate_heard_volume(sound_data: Dictionary, listener: Dictionary, dista
 	var dist_factor = max(0.0, 1.0 - distance / sound_data["range"])
 	
 	# Occlusion check (simplified - would need raycast in full implementation)
-	var occlusion = _check_occlusion(sound_data["position"], _listeners[sound_data["listener_id"]]["position"])
+	var occlusion = _check_occlusion(sound_data["position"], listener["position"])
 	
 	# Frequency sensitivity
 	var freq_mult = 1.0
