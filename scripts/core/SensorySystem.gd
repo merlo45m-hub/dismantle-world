@@ -203,14 +203,14 @@ func emit_smell(position: Vector3, smell_type: String, intensity: float = 1.0, d
 	
 	var smell_data = SMELL_TYPES[smell_type]
 	var intensity_mult = intensity
-	var duration = duration if duration > 0.0 else smell_data["duration"]
+	var actual_duration: float = duration if duration > 0.0 else smell_data["duration"]
 	
 	var smell_data_entry = {
 		"position": position,
 		"type": smell_type,
 		"intensity": smell_data["intensity"] * intensity,
 		"base_range": smell_data["base_range"],
-		"duration": duration,
+		"duration": actual_duration,
 		"timestamp": Time.get_ticks_msec(),
 		"wind_factor": smell_data["wind_factor"]
 	}

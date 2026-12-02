@@ -250,6 +250,27 @@ func _init() -> void:
 			quit(1)
 			return
 
+	if base_sys != null:
+		base_sys.place_structure("rust_camp", "solar_panel", Vector3(2.0, 0.0, -2.0))
+		base_sys.place_structure("rust_camp", "water_purifier", Vector3(-2.0, 0.0, -2.0))
+		var prod: Dictionary = base_sys.tick_automation("rust_camp", 2.0)
+		var col: Dictionary = base_sys.collect_storage("rust_camp")
+		print("SMOKE_INFO: BaseSystem prod=%s col=%s" % [str(prod), str(col)])
+		if int(col.get("clean_water", 0)) <= 0:
+			push_error("BaseSystem automation produced no clean_water")
+			quit(1)
+			return
+
+	var save_sys: Node = root.get_node_or_null("SaveSystem")
+	if save_sys != null:
+		save_sys.select_slot(3)
+		save_sys.save_to_disk()
+		save_sys.load_from_disk()
+		var sum3: Dictionary = save_sys.get_slot_summary(3)
+		print("SMOKE_INFO: SaveSystem slot3 exists=%s" % str(sum3.get("exists", false)))
+		save_sys.reset_save()
+		save_sys.select_slot(1)
+
 	FloatingText.clear_pool()
 	DebrisBurst.clear_pool()
 	DebrisChunk.clear_all()

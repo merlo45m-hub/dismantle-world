@@ -126,6 +126,22 @@ func tick_automation(base_id: String, hours: float) -> Dictionary:
 				produced["ration_pack"] = int(produced.get("ration_pack", 0)) + food
 	return produced
 
+func collect_storage(base_id: String) -> Dictionary:
+	if not bases.has(base_id):
+		return {}
+	var b: Dictionary = bases[base_id]
+	var storage: Dictionary = b.get("storage", {})
+	var collected: Dictionary = {}
+	var inv = get_node_or_null("/root/InventoryManager")
+	for item_id in storage.keys():
+		var amt: int = int(storage[item_id])
+		if amt > 0:
+			if inv != null:
+				inv.add_item(str(item_id), amt)
+			collected[str(item_id)] = amt
+	storage.clear()
+	return collected
+
 func get_base_summary(base_id: String) -> Dictionary:
 	if not bases.has(base_id):
 		return {}

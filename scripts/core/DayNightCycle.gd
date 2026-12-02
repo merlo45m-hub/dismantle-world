@@ -60,7 +60,7 @@ func _on_phase_changed(new_phase: String, old_phase: String) -> void:
 	_last_phase = old_phase
 	
 	# Emit specific signals for other systems
-	case current_phase:
+	match current_phase:
 		"dawn":
 			# Morning fog, dew, cooler temps
 			pass

@@ -145,7 +145,8 @@ func _apply_stage_symptoms() -> void:
 	# Apply new stage symptoms
 	if current_stage > 0 and current_stage <= SYMPTOMS.size():
 		var symptoms = SYMPTOMS[current_stage]
-		for symptom, value in symptoms:
+		for symptom in symptoms:
+			var value = symptoms[symptom]
 			if symptom.ends_with("_interval"):
 				_symptom_timers[symptom] = value
 			else:

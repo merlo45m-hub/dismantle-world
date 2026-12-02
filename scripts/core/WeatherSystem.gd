@@ -225,7 +225,7 @@ func get_wind_speed() -> float:
 	var props = get_weather_properties()
 	return props["wind_speed"]
 
-def get_particle_density() -> float:
+func get_particle_density() -> float:
 	var props = get_weather_properties()
 	return props["particle_density"]
 
@@ -246,7 +246,7 @@ func get_wetness() -> float:
 	return props["wetness"]
 
 func set_weather(weather: String, intensity: float = 1.0, transition: bool = true) -> void:
-	_set_weather(weather_name, intensity, transition)
+	_set_weather(weather, intensity, transition)
 
 func set_weather_intensity(intensity: float) -> void:
 	weather_intensity = clamp(intensity, 0.0, 2.0)
