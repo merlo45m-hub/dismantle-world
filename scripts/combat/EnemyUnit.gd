@@ -915,6 +915,12 @@ func _die() -> void:
 	if save != null:
 		save.stat_enemies_defeated += 1
 		save.trigger_haptic(36)
+	var qs_die = get_node_or_null("/root/QuestSystem")
+	if qs_die != null:
+		if not qs_die.active_quests.has("side_raider_bounty") and not qs_die.completed_quests.has("side_raider_bounty"):
+			qs_die.start_quest("side_raider_bounty")
+		if qs_die.active_quests.has("side_raider_bounty"):
+			qs_die.advance_objective("side_raider_bounty", "combat")
 	
 	# Drop loot
 	_drop_loot()

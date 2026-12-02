@@ -240,6 +240,10 @@ func _break_down() -> void:
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		save.stat_objects_dismantled += 1
+		if save.stat_objects_dismantled == 3:
+			var qs_b = get_node_or_null("/root/QuestSystem")
+			if qs_b != null and qs_b.active_quests.has("act1_arrival"):
+				qs_b.advance_objective("act1_arrival", "combat")
 		save.trigger_haptic(36 if explosive_on_break else 18)
 		if not regrow_on_hop:
 			save.mark_object_destroyed(chunk_coord, object_id, _region_id)
