@@ -478,6 +478,11 @@ func add_landmark(model_key: String, pos: Vector3, rot_y_deg: float = 0.0, scale
 	inst.rotation_degrees.y = rot_y_deg
 	inst.scale = Vector3.ONE * scale_f
 	_apply_prop_palette(inst, model_key)
+	for child in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi := child as MeshInstance3D
+		if mi != null:
+			mi.visibility_range_end = 135.0
+			mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	add_child(inst)
 	return inst
 
@@ -486,7 +491,12 @@ func _create_fallback_model(model_key: String) -> Node3D:
 	var mi = MeshInstance3D.new()
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = PROP_PALETTE.get(model_key, Palette.METAL_MID)
-	mat.roughness = 0.7
+	mat.roughness = 0.72
+	mat.normal_enabled = true
+	mat.normal_texture = _get_world_normal_tex(0.06, 3.5)
+	mat.normal_scale = 0.45
+	mat.uv1_triplanar = true
+	mat.uv1_world_triplanar = true
 	mi.material_override = mat
 	
 	if model_key.begins_with("terrain_rolling_hill"):
