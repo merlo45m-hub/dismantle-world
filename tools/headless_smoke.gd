@@ -99,6 +99,21 @@ func _init() -> void:
 	var dnc: Node = root.get_node_or_null("DayNightCycle")
 	print("SMOKE_INFO: autoloads wp=%s qs=%s ns=%s dnc=%s" % [str(wp != null), str(qs != null), str(ns != null), str(dnc != null)])
 
+	# Verify LinkTower & TransportHub progression
+	var towers := get_nodes_in_group("link_tower")
+	var hubs := get_nodes_in_group("transport_hub")
+	print("SMOKE_INFO: towers=%d hubs=%d" % [towers.size(), hubs.size()])
+	if towers.size() > 0 and towers[0].has_method("activate"):
+		towers[0].activate()
+		print("SMOKE_INFO: LinkTower activated=%s" % str(towers[0].is_active))
+	if hubs.size() > 0:
+		var reqs: Dictionary = hubs[0].get_requirements()
+		for mat in reqs:
+			if inv != null:
+				inv.add_item(str(mat), int(reqs[mat]))
+		var rep_ok: bool = hubs[0].try_repair()
+		print("SMOKE_INFO: TransportHub repaired=%s is_repaired=%s" % [str(rep_ok), str(hubs[0].is_repaired())])
+
 	# Verify all other regions mount cleanly via WorldHopManager
 	var whm: Node = root.get_node_or_null("WorldHopManager")
 	if whm != null:

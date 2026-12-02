@@ -11,6 +11,7 @@ signal interact_unavailable(hub: TransportHub)
 var _player_nearby: bool = false
 
 func _ready() -> void:
+	add_to_group("transport_hub")
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
