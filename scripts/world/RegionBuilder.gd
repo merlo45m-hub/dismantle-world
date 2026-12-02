@@ -961,6 +961,36 @@ func add_perimeter_walls(half_w: float, half_d: float, center_z: float, wall_col
 		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		body.add_child(mi)
 		add_child(body)
+	var pilaster_positions: Array[Vector3] = []
+	var px: float = -half_w
+	while px <= half_w:
+		pilaster_positions.append(Vector3(px, (height + 0.25) * 0.5, center_z - half_d))
+		pilaster_positions.append(Vector3(px, (height + 0.25) * 0.5, center_z + half_d))
+		px += 8.0
+	var pz: float = center_z - half_d + 8.0
+	while pz <= center_z + half_d - 8.0:
+		pilaster_positions.append(Vector3(-half_w, (height + 0.25) * 0.5, pz))
+		pilaster_positions.append(Vector3(half_w, (height + 0.25) * 0.5, pz))
+		pz += 8.0
+	if not pilaster_positions.is_empty():
+		var p_mesh := BoxMesh.new()
+		p_mesh.size = Vector3(1.05, height + 0.25, 1.05)
+		var p_mat := StandardMaterial3D.new()
+		p_mat.albedo_color = wall_color.darkened(0.18)
+		p_mat.metallic = 0.35
+		p_mat.roughness = 0.65
+		p_mesh.material = p_mat
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = p_mesh
+		mm.instance_count = pilaster_positions.size()
+		for i in range(pilaster_positions.size()):
+			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, pilaster_positions[i]))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visibility_range_end = 140.0
+		add_child(mmi)
 
 func add_medkit(pos: Vector3) -> void:
 	LootPickup.spawn_loot(self, Vector3(pos.x, 0.55, pos.z), "medkit", 1)

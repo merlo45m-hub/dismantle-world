@@ -490,15 +490,21 @@ func _state_chase(delta: float) -> void:
 func _state_attack(delta: float) -> void:
 	if _attack_timer > 0.0:
 		_attack_timer -= delta
+		if _warn_ring != null:
+			_warn_ring.visible = (_attack_timer <= 0.35)
 		return
 	
 	var player = _get_player()
 	if player == null:
+		if _warn_ring != null:
+			_warn_ring.visible = false
 		_set_state(ZombieState.CHASE)
 		return
 	
 	var dist = global_position.distance_to(player.global_position)
 	if dist > attack_range + 0.5:
+		if _warn_ring != null:
+			_warn_ring.visible = false
 		_set_state(ZombieState.CHASE)
 		return
 	
@@ -508,6 +514,8 @@ func _state_attack(delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 15.0 * delta)
 	
 	# Perform attack
+	if _warn_ring != null:
+		_warn_ring.visible = false
 	_attack_timer = attack_cooldown
 	_perform_attack()
 
