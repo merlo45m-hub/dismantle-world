@@ -163,7 +163,11 @@ func _calculate_heard_volume(sound_data: Dictionary, listener: Dictionary, dista
 func _check_occlusion(from: Vector3, to: Vector3) -> float:
 	# Simplified occlusion - would need physics raycast in full implementation
 	# Returns 0.0 (no occlusion) to 1.0 (fully occluded)
-	var space_state = get_world_3d().direct_space_state
+	var vp := get_viewport()
+	var world_3d := vp.get_world_3d() if vp != null else null
+	if world_3d == null:
+		return 0.0
+	var space_state = world_3d.direct_space_state
 	var query = PhysicsRayQueryParameters3D.create(from, to)
 	var result = space_state.intersect_ray(query)
 	if result:
@@ -275,7 +279,8 @@ func _update_sound_propagation(delta: float) -> void:
 		if current_time - sound["timestamp"] > 5000:  # 5 seconds
 			to_remove.append(i)
 	
-	for i in to_remove.reverse():
+	to_remove.reverse()
+	for i in to_remove:
 		_sound_sources.remove_at(i)
 
 func _update_smell_propagation(delta: float) -> void:
@@ -337,12 +342,12 @@ func register_listener(listener_id: int, position: Vector3, hearing_range: float
 		"vision_range": profile["vision_range"]
 	}
 
-func update_listener(listener_id: int, position: Vector3 = null, alertness: float = -1.0) -> void:
+func update_listener(listener_id: int, position: Vector3 = Vector3.INF, alertness: float = -1.0) -> void:
 	if not _listeners.has(listener_id):
 		return
 	
 	var listener = _listeners[listener_id]
-	if position != null:
+	if position != Vector3.INF:
 		listener["position"] = position
 	if alertness >= 0.0:
 		listener["suspicion_level"] = clamp(alertness, 0.0, 1.0)
