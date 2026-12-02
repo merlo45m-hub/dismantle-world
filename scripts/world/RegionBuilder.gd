@@ -857,9 +857,16 @@ func add_link_tower(pos: Vector3, region_id: int, title: String) -> LinkTower:
 	smesh.height = 4.6
 	var smat = StandardMaterial3D.new()
 	smat.albedo_color = Palette.BORDER
-	smat.metallic = 0.55
+	smat.metallic = 0.65
+	smat.roughness = 0.38
+	smat.normal_enabled = true
+	smat.normal_texture = _get_world_normal_tex(0.1, 2.8)
+	smat.normal_scale = 0.35
+	smat.uv1_triplanar = true
+	smat.uv1_world_triplanar = true
 	smesh.material = smat
 	spire.mesh = smesh
+	spire.visibility_range_end = 135.0
 	spire.position = Vector3(0, 2.3, 0)
 	tower.add_child(spire)
 	
@@ -900,6 +907,11 @@ func add_perimeter_walls(half_w: float, half_d: float, center_z: float, wall_col
 	mat.albedo_color = wall_color
 	mat.roughness = 0.85
 	mat.metallic = 0.2
+	mat.normal_enabled = true
+	mat.normal_texture = _get_world_normal_tex(0.06, 3.6)
+	mat.normal_scale = 0.45
+	mat.uv1_triplanar = true
+	mat.uv1_world_triplanar = true
 	
 	var segments = [
 		{"pos": Vector3(0, height * 0.5, center_z - half_d), "size": Vector3(half_w * 2.0, height, 0.8)},
@@ -920,6 +932,8 @@ func add_perimeter_walls(half_w: float, half_d: float, center_z: float, wall_col
 		bm.size = seg["size"]
 		bm.material = mat
 		mi.mesh = bm
+		mi.visibility_range_end = 140.0
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		body.add_child(mi)
 		add_child(body)
 
