@@ -76,9 +76,14 @@ func _configure(tier: int, item_id: String) -> void:
 		_mat.albedo_color = Palette.METAL_MID
 		_mat.metallic = 0.75
 	
+	_mat.rim_enabled = true
+	_mat.rim = 0.18
+	_mat.rim_tint = 0.5
 	box.material = _mat
 	_mesh_inst = MeshInstance3D.new()
 	_mesh_inst.mesh = box
+	_mesh_inst.visibility_range_end = 55.0
+	_mesh_inst.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	add_child(_mesh_inst)
 	
 	var spread: float = 3.6

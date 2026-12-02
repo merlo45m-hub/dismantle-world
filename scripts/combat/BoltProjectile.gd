@@ -30,6 +30,7 @@ static func spawn(parent: Node, origin: Vector3, direction: Vector3, damage: flo
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	bm.material = mat
 	mi.mesh = bm
+	mi.visibility_range_end = 70.0
 	b.add_child(mi)
 	return b
 

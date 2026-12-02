@@ -33,9 +33,14 @@ static func deploy(parent: Node, origin: Vector3, hardness_tier: int) -> Node3D:
 	cyl.height = 0.10
 	var bmat = StandardMaterial3D.new()
 	bmat.albedo_color = Palette.BORDER
-	bmat.metallic = 0.6
+	bmat.metallic = 0.65
+	bmat.roughness = 0.38
+	bmat.rim_enabled = true
+	bmat.rim = 0.3
+	bmat.rim_tint = 0.5
 	cyl.material = bmat
 	base_mi.mesh = cyl
+	base_mi.visibility_range_end = 65.0
 	mine.add_child(base_mi)
 	
 	# Glowing diode

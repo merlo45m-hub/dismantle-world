@@ -22,11 +22,17 @@ static func launch(parent: Node, origin: Vector3, forward_dir: Vector3, hardness
 	sphere.height = 0.44
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = Palette.PRIMARY
+	mat.metallic = 0.65
+	mat.roughness = 0.32
+	mat.rim_enabled = true
+	mat.rim = 0.35
+	mat.rim_tint = 0.6
 	mat.emission_enabled = true
 	mat.emission = Palette.PRIMARY
 	mat.emission_energy_multiplier = 0.85
 	sphere.material = mat
 	mi.mesh = sphere
+	mi.visibility_range_end = 70.0
 	g.add_child(mi)
 	return g
 

@@ -27,6 +27,7 @@ static func spawn(parent: Node, origin: Vector3, dir: Vector3, dmg: float = 12.0
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sm.material = mat
 	mi.mesh = sm
+	mi.visibility_range_end = 70.0
 	b.add_child(mi)
 
 func _process(delta: float) -> void:

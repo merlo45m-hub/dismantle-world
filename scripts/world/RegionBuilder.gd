@@ -430,9 +430,17 @@ func add_streetlamp(pos: Vector3, glow_color: Color = Palette.ACCENT) -> Node3D:
 	pm.height = 4.0
 	var pmat = StandardMaterial3D.new()
 	pmat.albedo_color = Palette.BORDER
-	pmat.metallic = 0.5
+	pmat.metallic = 0.55
+	pmat.roughness = 0.42
+	pmat.normal_enabled = true
+	pmat.normal_texture = _get_world_normal_tex(0.12, 2.5)
+	pmat.normal_scale = 0.3
+	pmat.uv1_triplanar = true
+	pmat.uv1_world_triplanar = true
 	pm.material = pmat
 	pole.mesh = pm
+	pole.visibility_range_end = 110.0
+	pole.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	pole.position = Vector3(0, 2.0, 0)
 	root.add_child(pole)
 	
