@@ -1768,6 +1768,24 @@ func setup_post_processing() -> WorldEnvironment:
 	_bind_base_turrets()
 	return we
 
+func _spawn_base_structure_mesh(sid: String, gpos: Vector3, turret_script: Script) -> void:
+	if sid == "auto_turret" or sid == "tesla_turret":
+		if turret_script != null:
+			turret_script.spawn(self, gpos, sid == "tesla_turret")
+	elif sid == "generator" or sid == "storage_crate":
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(1.1, 0.9, 0.8) if sid == "generator" else Vector3(0.95, 0.7, 0.95)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Palette.WARNING if sid == "generator" else Palette.METAL_MID
+		mat.metallic = 0.55 if sid == "generator" else 0.35
+		mat.roughness = 0.45
+		bm.material = mat
+		mi.mesh = bm
+		mi.position = Vector3(gpos.x, bm.size.y * 0.5, gpos.z)
+		mi.visibility_range_end = 75.0
+		add_child(mi)
+
 func _bind_base_turrets() -> void:
 	var bs = get_node_or_null("/root/BaseSystem")
 	var wp = get_node_or_null("/root/WorldProgression")
@@ -1776,17 +1794,15 @@ func _bind_base_turrets() -> void:
 	var reg: int = int(wp.current_region) if wp != null else 1
 	var bid: String = "base_r%d" % reg
 	var turret_script = load("res://scripts/combat/BaseTurret.gd")
-	if bs.bases.has(bid) and turret_script != null:
+	if bs.bases.has(bid):
 		for s in bs.bases[bid].get("structures", []):
 			var sid: String = str(s.get("id", ""))
-			if sid == "auto_turret" or sid == "tesla_turret":
-				var p_arr: Array = s.get("pos", [0.0, 0.0, 0.0])
-				turret_script.spawn(self, Vector3(float(p_arr[0]), float(p_arr[1]), float(p_arr[2])), sid == "tesla_turret")
+			var p_arr: Array = s.get("pos", [0.0, 0.0, 0.0])
+			_spawn_base_structure_mesh(sid, Vector3(float(p_arr[0]), float(p_arr[1]), float(p_arr[2])), turret_script)
 	bs.structure_placed.connect(func(placed_bid: String, sid: String, gpos: Vector3):
-		if not is_inside_tree() or placed_bid != bid or turret_script == null:
+		if not is_inside_tree() or placed_bid != bid:
 			return
-		if sid == "auto_turret" or sid == "tesla_turret":
-			turret_script.spawn(self, gpos, sid == "tesla_turret")
+		_spawn_base_structure_mesh(sid, gpos, turret_script)
 	)
 
 func _apply_chicago_shader(root_node: Node, model_key: String) -> void:

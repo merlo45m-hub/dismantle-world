@@ -459,6 +459,28 @@ func _setup_survival_overlay() -> void:
 		_refresh_survival_overlay()
 	)
 	actions.add_child(turret_btn)
+	var tesla_btn = Button.new()
+	tesla_btn.text = "Deploy Tesla"
+	tesla_btn.pressed.connect(func():
+		var bs = get_node_or_null("/root/BaseSystem")
+		var inv = get_node_or_null("/root/InventoryManager")
+		var wp = get_node_or_null("/root/WorldProgression")
+		var reg: int = int(wp.current_region) if wp != null else 1
+		var bid: String = "base_r%d" % reg
+		var pos: Vector3 = _player_ref.global_position if is_instance_valid(_player_ref) else Vector3.ZERO
+		if bs == null or not bs.bases.has(bid):
+			show_banner("CLAIM BASE FIRST", Palette.WARNING)
+		elif inv != null and inv.spend_resources(bs.STRUCTURE_CATALOG["tesla_turret"]["cost"]):
+			var res: Dictionary = bs.place_structure(bid, "tesla_turret", pos)
+			if res.get("success", false):
+				show_banner("DEPLOYED TESLA TURRET!", Palette.INFO)
+			else:
+				show_banner("OUT OF BASE RANGE", Palette.WARNING)
+		else:
+			show_banner("NEED 4 TITANIUM + 2 SUPERCOND", Palette.WARNING)
+		_refresh_survival_overlay()
+	)
+	actions.add_child(tesla_btn)
 	vbox.add_child(actions)
 	var close_btn = Button.new()
 	close_btn.text = "Close"
