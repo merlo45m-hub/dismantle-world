@@ -88,6 +88,8 @@ func _detonate() -> void:
 			if e is EnemyUnit and is_instance_valid(e) and e.current_health > 0.0:
 				if pos.distance_to(e.global_position) <= _blast_radius:
 					e.hit(_damage, _hardness)
+					if e.current_health > 0.0 and e.has_method("apply_burn"):
+						e.apply_burn(12.0, 3.0)
 
 		# Damage breakables in blast radius
 		for b in get_tree().get_nodes_in_group("breakable"):

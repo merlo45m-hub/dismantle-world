@@ -681,6 +681,8 @@ func attack() -> Dictionary:
 		_lunge_toward(best_enemy)
 		DebrisBurst.spawn(get_parent(), global_position + Vector3(sin(rotation.y), 0.9, cos(rotation.y)) * 1.1, Palette.ACCENT, 3, 1.5, 0.22)
 		var res = best_enemy.hit(damage, tier)
+		if tier >= 6 and best_enemy.current_health > 0.0 and best_enemy.has_method("apply_burn"):
+			best_enemy.apply_burn(10.0, 2.5)
 		if res.get("destroyed", false):
 			register_dismantle_action()
 		if is_crit:
