@@ -361,9 +361,10 @@ func add_floor(size: Vector3, pos: Vector3, color: Color) -> StaticBody3D:
 	var box_m = BoxMesh.new()
 	box_m.size = size
 	
-	if ResourceLoader.exists("res://assets/shaders/ground_grid.gdshader"):
+	var grid_shader = _get_cached_shader("res://assets/shaders/ground_grid.gdshader")
+	if grid_shader != null:
 		var smat = ShaderMaterial.new()
-		smat.shader = load("res://assets/shaders/ground_grid.gdshader")
+		smat.shader = grid_shader
 		smat.set_shader_parameter("base_color", color)
 		smat.set_shader_parameter("alt_color", color.lightened(0.08))
 		smat.set_shader_parameter("line_color", Palette.BORDER)
@@ -384,9 +385,10 @@ func add_water_plane(size: Vector2, y_level: float, color: Color) -> MeshInstanc
 	mi.position = Vector3(0, y_level, 0)
 	var plane = PlaneMesh.new()
 	plane.size = size
-	if ResourceLoader.exists("res://assets/shaders/water_shimmer.gdshader"):
+	var water_shader = _get_cached_shader("res://assets/shaders/water_shimmer.gdshader")
+	if water_shader != null:
 		var smat = ShaderMaterial.new()
-		smat.shader = load("res://assets/shaders/water_shimmer.gdshader")
+		smat.shader = water_shader
 		smat.set_shader_parameter("deep_color", color.darkened(0.18))
 		smat.set_shader_parameter("foam_color", color.lightened(0.28))
 		plane.material = smat

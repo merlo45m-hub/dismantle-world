@@ -68,6 +68,7 @@ func _mat(c: Color, rough: float = 0.65, metal: float = 0.1, emit: bool = false,
 
 var _flash_hit_mat: StandardMaterial3D = null
 var _magnet_mat: StandardMaterial3D = null
+var _overcharge_mat: StandardMaterial3D = null
 
 func flash_hit() -> void:
 	if torso == null:
@@ -98,7 +99,9 @@ func pulse_magnet() -> void:
 func set_overcharge_glow(active: bool) -> void:
 	if tool_head == null:
 		return
-	tool_head.material_override = _mat(Palette.ACCENT, 0.2, 0.4, true, 0.85) if active else null
+	if active and _overcharge_mat == null:
+		_overcharge_mat = _mat(Palette.ACCENT, 0.2, 0.4, true, 0.85)
+	tool_head.material_override = _overcharge_mat if active else null
 
 func _build_character() -> void:
 	var boot_mat = _mat(Palette.SURFACE, 0.85, 0.05)
