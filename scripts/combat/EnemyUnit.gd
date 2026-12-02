@@ -92,6 +92,7 @@ var _boss_enraged: bool = false
 var _burn_timer: float = 0.0
 var _burn_dps: float = 0.0
 var _burn_tick_accum: float = 0.0
+var _corrosion_timer: float = 0.0
 
 ## AI State
 var _spawn_origin: Vector3 = Vector3.ZERO
@@ -782,6 +783,8 @@ func _update_timers(delta: float) -> void:
 		_stuck_check_timer -= delta
 	if _invulnerable_timer > 0.0:
 		_invulnerable_timer -= delta
+	if _corrosion_timer > 0.0:
+		_corrosion_timer -= delta
 	if _knockback_velocity.length() > 0.0:
 		_knockback_velocity = _knockback_velocity.lerp(Vector3.ZERO, delta * 5.0)
 	if _burn_timer > 0.0 and current_health > 0.0 and current_state != ZombieState.DEAD:
@@ -800,6 +803,12 @@ func apply_burn(dps: float = 8.0, duration: float = 2.5) -> void:
 	_burn_dps = max(_burn_dps, dps)
 	_burn_timer = max(_burn_timer, duration)
 	FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.0, 0), "BURN!", Palette.PRIMARY, 28)
+
+func apply_corrosion(duration: float = 4.0) -> void:
+	if current_health <= 0.0 or current_state == ZombieState.DEAD:
+		return
+	_corrosion_timer = max(_corrosion_timer, duration)
+	FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), "CORRODED!", Color(0.55, 0.95, 0.2), 28)
 
 func _update_visuals(delta: float) -> void:
 	# Update health bar
@@ -877,7 +886,8 @@ func hit(damage: float, attacker_hardness: int = 1, knockback: Vector3 = Vector3
 		return {"success": false, "deflected": true, "required_tier": hardness_tier}
 	
 	_invulnerable_timer = 0.3
-	current_health = max(0.0, current_health - damage)
+	var eff_dmg: float = damage * (1.25 if _corrosion_timer > 0.0 else 1.0)
+	current_health = max(0.0, current_health - eff_dmg)
 	_last_damage_time = Time.get_ticks_msec()
 	_last_hit_direction = (global_position - knockback).normalized() if knockback != Vector3.ZERO else Vector3.ZERO
 	

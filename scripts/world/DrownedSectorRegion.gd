@@ -21,6 +21,9 @@ func _ready() -> void:
 	add_landmark("depot", Vector3(-26, -3.5, 10), 90.0, 3.8)
 	add_landmark("catwalk_cross", Vector3(-14, 0, -6), 0.0, 2.2)
 	add_landmark("catwalk_cross", Vector3(14, 0, -6), 0.0, 2.2)
+	add_landmark("beach_house_purple", Vector3(-19.0, 0, 12.0), 25.0, 1.8)
+	add_landmark("umbrella_striped_red", Vector3(16.0, 0, 10.0), 0.0, 1.6)
+	add_landmark("surfboard_upright_blue", Vector3(17.5, 0, 9.0), -15.0, 1.5)
 	
 	# Salvage Workbench near dock arrival
 	add_crafting_bench(Vector3(5.0, 0, 8.0), "Drydock Salvage Bench")

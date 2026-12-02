@@ -218,7 +218,7 @@ func _init() -> void:
 			whm.request_hop(dest_region)
 			await process_frame
 			print("SMOKE_INFO: WorldHopManager.request_hop(%d) busy=%s" % [dest_region, str(whm.is_busy())])
-		for reg_id in [1, 2, 3]:
+		for reg_id in [1, 2, 3, 4]:
 			whm._mount_region(reg_id, false)
 			await process_frame
 			var reg_breakables := get_nodes_in_group("breakable")
