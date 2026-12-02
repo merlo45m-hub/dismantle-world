@@ -353,7 +353,7 @@ func _init() -> void:
 	FloatingText.clear_pool()
 	DebrisBurst.clear_pool()
 	DebrisChunk.clear_all()
-	Palette.clear_caches()
+	preload("res://scripts/core/Palette.gd").clear_caches()
 	preload("res://scripts/world/WorldShaderLibrary.gd").clear_cache()
 	preload("res://scripts/combat/EnemyUnit.gd").clear_caches()
 	main_node.queue_free()
