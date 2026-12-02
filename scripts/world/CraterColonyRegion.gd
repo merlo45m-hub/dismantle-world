@@ -101,5 +101,5 @@ func _ready() -> void:
 	add_breakable(20, "metal_tank", Vector3(22.0, 0, -22.0), 6, 360.0, "titanium_scrap", 4, 6, Vector3(2.4, 2.8, 2.4), 1.4, "fusion_cell", 2)
 	add_breakable(21, "crate_large", Vector3(25.5, 0, -20.5), 5, 240.0, "electronic_board", 3, 5, Vector3(1.5, 1.5, 1.5), 1.35, "superconductor", 1)
 	add_breakable(22, "barricade", Vector3(19.0, 0, -20.0), 4, 170.0, "scrap_metal", 4, 6, Vector3(2.2, 1.3, 0.9), 1.2)
-	add_explosive_barrel(Vector3(23.5, 0, -18.5))
-	add_enemy("Reactor Guard", Vector3(23.5, 0, -24.5), 210.0, 4.2, 24.0, "titanium_scrap", 3, 4)
+	add_explosive_barrel(23, Vector3(23.5, 0, -18.5))
+	add_enemy("Reactor Guard", Vector3(23.5, 0.2, -24.5), 210.0, 4.2, 24.0, Palette.DANGER, "titanium_scrap", 3)
