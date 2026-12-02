@@ -142,3 +142,8 @@ func _ready() -> void:
 	add_landmark("beach_house_yellow", Vector3(2.0, 0, 19.0), 0.0, 1.4)
 	add_landmark("beach_house_pink", Vector3(10.0, 0, 19.0), 0.0, 1.4)
 	add_landmark("ferris_wheel", Vector3(0, 0, -23.5), 0.0, 1.8)
+
+	# West Pier Salvage Cache (Tier 3-4 coastal route)
+	add_breakable(27, "crate_large", Vector3(-19.5, 0, -5.0), 4, 150.0, "electronic_board", 2, 4, Vector3(1.4, 1.4, 1.4), 1.3, "titanium_scrap", 1)
+	add_breakable(28, "crate_small", Vector3(-21.5, 0, -3.0), 3, 90.0, "scrap_metal", 3, 5, Vector3(1.0, 1.0, 1.0), 1.1)
+	add_enemy("Pier Stalker", Vector3(-18.0, 0.2, -7.5), 145.0, 4.1, 18.0, Palette.INFO, "electronic_board", 2)

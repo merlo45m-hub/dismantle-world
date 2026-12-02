@@ -45,8 +45,28 @@ func complete_quest(quest_id: String, ending_id: String = "standard") -> Diction
 	var q: Dictionary = active_quests[quest_id]
 	active_quests.erase(quest_id)
 	completed_quests[quest_id] = {"ending": ending_id, "solution": q.get("solution_used", ending_id)}
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null:
+		inv.add_item("scrap_metal", 8)
+	var fs = get_node_or_null("/root/FactionSystem")
+	if fs != null:
+		fs.adjust_reputation("survivors", 15)
 	quest_completed.emit(quest_id, ending_id)
-	return {"success": true, "completed": true, "ending": ending_id}
+	var chain := {
+		"act1_arrival": "act2_investigation",
+		"act2_investigation": "act3_confrontation",
+		"act3_confrontation": "act4_resolution"
+	}
+	var next_q: String = str(chain.get(quest_id, ""))
+	if not next_q.is_empty():
+		start_quest(next_q)
+	return {"success": true, "completed": true, "ending": ending_id, "next_quest": next_q}
+
+func advance_active_main_quest(solution: String = "combat") -> Dictionary:
+	for qid in ["act1_arrival", "act2_investigation", "act3_confrontation", "act4_resolution"]:
+		if active_quests.has(qid):
+			return advance_objective(qid, solution)
+	return {"success": false, "reason": "no_active_main_quest"}
 
 func to_dict() -> Dictionary:
 	return {

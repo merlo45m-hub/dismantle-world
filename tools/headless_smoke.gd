@@ -281,6 +281,21 @@ func _init() -> void:
 		audio_rt.play_cue("overload")
 		audio_rt.set_combat_intensity(0.0)
 
+	var ts_synergy: Node = root.get_node_or_null("ToolSystem")
+	if ts_synergy != null:
+		ts_synergy.install_mod("crowbar", {"id": "reach_ext", "reach_bonus": 0.4})
+		var syn_stats: Dictionary = ts_synergy.get_effective_stats("crowbar")
+		print("SMOKE_INFO: ToolSystem synergy_tier=%s reach=%.1f" % [str(syn_stats.get("synergy_tier", 0)), float(syn_stats.get("reach", 0.0))])
+		if int(syn_stats.get("synergy_tier", 0)) < 1:
+			push_error("ToolSystem 2-mod synergy failed")
+			quit(1)
+			return
+
+	var qs_chain: Node = root.get_node_or_null("QuestSystem")
+	if qs_chain != null:
+		var adv: Dictionary = qs_chain.advance_active_main_quest("combat")
+		print("SMOKE_INFO: QuestSystem advance_active_main_quest=%s" % str(adv.get("success", false)))
+
 	FloatingText.clear_pool()
 	DebrisBurst.clear_pool()
 	DebrisChunk.clear_all()

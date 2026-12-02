@@ -178,12 +178,24 @@ func get_effective_stats(tool_id: String = "") -> Dictionary:
 	var eff_mult: float = 1.0 + 0.05 * float(level - 1)
 	var wear_mult: float = max(0.5, 1.0 - 0.03 * float(level - 1))
 
-	for m in st.get("mods", []):
+	var mods: Array = st.get("mods", [])
+	for m in mods:
 		dmg_mult += float(m.get("damage_bonus", 0.0))
 		spd_mult += float(m.get("speed_bonus", 0.0))
 		reach_bonus += float(m.get("reach_bonus", 0.0))
 		eff_mult += float(m.get("efficiency_bonus", 0.0))
 		wear_mult = max(0.25, wear_mult - float(m.get("durability_bonus", 0.0)))
+	var synergy_tier: int = 0
+	if mods.size() >= MAX_MOD_SLOTS:
+		synergy_tier = 2
+		dmg_mult += 0.18
+		spd_mult += 0.15
+		reach_bonus += 0.5
+	elif mods.size() >= 2:
+		synergy_tier = 1
+		dmg_mult += 0.10
+		spd_mult += 0.10
+		reach_bonus += 0.3
 
 	var dur: float = float(st.get("durability", spec["max_durability"]))
 	var broken: bool = dur <= 0.0
@@ -205,6 +217,7 @@ func get_effective_stats(tool_id: String = "") -> Dictionary:
 		"energy": energy,
 		"max_energy": float(spec["max_energy"]),
 		"mastery_level": level,
+		"synergy_tier": synergy_tier,
 		"broken": broken,
 		"out_of_energy": out_of_energy
 	}
