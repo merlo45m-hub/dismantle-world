@@ -766,6 +766,8 @@ func _physics_movement(delta: float) -> void:
 # Damage System
 
 func hit(damage: float, attacker_hardness: int = 1, knockback: Vector3 = Vector3.ZERO) -> Dictionary:
+	if current_health <= 0.0 or current_state == ZombieState.DEAD:
+		return {"success": false, "destroyed": true}
 	if _invulnerable_timer > 0.0:
 		return {"success": false, "deflected": true}
 	
@@ -780,16 +782,16 @@ func hit(damage: float, attacker_hardness: int = 1, knockback: Vector3 = Vector3
 	_last_hit_direction = (global_position - knockback).normalized() if knockback != Vector3.ZERO else Vector3.ZERO
 	
 	if _hp_bar != null:
-		_hp_bar.set_ratio(current_health / max_health)
+		_hp_bar.set_ratio(current_health / max(max_health, 1.0))
 	
 	# Stagger chance
 	if randf() < 0.3 and current_health > 0.0:
 		_stagger_timer = 0.3
 		_set_state(ZombieState.STAGGER)
 	
-	# Knockback
+	# Knockback (clamped to arena-safe speed)
 	if knockback != Vector3.ZERO:
-		_knockback_velocity = knockback
+		_knockback_velocity = knockback.limit_length(14.0)
 	
 	# Aggro
 	if not is_aggroed:
