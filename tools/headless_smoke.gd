@@ -93,7 +93,8 @@ func _init() -> void:
 		ts.add_mastery_xp(10)
 		ts.degrade_tool(1.0)
 		ts.repair_tool()
-		print("SMOKE_INFO: ToolSystem stats_keys=%d" % stats.size())
+		var mod_ok: bool = ts.install_mod("crowbar", {"id": "flux_cap", "damage_bonus": 4.0})
+		print("SMOKE_INFO: ToolSystem stats_keys=%d install_mod=%s" % [stats.size(), str(mod_ok)])
 
 	# Verify CraftingBench & EnemyUnit presence and combat
 	var benches := get_nodes_in_group("crafting_bench")
@@ -142,7 +143,8 @@ func _init() -> void:
 
 	if wp != null and wp.has_method("evaluate_expedition_rating"):
 		var rating: Dictionary = wp.evaluate_expedition_rating()
-		print("SMOKE_INFO: expedition_rating=%s" % str(rating.get("rank", rating.get("grade", "OK"))))
+		wp.start_extraction_sequence(15.0)
+		print("SMOKE_INFO: expedition_rating=%s extraction_cd=%.1f" % [str(rating.get("rank", rating.get("grade", "OK"))), wp.extraction_countdown])
 
 	var pois := get_nodes_in_group("poi")
 	if pois.size() > 0 and pois[0].has_method("discover"):

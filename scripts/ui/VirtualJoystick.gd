@@ -14,6 +14,12 @@ func _ready() -> void:
 	_center = size * 0.5
 	_current_pos = _center
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED:
+		_center = size * 0.5
+		if not _is_touching:
+			_current_pos = _center
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed and not _is_touching:
