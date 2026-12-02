@@ -520,9 +520,10 @@ func _play_swing_anim() -> void:
 
 func _spawn_swing_arc(tier: int) -> void:
 	var parent: Node = get_parent()
-	if parent == null:
+	if parent == null or not parent.is_inside_tree():
 		return
 	var arc: MeshInstance3D = MeshInstance3D.new()
+	arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var torus: TorusMesh = TorusMesh.new()
 	torus.inner_radius = 1.15
 	torus.outer_radius = 1.50
@@ -553,6 +554,7 @@ func _spawn_finisher_shockwave(damage: float, tier: int) -> void:
 		return
 	var shockwave: MeshInstance3D = MeshInstance3D.new()
 	shockwave.name = "FinisherShockwave"
+	shockwave.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var torus: TorusMesh = TorusMesh.new()
 	torus.inner_radius = 0.4
 	torus.outer_radius = 0.65
