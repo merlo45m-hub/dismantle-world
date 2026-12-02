@@ -431,6 +431,28 @@ func _setup_survival_overlay() -> void:
 		_refresh_survival_overlay()
 	)
 	actions.add_child(base_btn)
+	var turret_btn = Button.new()
+	turret_btn.text = "Deploy Turret"
+	turret_btn.pressed.connect(func():
+		var bs = get_node_or_null("/root/BaseSystem")
+		var inv = get_node_or_null("/root/InventoryManager")
+		var wp = get_node_or_null("/root/WorldProgression")
+		var reg: int = int(wp.current_region) if wp != null else 1
+		var bid: String = "base_r%d" % reg
+		var pos: Vector3 = _player_ref.global_position if is_instance_valid(_player_ref) else Vector3.ZERO
+		if bs == null or not bs.bases.has(bid):
+			show_banner("CLAIM BASE FIRST", Palette.WARNING)
+		elif inv != null and inv.spend_resources(bs.STRUCTURE_CATALOG["auto_turret"]["cost"]):
+			var res: Dictionary = bs.place_structure(bid, "auto_turret", pos)
+			if res.get("success", false):
+				show_banner("DEPLOYED AUTO TURRET!", Palette.SUCCESS)
+			else:
+				show_banner("OUT OF BASE RANGE", Palette.WARNING)
+		else:
+			show_banner("NEED 10 METAL + 2 BOARD", Palette.WARNING)
+		_refresh_survival_overlay()
+	)
+	actions.add_child(turret_btn)
 	vbox.add_child(actions)
 	var close_btn = Button.new()
 	close_btn.text = "Close"
