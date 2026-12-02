@@ -134,7 +134,11 @@ func _get_region_bounds(region_id: int) -> Rect2:
 		_: return Rect2(-50, -50, 100, 100)
 
 func _get_ground_height(position: Vector3) -> float:
-	var space_state = get_world_3d().direct_space_state
+	var vp := get_viewport()
+	var world_3d := vp.get_world_3d() if vp != null else null
+	if world_3d == null:
+		return 0.0
+	var space_state = world_3d.direct_space_state
 	var query = PhysicsRayQueryParameters3D.create(position + Vector3(0, 50, 0), position - Vector3(0, 100, 0))
 	var result = space_state.intersect_ray(query)
 	if result:
