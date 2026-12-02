@@ -99,3 +99,21 @@ func craft(recipe_id: String, inv: Node, workstation_tier: int = 1, skill_level:
 		"amount": out_amt,
 		"quality": quality
 	}
+
+func craft_batch(recipe_id: String, count: int, inv: Node, workstation_tier: int = 1, skill_level: int = 1) -> Dictionary:
+	var crafted: int = 0
+	var total_amount: int = 0
+	for _i in range(maxi(1, count)):
+		var res: Dictionary = craft(recipe_id, inv, workstation_tier, skill_level)
+		if not bool(res.get("success", false)):
+			break
+		crafted += 1
+		total_amount += int(res.get("amount", 0))
+	return {"success": crafted > 0, "crafted": crafted, "total_amount": total_amount}
+
+func get_available_recipes(workstation_tier: int = 1) -> Array[String]:
+	var out: Array[String] = []
+	for rid in RECIPE_CATALOG:
+		if has_blueprint(str(rid)) and int(RECIPE_CATALOG[rid].get("workstation", 1)) <= workstation_tier:
+			out.append(str(rid))
+	return out

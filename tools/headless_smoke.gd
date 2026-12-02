@@ -308,6 +308,16 @@ func _init() -> void:
 			quit(1)
 			return
 
+	var cs_batch: Node = root.get_node_or_null("CraftingSystem")
+	if cs_batch != null and inv != null:
+		inv.add_item("scrap_metal", 8)
+		var b_res: Dictionary = cs_batch.craft_batch("iron_ingot", 2, inv, 1, 1)
+		print("SMOKE_INFO: CraftingSystem craft_batch crafted=%s total=%s" % [str(b_res.get("crafted", 0)), str(b_res.get("total_amount", 0))])
+		if int(b_res.get("crafted", 0)) != 2:
+			push_error("CraftingSystem craft_batch failed")
+			quit(1)
+			return
+
 	FloatingText.clear_pool()
 	DebrisBurst.clear_pool()
 	DebrisChunk.clear_all()

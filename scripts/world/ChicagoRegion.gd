@@ -274,3 +274,10 @@ func _ready() -> void:
 	add_zone_sign(Vector3(20.0, 0, -30.0), "LOOP DISTRICT", Palette.SECONDARY)
 	add_zone_sign(Vector3(-35.0, 0, 35.0), "MICHIGAN AVE", Palette.ACCENT)
 	add_zone_sign(Vector3(35.0, 0, 35.0), "LAKE SHORE DR", Palette.ACCENT)
+
+	# Loop Transit Checkpoint sub-zone (Tier 4-5 salvage & Loop Enforcer)
+	add_breakable(28, "crate_large", Vector3(23.0, 0, -23.0), 5, 220.0, "electronic_board", 3, 5, Vector3(1.5, 1.5, 1.5), 1.35, "superconductor", 1)
+	add_breakable(29, "barricade", Vector3(20.0, 0, -21.0), 4, 150.0, "scrap_metal", 4, 6, Vector3(2.2, 1.3, 0.9), 1.2)
+	add_explosive_barrel(30, Vector3(24.5, 0, -20.5))
+	add_medkit(Vector3(21.5, 0, -25.0))
+	add_enemy("Loop Enforcer", Vector3(24.0, 0.2, -26.0), 220.0, 3.8, 20.0, Palette.WARNING, "superconductor", 2)
