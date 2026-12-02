@@ -175,9 +175,10 @@ func _init() -> void:
 	var whm: Node = root.get_node_or_null("WorldHopManager")
 	if whm != null:
 		if hubs.size() > 0 and hubs[0].is_repaired():
-			whm.request_hop(hubs[0].target_region)
+			var dest_region: int = hubs[0].target_region
+			whm.request_hop(dest_region)
 			await process_frame
-			print("SMOKE_INFO: WorldHopManager.request_hop(%d) busy=%s" % [hubs[0].target_region, str(whm.is_busy())])
+			print("SMOKE_INFO: WorldHopManager.request_hop(%d) busy=%s" % [dest_region, str(whm.is_busy())])
 		for reg_id in [1, 2, 3]:
 			whm._mount_region(reg_id, false)
 			await process_frame
