@@ -445,6 +445,14 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	
 	move_and_slide()
+
+	var whm = get_node_or_null("/root/WorldHopManager")
+	var reg_node: Node = whm.current_region_node if (whm != null and is_instance_valid(whm.current_region_node)) else get_parent()
+	if reg_node != null and reg_node.get("arena_bounds") is Rect2:
+		var ab: Rect2 = reg_node.get("arena_bounds")
+		if ab.size.x > 0.0 and ab.size.y > 0.0:
+			global_position.x = clampf(global_position.x, ab.position.x, ab.position.x + ab.size.x)
+			global_position.z = clampf(global_position.z, ab.position.y, ab.position.y + ab.size.y)
 	
 	if visual != null:
 		var horiz_speed = Vector2(velocity.x, velocity.z).length()

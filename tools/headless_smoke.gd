@@ -124,10 +124,15 @@ func _init() -> void:
 		var r_fire: bool = player.fire_rifle()
 		var atk: Dictionary = player.attack()
 		print("SMOKE_INFO: PlayerController combat mag=%s grenade=%s mine=%s rifle=%s atk=%s" % [str(mag.size()), str(g_throw), str(m_dep), str(r_fire), str(atk.size())])
-		# 30-frame physics/VFX soak check
+		# 30-frame physics/VFX soak check + arena bounds clamp assertion
+		player.global_position = Vector3(-999.0, 1.0, 0.0)
 		for _f in range(30):
 			await process_frame
-		print("SMOKE_INFO: 30-frame soak OK")
+		if player.global_position.x < -150.0:
+			push_error("SMOKE_FAIL: PlayerController failed to clamp within arena_bounds (x=%.1f)" % player.global_position.x)
+			quit(1)
+			return
+		print("SMOKE_INFO: 30-frame soak & arena_bounds clamp OK (x=%.1f)" % player.global_position.x)
 
 	# Verify all core autoloads & SaveSystem
 	var wp: Node = root.get_node_or_null("WorldProgression")

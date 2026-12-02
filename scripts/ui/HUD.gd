@@ -280,12 +280,25 @@ func _cancel_reset_confirm() -> void:
 		reset_button.text = "New Expedition (Reset Save)"
 		reset_button.modulate = Color.WHITE
 
+func is_modal_open() -> bool:
+	if pause_overlay != null and pause_overlay.visible:
+		return true
+	if bench_prompt != null and bench_prompt.visible:
+		return true
+	if transport_prompt != null and transport_prompt.visible:
+		return true
+	if victory_overlay != null and victory_overlay.visible:
+		return true
+	if _survival_overlay != null and _survival_overlay.visible:
+		return true
+	return false
+
 func setup_player(player: PlayerController) -> void:
 	if player == null:
 		return
 	_player_ref = player
 	if joystick != null:
-		joystick.analog_moved.connect(func(v: Vector2): player.move_input = v)
+		joystick.analog_moved.connect(func(v: Vector2): player.move_input = Vector2.ZERO if is_modal_open() else v)
 	if attack_button != null:
 		attack_button.button_down.connect(func(): player.set_attack_held(true))
 		attack_button.button_up.connect(func(): player.set_attack_held(false))

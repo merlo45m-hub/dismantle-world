@@ -927,7 +927,10 @@ func add_link_tower(pos: Vector3, region_id: int, title: String) -> LinkTower:
 	add_child(tower)
 	return tower
 
+var arena_bounds: Rect2 = Rect2()
+
 func add_perimeter_walls(half_w: float, half_d: float, center_z: float, wall_color: Color, height: float = 1.6) -> void:
+	arena_bounds = Rect2(-half_w + 0.9, center_z - half_d + 0.9, max(2.0, (half_w - 0.9) * 2.0), max(2.0, (half_d - 0.9) * 2.0))
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = wall_color
 	mat.roughness = 0.85
@@ -949,7 +952,8 @@ func add_perimeter_walls(half_w: float, half_d: float, center_z: float, wall_col
 		body.position = seg["pos"]
 		var col = CollisionShape3D.new()
 		var bs = BoxShape3D.new()
-		bs.size = seg["size"]
+		var seg_sz: Vector3 = seg["size"]
+		bs.size = Vector3(seg_sz.x + 1.6, max(seg_sz.y, 3.6), seg_sz.z + 1.6)
 		col.shape = bs
 		body.add_child(col)
 		var mi = MeshInstance3D.new()
