@@ -1,12 +1,17 @@
 class_name ScavengerVisual
 extends Node3D
 
+const CharacterModelLoader = preload("res://scripts/core/CharacterModelLoader.gd")
+const SCAVENGER_GLB_PATH := "res://assets/models/custom/scavenger_character.glb"
+
 var left_leg: MeshInstance3D = null
 var right_leg: MeshInstance3D = null
 var torso: MeshInstance3D = null
 var tool_head: MeshInstance3D = null
 var rifle_mesh: MeshInstance3D = null
 var drone_node: Node3D = null
+var _custom_model_root: Node3D = null
+var _anim_player: AnimationPlayer = null
 var _walk_phase: float = 0.0
 var _last_step_phase: float = 0.0
 var _drone_angle: float = 0.0
@@ -29,7 +34,13 @@ func _get_detail_normal() -> NoiseTexture2D:
 	return _detail_normal_tex
 
 func _ready() -> void:
-	_build_character()
+	var model_res := CharacterModelLoader.try_attach_glb(self, SCAVENGER_GLB_PATH)
+	if model_res.get("loaded", false):
+		_custom_model_root = model_res.get("root") as Node3D
+		_anim_player = model_res.get("anim_player") as AnimationPlayer
+		CharacterModelLoader.play_anim(_anim_player, ["idle", "Idle"])
+	else:
+		_build_character()
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
 		inv.tool_upgraded.connect(update_tool_visual)
@@ -247,11 +258,26 @@ func play_dodge_anim() -> void:
 	var t := create_tween()
 	t.set_parallel(true)
 	t.tween_property(self, "scale", Vector3.ONE, 0.22)
-	if torso != null:
+	if _anim_player != null:
+		CharacterModelLoader.play_anim(_anim_player, ["dodge", "roll", "Dodge", "Roll"])
+	elif torso != null:
 		torso.rotation_degrees.x = 28.0
 		t.tween_property(torso, "rotation_degrees:x", 0.0, 0.22)
 
 func animate_walk(speed_ratio: float, delta: float) -> void:
+	if _anim_player != null:
+		if speed_ratio > 0.08:
+			CharacterModelLoader.play_anim(_anim_player, ["walk", "run", "Walk", "Run"])
+			_walk_phase += delta * 12.0 * clamp(speed_ratio, 0.4, 1.5)
+			if _walk_phase - _last_step_phase >= PI:
+				_last_step_phase = _walk_phase
+				var audio = get_node_or_null("/root/AudioManager")
+				if audio != null:
+					audio.play_cue("footstep")
+		else:
+			_last_step_phase = _walk_phase
+			CharacterModelLoader.play_anim(_anim_player, ["idle", "Idle"])
+		return
 	if left_leg == null or right_leg == null:
 		return
 	if speed_ratio > 0.08:

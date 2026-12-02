@@ -354,6 +354,15 @@ func _init() -> void:
 	if sens_sys != null:
 		sens_sys.emit_sound(Vector3.ZERO, "gunshot", "player", 1.0)
 		print("SMOKE_INFO: SensorySystem sounds=%d" % int(sens_sys.get_active_sound_count()))
+	var loader_script = preload("res://scripts/core/CharacterModelLoader.gd")
+	var probe_res: Dictionary = loader_script.try_attach_glb(player as Node3D, "res://assets/models/custom/nonexistent_probe.glb")
+	loader_script.play_anim(null, ["idle"])
+	var fallback_ok: bool = not bool(probe_res.get("loaded", true))
+	print("SMOKE_INFO: CharacterModelLoader fallback_ok=%s" % str(fallback_ok))
+	if not fallback_ok:
+		push_error("CharacterModelLoader fallback check failed")
+		quit(1)
+		return
 	for _soak in range(60):
 		await process_frame
 

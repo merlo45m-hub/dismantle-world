@@ -5,6 +5,8 @@ extends CharacterBody3D
 
 class_name EnemyUnit
 
+const CharacterModelLoader = preload("res://scripts/core/CharacterModelLoader.gd")
+
 signal enemy_defeated(enemy_name: String)
 signal alert_state_changed(new_state: int, old_state: int)
 signal investigation_started(target_pos: Vector3)
@@ -84,6 +86,8 @@ var suspicion_level: float = 0.0
 
 ## Components
 var _mesh_node: MeshInstance3D = null
+var _custom_model_root: Node3D = null
+var _anim_player: AnimationPlayer = null
 var _hp_bar: WorldHealthBar = null
 var _warn_ring: MeshInstance3D = null
 var _hp_bar_color: Color = Color(1, 0, 0)
@@ -322,6 +326,15 @@ func _apply_pbr_detail(mat: StandardMaterial3D) -> void:
 			mat.emission_energy_multiplier = 0.25
 
 func _setup_mesh() -> void:
+	var custom_glb := "res://assets/models/custom/zombie_%s.glb" % zombie_type
+	var model_res := CharacterModelLoader.try_attach_glb(self, custom_glb)
+	if not model_res.get("loaded", false):
+		model_res = CharacterModelLoader.try_attach_glb(self, "res://assets/models/custom/zombie_generic.glb")
+	if model_res.get("loaded", false):
+		_custom_model_root = model_res.get("root") as Node3D
+		_anim_player = model_res.get("anim_player") as AnimationPlayer
+		CharacterModelLoader.play_anim(_anim_player, ["idle", "Idle"])
+		return
 	# Will be set up by RegionBuilder when spawning
 	_mesh_node = find_child("MeshInstance3D", true, false) as MeshInstance3D
 	if _mesh_node == null:
@@ -828,6 +841,19 @@ func apply_corrosion(duration: float = 4.0) -> void:
 	FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), "CORRODED!", Color(0.55, 0.95, 0.2), 28)
 
 func _update_visuals(delta: float) -> void:
+	if _anim_player != null:
+		match current_state:
+			ZombieState.DEAD:
+				CharacterModelLoader.play_anim(_anim_player, ["death", "die", "Death"])
+			ZombieState.ATTACK, ZombieState.COMBAT:
+				CharacterModelLoader.play_anim(_anim_player, ["attack", "Attack"])
+			ZombieState.CHASE:
+				CharacterModelLoader.play_anim(_anim_player, ["run", "chase", "walk", "Run", "Walk"])
+			ZombieState.WANDER, ZombieState.INVESTIGATE:
+				CharacterModelLoader.play_anim(_anim_player, ["walk", "Walk"])
+			_:
+				CharacterModelLoader.play_anim(_anim_player, ["idle", "Idle"])
+
 	# Update health bar
 	if _hp_bar != null:
 		_hp_bar.set_ratio(current_health / max_health)
