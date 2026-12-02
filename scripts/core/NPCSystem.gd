@@ -36,6 +36,28 @@ func run_dialogue_check(npc_id: String, skill_type: String, skill_level: int, di
 	record_memory(npc_id, "check_%s_%s" % [skill_type, "ok" if passed else "fail"], 5 if passed else -3)
 	return {"success": passed, "npc_id": npc_id, "skill": skill_type}
 
+func get_trade_cost(npc_id: String, base_cost: int) -> int:
+	if not npcs.has(npc_id):
+		return base_cost
+	var mult: float = 1.0
+	var fs = get_node_or_null("/root/FactionSystem")
+	if fs != null:
+		mult = float(fs.get_price_multiplier(str(npcs[npc_id].get("faction", ""))))
+	return maxi(1, int(round(float(base_cost) * mult)))
+
+func trade_with_npc(npc_id: String, give_item: String, base_cost: int, receive_item: String, receive_amount: int = 1) -> Dictionary:
+	if not npcs.has(npc_id) or not bool(npcs[npc_id]["alive"]):
+		return {"success": false, "reason": "unavailable"}
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv == null:
+		return {"success": false, "reason": "no_inventory"}
+	var cost: int = get_trade_cost(npc_id, base_cost)
+	if not inv.spend_resources({give_item: cost}):
+		return {"success": false, "reason": "insufficient_resources", "cost": cost}
+	inv.add_item(receive_item, receive_amount)
+	record_memory(npc_id, "trade_%s" % receive_item, 2)
+	return {"success": true, "cost": cost, "received": receive_item, "amount": receive_amount}
+
 func mark_npc_dead(npc_id: String) -> void:
 	if npcs.has(npc_id) and bool(npcs[npc_id]["alive"]):
 		npcs[npc_id]["alive"] = false

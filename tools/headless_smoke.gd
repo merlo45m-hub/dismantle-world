@@ -228,6 +228,16 @@ func _init() -> void:
 			var reg_breakables := get_nodes_in_group("breakable")
 			print("SMOKE_INFO: Region %d mounted, breakables=%d" % [reg_id, reg_breakables.size()])
 
+	var npc_sys: Node = root.get_node_or_null("NPCSystem")
+	if npc_sys != null and inv != null:
+		inv.add_item("scrap_metal", 10)
+		var trade_res: Dictionary = npc_sys.trade_with_npc("mech_rex", "scrap_metal", 5, "electronic_board", 1)
+		print("SMOKE_INFO: NPCSystem trade ok=%s cost=%s" % [str(trade_res.get("success", false)), str(trade_res.get("cost", 0))])
+		if not bool(trade_res.get("success", false)):
+			push_error("NPCSystem trade failed")
+			quit(1)
+			return
+
 	FloatingText.clear_pool()
 	DebrisBurst.clear_pool()
 	DebrisChunk.clear_all()

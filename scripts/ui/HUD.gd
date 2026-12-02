@@ -523,6 +523,29 @@ func _setup_survival_overlay() -> void:
 		)
 		base_row.add_child(b)
 	vbox.add_child(base_row)
+	var trader_row = HBoxContainer.new()
+	trader_row.add_theme_constant_override("separation", 8)
+	for offer in [["Trade: Board (Rex)", "mech_rex", "scrap_metal", 5, "electronic_board"], ["Trade: Medkit (Elena)", "doc_elena", "scrap_metal", 4, "medkit"]]:
+		var t_label: String = offer[0]
+		var npc_id: String = offer[1]
+		var give_id: String = offer[2]
+		var base_cost: int = int(offer[3])
+		var recv_id: String = offer[4]
+		var tb = Button.new()
+		tb.text = t_label
+		tb.pressed.connect(func():
+			var npc = get_node_or_null("/root/NPCSystem")
+			if npc == null:
+				return
+			var res: Dictionary = npc.trade_with_npc(npc_id, give_id, base_cost, recv_id, 1)
+			if res.get("success", false):
+				show_banner("TRADED %d SCRAP FOR %s!" % [int(res.get("cost", base_cost)), recv_id.to_upper()], Palette.SUCCESS)
+			else:
+				show_banner("NEED %d SCRAP" % int(res.get("cost", base_cost)), Palette.WARNING)
+			_refresh_survival_overlay()
+		)
+		trader_row.add_child(tb)
+	vbox.add_child(trader_row)
 	var close_btn = Button.new()
 	close_btn.text = "Close"
 	close_btn.pressed.connect(func(): _survival_overlay.visible = false)
