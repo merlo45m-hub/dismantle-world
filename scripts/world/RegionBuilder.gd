@@ -289,6 +289,17 @@ const PROP_PALETTE: Dictionary = {
 var _mat_cache: Dictionary = {}
 
 var _world_normal_cache: Dictionary = {}
+var _shader_cache: Dictionary = {}
+
+func _get_cached_shader(path: String) -> Shader:
+	if _shader_cache.has(path):
+		return _shader_cache[path] as Shader
+	if not ResourceLoader.exists(path):
+		return null
+	var sh := load(path) as Shader
+	if sh != null:
+		_shader_cache[path] = sh
+	return sh
 
 func _get_world_normal_tex(freq: float = 0.08, bump: float = 3.2) -> NoiseTexture2D:
 	var key := "%.3f_%.2f" % [freq, bump]
@@ -1770,7 +1781,9 @@ func _apply_chicago_shader(root_node: Node, model_key: String) -> void:
 	if not ResourceLoader.exists(shader_path):
 		return
 	
-	var shader = load(shader_path)
+	var shader = _get_cached_shader(shader_path)
+	if shader == null:
+		return
 	var mat = ShaderMaterial.new()
 	mat.shader = shader
 	
