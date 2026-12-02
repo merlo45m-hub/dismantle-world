@@ -103,9 +103,6 @@ func set_time_scale(scale: float) -> void:
 	time_scale = clamp(scale, 0.0, 10.0)
 	time_scale_changed.emit(time_scale)
 
-func get_time_scale() -> float:
-	return time_scale
-
 func pause(paused: bool) -> void:
 	_paused = paused
 
