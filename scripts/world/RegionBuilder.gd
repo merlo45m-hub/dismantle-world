@@ -1617,86 +1617,18 @@ func _apply_palette_shader(root_node: Node) -> void:
 		if mi != null:
 			mi.material_override = mat
 
+const WORLD_ATMOSPHERE := preload("res://scripts/world/WorldAtmosphere.gd")
+
 func setup_post_processing() -> WorldEnvironment:
-	var we = WorldEnvironment.new()
-	we.name = "PostProcessing"
-	var env = Environment.new()
-	
-	# Bloom (built-in)
-	env.glow_enabled = true
-	env.glow_intensity = 0.45
-	env.glow_hdr_threshold = 0.85
-	env.glow_hdr_scale = 1.0
-	
-	# Tonemap
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.0
-	
-	# Color correction (built-in Environment adjustments)
-	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.05
-	env.adjustment_saturation = 1.1
-	env.fog_enabled = true
+	var we: WorldEnvironment = WORLD_ATMOSPHERE.setup_post_processing(self)
 	var wp_fog = get_node_or_null("/root/WorldProgression")
 	var reg_fog: int = int(wp_fog.current_region) if wp_fog != null else 1
-	match reg_fog:
-		2:
-			env.fog_density = 0.0075
-			env.fog_light_color = Color(0.12, 0.16, 0.22)
-		3:
-			env.fog_density = 0.0110
-			env.fog_light_color = Color(0.22, 0.18, 0.12)
-		4:
-			env.fog_density = 0.0105
-			env.fog_light_color = Color(0.10, 0.20, 0.22)
-		_:
-			env.fog_density = 0.0085
-			env.fog_light_color = Color(0.16, 0.14, 0.14)
-	
-	we.environment = env
-	add_child(we)
-	_setup_weather_particles(reg_fog)
 	_bind_base_turrets()
 	_bind_world_events(reg_fog)
 	return we
 
 func _setup_weather_particles(reg_id: int) -> void:
-	var wp_p := CPUParticles3D.new()
-	wp_p.name = "RegionWeatherParticles"
-	wp_p.amount = 28
-	wp_p.lifetime = 3.2
-	wp_p.preprocess = 1.0
-	wp_p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	wp_p.emission_box_extents = Vector3(24.0, 4.0, 24.0)
-	wp_p.position = Vector3(0, 6.0, 0)
-	wp_p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	wp_p.visibility_range_end = 70.0
-	var pmesh := BoxMesh.new()
-	pmesh.size = Vector3(0.05, 0.45, 0.05) if reg_id == 4 else Vector3(0.08, 0.08, 0.08)
-	var pmat := StandardMaterial3D.new()
-	pmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	pmat.emission_enabled = true
-	match reg_id:
-		2:
-			pmat.albedo_color = Color(0.75, 0.85, 0.95)
-			pmat.emission = Color(0.6, 0.75, 0.9)
-			wp_p.gravity = Vector3(1.5, -1.2, 0.5)
-		3:
-			pmat.albedo_color = Color(0.65, 0.95, 0.25)
-			pmat.emission = Color(0.55, 0.9, 0.2)
-			wp_p.gravity = Vector3(0.4, 0.6, -0.4)
-		4:
-			pmat.albedo_color = Color(0.55, 0.85, 1.0)
-			pmat.emission = Color(0.45, 0.75, 0.95)
-			wp_p.gravity = Vector3(0.8, -14.0, 0.0)
-		_:
-			pmat.albedo_color = Palette.ACCENT
-			pmat.emission = Palette.PRIMARY
-			wp_p.gravity = Vector3(1.8, -0.6, 0.4)
-	pmat.emission_energy_multiplier = 0.75
-	pmesh.material = pmat
-	wp_p.mesh = pmesh
-	add_child(wp_p)
+	WORLD_ATMOSPHERE.setup_weather_particles(self, reg_id)
 
 const BASE_STRUCTURES := preload("res://scripts/world/WorldBaseStructures.gd")
 

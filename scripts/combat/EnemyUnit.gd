@@ -974,6 +974,9 @@ func _trigger_boss_phase2_special(player_ref: Node3D) -> void:
 			var burst_pos := global_position + Vector3(sin(ang) * 2.5, 0.8, cos(ang) * 2.5)
 			DebrisBurst.spawn(parent_node, burst_pos, Palette.WARNING, 8, 6.0, 0.45)
 		FloatingText.spawn(parent_node, global_position + Vector3(0, 3.0, 0), "BARRAGE!", Palette.WARNING, 38)
+		var audio_bar = get_node_or_null("/root/AudioManager")
+		if audio_bar != null:
+			audio_bar.play_cue("laser")
 		if player_ref != null and global_position.distance_to(player_ref.global_position) <= 7.5 and player_ref.has_method("take_damage"):
 			player_ref.take_damage(10.0)
 	else:
