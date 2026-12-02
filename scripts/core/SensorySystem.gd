@@ -337,7 +337,7 @@ func register_listener(listener_id: int, position: Vector3, hearing_range: float
 		"last_alert_change": 0,
 		"active": true,
 		"zombie_type": zombie_type,
-		"vision_range": profile["vision_range"]
+		"vision_range": float(profile.get("vision_range", 18.0))
 	}
 
 func update_listener(listener_id: int, position: Vector3 = Vector3.INF, alertness: float = -1.0) -> void:
