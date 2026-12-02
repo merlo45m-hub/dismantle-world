@@ -1079,29 +1079,7 @@ func set_region_atmosphere(sky_top: Color, horizon: Color, fog_color: Color, fog
 	env.fog_density = min(fog_density, 0.005)
 	we.environment = env
 	add_child(we)
-	_bind_base_turrets()
 	return we
-
-func _bind_base_turrets() -> void:
-	var bs = get_node_or_null("/root/BaseSystem")
-	var wp = get_node_or_null("/root/WorldProgression")
-	if bs == null:
-		return
-	var reg: int = int(wp.current_region) if wp != null else 1
-	var bid: String = "base_r%d" % reg
-	var turret_script = load("res://scripts/combat/BaseTurret.gd")
-	if bs.bases.has(bid) and turret_script != null:
-		for s in bs.bases[bid].get("structures", []):
-			var sid: String = str(s.get("id", ""))
-			if sid == "auto_turret" or sid == "tesla_turret":
-				var p_arr: Array = s.get("pos", [0.0, 0.0, 0.0])
-				turret_script.spawn(self, Vector3(float(p_arr[0]), float(p_arr[1]), float(p_arr[2])), sid == "tesla_turret")
-	bs.structure_placed.connect(func(placed_bid: String, sid: String, gpos: Vector3):
-		if not is_inside_tree() or placed_bid != bid or turret_script == null:
-			return
-		if sid == "auto_turret" or sid == "tesla_turret":
-			turret_script.spawn(self, gpos, sid == "tesla_turret")
-	)
 
 func add_explosive_barrel(obj_id: int, pos: Vector3) -> BreakableObject:
 	var b = BreakableObject.new()
