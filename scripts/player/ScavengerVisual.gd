@@ -66,10 +66,15 @@ func _mat(c: Color, rough: float = 0.65, metal: float = 0.1, emit: bool = false,
 		m.emission_energy_multiplier = min(emit_energy, 1.0)
 	return m
 
+var _flash_hit_mat: StandardMaterial3D = null
+var _magnet_mat: StandardMaterial3D = null
+
 func flash_hit() -> void:
 	if torso == null:
 		return
-	torso.material_override = _mat(Palette.DANGER, 0.3, 0.0, true, 0.8)
+	if _flash_hit_mat == null:
+		_flash_hit_mat = _mat(Palette.DANGER, 0.3, 0.0, true, 0.8)
+	torso.material_override = _flash_hit_mat
 	var t = create_tween()
 	t.tween_interval(0.12)
 	t.tween_callback(func():
@@ -80,7 +85,9 @@ func flash_hit() -> void:
 func pulse_magnet() -> void:
 	if torso == null:
 		return
-	torso.material_override = _mat(Palette.SECONDARY, 0.4, 0.2, true, 0.75)
+	if _magnet_mat == null:
+		_magnet_mat = _mat(Palette.SECONDARY, 0.4, 0.2, true, 0.75)
+	torso.material_override = _magnet_mat
 	var t = create_tween()
 	t.tween_interval(0.10)
 	t.tween_callback(func():
