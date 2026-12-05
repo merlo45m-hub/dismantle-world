@@ -1,8 +1,8 @@
 # Dismantle World — Engineering Handoff & Current Status
 
-**Baseline Commit:** `a42abf6`+ (`main`, all 5 categories of `next_1000_mcp_plan_v5.md` verified with zero leaks / zero script errors)
+**Baseline Commit:** `ba58461` (`main`, 2026-12-05). Work since then is tracked in GitHub issues labelled `dev-loop`; the process and cycle log live in [DEV_LOOP.md](DEV_LOOP.md).
 **Engine:** Godot 4.7 (`scripts/` GDScript)
-**CI & Headless Verification:** Passing (`tools/gd_lint.py`, full-repo `--check-only` sweep, `tools/headless_smoke.gd` on VPS Godot 4.7)
+**CI & Headless Verification:** `tools/gd_lint.py`, `--check-only` and `tools/headless_smoke.gd` pass on VPS Godot 4.7. `tests/gameplay_verification.gd` parses again (#48) and reports 284 pass / 23 fail; the failures are tracked in #51–#54. CI still runs Godot 4.3 and skips the gameplay suite (#49).
 
 ---
 
@@ -21,7 +21,13 @@
 - **Systems, Traders, Events & Persistence:**
   - All 10 core autoloads (`WorldProgression`, `QuestSystem` multi-act chaining, `NeedsSystem`, `InfectionSystem`, `CraftingSystem` batch craft + POI blueprint unlocks, `NPCSystem` faction-discounted camp trading, `FactionSystem`, `EventSystem` dynamic supply drops, `BaseSystem`, `SaveSystem`) active and verified in `headless_smoke.gd`.
   - `AudioManager.gd`: 30ms per-SFX polyphony throttle, combat/overload/supply_drop/trade cues, and `set_combat_intensity()` dynamic ambient scaling.
-  - `SaveSystem.gd`: 3-slot atomic `.tmp` saves and `title_screen.gd` profile previews for all 4 regions.
+  - `SaveSystem.gd`: 3-slot atomic `.tmp` saves and `title_screen.gd` profile previews for all 4 regions. `touch_opacity` persists across sessions; first-run players get a counter-strike onboarding hint.
+- **Characters & 3D Pipeline (2026-12-02):**
+  - `CharacterModelLoader.gd`: optional MPFB2 `.glb` character loading with procedural `ScavengerVisual` fallback.
+  - `tools/generate_characters.py`: Blender generator for rigged characters; 4 character GLBs plus the zombie GLB roster, with `BoneAttachment3D` hooks for held tools.
+  - `GaussianSplat4D.gd`: splat renderer used for LinkTower effects, regional anomalies and TransportHub auras.
+  - `AudioManager.gd`: player leaks on exit fixed.
+- **Sensory & Combat Scaling:** `SensorySystem` gunshot noise wiring, default `vision_range`, and attack reach/speed scaled from `ToolSystem`.
 
 ---
 
@@ -39,6 +45,12 @@ ssh -o ConnectTimeout=5 -o BatchMode=yes -p 2222 root@10.9.0.1 \
 ```
 `tools/headless_smoke.gd` boots `res://scenes/main/main.tscn`, tests `BreakableObject.hit()` (deflect + crit + destroy + `LootPickup`), crafting (`grenade`, `tripmine`, `smelt`, `rifle`), `ToolSystem.install_mod()`, `CraftingBench.rest_and_save()`, `EnemyUnit` burn/damage, `PlayerController` combat + `arena_bounds` clamping + 30-frame soak, `BaseTurret` spawning, `QuestSystem`, `PointOfInterest.discover()`, `LinkTower.activate()`, `TransportHub.try_repair()`, `WorldHopManager.request_hop()`, and mounting all 4 regions (`SMOKE_PASS`).
 
+### Headless Gameplay Suite (VPS Godot 4.7)
+```bash
+ssh -o ConnectTimeout=5 -o BatchMode=yes -p 2222 root@10.9.0.1 \
+  'cd /root/dismantle-world && git pull --ff-only && timeout 180 /usr/local/bin/godot --headless --path . -s res://tests/gameplay_verification.gd'
+```
+
 ### GitHub Actions CI & Android APK
 - Pushing to `main` triggers `.github/workflows/` (`Validate Project` + `Build Android APK`).
 - Latest verified APK run: `gh run download 46930339319` (`dc25429`).
@@ -46,6 +58,8 @@ ssh -o ConnectTimeout=5 -o BatchMode=yes -p 2222 root@10.9.0.1 \
 ---
 
 ## 3. Recommended Next Priorities
-1. **Modularize Large Scripts:** Extract helpers from `scripts/world/RegionBuilder.gd` (~2.7k LOC) and `scripts/ui/HUD.gd` (~1.5k LOC) into focused modules.
-2. **Biome & Boss Depth:** Add interior bunker sub-zones, distinct multi-phase boss attacks per region, and packed UV texture atlases for `assets/models/`.
-3. **Startup Hygiene:** Trace the single remaining engine `!is_inside_tree()` `can_process` warning logged on Android boot.
+Open `dev-loop` issues are the live priority list (`gh issue list -l dev-loop`). Order:
+1. **Green the gates:** gameplay-suite failures (#51–#54), then CI on Godot 4.7 running the suite (#49).
+2. **Startup & exit hygiene:** ObjectDB/resource leaks at exit, and the `!is_inside_tree()` `can_process` warning on Android boot.
+3. **Modularize Large Scripts:** `scripts/world/RegionBuilder.gd` (~2.4k LOC) and `scripts/ui/HUD.gd` (~1.3k LOC).
+4. **Biome & Boss Depth:** interior bunker sub-zones, distinct multi-phase boss attacks per region, packed UV texture atlases for `assets/models/`.
