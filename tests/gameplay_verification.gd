@@ -2,6 +2,7 @@ extends SceneTree
 
 const ScrapTripmine = preload("res://scripts/combat/ScrapTripmine.gd")
 const DebrisChunk = preload("res://scripts/dismantle/DebrisChunk.gd")
+const ChicagoRegion = preload("res://scripts/world/ChicagoRegion.gd")
 
 var _failures: Array[String] = []
 var _passed: int = 0
@@ -794,7 +795,7 @@ func _run_suite() -> void:
 	
 	# Test Chicago shaders are applied
 	var bean = chicago_region.find_child("CloudGate", true, false)
-	_expect(bean != null and bean.find_child("*", "MeshInstance3D", true, false).size() > 0, "Cloud Gate mesh instantiated")
+	_expect(bean != null and bean.find_children("*", "MeshInstance3D", true, false).size() > 0, "Cloud Gate mesh instantiated")
 	if bean != null:
 		for mi in bean.find_children("*", "MeshInstance3D", true, false):
 			var mi_mesh = mi as MeshInstance3D
@@ -807,18 +808,18 @@ func _run_suite() -> void:
 	var test_builder_chi = RegionBuilder.new()
 	main_inst.add_child(test_builder_chi)
 	var b_bean = test_builder_chi.add_breakable_cloud_gate(100, Vector3.ZERO)
-	_expect(b_bean != null and b_bean.hardness_tier == HardnessData.Tier.EXOTIC_ALLOYS, "add_breakable_cloud_gate is Exotic Alloys tier")
+	_expect(b_bean != null and b_bean.hardness_tier == HardnessData.Tier.EXOTIC, "add_breakable_cloud_gate is Exotic Alloys tier")
 	_expect(b_bean.drop_item_id == "superconductor", "Cloud Gate drops superconductor")
 	_expect(b_bean.bonus_drop_item_id == "fusion_cell", "Cloud Gate bonus drops fusion_cell")
 	b_bean.queue_free()
 	
 	var b_willis = test_builder_chi.add_breakable_willis_tower(101, Vector3(10, 0, 0))
-	_expect(b_willis != null and b_willis.hardness_tier == HardnessData.Tier.EXOTIC_ALLOYS, "add_breakable_willis_tower is Exotic Alloys tier")
+	_expect(b_willis != null and b_willis.hardness_tier == HardnessData.Tier.EXOTIC, "add_breakable_willis_tower is Exotic Alloys tier")
 	_expect(b_willis.drop_item_id == "superconductor", "Willis Tower drops superconductor")
 	b_willis.queue_free()
 	
 	var b_carbide = test_builder_chi.add_breakable_carbon_carbon(102, Vector3(-10, 0, 0))
-	_expect(b_carbide != null and b_carbide.hardness_tier == HardnessData.Tier.REINFORCED_COMPOSITE, "add_breakable_carbon_carbon is Reinforced Composite tier")
+	_expect(b_carbide != null and b_carbide.hardness_tier == HardnessData.Tier.REINFORCED, "add_breakable_carbon_carbon is Reinforced Composite tier")
 	_expect(b_carbide.drop_item_id == "titanium_plate", "Carbide & Carbon drops titanium_plate")
 	b_carbide.queue_free()
 	test_builder_chi.queue_free()
