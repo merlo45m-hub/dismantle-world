@@ -18,6 +18,16 @@ func _expect(cond: bool, label: String) -> void:
 		_failures.append(label)
 		printerr("[FAIL] %s" % label)
 
+# Region mastery fires when the destroyed count reaches REGION_TOTAL_BREAKABLES,
+# so the total must equal the persistent (non-regrowing) breakables the region spawns.
+func _expect_mastery_total(region_id: int, region_name: String) -> void:
+	var ids := {}
+	for b in get_nodes_in_group("breakable"):
+		if b is BreakableObject and not b.regrow_on_hop:
+			ids[b.object_id] = true
+	var total: int = int(SaveSystem.REGION_TOTAL_BREAKABLES.get(region_id, -1))
+	_expect(ids.size() == total, "%s mastery total matches persistent breakables (total %d, spawned %d)" % [region_name, total, ids.size()])
+
 func _run_suite() -> void:
 	print("=== DISMANTLE WORLD: CONTINUOUS VERIFICATION LOOP ===")
 	
@@ -102,7 +112,9 @@ func _run_suite() -> void:
 	# 3. Verify Region 1 (Rust Basin) layout & breakable invariants
 	var r1_breakables = get_nodes_in_group("breakable")
 	var r1_enemies = get_nodes_in_group("enemy")
-	_expect(r1_breakables.size() == 27, "RustBasin spawned all 27 breakables (got %d)" % r1_breakables.size())
+	var r1_initial_count: int = r1_breakables.size()
+	_expect(r1_initial_count > 0, "RustBasin spawned breakables (got %d)" % r1_initial_count)
+	_expect_mastery_total(1, "RustBasin")
 	var found_barrel = false
 	for b in r1_breakables:
 		if b is BreakableObject and b.explosive_on_break:
@@ -235,6 +247,7 @@ func _run_suite() -> void:
 	var d2_breakables = get_nodes_in_group("breakable").size()
 	var min_breakables_2 = 20 if not is_godot_43 else 15
 	_expect(d2_breakables >= min_breakables_2, "DrownedSector has breakables (got %d, expected >= %d)" % [d2_breakables, min_breakables_2])
+	_expect_mastery_total(2, "DrownedSector")
 
 	_expect(not wp.can_hop(3), "Region 3 locked before Submersible repair")
 	inv.add_item("titanium_plate", 16)
@@ -251,13 +264,26 @@ func _run_suite() -> void:
 	var d3_breakables = get_nodes_in_group("breakable").size()
 	var min_breakables_3 = 15 if not is_godot_43 else 10
 	_expect(d3_breakables >= min_breakables_3, "CraterColony has breakables (got %d, expected >= %d)" % [d3_breakables, min_breakables_3])
+	_expect_mastery_total(3, "CraterColony")
+	
+	# Verify Chicago transit and mastery total
+	_expect(not wp.can_hop(4), "Chicago locked before Skyway repair")
+	inv.add_item("superconductor", 8)
+	inv.add_item("ceramic_turbine", 4)
+	inv.add_item("fusion_cell", 1)
+	_expect(wp.repair_transport(4), "Skyway Shuttle to Chicago repaired")
+	whm.request_hop(4)
+	for _i in range(20):
+		await process_frame
+	_expect(wp.current_region == 4, "Hopped to Region 4 (Chicago)")
+	_expect_mastery_total(4, "Chicago")
 	
 	# Verify Extraction Victory
-	_expect(not wp.can_hop(4), "Orbital Extraction locked before Shuttle repair")
+	_expect(not wp.can_hop(wp.Region.EXTRACTION), "Orbital Extraction locked before Shuttle repair")
 	inv.add_item("superconductor", 10)
 	inv.add_item("fusion_cell", 2)
-	_expect(wp.repair_transport(4), "Orbital Shuttle Carrier repaired")
-	whm.request_hop(4)
+	_expect(wp.repair_transport(wp.Region.EXTRACTION), "Orbital Shuttle Carrier repaired")
+	whm.request_hop(wp.Region.EXTRACTION)
 	_expect(wp.extraction_countdown > 0.0, "Orbital Extraction request initiates evacuation countdown")
 	wp.trigger_extraction()
 	_expect(wp.game_completed == true, "Orbital Extraction completed victory state")
@@ -273,12 +299,12 @@ func _run_suite() -> void:
 	_expect(player.visual != null and player.visual.rifle_mesh != null and player.visual.rifle_mesh.visible, "ScavengerVisual displays RifleMesh after unlock")
 	_expect(player.fire_rifle(), "Player fires BoltProjectile cleanly")
 	
-	# 9. Verify Region 1 reload respects destroyed bitset (29 breakables instead of 30)
+	# 9. Verify Region 1 reload respects destroyed bitset (one fewer breakable than on first boot)
 	whm.request_hop(1)
 	await process_frame
 	await process_frame
 	var r1_reloaded = get_nodes_in_group("breakable")
-	var expected_r1 = 29 if not is_godot_43 else 24
+	var expected_r1 = r1_initial_count - 1
 	_expect(r1_reloaded.size() == expected_r1, "RustBasin reload persisted destroyed crate (%d remaining, got %d)" % [expected_r1, r1_reloaded.size()])
 	_expect(hud.find_child("TargetPanel", true, false) != null, "HUD has TargetPanel")
 	_expect(hud.find_child("MuteButton", true, false) != null, "PauseOverlay has MuteButton")
@@ -833,7 +859,6 @@ func _run_suite() -> void:
 	
 	# SaveSystem tracks Chicago breakables
 	_expect(save.REGION_TOTAL_BREAKABLES.has(4), "SaveSystem REGION_TOTAL_BREAKABLES has Chicago entry")
-	_expect(save.REGION_TOTAL_BREAKABLES[4] == 21, "Chicago has 21 total breakables")
 	
 	# Weather system includes Chicago
 	wp.current_region = 4
