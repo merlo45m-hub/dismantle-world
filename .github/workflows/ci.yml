@@ -22,20 +22,23 @@ jobs:
       - name: Setup Godot Engine Headless
         run: |
           sudo apt-get update && sudo apt-get install -y wget unzip
-          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
-          unzip -q Godot_v4.3-stable_linux.x86_64.zip
-          sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          wget -q https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q Godot_v4.7.2-stable_linux.x86_64.zip
+          sudo mv Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot
           chmod +x /usr/local/bin/godot
 
       - name: Validate Godot Project Syntax
         run: |
           godot --headless --path . --check-only --quit
 
+      - name: Import project (global class cache)
+        run: godot --headless --path . --import --quit
+
       - name: Run Headless Smoke & Gameplay Verification Loop
         run: |
           timeout 120 godot --headless --path . --editor --quit || true
           timeout 120 godot --headless --path . --script res://tests/smoke_test.gd
-          # Full gameplay verification runs on MCP server (Godot 4.7)
+          # Full gameplay verification runs on MCP server (Godot 4.7.2)
           # godot --headless --path . --script res://tests/gameplay_verification.gd 2>&1 | tee verify.log
           # if grep -q "SCRIPT ERROR" verify.log; then
           #   echo "Detected SCRIPT ERROR in headless gameplay verification!"
@@ -58,15 +61,15 @@ jobs:
 
       - name: Setup Godot & Export Templates
         run: |
-          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
-          unzip -q Godot_v4.3-stable_linux.x86_64.zip
-          sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          wget -q https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q Godot_v4.7.2-stable_linux.x86_64.zip
+          sudo mv Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot
           chmod +x /usr/local/bin/godot
 
-          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
-          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
-          unzip -q Godot_v4.3-stable_export_templates.tpz
-          mv templates/* ~/.local/share/godot/export_templates/4.3.stable/
+          mkdir -p ~/.local/share/godot/export_templates/4.7.2.stable
+          wget -q https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz
+          unzip -q Godot_v4.7.2-stable_export_templates.tpz
+          mv templates/* ~/.local/share/godot/export_templates/4.7.2.stable/
 
       - name: Generate Debug Keystore
         run: |
