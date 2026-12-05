@@ -716,9 +716,9 @@ func _run_suite() -> void:
 	_expect(FileAccess.file_exists("res://tools/blender_retopo.py"), "Automated Blender retopology script tools/blender_retopo.py exists")
 	
 	# Phase 14: Coastal Highway / Santa Monica Asset System & Item Catalog Expansion
-	_expect(ItemCatalog.get_color("scrap_plastic") == Palette.INFO, "ItemCatalog defines scrap_plastic with Palette.INFO")
-	_expect(ItemCatalog.get_color("scrap_resin") == Palette.ACCENT, "ItemCatalog defines scrap_resin with Palette.ACCENT")
-	_expect(ItemCatalog.get_color("scrap_cloth") == Palette.SECONDARY, "ItemCatalog defines scrap_cloth with Palette.SECONDARY")
+	_expect(ItemCatalog.get_color("scrap_plastic") == Palette.CHICAGO_BLUE_ACCENT, "ItemCatalog defines scrap_plastic with Palette.CHICAGO_BLUE_ACCENT")
+	_expect(ItemCatalog.get_color("scrap_resin") == Palette.CHICAGO_AUTUMN_GOLD, "ItemCatalog defines scrap_resin with Palette.CHICAGO_AUTUMN_GOLD")
+	_expect(ItemCatalog.get_color("scrap_cloth") == Palette.DROWNED_BUOY_GREEN, "ItemCatalog defines scrap_cloth with Palette.DROWNED_BUOY_GREEN")
 	_expect(ItemCatalog.get_color("industrial_nails") == Palette.METAL_MID, "ItemCatalog defines industrial_nails with Palette.METAL_MID")
 	_expect(not ItemCatalog.get_description("scrap_plastic").begins_with("Salvaged material"), "ItemCatalog provides rich description for scrap_plastic")
 	
