@@ -135,10 +135,17 @@ func _draw() -> void:
 					var pulse_r = 7.5 + 2.0 * sin(Time.get_ticks_msec() * 0.008)
 					draw_arc(pt, pulse_r, 0.0, TAU, 16, Color(Palette.SUCCESS.r, Palette.SUCCESS.g, Palette.SUCCESS.b, 0.85), 1.5)
 	
-	# Enemies
+	# Enemies & Regional Boss Crown Rings
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if e is EnemyUnit and is_instance_valid(e):
 			var rel = Vector2(e.global_position.x - ppos.x, e.global_position.z - ppos.z)
+			if e.is_boss:
+				var bpt = center + rel.limit_length((radius - 6.0) / world_scale) * world_scale
+				var bpulse: float = 6.8 + 1.8 * sin(Time.get_ticks_msec() * 0.012)
+				draw_circle(bpt, 5.2, Palette.WARNING)
+				draw_arc(bpt, bpulse, 0.0, TAU, 16, Palette.DANGER, 2.0)
+				draw_circle(bpt, 2.0, Palette.BG)
+				continue
 			var pt = center + rel * world_scale
 			if pt.distance_to(center) <= radius - 4.0:
 				if e.is_aggroed:
@@ -149,9 +156,18 @@ func _draw() -> void:
 				else:
 					draw_circle(pt, 3.8, Palette.DANGER)
 	
+	# Iconic Landmark Discovery Zones (always visible as rim-clamped gold compass stars)
+	for lm in get_tree().get_nodes_in_group("landmark_zone"):
+		if lm is PointOfInterest and is_instance_valid(lm) and not lm.discovered:
+			var lrel = Vector2(lm.global_position.x - ppos.x, lm.global_position.z - ppos.z)
+			var lpt = center + lrel.limit_length((radius - 6.0) / world_scale) * world_scale
+			draw_line(lpt - Vector2(5.5, 0), lpt + Vector2(5.5, 0), Palette.ACCENT, 2.0)
+			draw_line(lpt - Vector2(0, 5.5), lpt + Vector2(0, 5.5), Palette.ACCENT, 2.0)
+			draw_circle(lpt, 2.2, Palette.TEXT)
+
 	# Hidden Points of Interest (shown once their cell is revealed or LinkTower active)
 	for poi in get_tree().get_nodes_in_group("poi"):
-		if poi is PointOfInterest and is_instance_valid(poi) and not poi.discovered:
+		if poi is PointOfInterest and is_instance_valid(poi) and not poi.discovered and not poi.is_in_group("landmark_zone"):
 			var ck_p: String = "%d_%d" % [int(floor(poi.global_position.x / 6.0)), int(floor(poi.global_position.z / 6.0))]
 			var cell_seen: bool = linked or (save != null and ck_p in save.explored_cells.get(rkey, []))
 			if cell_seen:
