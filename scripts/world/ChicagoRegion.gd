@@ -160,6 +160,9 @@ func _ready() -> void:
 	add_landmark("terrain_mesa_m", Vector3(30.0, 0, 38.0), 0.0, 1.2)
 	add_landmark("suburban_house_c", Vector3(-26.0, 0, 30.0), 90.0, 2.8)
 	add_landmark("suburban_house_d", Vector3(26.0, 0, 30.0), -90.0, 2.8)
+	add_landmark("road_boulevard_lamp", Vector3(-5.0, 0, 19.0), 90.0, 2.4)
+	add_landmark("road_boulevard_lamp", Vector3(5.0, 0, 19.0), -90.0, 2.4)
+	add_landmark("road_overpass", Vector3(0.0, 0, 35.0), 0.0, 3.2)
 
 	# Streetlights around perimeter
 	for x in [-38.0, 38.0]:

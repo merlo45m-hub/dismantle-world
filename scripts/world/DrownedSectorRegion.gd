@@ -83,6 +83,8 @@ func _ready() -> void:
 	add_landmark("commercial_cafe_d", Vector3(16.0, 0, 18.5), 0.0, 2.8)
 	add_landmark("suburban_house_a", Vector3(-22.5, 0, 17.0), 20.0, 2.5)
 	add_landmark("suburban_house_b", Vector3(22.5, 0, 16.5), -20.0, 2.5)
+	add_landmark("road_boulevard_lamp", Vector3(-3.8, 0, 14.5), 90.0, 2.2)
+	add_landmark("road_boulevard_lamp", Vector3(3.8, 0, 14.5), -90.0, 2.2)
 	# CC0 Nature Kit Palisades Park Trees & Coastal Shrubs
 	add_landmark("nature_tree_oak", Vector3(-11.0, 0, 15.0), 20.0, 2.3)
 	add_landmark("nature_tree_park", Vector3(11.0, 0, 15.0), -30.0, 2.3)

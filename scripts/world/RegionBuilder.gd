@@ -182,6 +182,11 @@ const MODELS: Dictionary = {
 	"suburban_house_b": "res://assets/models/props/suburban_house_b.glb",
 	"suburban_house_c": "res://assets/models/props/suburban_house_c.glb",
 	"suburban_house_d": "res://assets/models/props/suburban_house_d.glb",
+	# Curated CC0 Roadway & Boulevard Infrastructure (Rust Basin, Santa Monica & Chicago)
+	"road_worklight": "res://assets/models/props/road_worklight.glb",
+	"road_power_pole": "res://assets/models/props/road_power_pole.glb",
+	"road_boulevard_lamp": "res://assets/models/props/road_boulevard_lamp.glb",
+	"road_overpass": "res://assets/models/props/road_overpass.glb",
 }
 
 const CUSTOM_MODEL_KEYS: Array = [
@@ -234,6 +239,8 @@ const CUSTOM_MODEL_KEYS: Array = [
 	"camp_chest", "camp_workbench", "camp_firepit",
 	# CC0 Suburban Kit Bluff Houses
 	"suburban_house_a", "suburban_house_b", "suburban_house_c", "suburban_house_d",
+	# CC0 Roadway & Boulevard Infrastructure
+	"road_worklight", "road_power_pole", "road_boulevard_lamp", "road_overpass",
 ]
 
 const PROP_PALETTE: Dictionary = {

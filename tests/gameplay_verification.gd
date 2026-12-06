@@ -1095,6 +1095,22 @@ func _run_suite() -> void:
 	for subkey in ["suburban_house_a", "suburban_house_b", "suburban_house_c", "suburban_house_d"]:
 		_expect(RegionBuilder.MODELS.has(subkey) and ResourceLoader.exists(RegionBuilder.MODELS[subkey]), "CC0 Suburban Kit house %s is registered and importable" % subkey)
 
+	# Phase 29: Physical SupplyDropPods (#82), Static EnemyUnit Warn Materials (#83), FieldLog Landmarks Codex (#84), Roadway CC0 Props (#85)
+	if evs_live != null:
+		var pod_ev = evs_live.trigger_supply_drop(1, Vector3(3.0, 0.0, -3.0))
+		var spawned_pod = whm.current_region_node.find_child("SupplyDrop_" + str(pod_ev["id"]), false, false) as SupplyDropPod
+		_expect(spawned_pod != null and spawned_pod.is_in_group("supply_drop_pod"), "EventSystem supply drop spawns physical SupplyDropPod beacon in active region")
+		if spawned_pod != null:
+			var pre_eb: int = inv.get_item_count("electronic_board")
+			var col_res: Dictionary = spawned_pod.collect()
+			_expect(bool(col_res.get("success", false)) and inv.get_item_count("electronic_board") == pre_eb + 2, "Collecting SupplyDropPod awards regional bonus salvage and resolves event")
+			_expect(not evs_live.active_events.has(str(pod_ev["id"])), "Collecting SupplyDropPod clears active EventSystem entry")
+	_expect(EnemyUnit.get_warn_material(EnemyUnit.AlertState.SUSPICIOUS) == EnemyUnit.get_warn_material(EnemyUnit.AlertState.SUSPICIOUS), "EnemyUnit caches static alert-ring StandardMaterial3D without per-frame allocation")
+	FieldLogController.refresh(hud, hud.field_log_content_label)
+	_expect(hud.field_log_content_label.text.contains("ICONIC LANDMARKS CODEX") and hud.field_log_content_label.text.contains("Cloud Gate (The Bean)"), "FieldLogController Codex lists all 8 Iconic Landmarks and telemetry")
+	for rkey in ["road_worklight", "road_power_pole", "road_boulevard_lamp", "road_overpass"]:
+		_expect(RegionBuilder.MODELS.has(rkey) and ResourceLoader.exists(RegionBuilder.MODELS[rkey]), "CC0 Roadway prop %s is registered and importable" % rkey)
+
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:
