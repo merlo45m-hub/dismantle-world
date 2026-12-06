@@ -79,6 +79,8 @@ var field_log_content_label: Label = null
 var world_map_overlay: PanelContainer = null
 var _world_map_state: Dictionary = {}
 var _player_ref: PlayerController = null
+var time_label: Label = null
+var _last_time_text: String = ""
 
 func _ready() -> void:
 	var sm = get_node_or_null("SafeMargin")
@@ -105,6 +107,14 @@ func _ready() -> void:
 	
 	menu_button.pressed.connect(_toggle_pause_menu)
 	var top_bar = menu_button.get_parent() if menu_button != null else null
+	if top_bar != null and top_bar.find_child("TimeLabel", true, false) == null:
+		time_label = Label.new()
+		time_label.name = "TimeLabel"
+		time_label.text = "12:00 DAY"
+		time_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		time_label.add_theme_font_size_override("font_size", 13)
+		top_bar.add_child(time_label)
+		top_bar.move_child(time_label, menu_button.get_index())
 	if top_bar != null and top_bar.find_child("WorldMapButton", true, false) == null:
 		var map_btn := Button.new()
 		map_btn.name = "WorldMapButton"
@@ -112,6 +122,11 @@ func _ready() -> void:
 		map_btn.pressed.connect(_toggle_world_map)
 		top_bar.add_child(map_btn)
 		top_bar.move_child(map_btn, menu_button.get_index())
+	var dnc = get_node_or_null("/root/DayNightCycle")
+	if dnc != null:
+		if not dnc.phase_changed.is_connected(_on_day_phase_changed):
+			dnc.phase_changed.connect(_on_day_phase_changed)
+		_refresh_time_badge()
 	resume_button.pressed.connect(func():
 		_cancel_reset_confirm()
 		if field_log_overlay != null:
@@ -1445,7 +1460,40 @@ func _apply_industrial_style() -> void:
 		grenade_button.add_theme_stylebox_override("pressed", _make_box(Color(Palette.WARNING.r * 0.75, Palette.WARNING.g * 0.75, Palette.WARNING.b * 0.75, 1.0), Palette.TEXT, 18, 2))
 		grenade_button.add_theme_stylebox_override("hover", _make_box(Color(Palette.WARNING.r * 1.1, Palette.WARNING.g * 1.1, Palette.WARNING.b * 1.1, 1.0), Palette.TEXT, 18, 2))
 
+func _refresh_time_badge() -> void:
+	if time_label == null:
+		return
+	var dnc = get_node_or_null("/root/DayNightCycle")
+	if dnc == null:
+		return
+	var phase: String = str(dnc.get_phase()) if dnc.has_method("get_phase") else "day"
+	var hhmm: String = str(dnc.get_formatted_time()) if dnc.has_method("get_formatted_time") else "12:00"
+	var txt: String = "%s %s" % [hhmm, phase.to_upper()]
+	if txt != _last_time_text:
+		_last_time_text = txt
+		time_label.text = txt
+		match phase:
+			"dawn":
+				time_label.modulate = Palette.ACCENT
+			"dusk":
+				time_label.modulate = Palette.WARNING
+			"night":
+				time_label.modulate = Palette.INFO
+			_:
+				time_label.modulate = Palette.TEXT
+
+func _on_day_phase_changed(new_phase: String, _old_phase: String) -> void:
+	_refresh_time_badge()
+	match new_phase:
+		"dawn":
+			show_banner("DAWN BREAKING — CLEAR SKIES", Palette.ACCENT)
+		"dusk":
+			show_banner("DUSK FALLING — VISIBILITY DROPPING", Palette.WARNING)
+		"night":
+			show_banner("NIGHTFALL — HOSTILES AGITATED", Palette.INFO)
+
 func _process(_delta: float) -> void:
+	_refresh_time_badge()
 	if _player_ref != null and is_instance_valid(_player_ref):
 		var mag_btn = find_child("MagButton", true, false) as Button
 		if mag_btn != null:

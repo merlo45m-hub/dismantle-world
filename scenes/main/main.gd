@@ -3,28 +3,96 @@ extends Node3D
 @onready var player: PlayerController = $Player
 @onready var hud: HUD = $HUD
 @onready var camera: Camera3D = $Camera3D
+@onready var world_env: WorldEnvironment = $WorldEnvironment
+@onready var sun_light: DirectionalLight3D = $DirectionalLight3D
 
 var camera_offset: Vector3 = Vector3(0, 12.5, 9.5)
 var _look_ahead: Vector3 = Vector3.ZERO
 var _shake_intensity: float = 0.0
 var _shake_timer: float = 0.0
 var _needs_tick_timer: float = 0.0
+var _lighting_sync_timer: float = 0.0
 
 func _ready() -> void:
 	add_to_group("camera_host")
+	if world_env != null:
+		world_env.add_to_group("host_world_environment")
 	if hud != null and player != null:
 		hud.setup_player(player)
 	
 	var wp = get_node_or_null("/root/WorldProgression")
 	var whm = get_node_or_null("/root/WorldHopManager")
+	var dnc = get_node_or_null("/root/DayNightCycle")
 	var start_region = wp.current_region if wp != null else 1
 	if whm != null:
 		whm.register_host($WorldRoot, hud)
+		if not whm.hop_completed.is_connected(_on_region_hop_completed):
+			whm.hop_completed.connect(_on_region_hop_completed)
 		whm.load_initial_region(start_region)
+	if dnc != null and not dnc.phase_changed.is_connected(_on_day_phase_changed):
+		dnc.phase_changed.connect(_on_day_phase_changed)
+	sync_day_night_lighting()
 	
 	if player != null and camera != null:
 		camera.global_position = player.global_position + camera_offset
 		camera.look_at(player.global_position + Vector3(0, 0.8, 0), Vector3.UP)
+
+func _on_region_hop_completed(_region_id: int) -> void:
+	sync_day_night_lighting()
+
+func _on_day_phase_changed(_new_phase: String, _old_phase: String) -> void:
+	sync_day_night_lighting()
+
+func sync_day_night_lighting() -> void:
+	var dnc = get_node_or_null("/root/DayNightCycle")
+	var wp = get_node_or_null("/root/WorldProgression")
+	var region_id: int = int(wp.current_region) if wp != null else 1
+	var phase: String = str(dnc.get_phase()) if (dnc != null and dnc.has_method("get_phase")) else "day"
+	var hour: float = float(dnc.get_hour()) if (dnc != null and dnc.has_method("get_hour")) else 12.0
+
+	var target_color: Color = Color(0.98, 0.96, 0.92, 1.0)
+	var target_energy: float = 1.35
+	var target_pitch_deg: float = -48.0
+	var ambient_mult: float = 1.0
+
+	if region_id == 4:
+		# Keep Chicago's signature Blue Hour twilight aesthetic prominent across the cycle
+		var is_night_phase: bool = (phase == "night")
+		target_color = Color(0.56, 0.68, 0.94, 1.0) if is_night_phase else Color(0.68, 0.78, 0.98, 1.0)
+		target_energy = 0.78 if is_night_phase else 0.94
+		target_pitch_deg = -34.0 if is_night_phase else -40.0
+		ambient_mult = 0.82 if is_night_phase else 0.95
+	else:
+		match phase:
+			"dawn":
+				target_color = Color(1.0, 0.78, 0.62, 1.0)
+				target_energy = 1.05
+				target_pitch_deg = -26.0
+				ambient_mult = 0.86
+			"day":
+				var noon_arc: float = 1.0 - abs((hour - 13.0) / 5.0)
+				target_color = Color(0.98, 0.96, 0.92, 1.0)
+				target_energy = 1.25 + clamp(noon_arc, 0.0, 1.0) * 0.15
+				target_pitch_deg = -44.0 - clamp(noon_arc, 0.0, 1.0) * 14.0
+				ambient_mult = 1.0
+			"dusk":
+				target_color = Color(1.0, 0.64, 0.44, 1.0)
+				target_energy = 0.92
+				target_pitch_deg = -22.0
+				ambient_mult = 0.78
+			_:
+				target_color = Color(0.42, 0.52, 0.78, 1.0)
+				target_energy = 0.48
+				target_pitch_deg = -38.0
+				ambient_mult = 0.58
+
+	if sun_light != null:
+		sun_light.light_color = target_color
+		sun_light.light_energy = target_energy
+		sun_light.rotation_degrees = Vector3(target_pitch_deg, 30.0, 0.0)
+	if world_env != null and world_env.environment != null:
+		var base_amb: float = float(world_env.environment.get_meta("base_ambient_energy", 0.9))
+		world_env.environment.ambient_light_energy = base_amb * ambient_mult
 
 func shake_camera(intensity: float = 0.22, duration: float = 0.16) -> void:
 	var save = get_node_or_null("/root/SaveSystem")
@@ -51,6 +119,10 @@ func _process(delta: float) -> void:
 				_shake_intensity = 0.0
 		else:
 			camera.global_position = base_pos
+	_lighting_sync_timer += delta
+	if _lighting_sync_timer >= 0.5:
+		_lighting_sync_timer = 0.0
+		sync_day_night_lighting()
 	_needs_tick_timer += delta
 	if _needs_tick_timer >= 10.0:
 		_needs_tick_timer = 0.0

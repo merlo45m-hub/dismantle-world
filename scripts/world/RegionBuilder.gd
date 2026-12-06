@@ -1247,11 +1247,20 @@ func add_poi(poi_id: String, pos: Vector3, title: String, reward_id: String, rew
 	return poi
 
 func set_region_atmosphere(sky_top: Color, horizon: Color, fog_color: Color, fog_density: float = 0.005) -> WorldEnvironment:
-	# Reuse existing PostProcessing WorldEnvironment if present to avoid duplicate active WorldEnvironments
+	# Prefer the scene host's single WorldEnvironment so active WorldEnvironments never collide
 	var existing := find_child("PostProcessing", false, false) as WorldEnvironment
-	var we: WorldEnvironment = existing if existing != null else WorldEnvironment.new()
-	we.name = "RegionAtmosphere"
-	var env: Environment = we.environment if (we.environment != null) else Environment.new()
+	var host_we: WorldEnvironment = null
+	if is_inside_tree() and get_tree() != null:
+		host_we = get_tree().get_first_node_in_group("host_world_environment") as WorldEnvironment
+	var we: WorldEnvironment = null
+	if host_we != null and is_instance_valid(host_we):
+		if existing != null and existing != host_we:
+			existing.queue_free()
+		we = host_we
+	else:
+		we = existing if existing != null else WorldEnvironment.new()
+		we.name = "RegionAtmosphere"
+	var env: Environment = Environment.new()
 	var sky: Sky = Sky.new()
 	var mat: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
 	mat.sky_top_color = sky_top
@@ -1272,6 +1281,7 @@ func set_region_atmosphere(sky_top: Color, horizon: Color, fog_color: Color, fog
 	env.fog_enabled = true
 	env.fog_light_color = fog_color
 	env.fog_density = min(fog_density, 0.0055)
+	env.set_meta("base_ambient_energy", 0.9)
 	we.environment = env
 	if we.get_parent() == null:
 		add_child(we)
