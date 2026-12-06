@@ -984,6 +984,14 @@ func _run_suite() -> void:
 	WorldMapOverlay.unlock_all_worlds(hud, hud._world_map_state)
 	_expect(wp.can_hop(2) and wp.can_hop(3) and wp.can_hop(4), "WorldMapOverlay.unlock_all_worlds unlocks all 4 worlds for exploration")
 
+	# Phase 25: Unified Atmosphere, Chicago Ambient Drone (#68), & CC0 District Buildings (#69)
+	if audio != null:
+		audio.update_ambient_region(4)
+		_expect(audio._ambient_player.stream != null and audio._current_ambient_region == 4, "AudioManager generates dedicated Chicago (Region 4) ambient drone")
+	_expect(whm.current_region_node.find_children("*", "WorldEnvironment", true, false).size() == 1, "Active region maintains single unified WorldEnvironment without duplicates")
+	for bkey in ["commercial_shop_a", "commercial_shop_b", "commercial_cafe_d", "commercial_tower_a", "industrial_factory_a", "industrial_refinery_c", "industrial_silo_h", "industrial_warehouse_l"]:
+		_expect(RegionBuilder.MODELS.has(bkey) and ResourceLoader.exists(RegionBuilder.MODELS[bkey]), "CC0 district building %s is registered and importable" % bkey)
+
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:

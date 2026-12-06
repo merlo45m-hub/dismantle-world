@@ -61,7 +61,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.184, 0.420, 1, 1)
 theme_override_font_sizes/font_size = 15
-text = "3 Regions: Rust Basin -> Drowned Sector -> Crater Colony"
+text = "4 Worlds: Rust Basin -> Santa Monica Coast -> Crater Colony -> Chicago"
 horizontal_alignment = 1
 
 [node name="PlayButton" type="Button" parent="CenterBox/Card/Margin/VBox"]
@@ -80,5 +80,5 @@ text = "NEW EXPEDITION (RESET SAVE)"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.545, 0.576, 0.655, 1)
 theme_override_font_sizes/font_size = 12
-text = "v2.0.0  |  Stick: Move | Hold: Smash | Dodge: i-Frames | Tap Radar: Zoom"
+text = "v2.4.0  |  Stick: Move | Hold: Smash | MAP: World Hop | Tap Radar: Zoom"
 horizontal_alignment = 1
