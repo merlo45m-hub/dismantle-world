@@ -1,0 +1,145 @@
+class_name WorldMapOverlay
+extends RefCounted
+
+const REGION_META: Array[Dictionary] = [
+	{
+		"id": 1,
+		"name": "Rust Basin",
+		"subtitle": "Industrial Scrapyard",
+		"accent": Palette.PRIMARY
+	},
+	{
+		"id": 2,
+		"name": "Santa Monica Coast",
+		"subtitle": "Boardwalk, Pier & Flooded Docks",
+		"accent": Palette.SECONDARY
+	},
+	{
+		"id": 3,
+		"name": "Crater Colony",
+		"subtitle": "Derelict Exo-Habitat",
+		"accent": Palette.INFO
+	},
+	{
+		"id": 4,
+		"name": "Chicago (Windy City)",
+		"subtitle": "Blue Hour Skyline & Landmarks",
+		"accent": Palette.ACCENT
+	}
+]
+
+static func build(hud: CanvasLayer) -> Dictionary:
+	var overlay := PanelContainer.new()
+	overlay.name = "WorldMapOverlay"
+	overlay.visible = false
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 48)
+	margin.add_theme_constant_override("margin_right", 48)
+	margin.add_theme_constant_override("margin_top", 32)
+	margin.add_theme_constant_override("margin_bottom", 32)
+	overlay.add_child(margin)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	margin.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "WORLD-HOPPING ATLAS — 4 EXPEDITION REGIONS"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Palette.ACCENT)
+	vbox.add_child(title)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(scroll)
+
+	var cards_box := VBoxContainer.new()
+	cards_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cards_box.add_theme_constant_override("separation", 10)
+	scroll.add_child(cards_box)
+
+	var cards: Dictionary = {}
+	for meta in REGION_META:
+		var rid: int = int(meta["id"])
+		var card := PanelContainer.new()
+		card.name = "WorldMapCard_%d" % rid
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		card.add_child(row)
+
+		var info_lbl := Label.new()
+		info_lbl.name = "InfoLabel"
+		info_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(info_lbl)
+
+		var hop_btn := Button.new()
+		hop_btn.name = "HopButton_%d" % rid
+		hop_btn.custom_minimum_size = Vector2(140, 44)
+		hop_btn.pressed.connect(func():
+			overlay.visible = false
+			var whm = hud.get_node_or_null("/root/WorldHopManager")
+			if whm != null:
+				whm.request_hop(rid)
+		)
+		row.add_child(hop_btn)
+
+		cards_box.add_child(card)
+		cards[rid] = {"label": info_lbl, "button": hop_btn, "meta": meta}
+
+	var close_btn := Button.new()
+	close_btn.name = "CloseWorldMapButton"
+	close_btn.text = "Close World Map"
+	close_btn.pressed.connect(func(): overlay.visible = false)
+	vbox.add_child(close_btn)
+
+	hud.add_child(overlay)
+	return {"overlay": overlay, "cards": cards}
+
+static func refresh(hud: CanvasLayer, state: Dictionary) -> void:
+	if state.is_empty():
+		return
+	var wp = hud.get_node_or_null("/root/WorldProgression")
+	var save = hud.get_node_or_null("/root/SaveSystem")
+	var cards: Dictionary = state.get("cards", {})
+	var cur_reg: int = int(wp.current_region) if wp != null else 1
+
+	for rid in cards:
+		var entry: Dictionary = cards[rid]
+		var lbl := entry["label"] as Label
+		var btn := entry["button"] as Button
+		var meta: Dictionary = entry["meta"]
+		var unlocked: bool = (wp != null and wp.can_hop(rid)) or rid == 1
+		var tower_on: bool = wp != null and wp.has_milestone(rid, "link_tower_active")
+		var boss_down: bool = wp != null and wp.has_milestone(rid, "boss_defeated")
+		var destroyed: int = save.get_region_destroyed_count(rid) if save != null else 0
+		var total_b: int = int(SaveSystem.REGION_TOTAL_BREAKABLES.get(rid, 0))
+		var pct: int = int((float(destroyed) / max(total_b, 1)) * 100.0)
+
+		var status_line := "Salvaged: %d/%d (%d%%) | Tower: %s | Boss: %s" % [
+			destroyed, total_b, pct,
+			"ONLINE" if tower_on else "OFFLINE",
+			"DEFEATED" if boss_down else "ACTIVE"
+		]
+		if not unlocked and wp != null:
+			var reqs: Dictionary = wp.get_transport_requirements(rid)
+			var req_parts: Array[String] = []
+			for k in reqs:
+				req_parts.append("%d %s" % [int(reqs[k]), ItemCatalog.get_display_name(str(k))])
+			if not req_parts.is_empty():
+				status_line += "\nUnlock via TransportHub: %s" % ", ".join(req_parts)
+
+		lbl.text = "Region %d: %s — %s\n%s" % [rid, str(meta["name"]), str(meta["subtitle"]), status_line]
+		if rid == cur_reg:
+			btn.text = "CURRENT"
+			btn.disabled = true
+		elif unlocked:
+			btn.text = "HOP HERE"
+			btn.disabled = false
+		else:
+			btn.text = "LOCKED"
+			btn.disabled = true

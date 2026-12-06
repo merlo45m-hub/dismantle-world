@@ -66,11 +66,18 @@ var travel_r4_btn: Button = null
 
 var _active_hub: TransportHub = null
 var _active_bench: CraftingBench = null
+var _active_npc: RegionalNPC = null
+var npc_prompt: PanelContainer = null
+var _npc_label: Label = null
+var _npc_quest_btn: Button = null
+var _npc_trade_btn: Button = null
 var _notice_tween: Tween = null
 var _low_hp_warned: bool = false
 var _reset_confirm_active: bool = false
 var field_log_overlay: PanelContainer = null
 var field_log_content_label: Label = null
+var world_map_overlay: PanelContainer = null
+var _world_map_state: Dictionary = {}
 var _player_ref: PlayerController = null
 
 func _ready() -> void:
@@ -81,6 +88,8 @@ func _ready() -> void:
 	if ctrl is Control:
 		(ctrl as Control).mouse_filter = Control.MOUSE_FILTER_PASS
 	_setup_field_log_overlay()
+	_setup_world_map_overlay()
+	_setup_npc_prompt()
 	_apply_industrial_style()
 	notice_banner.modulate.a = 0.0
 	transport_prompt.visible = false
@@ -89,10 +98,20 @@ func _ready() -> void:
 	pause_overlay.visible = false
 	
 	menu_button.pressed.connect(_toggle_pause_menu)
+	var top_bar = menu_button.get_parent() if menu_button != null else null
+	if top_bar != null and top_bar.find_child("WorldMapButton", true, false) == null:
+		var map_btn := Button.new()
+		map_btn.name = "WorldMapButton"
+		map_btn.text = "MAP"
+		map_btn.pressed.connect(_toggle_world_map)
+		top_bar.add_child(map_btn)
+		top_bar.move_child(map_btn, menu_button.get_index())
 	resume_button.pressed.connect(func():
 		_cancel_reset_confirm()
 		if field_log_overlay != null:
 			field_log_overlay.visible = false
+		if world_map_overlay != null:
+			world_map_overlay.visible = false
 		pause_overlay.visible = false
 	)
 	
@@ -276,6 +295,12 @@ func _handle_back_request() -> void:
 	if field_log_overlay != null and field_log_overlay.visible:
 		field_log_overlay.visible = false
 		return
+	if world_map_overlay != null and world_map_overlay.visible:
+		world_map_overlay.visible = false
+		return
+	if npc_prompt != null and npc_prompt.visible:
+		npc_prompt.visible = false
+		return
 	if transport_prompt != null and transport_prompt.visible:
 		transport_prompt.visible = false
 	elif bench_prompt != null and bench_prompt.visible:
@@ -299,6 +324,10 @@ func is_modal_open() -> bool:
 	if victory_overlay != null and victory_overlay.visible:
 		return true
 	if _survival_overlay != null and _survival_overlay.visible:
+		return true
+	if world_map_overlay != null and world_map_overlay.visible:
+		return true
+	if npc_prompt != null and npc_prompt.visible:
 		return true
 	return false
 
@@ -877,7 +906,7 @@ func _refresh_transport_ui() -> void:
 	if _active_hub == null:
 		return
 	if _active_hub.is_repaired():
-		var verb = "Launch Orbital Extraction" if _active_hub.target_region == 4 else "Travel to Next Region"
+		var verb = "Launch Orbital Extraction" if _active_hub.target_region == 5 else "Travel to Next Region"
 		transport_label.text = "%s [OPERATIONAL]\nReady for departure." % _active_hub.hub_title
 		travel_button.text = verb
 		repair_button.visible = false
@@ -898,7 +927,7 @@ func _refresh_transport_ui() -> void:
 func _on_repair_pressed() -> void:
 	if _active_hub != null and _active_hub.try_repair():
 		_refresh_transport_ui()
-		if _active_hub.target_region == 4:
+		if _active_hub.target_region == 5:
 			var audio = get_node_or_null("/root/AudioManager")
 			if audio != null:
 				audio.play_cue("klaxon")
@@ -908,7 +937,7 @@ func _on_repair_pressed() -> void:
 
 func _on_travel_pressed() -> void:
 	if _active_hub != null:
-		if _active_hub.target_region == 4:
+		if _active_hub.target_region == 5:
 			var audio = get_node_or_null("/root/AudioManager")
 			if audio != null:
 				audio.play_cue("klaxon")
@@ -1094,7 +1123,10 @@ func _update_objective() -> void:
 			var goal = "Board Cargo Submersible" if wp.can_hop(3) else "Scavenge Titanium & Repair Submersible"
 			objective_label.text = "OBJECTIVE: %s  |  %s" % [goal, link_str]
 		3:
-			var goal = "Launch Orbital Shuttle!" if wp.can_hop(4) else "Gather Fusion Cells & Repair Orbital Shuttle"
+			var goal = "Board Skyway Shuttle to Chicago!" if wp.can_hop(4) else "Gather Fusion Cells & Repair Skyway Shuttle"
+			objective_label.text = "OBJECTIVE: %s  |  %s" % [goal, link_str]
+		4:
+			var goal = "Launch Orbital Extraction Carrier!" if wp.can_hop(5) else "Salvage Chicago Landmarks & Power Extraction Carrier"
 			objective_label.text = "OBJECTIVE: %s  |  %s" % [goal, link_str]
 		_:
 			objective_label.text = "OBJECTIVE: Explore & Dismantle"
@@ -1124,13 +1156,115 @@ func _update_region_display(region_id: int) -> void:
 	var base_txt = ""
 	match region_id:
 		1: base_txt = "Region 1: Rust Basin"
-		2: base_txt = "Region 2: Drowned Sector"
+		2: base_txt = "Region 2: Santa Monica Coast"
 		3: base_txt = "Region 3: Crater Colony"
+		4: base_txt = "Region 4: Chicago (Windy City)"
 		_: base_txt = "Region: Unknown"
 	var wp = get_node_or_null("/root/WorldProgression")
 	if wp != null and wp.active_weather != "CLEAR":
 		base_txt += " [%s]" % wp.active_weather.replace("_", " ")
 	region_label.text = base_txt
+
+func _setup_world_map_overlay() -> void:
+	var res := WorldMapOverlay.build(self)
+	world_map_overlay = res.get("overlay") as PanelContainer
+	_world_map_state = res
+
+func _toggle_world_map() -> void:
+	if world_map_overlay == null:
+		return
+	world_map_overlay.visible = not world_map_overlay.visible
+	if world_map_overlay.visible:
+		if pause_overlay != null:
+			pause_overlay.visible = false
+		WorldMapOverlay.refresh(self, _world_map_state)
+
+func _setup_npc_prompt() -> void:
+	npc_prompt = PanelContainer.new()
+	npc_prompt.name = "NPCPrompt"
+	npc_prompt.visible = false
+	npc_prompt.custom_minimum_size = Vector2(460, 210)
+	npc_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	npc_prompt.add_child(vbox)
+	_npc_label = Label.new()
+	_npc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(_npc_label)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_npc_quest_btn = Button.new()
+	_npc_quest_btn.name = "NPCQuestButton"
+	_npc_quest_btn.text = "Quest"
+	_npc_quest_btn.pressed.connect(func():
+		if _active_npc != null:
+			var res := _active_npc.interact_quest()
+			var status := str(res.get("status", "updated"))
+			if res.get("completed", false):
+				show_banner("QUEST COMPLETED: %s!" % _active_npc.quest_id.replace("_", " ").to_upper(), Palette.SUCCESS)
+			elif status == "started":
+				show_banner("QUEST ACCEPTED: %s" % _active_npc.quest_id.replace("_", " ").to_upper(), Palette.INFO)
+			elif status == "already_completed":
+				show_banner("QUEST ALREADY COMPLETE", Palette.SECONDARY)
+			else:
+				show_banner("QUEST OBJECTIVE ADVANCED!", Palette.ACCENT)
+			_refresh_npc_prompt()
+	)
+	row.add_child(_npc_quest_btn)
+	_npc_trade_btn = Button.new()
+	_npc_trade_btn.name = "NPCTradeButton"
+	_npc_trade_btn.text = "Trade"
+	_npc_trade_btn.pressed.connect(func():
+		if _active_npc != null:
+			var res := _active_npc.execute_trade()
+			if res.get("success", false):
+				show_banner("TRADED FOR +%d %s" % [int(res.get("amount", 1)), ItemCatalog.get_display_name(str(res.get("received", ""))).to_upper()], Palette.SUCCESS)
+			else:
+				show_banner("NEED %d %s" % [int(res.get("cost", _active_npc.trade_give_cost)), ItemCatalog.get_display_name(_active_npc.trade_give_item).to_upper()], Palette.WARNING)
+			_refresh_npc_prompt()
+	)
+	row.add_child(_npc_trade_btn)
+	var close_btn := Button.new()
+	close_btn.name = "CloseNPCButton"
+	close_btn.text = "Close"
+	close_btn.pressed.connect(func(): npc_prompt.visible = false)
+	row.add_child(close_btn)
+	vbox.add_child(row)
+	add_child(npc_prompt)
+
+func show_npc_prompt(npc: RegionalNPC) -> void:
+	_active_npc = npc
+	_refresh_npc_prompt()
+	if npc_prompt != null:
+		npc_prompt.visible = true
+
+func hide_npc_prompt(npc: RegionalNPC) -> void:
+	if _active_npc == npc:
+		_active_npc = null
+		if npc_prompt != null:
+			npc_prompt.visible = false
+
+func _refresh_npc_prompt() -> void:
+	if _active_npc == null or _npc_label == null:
+		return
+	var qs = get_node_or_null("/root/QuestSystem")
+	var q_status := "Available"
+	if qs != null:
+		if qs.completed_quests.has(_active_npc.quest_id):
+			q_status = "Completed"
+		elif qs.active_quests.has(_active_npc.quest_id):
+			var q: Dictionary = qs.active_quests[_active_npc.quest_id]
+			q_status = "In Progress (%d/%d)" % [int(q.get("step", 0)), int(q.get("total_steps", 2))]
+	_npc_label.text = "%s — %s\n\"%s\"\nQuest [%s]: %s" % [
+		_active_npc.display_name, _active_npc.role_title, _active_npc.greeting_line,
+		_active_npc.quest_id.replace("_", " ").capitalize(), q_status
+	]
+	if _npc_trade_btn != null:
+		_npc_trade_btn.text = "Trade %d %s -> %s" % [
+			_active_npc.trade_give_cost,
+			ItemCatalog.get_display_name(_active_npc.trade_give_item),
+			ItemCatalog.get_display_name(_active_npc.trade_receive_item)
+		]
 
 func _update_inventory_display() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -1233,8 +1367,13 @@ func _on_hop_completed(region_id: int) -> void:
 	transport_prompt.visible = false
 	bench_prompt.visible = false
 	pause_overlay.visible = false
+	if world_map_overlay != null:
+		world_map_overlay.visible = false
+	if npc_prompt != null:
+		npc_prompt.visible = false
 	_active_hub = null
 	_active_bench = null
+	_active_npc = null
 	show_banner("ARRIVED: %s" % region_label.text.to_upper(), Palette.INFO)
 
 func _make_box(bg: Color, border: Color, radius: int = 10, border_w: int = 2) -> StyleBoxFlat:
@@ -1251,7 +1390,7 @@ func _make_box(bg: Color, border: Color, radius: int = 10, border_w: int = 2) ->
 
 func _apply_industrial_style() -> void:
 	var panel_sb = _make_box(Color(Palette.SURFACE.r, Palette.SURFACE.g, Palette.SURFACE.b, 0.92), Palette.BORDER, 10, 2)
-	for p in [transport_prompt, bench_prompt, victory_overlay, pause_overlay, $SafeMargin/InventoryPanel, $SafeMargin/TopBarPanel]:
+	for p in [transport_prompt, bench_prompt, victory_overlay, pause_overlay, world_map_overlay, npc_prompt, $SafeMargin/InventoryPanel, $SafeMargin/TopBarPanel]:
 		if p is PanelContainer:
 			p.add_theme_stylebox_override("panel", panel_sb)
 	if objective_panel != null:

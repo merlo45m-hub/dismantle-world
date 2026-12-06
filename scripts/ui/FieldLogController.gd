@@ -51,7 +51,7 @@ static func refresh(hud: CanvasLayer, content_label: Label) -> void:
 
 	var lines: Array[String] = []
 	lines.append("=== REGIONAL DISMANTLE PROGRESS ===")
-	var r_names := {1: "Rust Basin", 2: "Drowned Sector", 3: "Crater Colony", 4: "Chicago"}
+	var r_names := {1: "Rust Basin", 2: "Santa Monica Coast", 3: "Crater Colony", 4: "Chicago"}
 	for rid in [1, 2, 3, 4]:
 		var r_name: String = r_names.get(rid, "Unknown")
 		var tower_on: bool = wp != null and wp.has_milestone(rid, "link_tower_active")
