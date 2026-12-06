@@ -35,15 +35,15 @@ jobs:
         run: godot --headless --path . --import --quit
 
       - name: Run Headless Smoke & Gameplay Verification Loop
+        shell: bash
         run: |
-          timeout 120 godot --headless --path . --editor --quit || true
+          set -o pipefail
           timeout 120 godot --headless --path . --script res://tests/smoke_test.gd
-          # Full gameplay verification runs on MCP server (Godot 4.7.2)
-          # godot --headless --path . --script res://tests/gameplay_verification.gd 2>&1 | tee verify.log
-          # if grep -q "SCRIPT ERROR" verify.log; then
-          #   echo "Detected SCRIPT ERROR in headless gameplay verification!"
-          #   exit 1
-          # fi
+          timeout 180 godot --headless --path . --script res://tests/gameplay_verification.gd 2>&1 | tee verify.log
+          if grep -qE "SCRIPT ERROR|\[FAIL\]" verify.log; then
+            echo "Detected SCRIPT ERROR or test failure in headless gameplay verification!"
+            exit 1
+          fi
 
   build-android:
     name: Build Android APK
