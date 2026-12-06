@@ -153,11 +153,14 @@ func _ready() -> void:
 	# Regional Link Tower - "Cloud Gate Relay"
 	add_link_tower(Vector3(-10.0, 0, 20.0), 4, "Cloud Gate Relay")
 	
-	# Return transport to Region 2 (Drowned Sector) - "Lake Shore Tram"
-	add_transport_hub(Vector3(0, 0, 25.0), 2, "Lake Shore Tram -> Drowned Sector", Palette.INFO)
+	# Return transport to Region 2 (Santa Monica Coast / Drowned Sector) - "Lake Shore Tram"
+	add_transport_hub(Vector3(0, 0, 25.0), 2, "Lake Shore Tram -> Santa Monica Coast", Palette.INFO)
 	
 	# Transport to Region 3 (Crater Colony) - "Skyway Shuttle"
 	add_transport_hub(Vector3(0, 0, -30.0), 3, "Skyway Shuttle -> Crater Colony", Palette.PRIMARY)
+	
+	# Final Off-World Extraction Carrier (Region 5)
+	add_transport_hub(Vector3(14.0, 0, -24.0), 5, "Orbital Extraction Carrier [EXTRACTION]", Palette.WARNING)
 	
 	# === TIER 1-2 BREAKABLES (Park fixtures) ===
 	
@@ -291,6 +294,12 @@ func _ready() -> void:
 	# Loop Transit Checkpoint sub-zone (Tier 4-5 salvage & Loop Enforcer)
 	add_breakable(28, "crate_large", Vector3(23.0, 0, -23.0), 5, 220.0, "electronic_board", 3, 5, Vector3(1.5, 1.5, 1.5), 1.35, "superconductor", 1)
 	add_breakable(29, "barricade", Vector3(20.0, 0, -21.0), 4, 150.0, "scrap_metal", 4, 6, Vector3(2.2, 1.3, 0.9), 1.2)
+	add_breakable(31, "vehicle_ambulance", Vector3(-14.0, 0, 14.0), 4, 180.0, "electronic_board", 3, 5, Vector3(2.2, 2.0, 4.4), 1.35, "superconductor", 1)
+	add_breakable(32, "vehicle_firetruck", Vector3(16.0, 0, -10.0), 5, 240.0, "titanium_plate", 4, 6, Vector3(2.5, 2.4, 5.2), 1.35, "hydraulic_pump", 2)
+	add_landmark("urban_traffic_light", Vector3(-6.2, 0, 16.0), 0.0, 1.5)
+	add_landmark("urban_traffic_light", Vector3(6.2, 0, -16.0), 180.0, 1.5)
+	add_landmark("urban_bench", Vector3(-7.5, 0, 2.0), 90.0, 1.4)
+	add_landmark("urban_bench", Vector3(7.5, 0, 2.0), -90.0, 1.4)
 	add_explosive_barrel(30, Vector3(24.5, 0, -20.5))
 	add_medkit(Vector3(21.5, 0, -25.0))
 	add_enemy("Loop Enforcer", Vector3(24.0, 0.2, -26.0), 220.0, 3.8, 20.0, Palette.WARNING, "superconductor", 2)

@@ -801,6 +801,8 @@ func _run_suite() -> void:
 	_expect(RegionBuilder.MODELS.has("john_hancock") and ResourceLoader.exists(RegionBuilder.MODELS["john_hancock"]), "RegionBuilder registers 875 N Michigan (John Hancock) model")
 	for chikey in ["chicago_willis_tower", "chicago_john_hancock", "chicago_aon_center", "chicago_trump_tower", "chicago_two_prudential", "chicago_one_prudential", "chicago_blue_cross", "chicago_chase_tower", "chicago_300_nlasalle", "chicago_leo_burnett", "chicago_marina_city", "chicago_aqua_tower", "chicago_tribune_tower", "chicago_wrigley_building", "chicago_water_tower_place", "chicago_civic_opera", "chicago_merchandise_mart", "chicago_palmolive_building", "chicago_londonhouse", "chicago_st_regis", "chicago_crain_communications", "chicago_smurfit_stone", "chicago_150_n_riverside", "chicago_legacy_millennium_park", "chicago_michigan_ave_bridge", "chicago_wrigley_field", "chicago_union_station"]:
 		_expect(RegionBuilder.MODELS.has(chikey) and ResourceLoader.exists(RegionBuilder.MODELS[chikey]), "Extended Chicago landmark %s is registered and importable" % chikey)
+	for cc0key in ["vehicle_ambulance", "vehicle_firetruck", "vehicle_delivery", "vehicle_hatchback", "vehicle_garbage_truck", "urban_bench", "urban_traffic_light", "urban_barrier_damaged", "urban_dumpster_open", "urban_awning_wide"]:
+		_expect(RegionBuilder.MODELS.has(cc0key) and ResourceLoader.exists(RegionBuilder.MODELS[cc0key]), "CC0 asset_grabber prop %s is registered and importable" % cc0key)
 	
 	# Test ChicagoRegion loads
 	var chicago_region = ChicagoRegion.new()
@@ -889,6 +891,22 @@ func _run_suite() -> void:
 	_expect(chi_breakable_count >= 15, "ChicagoRegion has at least 15 breakables (IDs 1-21)")
 	chicago_test.queue_free()
 	test_builder_chi2.queue_free()
+
+	# Phase 19: 4-Region World-Hopping Round-Trip (1 -> 2 -> 3 -> 4 -> 1)
+	for rid in [1, 2, 3, 4]:
+		if not (rid in wp.unlocked_regions):
+			wp.unlocked_regions.append(rid)
+	for hop_target in [2, 3, 4, 1]:
+		wp.active_weather = "DUST_STORM"
+		whm.request_hop(hop_target)
+		await process_frame
+		_expect(wp.current_region == hop_target, "WorldHopManager round-trip hop sets current_region to %d" % hop_target)
+		_expect(whm.current_region_node != null and is_instance_valid(whm.current_region_node), "WorldHopManager mounts valid region scene for region %d" % hop_target)
+		_expect(wp.active_weather == "CLEAR", "WorldHopManager resets regional weather to CLEAR on hop to %d" % hop_target)
+		if hop_target == 2:
+			_expect(whm.current_region_node.find_child("TransportHub_4", true, false) != null, "Santa Monica Coast (Region 2) links to Chicago (Region 4)")
+		elif hop_target == 4:
+			_expect(whm.current_region_node.find_child("TransportHub_5", true, false) != null, "Chicago (Region 4) mounts Extraction Carrier (Region 5)")
 
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")

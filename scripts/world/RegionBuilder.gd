@@ -111,6 +111,17 @@ const MODELS: Dictionary = {
 	"beach_volleyball_court": "res://assets/models/custom/beach_volleyball_court.glb",
 	"lifeguard_tower_modern": "res://assets/models/custom/lifeguard_tower_modern.glb",
 	"lifeguard_tower_classic": "res://assets/models/custom/lifeguard_tower_classic.glb",
+	# Curated CC0 Urban & Vehicle Props (asset_grabber + blender_retopo)
+	"vehicle_ambulance": "res://assets/models/props/vehicle_ambulance.glb",
+	"vehicle_firetruck": "res://assets/models/props/vehicle_firetruck.glb",
+	"vehicle_delivery": "res://assets/models/props/vehicle_delivery.glb",
+	"vehicle_hatchback": "res://assets/models/props/vehicle_hatchback.glb",
+	"vehicle_garbage_truck": "res://assets/models/props/vehicle_garbage_truck.glb",
+	"urban_bench": "res://assets/models/props/urban_bench.glb",
+	"urban_traffic_light": "res://assets/models/props/urban_traffic_light.glb",
+	"urban_barrier_damaged": "res://assets/models/props/urban_barrier_damaged.glb",
+	"urban_dumpster_open": "res://assets/models/props/urban_dumpster_open.glb",
+	"urban_awning_wide": "res://assets/models/props/urban_awning_wide.glb",
 }
 
 const CUSTOM_MODEL_KEYS: Array = [

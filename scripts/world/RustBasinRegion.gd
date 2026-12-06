@@ -85,6 +85,12 @@ func _ready() -> void:
 
 	# Rolling hills (industrial wasteland terrain)
 	add_landmark("terrain_rolling_hill_l", Vector3(-30.0, 0, -30.0), 0.0, 2.0)
+	
+	# CC0 Urban & Industrial Salvage Props (asset_grabber pipeline)
+	add_breakable(31, "vehicle_garbage_truck", Vector3(-13.5, 0, 2.5), 4, 175.0, "scrap_metal", 5, 7, Vector3(2.4, 2.2, 4.8), 1.3, "induction_motor", 1)
+	add_breakable(32, "vehicle_delivery", Vector3(13.5, 0, -10.5), 3, 130.0, "copper_wire", 3, 5, Vector3(2.2, 2.0, 4.2), 1.3, "electronic_board", 1)
+	add_breakable(33, "urban_dumpster_open", Vector3(-12.5, 0, -2.5), 2, 75.0, "scrap_metal", 4, 6, Vector3(1.8, 1.3, 1.2), 1.4)
+	add_breakable(34, "urban_barrier_damaged", Vector3(12.5, 0, 2.5), 2, 65.0, "stone_chunk", 3, 4, Vector3(2.0, 1.1, 0.7), 1.4)
 	add_landmark("terrain_rolling_hill_l", Vector3(30.0, 0, -30.0), 0.0, 2.0)
 	add_landmark("terrain_rolling_hill_m", Vector3(-28.0, 0, 30.0), 0.0, 1.5)
 	add_landmark("terrain_rolling_hill_m", Vector3(28.0, 0, 30.0), 0.0, 1.5)

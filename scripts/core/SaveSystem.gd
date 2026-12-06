@@ -5,7 +5,7 @@ signal game_saved()
 const CHUNK_SIZE: float = 64.0
 const SAVE_PATH: String = "user://save_game.json"
 const TEMP_SAVE_PATH: String = "user://save_game.json.tmp"
-const REGION_TOTAL_BREAKABLES: Dictionary = {1: 30, 2: 28, 3: 23, 4: 30}
+const REGION_TOTAL_BREAKABLES: Dictionary = {1: 34, 2: 30, 3: 23, 4: 32}
 
 var current_slot: int = 1
 

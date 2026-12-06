@@ -34,6 +34,9 @@ func _ready() -> void:
 	# Return Tram -> Region 1 (Rust Basin)
 	add_transport_hub(Vector3(-8.0, 0, 13.0), 1, "Return Rail Tram -> Rust Basin", Palette.INFO)
 	
+	# Lake Shore Tram -> Region 4 (Chicago Windy City)
+	add_transport_hub(Vector3(8.0, 0, 13.0), 4, "Lake Shore Tram -> Chicago", Palette.ACCENT)
+	
 	# Sealed Cargo Submersible -> Region 3 (Crater Colony)
 	add_transport_hub(Vector3(0, 0, -19.0), 3, "Cargo Submersible -> Crater Colony", Palette.PRIMARY)
 	
@@ -164,4 +167,8 @@ func _ready() -> void:
 	# West Pier Salvage Cache (Tier 3-4 coastal route)
 	add_breakable(27, "crate_large", Vector3(-19.5, 0, -5.0), 4, 150.0, "electronic_board", 2, 4, Vector3(1.4, 1.4, 1.4), 1.3, "titanium_scrap", 1)
 	add_breakable(28, "crate_small", Vector3(-21.5, 0, -3.0), 3, 90.0, "scrap_metal", 3, 5, Vector3(1.0, 1.0, 1.0), 1.1)
+	add_breakable(29, "vehicle_hatchback", Vector3(-3.5, 0, -14.5), 3, 125.0, "scrap_metal", 4, 6, Vector3(2.0, 1.5, 3.8), 1.35, "copper_wire", 2)
+	add_breakable(30, "urban_awning_wide", Vector3(8.0, 0, 15.5), 2, 70.0, "scrap_cloth", 3, 5, Vector3(2.4, 1.6, 1.2), 1.4)
+	add_landmark("urban_traffic_light", Vector3(-3.2, 0, -16.0), 0.0, 1.4)
+	add_landmark("urban_bench", Vector3(6.5, 0, 6.0), -90.0, 1.4)
 	add_enemy("Pier Stalker", Vector3(-18.0, 0.2, -7.5), 145.0, 4.1, 18.0, Palette.INFO, "electronic_board", 2)
