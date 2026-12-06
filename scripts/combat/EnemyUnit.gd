@@ -925,14 +925,10 @@ func _update_visuals(delta: float) -> void:
 		_hp_bar.set_ratio(current_health / max_health)
 	
 	# Update warn ring (cached static material, zero per-frame allocation)
-	if _warn_ring != null and _warn_ring.visible and alert_state == AlertState.SUSPICIOUS:
-		var expected_mat := get_warn_material(AlertState.SUSPICIOUS)
+	if _warn_ring != null and _warn_ring.visible and alert_state in [AlertState.SUSPICIOUS, AlertState.ALERT, AlertState.COMBAT]:
+		var expected_mat: StandardMaterial3D = get_warn_material(alert_state)
 		if _warn_ring.material_override != expected_mat:
 			_warn_ring.material_override = expected_mat
-		elif alert_state == AlertState.ALERT:
-			_warn_ring.material_override = _create_warn_material(Color(1, 0.5, 0))
-		elif alert_state == AlertState.COMBAT:
-			_warn_ring.material_override = _create_warn_material(Color(1, 0, 0))
 	
 	# Boss ring pulse
 	if is_boss and _boss_ring_mat != null:
