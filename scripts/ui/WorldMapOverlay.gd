@@ -5,7 +5,7 @@ const REGION_LANDMARK_IDS: Dictionary = {
 	1: ["lm_rust_depot", "lm_rust_overlook"],
 	2: ["lm_sm_pier", "lm_sm_ferris"],
 	3: ["lm_crater_biosphere", "lm_crater_hangar"],
-	4: ["lm_chi_cloud_gate", "lm_chi_willis_plaza"]
+	4: ["lm_chi_cloud_gate", "lm_chi_willis_plaza", "lm_chi_riverwalk"]
 }
 
 const REGION_META: Array[Dictionary] = [

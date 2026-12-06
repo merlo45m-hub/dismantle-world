@@ -1146,6 +1146,19 @@ func _run_suite() -> void:
 	for boatkey in ["boat_tugboat", "boat_sailboat", "boat_fishing", "boat_cargo_ship"]:
 		_expect(RegionBuilder.MODELS.has(boatkey) and ResourceLoader.exists(RegionBuilder.MODELS[boatkey]), "CC0 Watercraft Kit boat %s is registered and importable" % boatkey)
 
+	# Phase 32 (v3.1.0 Chicago Riverwalk Night Overhaul — #94, #95, #96)
+	var river_sh := load("res://assets/shaders/chicago_river_night.gdshader") as Shader
+	_expect(river_sh != null and river_sh.code.contains("gold_reflection") and river_sh.code.contains("cobalt_reflection"), "Chicago River night reflection shader loads cleanly with gold/cobalt bands")
+	_expect("chicago_wrigley_building" in WorldShaderLibrary.ART_DECO_MODELS and "st_regis" in WorldShaderLibrary.ART_DECO_MODELS, "WorldShaderLibrary routes Wrigley Building and St. Regis to bespoke crown night shaders")
+	whm.request_hop(4)
+	await process_frame
+	_expect(whm.current_region_node.find_child("ChicagoRiverwalk", true, false) != null, "ChicagoRegion builds illuminated ChicagoRiverwalk promenade and river channel")
+	_expect(whm.current_region_node.find_child("ChicagoRiverTourBoat", true, false) != null, "ChicagoRegion mounts illuminated ChicagoRiverTourBoat on the river")
+	_expect(whm.current_region_node.find_child("RiverwalkLitTrees", true, false) is MultiMeshInstance3D, "ChicagoRegion batches string-lit Riverwalk trees via WorldBatcher")
+	_expect(whm.current_region_node.find_child("LandmarkZone_lm_chi_riverwalk", true, false) != null, "ChicagoRegion mounts Michigan Ave Riverwalk landmark discovery zone")
+	whm.request_hop(1)
+	await process_frame
+
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:

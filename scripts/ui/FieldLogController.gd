@@ -50,7 +50,8 @@ const LANDMARK_CATALOG: Array[Dictionary] = [
 	{"region": 3, "id": "lm_crater_biosphere", "title": "Geodesic Biosphere"},
 	{"region": 3, "id": "lm_crater_hangar", "title": "Orbital Cargo Hangar"},
 	{"region": 4, "id": "lm_chi_cloud_gate", "title": "Cloud Gate (The Bean)"},
-	{"region": 4, "id": "lm_chi_willis_plaza", "title": "Willis Tower Plaza"}
+	{"region": 4, "id": "lm_chi_willis_plaza", "title": "Willis Tower Plaza"},
+	{"region": 4, "id": "lm_chi_riverwalk", "title": "Michigan Ave Riverwalk"}
 ]
 
 static func refresh(hud: CanvasLayer, content_label: Label) -> void:

@@ -505,6 +505,141 @@ func add_water_plane(size: Vector2, y_level: float, color: Color) -> MeshInstanc
 	add_child(mi)
 	return mi
 
+func add_chicago_riverwalk(river_z: float = -46.0) -> Node3D:
+	var rw_root := Node3D.new()
+	rw_root.name = "ChicagoRiverwalk"
+
+	# 1. Dark shimmering Chicago River with golden/silver/cobalt skyline reflections
+	var river_mi := MeshInstance3D.new()
+	river_mi.name = "ChicagoRiverWater"
+	river_mi.position = Vector3(0.0, -0.32, river_z)
+	var river_plane := PlaneMesh.new()
+	river_plane.size = Vector2(150.0, 20.0)
+	var river_shader := _get_cached_shader("res://assets/shaders/chicago_river_night.gdshader")
+	if river_shader != null:
+		var rmat := ShaderMaterial.new()
+		rmat.shader = river_shader
+		river_plane.material = rmat
+	else:
+		var fallback_mat := StandardMaterial3D.new()
+		fallback_mat.albedo_color = Color(0.035, 0.043, 0.059)
+		fallback_mat.roughness = 0.14
+		fallback_mat.metallic = 0.25
+		river_plane.material = fallback_mat
+	river_mi.mesh = river_plane
+	river_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rw_root.add_child(river_mi)
+
+	# 2. South & North Stone Riverwalk Seawall Parapets + Warm Promenade Trim
+	var wall_mat := StandardMaterial3D.new()
+	wall_mat.albedo_color = Color(0.24, 0.25, 0.28)
+	wall_mat.roughness = 0.72
+	var wall_mesh := BoxMesh.new()
+	wall_mesh.size = Vector3(110.0, 0.9, 1.4)
+	wall_mesh.material = wall_mat
+	for z_off in [10.4, -10.4]:
+		var wall := MeshInstance3D.new()
+		wall.mesh = wall_mesh
+		wall.position = Vector3(0.0, 0.15, river_z + z_off)
+		wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rw_root.add_child(wall)
+
+	# 3. Golden Riverwalk Bollard Lights & 4 Shadowless Warm Promenade OmniLights
+	var bollard_mesh := CylinderMesh.new()
+	bollard_mesh.top_radius = 0.14
+	bollard_mesh.bottom_radius = 0.16
+	bollard_mesh.height = 1.05
+	var bmat := StandardMaterial3D.new()
+	bmat.albedo_color = Color(0.98, 0.80, 0.38)
+	bmat.emission_enabled = true
+	bmat.emission = Color(0.98, 0.80, 0.38)
+	bmat.emission_energy_multiplier = 1.35
+	bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bollard_mesh.material = bmat
+	for bx in range(-36, 38, 6):
+		var bollard := MeshInstance3D.new()
+		bollard.mesh = bollard_mesh
+		bollard.position = Vector3(float(bx), 0.75, river_z + 10.6)
+		bollard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bollard.visibility_range_end = 95.0
+		rw_root.add_child(bollard)
+	for lx in [-24.0, -8.0, 8.0, 24.0]:
+		var olight := OmniLight3D.new()
+		olight.shadow_enabled = false
+		olight.light_color = Color(0.98, 0.80, 0.38)
+		olight.light_energy = 1.2
+		olight.omni_range = 10.5
+		olight.position = Vector3(lx, 2.2, river_z + 11.0)
+		rw_root.add_child(olight)
+
+	# 4. String-Lit Golden Riverwalk Trees (batched via WorldBatcher MultiMesh)
+	var lit_canopies: Array[Vector3] = []
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.14
+	trunk_mesh.bottom_radius = 0.18
+	trunk_mesh.height = 2.0
+	var tmat := StandardMaterial3D.new()
+	tmat.albedo_color = Color(0.18, 0.15, 0.13)
+	trunk_mesh.material = tmat
+	for tx in [-30.0, -21.0, -12.0, 12.0, 21.0, 30.0]:
+		var trunk := MeshInstance3D.new()
+		trunk.mesh = trunk_mesh
+		trunk.position = Vector3(tx, 1.0, river_z + 12.0)
+		trunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rw_root.add_child(trunk)
+		lit_canopies.append(Vector3(tx, 2.55, river_z + 12.0))
+	WorldBatcher.spawn_sphere_multimesh(rw_root, 0.95, Color(0.992, 0.878, 0.451), lit_canopies, 110.0, "RiverwalkLitTrees")
+
+	# 5. Illuminated Chicago River Night Tour Boat gliding past Wrigley & DuSable Bridge
+	var boat := Node3D.new()
+	boat.name = "ChicagoRiverTourBoat"
+	boat.position = Vector3(-9.5, -0.25, river_z + 1.2)
+	boat.rotation_degrees.y = 8.0
+	var hull := MeshInstance3D.new()
+	var hull_box := BoxMesh.new()
+	hull_box.size = Vector3(7.6, 0.85, 2.5)
+	var hmat := StandardMaterial3D.new()
+	hmat.albedo_color = Color(0.12, 0.14, 0.18)
+	hmat.metallic = 0.35
+	hmat.roughness = 0.45
+	hull_box.material = hmat
+	hull.mesh = hull_box
+	hull.position = Vector3(0.0, 0.42, 0.0)
+	boat.add_child(hull)
+
+	var cabin := MeshInstance3D.new()
+	var cab_box := BoxMesh.new()
+	cab_box.size = Vector3(4.8, 0.72, 2.0)
+	var cab_mat := StandardMaterial3D.new()
+	cab_mat.albedo_color = Color(0.98, 0.90, 0.64)
+	cab_mat.emission_enabled = true
+	cab_mat.emission = Color(0.98, 0.88, 0.56)
+	cab_mat.emission_energy_multiplier = 1.25
+	cab_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cab_box.material = cab_mat
+	cabin.mesh = cab_box
+	cabin.position = Vector3(-0.3, 1.15, 0.0)
+	boat.add_child(cabin)
+
+	var bow_glow := MeshInstance3D.new()
+	var bow_sph := SphereMesh.new()
+	bow_sph.radius = 0.22
+	bow_sph.height = 0.44
+	var bow_mat := StandardMaterial3D.new()
+	bow_mat.albedo_color = Color(0.25, 0.55, 1.0)
+	bow_mat.emission_enabled = true
+	bow_mat.emission = Color(0.25, 0.55, 1.0)
+	bow_mat.emission_energy_multiplier = 1.5
+	bow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bow_sph.material = bow_mat
+	bow_glow.mesh = bow_sph
+	bow_glow.position = Vector3(3.4, 0.95, 0.0)
+	boat.add_child(bow_glow)
+
+	rw_root.add_child(boat)
+	add_child(rw_root)
+	return rw_root
+
 func add_road_strip(pos: Vector3, size: Vector2, color: Color = Palette.SURFACE) -> MeshInstance3D:
 	var mi = MeshInstance3D.new()
 	mi.position = Vector3(pos.x, 0.02, pos.z)

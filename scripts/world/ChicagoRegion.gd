@@ -3,16 +3,19 @@ extends RegionBuilder
 func _ready() -> void:
 	setup_post_processing()
 	
-	# Blue hour atmosphere - deep indigo sky with warm city lights
+	# Chicago Night Riverwalk & Blue Hour atmosphere (inspired by assets/reference/chicago)
 	set_region_atmosphere(
-		Color(0.039, 0.102, 0.227),  # sky_top - deep indigo
-		Color(0.078, 0.204, 0.416),  # horizon - royal blue
-		Color(0.059, 0.153, 0.322),  # fog_color - twilight blue
-		0.004  # fog_density - light haze for blue hour
+		Color(0.024, 0.031, 0.055),  # sky_top - deep night navy
+		Color(0.067, 0.082, 0.125),  # horizon - luminous night haze
+		Color(0.045, 0.062, 0.105),  # fog_color - cool riverfront night mist
+		0.0038
 	)
 	
-	# Millennium Park plaza - light grey concrete with warm streetlights
-	add_floor(Vector3(120, 1, 120), Vector3(0, -0.5, 0), Color(0.416, 0.439, 0.471))
+	# Millennium Park plaza - dark granite concrete with warm streetlights
+	add_floor(Vector3(120, 1, 76), Vector3(0, -0.5, 2.0), Color(0.32, 0.34, 0.37))
+	# North riverfront skyline embankment beyond Chicago River
+	add_floor(Vector3(140, 1, 36), Vector3(0, -0.5, -74.0), Color(0.22, 0.24, 0.28))
+	add_chicago_riverwalk(-46.0)
 	
 	# Perimeter walls - low concrete curbs
 	add_perimeter_walls(40.0, 40.0, 0.0, Color(0.353, 0.373, 0.392), 0.6)
@@ -52,18 +55,18 @@ func _ready() -> void:
 	# Smurfit-Stone Building - angular crown, gold edge lighting
 	add_smurfit_stone(Vector3(22.0, 0, -25.0), 0.0, 0.8)
 	
-	# St. Regis Chicago - three interconnected angular towers
-	add_st_regis(Vector3(-12.0, 0, -22.0), 0.0, 0.8)
+	# St. Regis Chicago - east Riverwalk focal tower with signature cobalt-blue crown
+	add_st_regis(Vector3(24.0, 0, -58.0), 0.0, 0.85)
 	
-	# Extended Chicago Skyline & District Landmarks (v2.6–v2.8)
+	# Extended Chicago Skyline & District Landmarks (v2.6–v3.1 Riverwalk Framing)
 	add_landmark("chicago_marina_city", Vector3(-38.0, 0, -18.0), 15.0, 0.45)
 	add_landmark("chicago_aqua_tower", Vector3(38.0, 0, -16.0), -15.0, 0.45)
-	add_landmark("chicago_tribune_tower", Vector3(-42.0, 0, 8.0), 90.0, 0.45)
-	add_landmark("chicago_wrigley_building", Vector3(-42.0, 0, 22.0), 90.0, 0.45)
+	add_landmark("chicago_tribune_tower", Vector3(-34.0, 0, -58.0), 0.0, 0.48)
+	add_landmark("chicago_wrigley_building", Vector3(-16.0, 0, -58.0), 0.0, 0.55)
 	add_landmark("chicago_two_prudential", Vector3(42.0, 0, -32.0), -30.0, 0.45)
 	add_landmark("chicago_one_prudential", Vector3(44.0, 0, -22.0), -20.0, 0.45)
-	add_landmark("chicago_merchandise_mart", Vector3(-44.0, 0, -32.0), 0.0, 0.5)
-	add_landmark("chicago_michigan_ave_bridge", Vector3(0.0, 0, -44.0), 0.0, 0.55)
+	add_landmark("chicago_merchandise_mart", Vector3(-44.0, 0, -58.0), 0.0, 0.5)
+	add_landmark("chicago_michigan_ave_bridge", Vector3(0.0, 0, -46.0), 0.0, 0.62)
 	add_landmark("chicago_wrigley_field", Vector3(44.0, 0, 18.0), -90.0, 0.45)
 	add_landmark("chicago_union_station", Vector3(-32.0, 0, 42.0), 180.0, 0.5)
 	# CC0 Loop Street-Level Commercial Storefronts & Mid-Rises
@@ -263,6 +266,7 @@ func _ready() -> void:
 	add_poi("chi_antenna_array", Vector3(35.0, 0, -40.0), "Willis Antenna Array", "superconductor", 3)
 	add_landmark_zone("lm_chi_cloud_gate", Vector3(0.0, 0, 8.5), "Cloud Gate (The Bean)", "superconductor", 2)
 	add_landmark_zone("lm_chi_willis_plaza", Vector3(26.0, 0, -28.0), "Willis Tower Plaza", "fusion_cell", 1)
+	add_landmark_zone("lm_chi_riverwalk", Vector3(0.0, 0, -34.0), "Michigan Ave Riverwalk", "overcharge", 1)
 	
 	# === ENEMIES ===
 	
