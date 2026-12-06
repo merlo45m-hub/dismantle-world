@@ -158,6 +158,18 @@ const MODELS: Dictionary = {
 	"industrial_refinery_c": "res://assets/models/props/industrial_refinery_c.glb",
 	"industrial_silo_h": "res://assets/models/props/industrial_silo_h.glb",
 	"industrial_warehouse_l": "res://assets/models/props/industrial_warehouse_l.glb",
+	# Curated CC0 Space Kit Exo-Habitat Assets (Crater Colony)
+	"space_craft_cargo": "res://assets/models/props/space_craft_cargo.glb",
+	"space_craft_miner": "res://assets/models/props/space_craft_miner.glb",
+	"space_hangar_large": "res://assets/models/props/space_hangar_large.glb",
+	"space_dome_glass": "res://assets/models/props/space_dome_glass.glb",
+	"space_rocket_base": "res://assets/models/props/space_rocket_base.glb",
+	"space_speeder": "res://assets/models/props/space_speeder.glb",
+	# Curated CC0 Nature Kit Park Trees & Coastal Shrubs (Chicago & Santa Monica)
+	"nature_tree_autumn": "res://assets/models/props/nature_tree_autumn.glb",
+	"nature_tree_oak": "res://assets/models/props/nature_tree_oak.glb",
+	"nature_tree_park": "res://assets/models/props/nature_tree_park.glb",
+	"nature_bush_coastal": "res://assets/models/props/nature_bush_coastal.glb",
 }
 
 const CUSTOM_MODEL_KEYS: Array = [
