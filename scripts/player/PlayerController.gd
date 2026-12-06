@@ -290,7 +290,7 @@ func register_dismantle_action() -> void:
 			var c = Palette.WARNING if streak_count < 4 else Palette.PRIMARY
 			FloatingText.spawn(parent, global_position + Vector3(0, 2.0, 0), txt, c, 38)
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, knockback: Vector3 = Vector3.ZERO) -> void:
 	if _invuln_timer > 0.0:
 		if _dodge_timer > 0.0 and not _perfect_evade_triggered:
 			_perfect_evade_triggered = true
@@ -299,6 +299,9 @@ func take_damage(amount: float) -> void:
 			FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), "PERFECT EVADE!", Palette.INFO, 38)
 		return
 	current_health = max(0.0, current_health - amount)
+	if knockback.length_squared() > 0.001:
+		velocity.x += knockback.x
+		velocity.z += knockback.z
 	_invuln_timer = 0.35
 	health_changed.emit(current_health, max_health)
 	damage_taken.emit(amount)

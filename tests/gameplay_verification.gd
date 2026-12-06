@@ -1071,8 +1071,14 @@ func _run_suite() -> void:
 		night_b.queue_free()
 		var night_e := EnemyUnit.new()
 		night_e.aggro_range = 12.0
+		night_e.attack_damage = 10.0
 		main_inst.add_child(night_e)
 		_expect(is_equal_approx(night_e.get_effective_aggro_range(), 15.0), "EnemyUnit gains +25% effective aggro range at night")
+		player._invuln_timer = 0.0
+		var pre_atk_hp: float = player.current_health
+		night_e._perform_attack()
+		_expect(player.current_health < pre_atk_hp, "EnemyUnit._perform_attack damages player cleanly with knockback")
+		player.heal_full()
 		night_e.queue_free()
 		# DayNightCycle save/restore round-trip & Workbench rest-to-dawn
 		save.save_to_disk()

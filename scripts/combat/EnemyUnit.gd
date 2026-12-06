@@ -730,8 +730,10 @@ func _perform_attack() -> void:
 	if wp != null and wp.hazard_mode:
 		damage *= 1.5
 	
-	# Apply damage
-	var knockback = (global_position - player.global_position).normalized() * 2.0
+	# Apply damage & outward knockback impulse
+	var push_vec: Vector3 = player.global_position - global_position
+	push_vec.y = 0.0
+	var knockback: Vector3 = (push_vec.normalized() if push_vec.length_squared() > 0.001 else Vector3.FORWARD) * 4.0
 	player.take_damage(damage, knockback)
 	
 	# Attack effects
@@ -740,9 +742,10 @@ func _perform_attack() -> void:
 		audio.play_cue("zombie_attack")
 	
 	# Hit feedback
-	var tween = create_tween()
-	tween.tween_property(_mesh_node, "scale", Vector3(1.1, 0.9, 1.1), 0.05)
-	tween.tween_property(_mesh_node, "scale", Vector3.ONE, 0.1)
+	if _mesh_node != null:
+		var tween = create_tween()
+		tween.tween_property(_mesh_node, "scale", Vector3(1.1, 0.9, 1.1), 0.05)
+		tween.tween_property(_mesh_node, "scale", Vector3.ONE, 0.1)
 
 func _attack_player(player: Node3D) -> void:
 	# Called from animation or direct
