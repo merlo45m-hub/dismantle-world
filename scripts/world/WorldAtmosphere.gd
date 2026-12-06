@@ -81,3 +81,36 @@ static func setup_weather_particles(region: Node3D, reg_id: int) -> void:
 	pmesh.material = pmat
 	wp_p.mesh = pmesh
 	region.add_child(wp_p)
+
+static func apply_weather_particles(region: Node, weather_id: String) -> bool:
+	if region == null or not is_instance_valid(region):
+		return false
+	var wp_p := region.find_child("RegionWeatherParticles", true, false) as CPUParticles3D
+	if wp_p == null:
+		return false
+	match weather_id:
+		"DUST_STORM":
+			wp_p.speed_scale = 2.6
+			wp_p.gravity = Vector3(8.5, -1.2, 2.0)
+			wp_p.scale_amount_min = 1.4
+			wp_p.scale_amount_max = 2.2
+		"ACID_RAIN":
+			wp_p.speed_scale = 2.4
+			wp_p.gravity = Vector3(1.5, -18.0, 0.5)
+			wp_p.scale_amount_min = 1.1
+			wp_p.scale_amount_max = 1.8
+		"SOLAR_FLARE":
+			wp_p.speed_scale = 2.0
+			wp_p.gravity = Vector3(0.6, 2.4, -0.6)
+			wp_p.scale_amount_min = 1.3
+			wp_p.scale_amount_max = 2.1
+		"WIND_SHEAR":
+			wp_p.speed_scale = 2.8
+			wp_p.gravity = Vector3(9.5, -8.0, -1.8)
+			wp_p.scale_amount_min = 1.2
+			wp_p.scale_amount_max = 1.9
+		_:
+			wp_p.speed_scale = 1.0
+			wp_p.scale_amount_min = 1.0
+			wp_p.scale_amount_max = 1.0
+	return true

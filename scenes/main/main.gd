@@ -130,6 +130,9 @@ func sync_day_night_lighting() -> void:
 		var base_fog_col: Color = env.get_meta("base_fog_color", env.fog_light_color)
 		var base_fog_den: float = float(env.get_meta("base_fog_density", 0.0045))
 		var weather_id: String = str(wp.active_weather) if wp != null else "CLEAR"
+		var whm_w = get_node_or_null("/root/WorldHopManager")
+		if whm_w != null and whm_w.current_region_node != null:
+			WorldAtmosphere.apply_weather_particles(whm_w.current_region_node, weather_id)
 		match weather_id:
 			"DUST_STORM":
 				env.fog_light_color = base_fog_col.lerp(Color(0.68, 0.44, 0.24), 0.55)
