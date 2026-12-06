@@ -293,6 +293,14 @@ func _detonate_barrel() -> void:
 			if pos.distance_to(b.global_position) <= 4.8:
 				b.hit(120.0, 4)
 
+func get_night_salvage_multiplier() -> float:
+	if not is_inside_tree():
+		return 1.0
+	var dnc = get_node_or_null("/root/DayNightCycle")
+	if dnc != null and dnc.has_method("is_night") and dnc.is_night():
+		return 1.25
+	return 1.0
+
 func _spawn_drops() -> void:
 	var count = randi_range(drop_amount_min, drop_amount_max)
 	if _last_hit_weak_spot:
@@ -309,6 +317,9 @@ func _spawn_drops() -> void:
 			count = int(ceil(float(count) * 1.5))
 		if wp.weather_scrap_bonus > 1.0:
 			count = int(ceil(float(count) * wp.weather_scrap_bonus))
+	var night_mult: float = get_night_salvage_multiplier()
+	if night_mult > 1.0:
+		count = int(ceil(float(count) * night_mult))
 	var p_node = get_tree().get_first_node_in_group("player")
 	if p_node != null and p_node.get("streak_count") != null and int(p_node.get("streak_count")) >= 4:
 		count += 1

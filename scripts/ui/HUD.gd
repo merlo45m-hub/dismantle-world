@@ -1468,7 +1468,7 @@ func _refresh_time_badge() -> void:
 		return
 	var phase: String = str(dnc.get_phase()) if dnc.has_method("get_phase") else "day"
 	var hhmm: String = str(dnc.get_formatted_time()) if dnc.has_method("get_formatted_time") else "12:00"
-	var txt: String = "%s %s" % [hhmm, phase.to_upper()]
+	var txt: String = "%s NIGHT +25%%" % hhmm if phase == "night" else "%s %s" % [hhmm, phase.to_upper()]
 	if txt != _last_time_text:
 		_last_time_text = txt
 		time_label.text = txt

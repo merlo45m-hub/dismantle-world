@@ -627,6 +627,14 @@ func _state_dead(delta: float) -> void:
 	# Dead state - just wait for cleanup
 	pass
 
+func get_effective_aggro_range() -> float:
+	if not is_inside_tree():
+		return aggro_range
+	var dnc = get_node_or_null("/root/DayNightCycle")
+	if dnc != null and dnc.has_method("is_night") and dnc.is_night():
+		return aggro_range * 1.25
+	return aggro_range
+
 func _check_player_detection() -> bool:
 	var player = _get_player()
 	if player == null:
@@ -634,7 +642,7 @@ func _check_player_detection() -> bool:
 		return false
 	
 	var dist = global_position.distance_to(player.global_position)
-	if dist > aggro_range:
+	if dist > get_effective_aggro_range():
 		if current_state != ZombieState.CHASE and current_state != ZombieState.ATTACK:
 			is_aggroed = false
 			_was_aggroed = false
