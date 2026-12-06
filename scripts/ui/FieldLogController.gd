@@ -101,6 +101,17 @@ static func refresh(hud: CanvasLayer, content_label: Label) -> void:
 		var found: bool = wp != null and wp.has_milestone(lm_rid, "poi_" + str(lm["id"]))
 		lines.append("• [%s] %s (%s)" % ["DISCOVERED" if found else "UNDISCOVERED", str(lm["title"]), str(r_names.get(lm_rid, ""))])
 
+	if wp != null and wp.has_method("get_expedition_badges"):
+		var badges: Array = wp.get_expedition_badges()
+		var unlocked_cnt: int = 0
+		for b in badges:
+			if bool(b.get("unlocked", false)):
+				unlocked_cnt += 1
+		lines.append("\n=== EXPEDITION BADGES (%d/%d) ===" % [unlocked_cnt, badges.size()])
+		for b in badges:
+			var tag: String = "UNLOCKED" if bool(b.get("unlocked", false)) else "LOCKED"
+			lines.append("• [%s] %s — %s" % [tag, str(b.get("title", "")), str(b.get("desc", ""))])
+
 	lines.append("\n=== SALVAGE MATERIAL CODEX ===")
 	var materials := [
 		"scrap_metal", "scrap_wood", "rubber_scrap", "copper_wire",

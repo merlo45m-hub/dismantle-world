@@ -277,6 +277,40 @@ func get_discovered_pois_count() -> int:
 					count += 1
 	return count
 
+func get_discovered_landmarks_count() -> int:
+	var count := 0
+	for r in [1, 2, 3, 4]:
+		var arr = completed_milestones.get(r, completed_milestones.get(str(r), []))
+		if arr is Array:
+			for m in arr:
+				if str(m).begins_with("poi_lm_"):
+					count += 1
+	return count
+
+func get_active_towers_count() -> int:
+	var count := 0
+	for r in [1, 2, 3, 4]:
+		if has_milestone(r, "link_tower_active"):
+			count += 1
+	return count
+
+func get_expedition_badges() -> Array[Dictionary]:
+	var save = get_node_or_null("/root/SaveSystem")
+	var dis_cnt: int = save.stat_objects_dismantled if save != null else 0
+	var bosses: int = get_bosses_defeated_count()
+	var towers: int = get_active_towers_count()
+	var landmarks: int = get_discovered_landmarks_count()
+	return [
+		{"id": "first_salvage", "title": "First Salvage", "desc": "Dismantle your first object", "unlocked": dis_cnt >= 1},
+		{"id": "master_dismantler", "title": "Master Dismantler", "desc": "Dismantle 50+ objects", "unlocked": dis_cnt >= 50},
+		{"id": "world_hopper", "title": "World Hopper", "desc": "Unlock all 4 expedition worlds", "unlocked": unlocked_regions.size() >= 4},
+		{"id": "relay_network", "title": "Relay Network", "desc": "Activate all 4 regional Link Towers", "unlocked": towers >= 4},
+		{"id": "boss_hunter", "title": "Boss Hunter", "desc": "Defeat any regional boss", "unlocked": bosses >= 1},
+		{"id": "apex_slayer", "title": "Apex Slayer", "desc": "Defeat all 4 regional bosses", "unlocked": bosses >= 4},
+		{"id": "landmark_explorer", "title": "Landmark Explorer", "desc": "Discover 4 iconic landmarks", "unlocked": landmarks >= 4},
+		{"id": "grand_cartographer", "title": "Grand Cartographer", "desc": "Discover all 8 iconic landmarks", "unlocked": landmarks >= 8}
+	]
+
 func evaluate_expedition_rating() -> Dictionary:
 	var save = get_node_or_null("/root/SaveSystem")
 	var inv = get_node_or_null("/root/InventoryManager")
