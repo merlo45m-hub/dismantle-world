@@ -280,9 +280,9 @@ func _setup_boss_ring() -> void:
 	add_child(ring)
 	_boss_ring_mat = mat
 
-var _enemy_detail_normal_tex: NoiseTexture2D = null
+static var _enemy_detail_normal_tex: NoiseTexture2D = null
 
-func _get_enemy_detail_normal() -> NoiseTexture2D:
+static func get_enemy_detail_normal() -> NoiseTexture2D:
 	if _enemy_detail_normal_tex != null:
 		return _enemy_detail_normal_tex
 	var noise := FastNoiseLite.new()
@@ -297,6 +297,12 @@ func _get_enemy_detail_normal() -> NoiseTexture2D:
 	tex.noise = noise
 	_enemy_detail_normal_tex = tex
 	return _enemy_detail_normal_tex
+
+static func clear_caches() -> void:
+	_enemy_detail_normal_tex = null
+
+func _get_enemy_detail_normal() -> NoiseTexture2D:
+	return get_enemy_detail_normal()
 
 func _apply_pbr_detail(mat: StandardMaterial3D) -> void:
 	if mat == null:

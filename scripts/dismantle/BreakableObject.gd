@@ -34,9 +34,10 @@ var _mesh_node: Node3D = null
 var _hp_bar: WorldHealthBar = null
 var _broken_started: bool = false
 var _damaged_tilted: bool = false
-var _prop_detail_normal_tex: NoiseTexture2D = null
+var _stage1_dented: bool = false
+static var _prop_detail_normal_tex: NoiseTexture2D = null
 
-func _get_prop_detail_normal() -> NoiseTexture2D:
+static func get_prop_detail_normal() -> NoiseTexture2D:
 	if _prop_detail_normal_tex != null:
 		return _prop_detail_normal_tex
 	var noise := FastNoiseLite.new()
@@ -51,6 +52,12 @@ func _get_prop_detail_normal() -> NoiseTexture2D:
 	tex.noise = noise
 	_prop_detail_normal_tex = tex
 	return _prop_detail_normal_tex
+
+static func clear_caches() -> void:
+	_prop_detail_normal_tex = null
+
+func _get_prop_detail_normal() -> NoiseTexture2D:
+	return get_prop_detail_normal()
 
 func _apply_prop_pbr_and_lod(node: Node) -> void:
 	if node is MeshInstance3D:
@@ -135,10 +142,13 @@ func _update_damage_stage() -> void:
 	if next_stage != damage_stage:
 		damage_stage = next_stage
 		damage_stage_changed.emit(damage_stage)
+		if _mesh_node != null and damage_stage == 1 and not _stage1_dented:
+			_stage1_dented = true
+			_mesh_node.scale *= Vector3(1.02, 0.96, 1.02)
 		if _mesh_node != null and damage_stage >= 2 and not _damaged_tilted:
 			_damaged_tilted = true
 			_mesh_node.rotation_degrees.z = randf_range(-7.5, 7.5)
-			_mesh_node.scale *= 0.94
+			_mesh_node.scale *= 0.93
 
 func hit(damage: float, attacker_hardness: int, weak_spot: bool = false) -> Dictionary:
 	var audio = get_node_or_null("/root/AudioManager")

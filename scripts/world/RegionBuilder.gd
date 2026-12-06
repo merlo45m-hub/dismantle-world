@@ -210,7 +210,6 @@ const CUSTOM_MODEL_KEYS: Array = [
 	"terrain_coastal_cliff_m", "terrain_coastal_cliff_l", "terrain_coastal_cliff_xl",
 	"terrain_jagged_peak_m", "terrain_jagged_peak_l", "terrain_jagged_peak_xl",
 	"terrain_glacial_moraine_m", "terrain_glacial_moraine_l",
-	"terrain_rolling_hills_chain_m", "terrain_rolling_hills_chain_l",
 	# Santa Monica Assets v2.7.0+
 	"santa_monica_pier", "muscle_beach_gym", "palisades_park_bench",
 	"bike_path", "will_rogers_beach", "santa_monica_sign",

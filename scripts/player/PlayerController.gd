@@ -485,6 +485,18 @@ func _physics_process(delta: float) -> void:
 					audio.play_cue("footstep")
 	_update_target_ring()
 
+static func get_target_ring_color(target: Node3D, tool_tier: int) -> Color:
+	if target is EnemyUnit:
+		return Palette.PRIMARY
+	if target is BreakableObject:
+		var b := target as BreakableObject
+		if tool_tier > b.hardness_tier:
+			return Palette.SUCCESS
+		if tool_tier == b.hardness_tier:
+			return Palette.WARNING
+		return Palette.DANGER
+	return Palette.SECONDARY
+
 func _update_target_ring() -> void:
 	if _target_ring == null or not is_inside_tree():
 		return
@@ -517,7 +529,7 @@ func _update_target_ring() -> void:
 	if best_node != null:
 		_target_ring.visible = true
 		_target_ring.global_position = Vector3(best_node.global_position.x, 0.08, best_node.global_position.z)
-		var c = Palette.SECONDARY if can_hit else Palette.DANGER
+		var c = get_target_ring_color(best_node, tier)
 		_target_ring_mat.albedo_color = c
 		_target_ring_mat.emission = c
 		if best_node is EnemyUnit:
