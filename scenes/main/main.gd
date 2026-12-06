@@ -73,7 +73,7 @@ func _sync_active_supply_drops() -> void:
 func _on_day_phase_changed(_new_phase: String, _old_phase: String) -> void:
 	sync_day_night_lighting()
 
-func _on_weather_changed(_weather_name: String) -> void:
+func _on_weather_changed(_weather_name: String = "", _desc: String = "", _bonus: float = 1.0) -> void:
 	sync_day_night_lighting()
 
 func sync_day_night_lighting() -> void:
