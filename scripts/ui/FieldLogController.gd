@@ -42,15 +42,37 @@ static func build(hud: CanvasLayer) -> Dictionary:
 	hud.add_child(overlay)
 	return {"overlay": overlay, "label": content_label}
 
+const LANDMARK_CATALOG: Array[Dictionary] = [
+	{"region": 1, "id": "lm_rust_depot", "title": "Armored Rail Depot"},
+	{"region": 1, "id": "lm_rust_overlook", "title": "Scrapyard Overlook"},
+	{"region": 2, "id": "lm_sm_pier", "title": "Santa Monica Pier"},
+	{"region": 2, "id": "lm_sm_ferris", "title": "Pacific Ferris Wheel"},
+	{"region": 3, "id": "lm_crater_biosphere", "title": "Geodesic Biosphere"},
+	{"region": 3, "id": "lm_crater_hangar", "title": "Orbital Cargo Hangar"},
+	{"region": 4, "id": "lm_chi_cloud_gate", "title": "Cloud Gate (The Bean)"},
+	{"region": 4, "id": "lm_chi_willis_plaza", "title": "Willis Tower Plaza"}
+]
+
 static func refresh(hud: CanvasLayer, content_label: Label) -> void:
 	if content_label == null:
 		return
 	var wp = hud.get_node_or_null("/root/WorldProgression")
 	var save = hud.get_node_or_null("/root/SaveSystem")
 	var inv = hud.get_node_or_null("/root/InventoryManager")
+	var dnc = hud.get_node_or_null("/root/DayNightCycle")
 
 	var lines: Array[String] = []
-	lines.append("=== REGIONAL DISMANTLE PROGRESS ===")
+	lines.append("=== EXPEDITION TELEMETRY ===")
+	var time_str: String = dnc.get_formatted_time() if (dnc != null and dnc.has_method("get_formatted_time")) else "12:00"
+	var phase_str: String = str(dnc.get_phase()).to_upper() if (dnc != null and dnc.has_method("get_phase")) else "DAY"
+	var weather_str: String = wp.get_weather_desc() if (wp != null and wp.has_method("get_weather_desc")) else "CLEAR"
+	var rating_str: String = "N/A"
+	if wp != null and wp.has_method("evaluate_expedition_rating"):
+		var eval: Dictionary = wp.evaluate_expedition_rating()
+		rating_str = "%s (%s | Score: %d)" % [str(eval.get("tier", "C")), str(eval.get("pace_badge", "")), int(eval.get("score", 0))]
+	lines.append("• Clock: %s %s | Weather: %s | Rating: %s" % [time_str, phase_str, weather_str, rating_str])
+
+	lines.append("\n=== REGIONAL DISMANTLE PROGRESS ===")
 	var r_names := {1: "Rust Basin", 2: "Santa Monica Coast", 3: "Crater Colony", 4: "Chicago"}
 	for rid in [1, 2, 3, 4]:
 		var r_name: String = r_names.get(rid, "Unknown")
@@ -59,12 +81,25 @@ static func refresh(hud: CanvasLayer, content_label: Label) -> void:
 		var destroyed: int = save.get_region_destroyed_count(rid) if save != null else 0
 		var total_b: int = int(SaveSystem.REGION_TOTAL_BREAKABLES.get(rid, 0))
 		var pct: int = int((float(destroyed) / max(total_b, 1)) * 100.0)
-		lines.append("• Region %d: %s | Tower: %s | Boss: %s | Salvaged: %d/%d (%d%%)" % [
+		var lm_ids: Array = WorldMapOverlay.REGION_LANDMARK_IDS.get(rid, [])
+		var lm_found: int = 0
+		if wp != null:
+			for lm_id in lm_ids:
+				if wp.has_milestone(rid, "poi_" + str(lm_id)):
+					lm_found += 1
+		lines.append("• Region %d: %s | Salvaged: %d/%d (%d%%) | Landmarks: %d/%d | Tower: %s | Boss: %s" % [
 			rid, r_name,
+			destroyed, total_b, pct,
+			lm_found, lm_ids.size(),
 			"ONLINE" if tower_on else "OFFLINE",
-			"DEFEATED" if boss_down else "ACTIVE",
-			destroyed, total_b, pct
+			"DEFEATED" if boss_down else "ACTIVE"
 		])
+
+	lines.append("\n=== ICONIC LANDMARKS CODEX ===")
+	for lm in LANDMARK_CATALOG:
+		var lm_rid: int = int(lm["region"])
+		var found: bool = wp != null and wp.has_milestone(lm_rid, "poi_" + str(lm["id"]))
+		lines.append("• [%s] %s (%s)" % ["DISCOVERED" if found else "UNDISCOVERED", str(lm["title"]), str(r_names.get(lm_rid, ""))])
 
 	lines.append("\n=== SALVAGE MATERIAL CODEX ===")
 	var materials := [
