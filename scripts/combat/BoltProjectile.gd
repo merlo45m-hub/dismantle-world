@@ -8,6 +8,31 @@ var _traveled: float = 0.0
 var _max_range: float = 16.0
 var _shock_duration: float = 0.0
 
+static var _bolt_mesh_cache: BoxMesh = null
+
+static func get_cached_bolt_mesh() -> BoxMesh:
+	if _bolt_mesh_cache != null:
+		return _bolt_mesh_cache
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.14, 0.14, 0.55)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Palette.INFO
+	mat.emission_enabled = true
+	mat.emission = Palette.INFO
+	mat.emission_energy_multiplier = 0.85
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bm.material = mat
+	_bolt_mesh_cache = bm
+	return _bolt_mesh_cache
+
+static func clear_caches() -> void:
+	_bolt_mesh_cache = null
+
+func get_pierce_hardness() -> int:
+	var inv = get_node_or_null("/root/InventoryManager") if is_inside_tree() else null
+	var tool_tier: int = int(inv.equipped_tool_tier) if inv != null else 1
+	return maxi(2, tool_tier - 1)
+
 static func spawn(parent: Node, origin: Vector3, direction: Vector3, damage: float = 38.0, shock_duration: float = 0.0) -> BoltProjectile:
 	if parent == null:
 		return null
@@ -22,16 +47,8 @@ static func spawn(parent: Node, origin: Vector3, direction: Vector3, damage: flo
 	b.rotation.y = atan2(b._dir.x, b._dir.z)
 	
 	var mi = MeshInstance3D.new()
-	var bm = BoxMesh.new()
-	bm.size = Vector3(0.14, 0.14, 0.55)
-	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Palette.INFO
-	mat.emission_enabled = true
-	mat.emission = Palette.INFO
-	mat.emission_energy_multiplier = 0.85
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	bm.material = mat
-	mi.mesh = bm
+	mi.mesh = get_cached_bolt_mesh()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 70.0
 	b.add_child(mi)
 	return b
@@ -56,7 +73,7 @@ func _process(delta: float) -> void:
 			if b is BreakableObject and is_instance_valid(b):
 				var bd = Vector2(global_position.x - b.global_position.x, global_position.z - b.global_position.z).length()
 				if bd <= 0.85:
-					b.hit(_damage * 0.65, 2)
+					b.hit(_damage * 0.65, get_pierce_hardness())
 					DebrisBurst.spawn(get_parent(), global_position, Palette.INFO, 4, 2.2, 0.30)
 					queue_free()
 					return

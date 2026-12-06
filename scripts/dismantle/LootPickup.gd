@@ -12,6 +12,78 @@ var _bob_time: float = 0.0
 var _trail: CPUParticles3D = null
 var _current_vel: Vector3 = Vector3.ZERO
 
+static var _sphere_shape_cache: SphereShape3D = null
+static var _loot_mesh_cache: Dictionary = {}
+static var _beam_mesh_cache: Dictionary = {}
+static var _trail_mesh_cache: Dictionary = {}
+
+static func _get_shared_sphere_shape() -> SphereShape3D:
+	if _sphere_shape_cache == null:
+		_sphere_shape_cache = SphereShape3D.new()
+		_sphere_shape_cache.radius = 0.45
+	return _sphere_shape_cache
+
+static func get_cached_loot_mesh(id: String) -> BoxMesh:
+	if _loot_mesh_cache.has(id):
+		return _loot_mesh_cache[id] as BoxMesh
+	var box := BoxMesh.new()
+	var is_rare: bool = ItemCatalog.is_rare(id) or id == "overcharge" or id == "medkit"
+	box.size = Vector3(0.42, 0.42, 0.42) if is_rare else Vector3(0.28, 0.28, 0.28)
+	var mat := StandardMaterial3D.new()
+	var c: Color = ItemCatalog.get_color(id)
+	mat.albedo_color = c
+	mat.roughness = 0.35
+	mat.metallic = 0.45 if id in ["scrap_metal", "copper_wire", "electronic_board", "steel_plate"] else 0.12
+	mat.rim_enabled = true
+	mat.rim = 0.35
+	mat.rim_tint = 0.6
+	mat.emission_enabled = true
+	mat.emission = c
+	mat.emission_energy_multiplier = 0.85 if is_rare else 0.25
+	box.material = mat
+	_loot_mesh_cache[id] = box
+	return box
+
+static func _get_cached_beam_mesh(id: String) -> CylinderMesh:
+	if _beam_mesh_cache.has(id):
+		return _beam_mesh_cache[id] as CylinderMesh
+	var c: Color = ItemCatalog.get_color(id)
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.04
+	cyl.bottom_radius = 0.12
+	cyl.height = 2.8
+	var bmat := StandardMaterial3D.new()
+	bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bmat.albedo_color = Color(c.r, c.g, c.b, 0.65)
+	bmat.emission_enabled = true
+	bmat.emission = c
+	bmat.emission_energy_multiplier = 0.9
+	cyl.material = bmat
+	_beam_mesh_cache[id] = cyl
+	return cyl
+
+static func _get_cached_trail_mesh(id: String) -> BoxMesh:
+	if _trail_mesh_cache.has(id):
+		return _trail_mesh_cache[id] as BoxMesh
+	var mat := StandardMaterial3D.new()
+	var c: Color = ItemCatalog.get_color(id)
+	mat.albedo_color = c
+	mat.emission_enabled = true
+	mat.emission = c
+	mat.emission_energy_multiplier = 0.85
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.09, 0.09, 0.09)
+	mesh.material = mat
+	_trail_mesh_cache[id] = mesh
+	return mesh
+
+static func clear_caches() -> void:
+	_sphere_shape_cache = null
+	_loot_mesh_cache.clear()
+	_beam_mesh_cache.clear()
+	_trail_mesh_cache.clear()
+
 static func spawn_loot(parent: Node, pos: Vector3, id: String, qty: int = 1) -> void:
 	if parent == null or not parent.is_inside_tree():
 		return
@@ -23,28 +95,12 @@ static func spawn_loot(parent: Node, pos: Vector3, id: String, qty: int = 1) -> 
 	pickup.global_position = pos
 	
 	var col = CollisionShape3D.new()
-	var sphere = SphereShape3D.new()
-	sphere.radius = 0.45
-	col.shape = sphere
+	col.shape = _get_shared_sphere_shape()
 	pickup.add_child(col)
 	
 	var mesh_inst = MeshInstance3D.new()
-	var box = BoxMesh.new()
 	var is_rare = ItemCatalog.is_rare(id) or id == "overcharge" or id == "medkit"
-	box.size = Vector3(0.42, 0.42, 0.42) if is_rare else Vector3(0.28, 0.28, 0.28)
-	var mat = StandardMaterial3D.new()
-	var c = ItemCatalog.get_color(id)
-	mat.albedo_color = c
-	mat.roughness = 0.35
-	mat.metallic = 0.45 if id in ["scrap_metal", "copper_wire", "electronic_board", "steel_plate"] else 0.12
-	mat.rim_enabled = true
-	mat.rim = 0.35
-	mat.rim_tint = 0.6
-	mat.emission_enabled = true
-	mat.emission = c
-	mat.emission_energy_multiplier = 0.85 if is_rare else 0.25
-	box.material = mat
-	mesh_inst.mesh = box
+	mesh_inst.mesh = get_cached_loot_mesh(id)
 	mesh_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh_inst.visibility_range_end = 65.0
 	mesh_inst.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
@@ -53,19 +109,8 @@ static func spawn_loot(parent: Node, pos: Vector3, id: String, qty: int = 1) -> 
 	if is_rare:
 		var beam = MeshInstance3D.new()
 		beam.name = "BeamPillar"
-		var cyl = CylinderMesh.new()
-		cyl.top_radius = 0.04
-		cyl.bottom_radius = 0.12
-		cyl.height = 2.8
-		var bmat = StandardMaterial3D.new()
-		bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		bmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		bmat.albedo_color = Color(c.r, c.g, c.b, 0.65)
-		bmat.emission_enabled = true
-		bmat.emission = c
-		bmat.emission_energy_multiplier = 0.9
-		cyl.material = bmat
-		beam.mesh = cyl
+		beam.mesh = _get_cached_beam_mesh(id)
+		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		beam.position = Vector3(0, 1.4, 0)
 		pickup.add_child(beam)
 
@@ -84,18 +129,7 @@ func _setup_trail() -> void:
 	_trail.explosiveness = 0.0
 	_trail.randomness = 0.2
 	_trail.gravity = Vector3(0, 0.4, 0)
-	
-	var mat = StandardMaterial3D.new()
-	var c = ItemCatalog.get_color(item_id)
-	mat.albedo_color = c
-	mat.emission_enabled = true
-	mat.emission = c
-	mat.emission_energy_multiplier = 0.85
-	
-	var mesh = BoxMesh.new()
-	mesh.size = Vector3(0.09, 0.09, 0.09)
-	mesh.material = mat
-	_trail.mesh = mesh
+	_trail.mesh = _get_cached_trail_mesh(item_id)
 	add_child(_trail)
 
 func _physics_process(delta: float) -> void:
