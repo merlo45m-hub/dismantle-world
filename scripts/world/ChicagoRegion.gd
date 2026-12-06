@@ -167,6 +167,7 @@ func _ready() -> void:
 	# Salvage Workbench - "Millennium Forge"
 	add_crafting_bench(Vector3(8.0, 0, 15.0), "Millennium Forge")
 	add_regional_npc(Vector3(11.0, 0, 14.5), "archivist_mara", "Mara Chen", "Loop Archivist", 4, "side_chicago_skyline", "Catalog the skyline landmarks around Cloud Gate and trade for cells.", Palette.ACCENT, "electronic_board", 3, "overcharge", 1)
+	add_survivor_camp(Vector3(13.8, 0, 16.8), -40.0)
 	
 	# Regional Link Tower - "Cloud Gate Relay"
 	add_link_tower(Vector3(-10.0, 0, 20.0), 4, "Cloud Gate Relay")

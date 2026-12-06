@@ -344,7 +344,7 @@ func _run_suite() -> void:
 	inv.add_item("rubber_scrap", 2)
 	_expect(inv.try_cook_next_stat() and player.max_health == pre_max_hp + 15.0, "Workbench Cook Iron Ration permanently increases Max HP")
 	var pois = get_nodes_in_group("poi")
-	_expect(pois.size() == 2, "RustBasin spawned 2 hidden POIs (got %d)" % pois.size())
+	_expect(pois.size() == 4, "RustBasin spawned 2 hidden POIs and 2 landmark zones (got %d)" % pois.size())
 	if pois.size() > 0 and pois[0] is PointOfInterest:
 		pois[0].discover()
 		_expect(pois[0].discovered, "PointOfInterest discover() marks discovered and awards loot")
@@ -357,7 +357,7 @@ func _run_suite() -> void:
 	wp.complete_milestone(1, "region_mastered")
 	_expect(wp.get_mastered_regions_count() == 1, "WorldProgression tracks mastered regions")
 	_expect(wp.get_discovered_pois_count() >= 1, "WorldProgression tracks discovered POIs")
-	_expect(whm.current_region_node.find_child("RegionAtmosphere", true, false) != null, "Region spawned WorldEnvironment atmosphere")
+	_expect(main_inst.world_env != null and main_inst.world_env.environment != null, "Region applied atmosphere to single host WorldEnvironment")
 	if audio != null:
 		audio.play_cue("poi")
 		_expect(true, "AudioManager play_cue executes cleanly")
@@ -824,7 +824,7 @@ func _run_suite() -> void:
 	_expect(chicago_region.find_child("LinkTower", true, false) != null, "ChicagoRegion has Cloud Gate Relay Link Tower")
 	_expect(chicago_region.find_child("TransportHub_2", true, false) != null, "ChicagoRegion has Lake Shore Tram to Drowned Sector")
 	_expect(chicago_region.find_child("TransportHub_3", true, false) != null, "ChicagoRegion has Skyway Shuttle to Crater Colony")
-	_expect(chicago_region.find_child("RegionAtmosphere", true, false) != null, "ChicagoRegion spawns WorldEnvironment with blue hour atmosphere")
+	_expect(main_inst.find_children("*", "WorldEnvironment", true, false).size() == 1 and main_inst.world_env.environment != null, "ChicagoRegion applies blue hour atmosphere onto single host WorldEnvironment")
 	
 	# Test Chicago shaders are applied
 	var bean = chicago_region.find_child("CloudGate", true, false)
@@ -988,7 +988,7 @@ func _run_suite() -> void:
 	if audio != null:
 		audio.update_ambient_region(4)
 		_expect(audio._ambient_player.stream != null and audio._current_ambient_region == 4, "AudioManager generates dedicated Chicago (Region 4) ambient drone")
-	_expect(whm.current_region_node.find_children("*", "WorldEnvironment", true, false).size() == 1, "Active region maintains single unified WorldEnvironment without duplicates")
+	_expect(main_inst.find_children("*", "WorldEnvironment", true, false).size() == 1, "Main scene + active region maintain strictly one WorldEnvironment without duplicates")
 	for bkey in ["commercial_shop_a", "commercial_shop_b", "commercial_cafe_d", "commercial_tower_a", "industrial_factory_a", "industrial_refinery_c", "industrial_silo_h", "industrial_warehouse_l"]:
 		_expect(RegionBuilder.MODELS.has(bkey) and ResourceLoader.exists(RegionBuilder.MODELS[bkey]), "CC0 district building %s is registered and importable" % bkey)
 
@@ -1004,6 +1004,57 @@ func _run_suite() -> void:
 		_expect(ev_drop.has("pos") and ev_drop["pos"] == [4.0, 0.0, -4.0], "EventSystem.trigger_supply_drop attaches coordinates before emit")
 		_expect(hud.notice_banner.text.contains("SUPPLY DROP"), "HUD displays banner alert on EventSystem.event_started")
 		evs_live.resolve_event(str(ev_drop["id"]), true)
+
+	# Phase 27: Lighting & Day/Night (#74), Static Caches & Target Ring (#75), Landmark Zones (#76), Survival Camps (#77)
+	var dnc_sys = root.get_node_or_null("/root/DayNightCycle")
+	_expect(dnc_sys != null and hud.time_label != null, "HUD mounts live DayNightCycle TimeLabel badge")
+	if dnc_sys != null:
+		dnc_sys.set_time(12.0)
+		main_inst.sync_day_night_lighting()
+		var day_energy: float = main_inst.sun_light.light_energy
+		hud._refresh_time_badge()
+		_expect(hud.time_label.text.contains("DAY"), "HUD TimeLabel displays DAY at 12:00")
+		dnc_sys.set_time(22.5)
+		main_inst.sync_day_night_lighting()
+		var night_energy: float = main_inst.sun_light.light_energy
+		hud._refresh_time_badge()
+		_expect(night_energy < day_energy, "DayNightCycle lowers DirectionalLight3D energy at night in Regions 1-3")
+		_expect(hud.time_label.text.contains("NIGHT"), "HUD TimeLabel displays NIGHT at 22:30")
+		dnc_sys.set_time(12.0)
+		main_inst.sync_day_night_lighting()
+
+	# Static normal-map cache sharing & target ring readiness colors (#75)
+	_expect(BreakableObject.get_prop_detail_normal() == BreakableObject.get_prop_detail_normal(), "BreakableObject shares static NoiseTexture2D normal map across instances")
+	_expect(EnemyUnit.get_enemy_detail_normal() == EnemyUnit.get_enemy_detail_normal(), "EnemyUnit shares static NoiseTexture2D normal map across instances")
+	var tr_probe := BreakableObject.new()
+	tr_probe.hardness_tier = 3
+	_expect(PlayerController.get_target_ring_color(tr_probe, 4) == Palette.SUCCESS, "Target ring shows SUCCESS color when tool tier exceeds hardness")
+	_expect(PlayerController.get_target_ring_color(tr_probe, 3) == Palette.WARNING, "Target ring shows WARNING color when tool tier matches hardness")
+	_expect(PlayerController.get_target_ring_color(tr_probe, 2) == Palette.DANGER, "Target ring shows DANGER color when tool tier is below hardness")
+	tr_probe.free()
+
+	# Iconic landmark discovery zones across all 4 worlds (#76)
+	var rust_lm = whm.current_region_node.find_child("LandmarkZone_lm_rust_depot", true, false) as PointOfInterest
+	_expect(rust_lm != null and rust_lm.is_in_group("landmark_zone"), "Rust Basin mounts Armored Rail Depot landmark zone")
+	_expect(whm.current_region_node.find_child("LandmarkZone_lm_rust_overlook", true, false) != null, "Rust Basin mounts Scrapyard Overlook landmark zone")
+	if rust_lm != null:
+		rust_lm.discover()
+		_expect(wp.has_milestone(1, "poi_lm_rust_depot"), "Discovering landmark zone records WorldProgression milestone")
+		WorldMapOverlay.refresh(hud, hud._world_map_state)
+		var card1_lbl := hud.world_map_overlay.find_child("WorldMapCard_1", true, false).find_child("InfoLabel", true, false) as Label
+		_expect(card1_lbl != null and card1_lbl.text.contains("Landmarks: 1/2"), "WorldMapOverlay displays landmark discovery progress")
+	for check_hop in [[2, "LandmarkZone_lm_sm_pier", "LandmarkZone_lm_sm_ferris"], [3, "LandmarkZone_lm_crater_biosphere", "LandmarkZone_lm_crater_hangar"], [4, "LandmarkZone_lm_chi_cloud_gate", "LandmarkZone_lm_chi_willis_plaza"]]:
+		whm.request_hop(int(check_hop[0]))
+		await process_frame
+		_expect(whm.current_region_node.find_child(str(check_hop[1]), true, false) != null, "Region %d mounts landmark zone %s" % [int(check_hop[0]), str(check_hop[1])])
+		_expect(whm.current_region_node.find_child(str(check_hop[2]), true, false) != null, "Region %d mounts landmark zone %s" % [int(check_hop[0]), str(check_hop[2])])
+		_expect(main_inst.find_children("*", "WorldEnvironment", true, false).size() == 1, "Region %d maintains single WorldEnvironment after hop" % int(check_hop[0]))
+	whm.request_hop(1)
+	await process_frame
+
+	# Kenney Survival Kit CC0 camp props (#77)
+	for campkey in ["camp_tent", "camp_tent_open", "camp_barrel_water", "camp_chest", "camp_workbench", "camp_firepit"]:
+		_expect(RegionBuilder.MODELS.has(campkey) and ResourceLoader.exists(RegionBuilder.MODELS[campkey]), "CC0 Survival Kit camp prop %s is registered and importable" % campkey)
 
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
@@ -1024,6 +1075,8 @@ func _run_suite() -> void:
 	DebrisBurst.clear_pool()
 	DebrisChunk.clear_all()
 	FloatingText.clear_pool()
+	BreakableObject.clear_caches()
+	EnemyUnit.clear_caches()
 	_expect(save.stat_objects_dismantled == 0, "SaveSystem reset clears expedition stats")
 	main_inst.queue_free()
 	await process_frame

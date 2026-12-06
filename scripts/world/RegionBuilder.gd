@@ -170,6 +170,13 @@ const MODELS: Dictionary = {
 	"nature_tree_oak": "res://assets/models/props/nature_tree_oak.glb",
 	"nature_tree_park": "res://assets/models/props/nature_tree_park.glb",
 	"nature_bush_coastal": "res://assets/models/props/nature_bush_coastal.glb",
+	# Curated CC0 Survival Kit Camp Props (Regional NPC Hubs)
+	"camp_tent": "res://assets/models/props/camp_tent.glb",
+	"camp_tent_open": "res://assets/models/props/camp_tent_open.glb",
+	"camp_barrel_water": "res://assets/models/props/camp_barrel_water.glb",
+	"camp_chest": "res://assets/models/props/camp_chest.glb",
+	"camp_workbench": "res://assets/models/props/camp_workbench.glb",
+	"camp_firepit": "res://assets/models/props/camp_firepit.glb",
 }
 
 const CUSTOM_MODEL_KEYS: Array = [
@@ -217,6 +224,9 @@ const CUSTOM_MODEL_KEYS: Array = [
 	"hotel_casa_del_mar", "looff_hippodrome", "venice_skate_park",
 	"third_st_promenade_kiosk", "beach_volleyball_court",
 	"lifeguard_tower_modern", "lifeguard_tower_classic",
+	# CC0 Survival Kit Camp Props
+	"camp_tent", "camp_tent_open", "camp_barrel_water",
+	"camp_chest", "camp_workbench", "camp_firepit",
 ]
 
 const PROP_PALETTE: Dictionary = {
@@ -843,6 +853,16 @@ func add_regional_npc(
 	npc.add_child(_make_world_label("%s\n[%s]" % [display_name.to_upper(), role_title.to_upper()], 2.35, accent_color))
 	add_child(npc)
 	return npc
+
+func add_survivor_camp(center: Vector3, rot_y_deg: float = 0.0) -> void:
+	var rad := deg_to_rad(rot_y_deg)
+	var basis_y := Basis(Vector3.UP, rad)
+	add_landmark("camp_tent", center + basis_y * Vector3(2.0, 0.0, 1.4), rot_y_deg - 25.0, 1.85)
+	add_landmark("camp_tent_open", center + basis_y * Vector3(-2.1, 0.0, 1.6), rot_y_deg + 20.0, 1.75)
+	add_landmark("camp_barrel_water", center + basis_y * Vector3(1.5, 0.0, -1.1), rot_y_deg, 1.45)
+	add_landmark("camp_chest", center + basis_y * Vector3(-1.3, 0.0, -0.9), rot_y_deg + 15.0, 1.45)
+	add_landmark("camp_workbench", center + basis_y * Vector3(0.3, 0.0, 2.2), rot_y_deg, 1.5)
+	add_landmark("camp_firepit", center + basis_y * Vector3(-0.2, 0.0, 0.4), rot_y_deg, 1.45)
 
 func add_transport_hub(pos: Vector3, target_region: int, title: String, beacon_color: Color) -> TransportHub:
 	var hub = TransportHub.new()

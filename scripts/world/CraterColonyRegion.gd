@@ -21,6 +21,7 @@ func _ready() -> void:
 	# Salvage Workbench near landing pad
 	add_crafting_bench(Vector3(5.5, 0, 9.0), "Colony Forge Bench")
 	add_regional_npc(Vector3(8.5, 0, 8.5), "cmdr_kane", "Commander Kane", "Colony Commander", 3, "side_crater_cores", "Secure reactor cores and I can supply grenades for the push to Chicago.", Palette.INFO, "titanium_plate", 3, "scrap_grenade", 2)
+	add_survivor_camp(Vector3(11.0, 0, 10.6), -35.0)
 	
 	# Regional Link Tower
 	add_link_tower(Vector3(-12.5, 0, 5.5), 3, "Colony Comms Tower")

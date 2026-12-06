@@ -21,6 +21,7 @@ func _ready() -> void:
 	# Salvage Workbench right near spawn
 	add_crafting_bench(Vector3(4.5, 0, 2.5), "Rust Basin Workbench")
 	add_regional_npc(Vector3(7.2, 0, 1.5), "mech_rex", "Rex", "Scrap Engineer", 1, "side_rust_salvage", "Strip those yard vehicles and I will trade you field kits.", Palette.PRIMARY, "scrap_metal", 6, "medkit", 1)
+	add_survivor_camp(Vector3(9.4, 0, 3.8), -35.0)
 	
 	# Regional Link Tower (clears radar fog + rewards grenades)
 	add_link_tower(Vector3(-12.5, 0, 5.5), 1, "Rust Basin Link Tower")
