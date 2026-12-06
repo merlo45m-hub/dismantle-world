@@ -74,11 +74,10 @@ TRI_BUDGETS = {
 _materials_cache = {}
 
 def get_mat(name, color, rough=0.7, metal=0.0, emit=0.0):
-    key = f"{name}_{color}_{rough}_{metal}_{emit}"
-    if key in _materials_cache:
-        return _materials_cache[key]
-    
-    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name=name)
+    key = f"{name}_{round(color[0],2)}_{round(color[1],2)}_{round(color[2],2)}"
+    if key in bpy.data.materials:
+        return bpy.data.materials[key]
+    mat = bpy.data.materials.new(name=key)
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
     bsdf.inputs["Base Color"].default_value = (*color, 1.0)
@@ -87,7 +86,6 @@ def get_mat(name, color, rough=0.7, metal=0.0, emit=0.0):
     if emit > 0.0:
         bsdf.inputs["Emission Color"].default_value = (*color, 1.0)
         bsdf.inputs["Emission Strength"].default_value = emit
-    _materials_cache[key] = mat
     return mat
 
 
@@ -231,8 +229,8 @@ def build_seaworn_boulder(out_path, size='medium', variant=0):
         for f in {f for v in barnacle["verts"] for f in v.link_faces}:
             f.material_index = 1  # Barnacle material
     
-    bm.ops.remove_doubles(verts=bm.verts, dist=0.0005)
-    bm.ops.recalc_face_normals(faces=bm.faces)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     
     mesh = bpy.data.meshes.new("SeawornBoulderMesh")
     bm.to_mesh(mesh)
@@ -279,8 +277,8 @@ def build_pier_stone(out_path, variant=0):
     collar_mat = get_mat("CollarMetal", CHICAGO_STEEL_BLUE, rough=0.4, metal=0.7)
     
     # Assign materials
-    bm.ops.remove_doubles(verts=bm.verts, dist=0.0005)
-    bm.ops.recalc_face_normals(faces=bm.faces)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     
     mesh = bpy.data.meshes.new("PierStoneMesh")
     bm.to_mesh(mesh)
@@ -375,8 +373,8 @@ def build_limestone_block(out_path, size='medium', variant=0):
     stone_mat = get_mat("Limestone", RUST_RAW_CONCRETE, rough=0.75, metal=0.02)
     groove_mat = get_mat("LimestoneGroove", (0.35, 0.35, 0.38), rough=0.9, metal=0.0)
     
-    bm.ops.remove_doubles(verts=bm.verts, dist=0.0005)
-    bm.ops.recalc_face_normals(faces=bm.faces)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     
     mesh = bpy.data.meshes.new("LimestoneMesh")
     bm.to_mesh(mesh)
@@ -422,8 +420,8 @@ def build_granite_boulder(out_path, size='medium', variant=0):
         v.co *= scales.get('medium', 1.0)
     
     stone_mat = get_mat("Granite", RUST_CORRUGATED_TIN, rough=0.65, metal=0.15)
-    bm.ops.remove_doubles(verts=bm.verts, dist=0.0005)
-    bm.ops.recalc_face_normals(faces=bm.faces)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     
     mesh = bpy.data.meshes.new("GraniteMesh")
     bm.to_mesh(mesh)
@@ -470,8 +468,8 @@ def build_sandstone_slab(out_path, size='medium', variant=0):
     stone_mat = get_mat("Sandstone", RUST_RUST_ORANGE, rough=0.8, metal=0.02)
     layer_mat = get_mat("SandstoneLayer", (0.75, 0.38, 0.15), rough=0.85, metal=0.02)
     
-    bm.ops.remove_doubles(verts=bm.verts, dist=0.0005)
-    bm.ops.recalc_face_normals(faces=bm.faces)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     
     mesh = bpy.data.meshes.new("SandstoneMesh")
     bm.to_mesh(mesh)
@@ -528,8 +526,8 @@ def build_basalt_column(out_path, size='medium', variant=0):
     stone_mat = get_mat("Basalt", CRATER_CARBON_BLACK, rough=0.6, metal=0.15)
     joint_mat = get_mat("BasaltJoint", (0.05, 0.05, 0.05), rough=0.9, metal=0.05)
     
-    bm.ops.remove_doubles(verts=bm.verts, dist=0.0005)
-    bm.ops.recalc_face_normals(faces=bm.faces)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     
     mesh = bpy.data.meshes.new("BasaltColumnMesh")
     bm.to_mesh(mesh)
@@ -574,8 +572,8 @@ def build_vesicular_lava(out_path, size='medium', variant=0):
     
     stone_mat = get_mat("VesicularLava", (0.55, 0.55, 0.55), rough=0.9, metal=0.02)
     
-    bm.ops.remove_doubles(verts=bm.verts, dist=0.0005)
-    bm.ops.recalc_face_normals(faces=bm.faces)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     
     mesh = bpy.data.meshes.new("VesicularLavaMesh")
     bm.to_mesh(mesh)
@@ -615,8 +613,8 @@ def build_obsidian_shard(out_path, size='small', variant=0):
     
     stone_mat = get_mat("Obsidian", CRATER_CARBON_BLACK, rough=0.05, metal=0.95, emit=0.1)
     
-    bm.ops.remove_doubles(verts=bm.verts, dist=0.0005)
-    bm.ops.recalc_face_normals(faces=bm.faces)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     
     mesh = bpy.data.meshes.new("ObsidianMesh")
     bm.to_mesh(mesh)
@@ -697,8 +695,8 @@ def build_dry_stone_wall_segment(out_path, variant=0):
     stone_mat = get_mat("DryStoneWall", CRATER_REGOLITH, rough=0.85, metal=0.05)
     mortar_mat = get_mat("MortarGap", (0.1, 0.1, 0.1), rough=0.9, metal=0.0)
     
-    bm.ops.remove_doubles(verts=bm.verts, dist=0.0005)
-    bm.ops.recalc_face_normals(faces=bm.faces)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     
     mesh = bpy.data.meshes.new("DryStoneWallMesh")
     bm.to_mesh(mesh)
@@ -733,8 +731,8 @@ def build_stepping_stone(out_path, variant=0):
     
     stone_mat = get_mat("SteppingStone", CHICAGO_PLAZA_GREY, rough=0.8, metal=0.05)
     
-    bm.ops.remove_doubles(verts=bm.verts, dist=0.0005)
-    bm.ops.recalc_face_normals(faces=bm.faces)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     
     mesh = bpy.data.meshes.new("SteppingStoneMesh")
     bm.to_mesh(mesh)
@@ -779,8 +777,8 @@ def build_stone_bench(out_path, variant=0):
     
     stone_mat = get_mat("StoneBench", CHICAGO_BUILDING_DARK, rough=0.8, metal=0.1)
     
-    bm.ops.remove_doubles(verts=bm.verts, dist=0.0005)
-    bm.ops.recalc_face_normals(faces=bm.faces)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     
     mesh = bpy.data.meshes.new("StoneBenchMesh")
     bm.to_mesh(mesh)
@@ -829,8 +827,8 @@ def build_millstone(out_path, variant=0):
     stone_mat = get_mat("Millstone", CHICAGO_PLAZA_GREY, rough=0.75, metal=0.05)
     groove_mat = get_mat("MillstoneGroove", (0.3, 0.3, 0.3), rough=0.9, metal=0.0)
     
-    bm.ops.remove_doubles(verts=bm.verts, dist=0.0005)
-    bm.ops.recalc_face_normals(faces=bm.faces)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     
     mesh = bpy.data.meshes.new("MillstoneMesh")
     bm.to_mesh(mesh)
@@ -880,8 +878,8 @@ def build_foundation_ruin(out_path, variant=0):
             if random.random() < 0.15:
                 bm.verts.remove(v)
         
-        bm.ops.remove_doubles(verts=bm.verts, dist=0.0005)
-        bm.ops.recalc_face_normals(faces=bm.faces)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         
         mesh = bpy.data.meshes.new(f"FoundationWall_{seg}")
         bm.to_mesh(mesh)
@@ -903,56 +901,33 @@ if __name__ == "__main__":
     base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     out = os.path.join(base, "assets", "models", "props")
     os.makedirs(out, exist_ok=True)
-    
+
     print("=== STONE/ROCK ASSET GENERATION START ===")
-    
-    # Coastal stones
-    for v in range(2):
-        build_seaworn_boulder(os.path.join(out, f"stone_seaworn_boulder_m_{v}.glb"), 'medium', v)
-    build_seaworn_boulder(os.path.join(out, "stone_seaworn_boulder_l_0.glb"), 'large', 0)
-    build_seaworn_boulder(os.path.join(out, "stone_seaworn_boulder_xl_0.glb"), 'xlarge', 0)
-    
-    for v in range(2):
-        build_pier_stone(os.path.join(out, f"stone_pier_stone_{v}.glb"), v)
-    
+
+    build_seaworn_boulder(os.path.join(out, "stone_seaworn_boulder_s.glb"), 'small', 0)
+    build_seaworn_boulder(os.path.join(out, "stone_seaworn_boulder_m.glb"), 'medium', 0)
+    build_seaworn_boulder(os.path.join(out, "stone_seaworn_boulder_l.glb"), 'large', 0)
+    build_seaworn_boulder(os.path.join(out, "stone_seaworn_boulder_xl.glb"), 'xlarge', 0)
+    build_pier_stone(os.path.join(out, "stone_pier_stone.glb"), 0)
     build_beach_cobbles(os.path.join(out, "stone_beach_cobbles.glb"))
-    
-    # Inland/Industrial
-    for s in ['small', 'medium', 'large']:
-        build_limestone_block(os.path.join(out, f"stone_limestone_block_{s}.glb"), s)
-    
-    for s in ['small', 'medium', 'large']:
-        build_granite_boulder(os.path.join(out, f"stone_granite_boulder_{s}.glb"), s)
-    
-    for s in ['medium', 'large']:
-        build_sandstone_slab(os.path.join(out, f"stone_sandstone_slab_{s}.glb"), s)
-    
-    # Volcanic/Exotic
-    for s in ['small', 'medium', 'large']:
-        build_basalt_column(os.path.join(out, f"stone_basalt_column_{s}.glb"), s)
-    
-    for s in ['small', 'medium']:
-        build_vesicular_lava(os.path.join(out, f"stone_vesicular_lava_{s}.glb"), s)
-    
-    for v in range(3):
-        build_obsidian_shard(os.path.join(out, f"stone_obsidian_shard_{v}.glb"), 'small', v)
-    
-    # Decorative
-    for v in range(2):
-        build_cairn(os.path.join(out, f"stone_cairn_{v}.glb"), v)
-    
-    for v in range(2):
-        build_dry_stone_wall_segment(os.path.join(out, f"stone_dry_wall_{v}.glb"), v)
-    
-    for v in range(4):
-        build_stepping_stone(os.path.join(out, f"stone_stepping_{v}.glb"), v)
-    
-    for v in range(2):
-        build_stone_bench(os.path.join(out, f"stone_bench_{v}.glb"), v)
-    
+
+    for short_s, full_s in [('s', 'small'), ('m', 'medium'), ('l', 'large')]:
+        build_limestone_block(os.path.join(out, f"stone_limestone_block_{short_s}.glb"), full_s)
+        build_granite_boulder(os.path.join(out, f"stone_granite_boulder_{short_s}.glb"), full_s)
+        build_basalt_column(os.path.join(out, f"stone_basalt_column_{short_s}.glb"), full_s)
+
+    for short_s, full_s in [('m', 'medium'), ('l', 'large')]:
+        build_sandstone_slab(os.path.join(out, f"stone_sandstone_slab_{short_s}.glb"), full_s)
+
+    for short_s, full_s in [('s', 'small'), ('m', 'medium')]:
+        build_vesicular_lava(os.path.join(out, f"stone_vesicular_lava_{short_s}.glb"), full_s)
+
+    build_obsidian_shard(os.path.join(out, "stone_obsidian_shard.glb"), 'small', 0)
+    build_cairn(os.path.join(out, "stone_cairn.glb"), 0)
+    build_dry_stone_wall_segment(os.path.join(out, "stone_dry_wall.glb"), 0)
+    build_stepping_stone(os.path.join(out, "stone_stepping.glb"), 0)
+    build_stone_bench(os.path.join(out, "stone_bench.glb"), 0)
     build_millstone(os.path.join(out, "stone_millstone.glb"))
-    
-    for v in range(2):
-        build_foundation_ruin(os.path.join(out, f"stone_foundation_ruin_{v}.glb"), v)
-    
+    build_foundation_ruin(os.path.join(out, "stone_foundation_ruin.glb"), 0)
+
     print("=== STONE/ROCK ASSET GENERATION COMPLETE ===")
