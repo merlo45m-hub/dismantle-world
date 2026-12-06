@@ -1690,8 +1690,8 @@ func add_cloud_gate(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) 
 		if packed != null:
 			var inst = packed.instantiate() as Node3D
 			_apply_chicago_shader(inst, "cloud_gate")
-			inst.scale = Vector3.ONE * scale_f
 			root.add_child(inst)
+			add_child(root)
 			return root
 	
 	# Fallback: simple ovoid
@@ -1724,8 +1724,8 @@ func add_willis_tower(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0
 		if packed != null:
 			var inst = packed.instantiate() as Node3D
 			_apply_chicago_shader(inst, "willis_tower")
-			inst.scale = Vector3.ONE * scale_f
 			root.add_child(inst)
+			add_child(root)
 			return root
 	
 	# Fallback procedural
@@ -1786,8 +1786,8 @@ func add_trump_tower(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0)
 		if packed != null:
 			var inst = packed.instantiate() as Node3D
 			_apply_chicago_shader(inst, "trump_tower")
-			inst.scale = Vector3.ONE * scale_f
 			root.add_child(inst)
+			add_child(root)
 			return root
 	
 	# Fallback
@@ -1819,8 +1819,8 @@ func add_aon_center(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) 
 		if packed != null:
 			var inst = packed.instantiate() as Node3D
 			_apply_chicago_shader(inst, "aon_center")
-			inst.scale = Vector3.ONE * scale_f
 			root.add_child(inst)
+			add_child(root)
 			return root
 	
 	# Fallback
@@ -1869,8 +1869,8 @@ func add_carbide_carbon(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1
 		if packed != null:
 			var inst = packed.instantiate() as Node3D
 			_apply_chicago_shader(inst, "carbide_carbon")
-			inst.scale = Vector3.ONE * scale_f
 			root.add_child(inst)
+			add_child(root)
 			return root
 	
 	# Fallback: main shaft
@@ -1941,8 +1941,8 @@ func add_crain_communications(pos: Vector3, rot_y_deg: float = 0.0, scale_f: flo
 		if packed != null:
 			var inst = packed.instantiate() as Node3D
 			_apply_chicago_shader(inst, "crain_communications")
-			inst.scale = Vector3.ONE * scale_f
 			root.add_child(inst)
+			add_child(root)
 			return root
 	
 	# Fallback
@@ -2006,8 +2006,8 @@ func add_smurfit_stone(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.
 		if packed != null:
 			var inst = packed.instantiate() as Node3D
 			_apply_chicago_shader(inst, "smurfit_stone")
-			inst.scale = Vector3.ONE * scale_f
 			root.add_child(inst)
+			add_child(root)
 			return root
 	
 	# Fallback
@@ -2095,8 +2095,8 @@ func add_st_regis(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) ->
 		if packed != null:
 			var inst = packed.instantiate() as Node3D
 			_apply_chicago_shader(inst, "st_regis")
-			inst.scale = Vector3.ONE * scale_f
 			root.add_child(inst)
+			add_child(root)
 			return root
 	
 	# Fallback: three towers
@@ -2159,8 +2159,8 @@ func add_john_hancock(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0
 		if packed != null:
 			var inst = packed.instantiate() as Node3D
 			_apply_chicago_shader(inst, "john_hancock")
-			inst.scale = Vector3.ONE * scale_f
 			root.add_child(inst)
+			add_child(root)
 			return root
 	
 	# Fallback
