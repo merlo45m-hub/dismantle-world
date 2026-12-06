@@ -192,6 +192,11 @@ const MODELS: Dictionary = {
 	"rail_freight_car": "res://assets/models/props/rail_freight_car.glb",
 	"tram_classic": "res://assets/models/props/tram_classic.glb",
 	"tram_chicago_l": "res://assets/models/props/tram_chicago_l.glb",
+	# Curated CC0 Watercraft Harbor Boats (Santa Monica Coast & Chicago Waterfront)
+	"boat_tugboat": "res://assets/models/props/boat_tugboat.glb",
+	"boat_sailboat": "res://assets/models/props/boat_sailboat.glb",
+	"boat_fishing": "res://assets/models/props/boat_fishing.glb",
+	"boat_cargo_ship": "res://assets/models/props/boat_cargo_ship.glb",
 }
 
 const CUSTOM_MODEL_KEYS: Array = [
@@ -248,6 +253,8 @@ const CUSTOM_MODEL_KEYS: Array = [
 	"road_worklight", "road_power_pole", "road_boulevard_lamp", "road_overpass",
 	# CC0 Train & Tram Transit Props
 	"rail_diesel_engine", "rail_freight_car", "tram_classic", "tram_chicago_l",
+	# CC0 Watercraft Harbor Boats
+	"boat_tugboat", "boat_sailboat", "boat_fishing", "boat_cargo_ship",
 ]
 
 const PROP_PALETTE: Dictionary = {

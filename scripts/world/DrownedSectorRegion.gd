@@ -177,6 +177,11 @@ func _ready() -> void:
 	add_landmark("lifeguard_tower_classic", Vector3(19.5, 0, 6.0), -90.0, 0.7)
 	add_landmark("bike_path", Vector3(0.0, 0.02, 15.5), 90.0, 0.6)
 	add_landmark("will_rogers_beach", Vector3(-24.0, -0.4, 22.0), 15.0, 0.45)
+	# CC0 Watercraft Harbor Boats moored off Santa Monica Pier
+	add_landmark("boat_tugboat", Vector3(-26.5, -1.1, -14.0), 35.0, 2.2)
+	add_landmark("boat_fishing", Vector3(25.5, -1.1, -8.0), -110.0, 2.0)
+	add_landmark("boat_sailboat", Vector3(-29.0, -1.1, -24.0), 15.0, 2.4)
+	add_landmark("boat_cargo_ship", Vector3(34.0, -1.1, -30.0), -35.0, 2.8)
 	add_zone_sign(Vector3(6.5, 0, -19.0), "SANTA MONICA PIER & BOARDWALK", Palette.ACCENT)
 	add_landmark_zone("lm_sm_pier", Vector3(6.5, 0, -17.5), "Santa Monica Pier", "titanium_plate", 2)
 	add_landmark_zone("lm_sm_ferris", Vector3(-6.5, 0, -17.5), "Pacific Ferris Wheel", "ceramic_turbine", 1)

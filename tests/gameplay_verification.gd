@@ -1134,6 +1134,18 @@ func _run_suite() -> void:
 	for trkey in ["rail_diesel_engine", "rail_freight_car", "tram_classic", "tram_chicago_l"]:
 		_expect(RegionBuilder.MODELS.has(trkey) and ResourceLoader.exists(RegionBuilder.MODELS[trkey]), "CC0 Train Kit asset %s is registered and importable" % trkey)
 
+	# Phase 31 (v3.0.0 Milestone): Explosive Static Caches (#90), 8-Badge Achievements (#91), WorldMap Codex Jump (#92), Watercraft Kit (#93)
+	_expect(ScrapGrenade.get_cached_grenade_mesh() == ScrapGrenade.get_cached_grenade_mesh(), "ScrapGrenade caches static SphereMesh across throws")
+	_expect(ScrapGrenade.get_cached_blast_ring_mesh() == ScrapGrenade.get_cached_blast_ring_mesh(), "ScrapGrenade caches static blast TorusMesh")
+	_expect(ScrapTripmine.get_cached_base_mesh() == ScrapTripmine.get_cached_base_mesh(), "ScrapTripmine caches static CylinderMesh base")
+	var badges_list: Array = wp.get_expedition_badges()
+	_expect(badges_list.size() == 8, "WorldProgression defines all 8 Expedition Achievement badges (got %d)" % badges_list.size())
+	FieldLogController.refresh(hud, hud.field_log_content_label)
+	_expect(hud.field_log_content_label.text.contains("EXPEDITION BADGES"), "FieldLogController renders Expedition Badges progress section")
+	_expect(hud.world_map_overlay.find_child("WorldMapCodexButton", true, false) != null, "WorldMapOverlay includes 1-tap Field Log & Badges Codex shortcut")
+	for boatkey in ["boat_tugboat", "boat_sailboat", "boat_fishing", "boat_cargo_ship"]:
+		_expect(RegionBuilder.MODELS.has(boatkey) and ResourceLoader.exists(RegionBuilder.MODELS[boatkey]), "CC0 Watercraft Kit boat %s is registered and importable" % boatkey)
+
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:
@@ -1157,6 +1169,8 @@ func _run_suite() -> void:
 	EnemyUnit.clear_caches()
 	LootPickup.clear_caches()
 	BoltProjectile.clear_caches()
+	ScrapGrenade.clear_caches()
+	ScrapTripmine.clear_caches()
 	_expect(save.stat_objects_dismantled == 0, "SaveSystem reset clears expedition stats")
 	main_inst.queue_free()
 	await process_frame
