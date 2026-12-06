@@ -15,6 +15,29 @@ var _diode_mat: StandardMaterial3D = null
 var _ring_mat: StandardMaterial3D = null
 var _mesh_node: MeshInstance3D = null
 
+static var _base_mesh_cache: CylinderMesh = null
+
+static func get_cached_base_mesh() -> CylinderMesh:
+	if _base_mesh_cache != null:
+		return _base_mesh_cache
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.32
+	cyl.bottom_radius = 0.36
+	cyl.height = 0.10
+	var bmat := StandardMaterial3D.new()
+	bmat.albedo_color = Palette.BORDER
+	bmat.metallic = 0.65
+	bmat.roughness = 0.38
+	bmat.rim_enabled = true
+	bmat.rim = 0.3
+	bmat.rim_tint = 0.5
+	cyl.material = bmat
+	_base_mesh_cache = cyl
+	return _base_mesh_cache
+
+static func clear_caches() -> void:
+	_base_mesh_cache = null
+
 static func deploy(parent: Node, origin: Vector3, hardness_tier: int) -> Node3D:
 	if parent == null:
 		return null
@@ -27,19 +50,8 @@ static func deploy(parent: Node, origin: Vector3, hardness_tier: int) -> Node3D:
 	
 	# Base disc
 	var base_mi = MeshInstance3D.new()
-	var cyl = CylinderMesh.new()
-	cyl.top_radius = 0.32
-	cyl.bottom_radius = 0.36
-	cyl.height = 0.10
-	var bmat = StandardMaterial3D.new()
-	bmat.albedo_color = Palette.BORDER
-	bmat.metallic = 0.65
-	bmat.roughness = 0.38
-	bmat.rim_enabled = true
-	bmat.rim = 0.3
-	bmat.rim_tint = 0.5
-	cyl.material = bmat
-	base_mi.mesh = cyl
+	base_mi.mesh = get_cached_base_mesh()
+	base_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	base_mi.visibility_range_end = 65.0
 	mine.add_child(base_mi)
 	
