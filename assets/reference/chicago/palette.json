@@ -1,0 +1,17 @@
+{
+  "night_sky_top": [0.024, 0.031, 0.055],
+  "night_sky_horizon": [0.067, 0.082, 0.125],
+  "river_dark_water": [0.035, 0.043, 0.059],
+  "river_gold_reflection": [0.922, 0.722, 0.341],
+  "river_silver_reflection": [0.686, 0.725, 0.804],
+  "wrigley_cream_facade": [0.918, 0.894, 0.816],
+  "wrigley_clock_glow": [0.988, 0.961, 0.863],
+  "wrigley_crown_red": [0.886, 0.196, 0.188],
+  "wrigley_crown_green": [0.220, 0.741, 0.353],
+  "st_regis_cobalt_crown": [0.165, 0.349, 0.961],
+  "riverwalk_bollard_gold": [0.980, 0.804, 0.380],
+  "riverwalk_tree_lights": [0.992, 0.878, 0.451],
+  "skyscraper_window_warm": [0.969, 0.867, 0.627],
+  "bridge_steel_dark": [0.165, 0.176, 0.204],
+  "promenade_stone": [0.306, 0.314, 0.341]
+}
