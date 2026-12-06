@@ -70,6 +70,9 @@ func _generate_drone_wav(region_id: int) -> AudioStreamWAV:
 		3:
 			base_freq = 55.0
 			overtone_freq = 110.0
+		4:
+			base_freq = 73.42
+			overtone_freq = 146.83
 		_:
 			base_freq = 65.4
 			overtone_freq = 130.8

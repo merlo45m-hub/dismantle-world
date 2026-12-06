@@ -149,6 +149,15 @@ const MODELS: Dictionary = {
 	"stone_bench": "res://assets/models/props/stone_bench.glb",
 	"stone_millstone": "res://assets/models/props/stone_millstone.glb",
 	"stone_foundation_ruin": "res://assets/models/props/stone_foundation_ruin.glb",
+	# Curated CC0 Commercial & Industrial District Buildings (asset_grabber + retopo)
+	"commercial_shop_a": "res://assets/models/props/commercial_shop_a.glb",
+	"commercial_shop_b": "res://assets/models/props/commercial_shop_b.glb",
+	"commercial_cafe_d": "res://assets/models/props/commercial_cafe_d.glb",
+	"commercial_tower_a": "res://assets/models/props/commercial_tower_a.glb",
+	"industrial_factory_a": "res://assets/models/props/industrial_factory_a.glb",
+	"industrial_refinery_c": "res://assets/models/props/industrial_refinery_c.glb",
+	"industrial_silo_h": "res://assets/models/props/industrial_silo_h.glb",
+	"industrial_warehouse_l": "res://assets/models/props/industrial_warehouse_l.glb",
 }
 
 const CUSTOM_MODEL_KEYS: Array = [
@@ -1226,27 +1235,34 @@ func add_poi(poi_id: String, pos: Vector3, title: String, reward_id: String, rew
 	return poi
 
 func set_region_atmosphere(sky_top: Color, horizon: Color, fog_color: Color, fog_density: float = 0.005) -> WorldEnvironment:
-	var we: WorldEnvironment = WorldEnvironment.new()
+	# Reuse existing PostProcessing WorldEnvironment if present to avoid duplicate active WorldEnvironments
+	var existing := find_child("PostProcessing", false, false) as WorldEnvironment
+	var we: WorldEnvironment = existing if existing != null else WorldEnvironment.new()
 	we.name = "RegionAtmosphere"
-	var env: Environment = Environment.new()
+	var env: Environment = we.environment if (we.environment != null) else Environment.new()
 	var sky: Sky = Sky.new()
 	var mat: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
 	mat.sky_top_color = sky_top
 	mat.sky_horizon_color = horizon
-	mat.ground_bottom_color = sky_top
+	mat.ground_bottom_color = sky_top.darkened(0.25)
 	mat.ground_horizon_color = horizon
 	sky.sky_material = mat
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Palette.METAL_MID
-	env.ambient_light_energy = 0.85
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_sky_contribution = 0.65
+	env.ambient_light_color = horizon.lerp(Palette.METAL_MID, 0.5)
+	env.ambient_light_energy = 0.9
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.glow_enabled = true
+	env.glow_intensity = 0.42
+	env.glow_hdr_threshold = 0.88
 	env.fog_enabled = true
 	env.fog_light_color = fog_color
-	env.fog_density = min(fog_density, 0.005)
+	env.fog_density = min(fog_density, 0.0055)
 	we.environment = env
-	add_child(we)
+	if we.get_parent() == null:
+		add_child(we)
 	return we
 
 func add_explosive_barrel(obj_id: int, pos: Vector3) -> BreakableObject:
