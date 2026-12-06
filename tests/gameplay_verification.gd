@@ -803,6 +803,9 @@ func _run_suite() -> void:
 		_expect(RegionBuilder.MODELS.has(chikey) and ResourceLoader.exists(RegionBuilder.MODELS[chikey]), "Extended Chicago landmark %s is registered and importable" % chikey)
 	for cc0key in ["vehicle_ambulance", "vehicle_firetruck", "vehicle_delivery", "vehicle_hatchback", "vehicle_garbage_truck", "urban_bench", "urban_traffic_light", "urban_barrier_damaged", "urban_dumpster_open", "urban_awning_wide"]:
 		_expect(RegionBuilder.MODELS.has(cc0key) and ResourceLoader.exists(RegionBuilder.MODELS[cc0key]), "CC0 asset_grabber prop %s is registered and importable" % cc0key)
+	for sh_path in ["res://assets/shaders/bean_reflective.gdshader", "res://assets/shaders/skyscraper_window_grid.gdshader", "res://assets/shaders/art_deco_crown.gdshader", "res://assets/shaders/palette_surface.gdshader"]:
+		var sh_res = load(sh_path) as Shader
+		_expect(sh_res != null and not sh_res.code.contains("CAMERA_MATRIX") and not sh_res.code.contains("hint_black"), "GLES3 shader %s loads cleanly without Godot 3 tokens" % sh_path)
 	
 	# Test ChicagoRegion loads
 	var chicago_region = ChicagoRegion.new()

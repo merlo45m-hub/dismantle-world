@@ -529,6 +529,8 @@ func add_landmark(model_key: String, pos: Vector3, rot_y_deg: float = 0.0, scale
 	inst.rotation_degrees.y = rot_y_deg
 	inst.scale = Vector3.ONE * scale_f
 	_apply_prop_palette(inst, model_key)
+	WORLD_SHADERS.apply(inst, model_key)
+	_ground_mesh_to_y(inst, pos.y, scale_f)
 	for child in inst.find_children("*", "MeshInstance3D", true, false):
 		var mi := child as MeshInstance3D
 		if mi != null:
@@ -536,6 +538,20 @@ func add_landmark(model_key: String, pos: Vector3, rot_y_deg: float = 0.0, scale
 			mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	add_child(inst)
 	return inst
+
+func _ground_mesh_to_y(inst: Node3D, target_y: float, scale_f: float) -> void:
+	if inst == null:
+		return
+	var min_y: float = INF
+	for child in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi := child as MeshInstance3D
+		if mi != null and mi.mesh != null:
+			var aabb := mi.mesh.get_aabb()
+			var local_min_y := (mi.position.y + aabb.position.y) * scale_f
+			if local_min_y < min_y:
+				min_y = local_min_y
+	if min_y < INF and absf(min_y) > 0.05:
+		inst.position.y = target_y - min_y
 
 func _create_fallback_model(model_key: String) -> Node3D:
 	# Create simple fallback models for mountain/hill terrain

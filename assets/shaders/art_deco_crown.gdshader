@@ -14,6 +14,7 @@ uniform float stone_roughness : hint_range(0.0, 1.0) = 0.75;
 uniform float gold_roughness : hint_range(0.0, 1.0) = 0.35;
 uniform float gold_metallic : hint_range(0.0, 1.0) = 0.85;
 uniform float pulsation_speed : hint_range(0.0, 2.0) = 0.3;
+uniform float crown_start : hint_range(4.0, 200.0) = 24.0;
 
 varying vec3 world_pos;
 
@@ -39,19 +40,18 @@ void fragment() {
 	float step_recession = level * crown_step_depth * 0.1;
 	
 	// Determine material based on height (stone base -> gold crown)
-	float crown_start = 140.0; // Approximate Y where gold crown begins
 	float is_crown = step(crown_start, pos.y);
 	
 	// Stone base material
-	vec3 stone_color = vec4(0.55, 0.45, 0.33, 1.0).rgb;
+	vec3 stone_color = warm_stone_color.rgb;
 	float stone_r = stone_roughness;
 	float stone_m = 0.1;
 	
 	// Gold crown material
-	vec3 gold_color = vec4(0.83, 0.66, 0.23, 1.0).rgb;
-	vec3 gold_edge = vec4(0.91, 0.78, 0.35, 1.0).rgb;
-	float gold_r = 0.35;
-	float gold_m = 0.85;
+	vec3 gold_color = gold_crown_color.rgb;
+	vec3 gold_edge = gold_edge_color.rgb;
+	float gold_r = gold_roughness;
+	float gold_m = gold_metallic;
 	
 	// Edge detection for gold crown steps
 	// Detect vertical edges of each crown step
@@ -68,8 +68,8 @@ void fragment() {
 	
 	// Base color selection
 	vec3 base_color = mix(stone_color, gold_color, is_crown);
-	float roughness = mix(stone_r, 0.35, is_crown);
-	float metallic = mix(stone_m, 0.85, is_crown);
+	float roughness = mix(stone_r, gold_r, is_crown);
+	float metallic = mix(stone_m, gold_m, is_crown);
 	
 	// Add gold edge highlight
 	vec3 final_color = base_color;
