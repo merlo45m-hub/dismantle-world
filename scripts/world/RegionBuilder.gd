@@ -177,6 +177,11 @@ const MODELS: Dictionary = {
 	"camp_chest": "res://assets/models/props/camp_chest.glb",
 	"camp_workbench": "res://assets/models/props/camp_workbench.glb",
 	"camp_firepit": "res://assets/models/props/camp_firepit.glb",
+	# Curated CC0 Suburban Kit Bluff Houses (Santa Monica & Chicago Perimeter)
+	"suburban_house_a": "res://assets/models/props/suburban_house_a.glb",
+	"suburban_house_b": "res://assets/models/props/suburban_house_b.glb",
+	"suburban_house_c": "res://assets/models/props/suburban_house_c.glb",
+	"suburban_house_d": "res://assets/models/props/suburban_house_d.glb",
 }
 
 const CUSTOM_MODEL_KEYS: Array = [
@@ -227,6 +232,8 @@ const CUSTOM_MODEL_KEYS: Array = [
 	# CC0 Survival Kit Camp Props
 	"camp_tent", "camp_tent_open", "camp_barrel_water",
 	"camp_chest", "camp_workbench", "camp_firepit",
+	# CC0 Suburban Kit Bluff Houses
+	"suburban_house_a", "suburban_house_b", "suburban_house_c", "suburban_house_d",
 ]
 
 const PROP_PALETTE: Dictionary = {

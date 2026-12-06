@@ -78,9 +78,11 @@ func _ready() -> void:
 	add_scrap_pile(Vector3(-4.0, 0, 5.0), "scrap_metal")
 	add_scrap_pile(Vector3(4.0, 0, 5.0), "scrap_wood")
 	set_region_atmosphere(Color(0.14, 0.34, 0.62), Color(0.95, 0.56, 0.34), Color(0.42, 0.54, 0.66), 0.0038)
-	# CC0 Coastal Boardwalk Shops (Santa Monica Promenade)
+	# CC0 Coastal Boardwalk Shops & Palisades Bluff Houses (Santa Monica Promenade)
 	add_landmark("commercial_shop_a", Vector3(-18.0, 0, 18.5), 0.0, 2.8)
 	add_landmark("commercial_cafe_d", Vector3(16.0, 0, 18.5), 0.0, 2.8)
+	add_landmark("suburban_house_a", Vector3(-22.5, 0, 17.0), 20.0, 2.5)
+	add_landmark("suburban_house_b", Vector3(22.5, 0, 16.5), -20.0, 2.5)
 	# CC0 Nature Kit Palisades Park Trees & Coastal Shrubs
 	add_landmark("nature_tree_oak", Vector3(-11.0, 0, 15.0), 20.0, 2.3)
 	add_landmark("nature_tree_park", Vector3(11.0, 0, 15.0), -30.0, 2.3)

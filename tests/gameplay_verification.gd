@@ -1056,6 +1056,39 @@ func _run_suite() -> void:
 	for campkey in ["camp_tent", "camp_tent_open", "camp_barrel_water", "camp_chest", "camp_workbench", "camp_firepit"]:
 		_expect(RegionBuilder.MODELS.has(campkey) and ResourceLoader.exists(RegionBuilder.MODELS[campkey]), "CC0 Survival Kit camp prop %s is registered and importable" % campkey)
 
+	# Phase 28: Night Headlamp, Rest-to-Dawn, Save Time (#78), Radar Boss/Landmarks (#79), Night Risk/Reward (#80), Suburban Kit (#81)
+	var sv := player.find_child("ScavengerVisual", true, false) as ScavengerVisual
+	_expect(sv != null and sv.headlamp_light != null and not sv.headlamp_light.shadow_enabled, "ScavengerVisual mounts shadowless night HeadlampLight")
+	if dnc_sys != null and sv != null:
+		dnc_sys.set_time(22.5)
+		sv.refresh_headlamp()
+		_expect(sv.headlamp_light.visible, "Scavenger headlamp turns ON automatically at night")
+		hud._refresh_time_badge()
+		_expect(hud.time_label.text.contains("NIGHT +25%"), "HUD TimeLabel displays NIGHT +25% salvage bonus")
+		var night_b := BreakableObject.new()
+		main_inst.add_child(night_b)
+		_expect(is_equal_approx(night_b.get_night_salvage_multiplier(), 1.25), "BreakableObject grants 1.25x salvage yield multiplier at night")
+		night_b.queue_free()
+		var night_e := EnemyUnit.new()
+		night_e.aggro_range = 12.0
+		main_inst.add_child(night_e)
+		_expect(is_equal_approx(night_e.get_effective_aggro_range(), 15.0), "EnemyUnit gains +25% effective aggro range at night")
+		night_e.queue_free()
+		# DayNightCycle save/restore round-trip & Workbench rest-to-dawn
+		save.save_to_disk()
+		dnc_sys.set_time(12.0)
+		save.load_from_disk()
+		_expect(dnc_sys.is_night(), "SaveSystem persists and restores DayNightCycle time across saves")
+		var rest_bench = whm.current_region_node.find_child("CraftingBench", true, false) as CraftingBench
+		if rest_bench != null:
+			rest_bench.rest_and_save()
+			_expect(dnc_sys.is_dawn(), "CraftingBench.rest_and_save advances night time to dawn")
+		dnc_sys.set_time(12.0)
+		sv.refresh_headlamp()
+		_expect(not sv.headlamp_light.visible, "Scavenger headlamp turns OFF during bright daytime in Region 1")
+	for subkey in ["suburban_house_a", "suburban_house_b", "suburban_house_c", "suburban_house_d"]:
+		_expect(RegionBuilder.MODELS.has(subkey) and ResourceLoader.exists(RegionBuilder.MODELS[subkey]), "CC0 Suburban Kit house %s is registered and importable" % subkey)
+
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:

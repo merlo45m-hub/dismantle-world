@@ -155,9 +155,11 @@ func _ready() -> void:
 	add_landmark("terrain_glacial_moraine_m", Vector3(-38.0, 0, -38.0), 0.0, 1.5)
 	add_landmark("terrain_glacial_moraine_m", Vector3(38.0, 0, -38.0), 0.0, 1.5)
 
-	# Mesas (building foundations - flat-topped remnants)
+	# Mesas (building foundations - flat-topped remnants) & Lakefront Townhomes
 	add_landmark("terrain_mesa_m", Vector3(-30.0, 0, 38.0), 0.0, 1.2)
 	add_landmark("terrain_mesa_m", Vector3(30.0, 0, 38.0), 0.0, 1.2)
+	add_landmark("suburban_house_c", Vector3(-26.0, 0, 30.0), 90.0, 2.8)
+	add_landmark("suburban_house_d", Vector3(26.0, 0, 30.0), -90.0, 2.8)
 
 	# Streetlights around perimeter
 	for x in [-38.0, 38.0]:
