@@ -156,6 +156,7 @@ func _ready() -> void:
 	current_health = max_health
 	_spawn_origin = global_position
 	_wander_target = _spawn_origin
+	_wander_timer = _rng.randf_range(1.5, 4.0)
 	
 	add_to_group("enemy")
 	if is_boss:
@@ -424,6 +425,8 @@ func _update_state_machine(delta: float) -> void:
 			_state_dead(delta)
 
 func _state_idle(delta: float) -> void:
+	if _check_player_detection():
+		return
 	_idle_timer += delta
 	
 	# Transition to wander
@@ -516,6 +519,8 @@ func _state_chase(delta: float) -> void:
 		return
 	
 	if dist > aggro_range * 1.5:
+		is_aggroed = false
+		_was_aggroed = false
 		_set_state(ZombieState.INVESTIGATE)
 		return
 	
@@ -622,30 +627,67 @@ func _state_dead(delta: float) -> void:
 func _check_player_detection() -> bool:
 	var player = _get_player()
 	if player == null:
+		is_aggroed = false
 		return false
 	
 	var dist = global_position.distance_to(player.global_position)
 	if dist > aggro_range:
+		if current_state != ZombieState.CHASE and current_state != ZombieState.ATTACK:
+			is_aggroed = false
+			_was_aggroed = false
 		return false
 	
-	# Check line of sight
-	var space_state = get_world_3d().direct_space_state
-	var query = PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 1.5, 0), player.global_position + Vector3(0, 1.5, 0))
-	query.exclude = [get_rid()]
-	var result = get_world_3d().direct_space_state.intersect_ray(query)
-	
-	if result:
-		return false  # Blocked by geometry
+	# Check line of sight (exclude self and player collider so ray doesn't self-block on player)
+	var world_3d = get_world_3d()
+	if world_3d != null and world_3d.direct_space_state != null:
+		var query = PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 1.5, 0), player.global_position + Vector3(0, 1.5, 0))
+		var excludes: Array[RID] = [get_rid()]
+		if player is CollisionObject3D:
+			excludes.append((player as CollisionObject3D).get_rid())
+		query.exclude = excludes
+		var result = world_3d.direct_space_state.intersect_ray(query)
+		if result and result.get("collider") != player:
+			return false  # Blocked by geometry
 	
 	# Detected!
 	_last_known_player_pos = player.global_position
 	_suspicion_level = 1.0
+	is_aggroed = true
+	if not _was_aggroed:
+		_was_aggroed = true
+		_spawn_alert_cue()
 	_set_alert_state(AlertState.COMBAT)
 	
 	if current_state != ZombieState.COMBAT and current_state != ZombieState.CHASE:
 		_set_state(ZombieState.CHASE)
 	
 	return true
+
+func _spawn_alert_cue() -> void:
+	var parent: Node = get_parent()
+	if parent == null or not is_inside_tree():
+		return
+	var lbl: Label3D = Label3D.new()
+	lbl.name = "AlertBillboard"
+	lbl.text = "!"
+	lbl.font_size = 52
+	lbl.outline_size = 8
+	lbl.modulate = Palette.DANGER
+	lbl.outline_modulate = Palette.BG
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.no_depth_test = true
+	lbl.shaded = false
+	parent.add_child(lbl)
+	lbl.global_position = global_position + Vector3(0, 2.3, 0)
+	lbl.scale = Vector3(0.5, 0.5, 0.5)
+	var t: Tween = lbl.create_tween()
+	t.tween_property(lbl, "scale", Vector3(1.25, 1.25, 1.25), 0.10)
+	t.tween_property(lbl, "position:y", lbl.position.y + 0.45, 0.35)
+	t.parallel().tween_property(lbl, "modulate:a", 0.0, 0.35)
+	t.tween_callback(lbl.queue_free)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("deflect", 0.16)
 
 func _coordinate_with_horde(delta: float) -> void:
 	_horde_update_timer -= delta
@@ -745,7 +787,7 @@ func _set_state(new_state: int) -> void:
 		ZombieState.ATTACK:
 			_attack_timer = 0.0
 		ZombieState.STAGGER:
-			_stagger_timer = 0.3
+			_stagger_timer = maxf(_stagger_timer, 0.3)
 		ZombieState.FLEE:
 			pass
 		ZombieState.DEAD:
@@ -955,7 +997,6 @@ func hit(damage: float, attacker_hardness: int = 1, knockback: Vector3 = Vector3
 		_play_deflect_effect()
 		return {"success": false, "deflected": true, "required_tier": hardness_tier}
 	
-	_invulnerable_timer = 0.3
 	var eff_dmg: float = damage * (1.25 if _corrosion_timer > 0.0 else 1.0)
 	current_health = max(0.0, current_health - eff_dmg)
 	_last_damage_time = Time.get_ticks_msec()
@@ -976,6 +1017,9 @@ func hit(damage: float, attacker_hardness: int = 1, knockback: Vector3 = Vector3
 	# Aggro
 	if not is_aggroed:
 		is_aggroed = true
+		if not _was_aggroed:
+			_was_aggroed = true
+			_spawn_alert_cue()
 		_set_alert_state(AlertState.COMBAT)
 		_set_state(ZombieState.CHASE)
 	
@@ -990,6 +1034,7 @@ func hit(damage: float, attacker_hardness: int = 1, knockback: Vector3 = Vector3
 
 	if is_boss and not _boss_enraged and current_health > 0.0 and current_health <= max_health * 0.5:
 		_boss_enraged = true
+		_enraged = true
 		move_speed *= 1.22
 		if _boss_ring_mat != null:
 			_boss_ring_mat.albedo_color = Palette.DANGER
@@ -1111,8 +1156,20 @@ func _die() -> void:
 		var fac_boss = get_node_or_null("/root/FactionSystem")
 		if fac_boss != null and fac_boss.has_method("adjust_reputation"):
 			fac_boss.adjust_reputation("survivors", 10)
+		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), "BOSS DEFEATED!", Palette.SUCCESS, 48)
+		Engine.time_scale = 0.25
+		var tree = get_tree()
+		if tree != null:
+			var slow_tween = tree.create_tween()
+			slow_tween.tween_interval(0.35 * 0.25)
+			slow_tween.tween_callback(func():
+				Engine.time_scale = 1.0
+			)
+		if audio != null:
+			audio.play("upgrade", 0.05)
 		LootPickup.spawn_loot(get_parent(), global_position + Vector3(0, 0.7, 0), "medkit", 1)
 	
+	enemy_defeated.emit(enemy_name)
 	queue_free()
 
 func _update_horde_behavior(_delta: float = 0.0) -> void:
@@ -1132,12 +1189,26 @@ func _drop_loot() -> void:
 		for i in range(bonus_drop_amount):
 			var jitter = Vector3(randf_range(-0.5, 0.5), 0.75, randf_range(-0.5, 0.5))
 			LootPickup.spawn_loot(get_parent(), global_position + jitter, bonus_drop_item_id, 1)
+	if is_boss:
+		LootPickup.spawn_loot(get_parent(), global_position + Vector3(0.0, 0.8, 0.0), "overcharge", 1)
+		LootPickup.spawn_loot(get_parent(), global_position + Vector3(0.4, 0.7, -0.3), "scrap_grenade", 2)
 
 func take_damage(damage: float, knockback: Vector3 = Vector3.ZERO) -> void:
 	hit(damage, 999, knockback)
 
 func apply_knockback(impulse: Vector3) -> void:
-	_knockback_velocity += impulse
+	if is_boss:
+		var scaled = impulse * 0.25
+		_knockback_velocity = (_knockback_velocity + scaled).limit_length(14.0)
+		velocity += scaled
+		_stagger_timer = maxf(_stagger_timer, 0.08)
+	else:
+		var clamped = impulse.limit_length(14.0)
+		_knockback_velocity = (_knockback_velocity + clamped).limit_length(14.0)
+		velocity += clamped
+		_stagger_timer = maxf(_stagger_timer, 0.22)
+		if current_state != ZombieState.DEAD:
+			_set_state(ZombieState.STAGGER)
 
 # Horde Management
 
