@@ -38,6 +38,7 @@ func _ready() -> void:
 	
 	# Lake Shore Tram -> Region 4 (Chicago Windy City)
 	add_transport_hub(Vector3(8.0, 0, 13.0), 4, "Lake Shore Tram -> Chicago", Palette.ACCENT)
+	add_landmark("tram_classic", Vector3(13.0, 0, 15.0), -25.0, 1.75)
 	
 	# Sealed Cargo Submersible -> Region 3 (Crater Colony)
 	add_transport_hub(Vector3(0, 0, -19.0), 3, "Cargo Submersible -> Crater Colony", Palette.PRIMARY)

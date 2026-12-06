@@ -187,6 +187,11 @@ const MODELS: Dictionary = {
 	"road_power_pole": "res://assets/models/props/road_power_pole.glb",
 	"road_boulevard_lamp": "res://assets/models/props/road_boulevard_lamp.glb",
 	"road_overpass": "res://assets/models/props/road_overpass.glb",
+	# Curated CC0 Train & Tram Transit Props (Regional Tram Stations)
+	"rail_diesel_engine": "res://assets/models/props/rail_diesel_engine.glb",
+	"rail_freight_car": "res://assets/models/props/rail_freight_car.glb",
+	"tram_classic": "res://assets/models/props/tram_classic.glb",
+	"tram_chicago_l": "res://assets/models/props/tram_chicago_l.glb",
 }
 
 const CUSTOM_MODEL_KEYS: Array = [
@@ -241,6 +246,8 @@ const CUSTOM_MODEL_KEYS: Array = [
 	"suburban_house_a", "suburban_house_b", "suburban_house_c", "suburban_house_d",
 	# CC0 Roadway & Boulevard Infrastructure
 	"road_worklight", "road_power_pole", "road_boulevard_lamp", "road_overpass",
+	# CC0 Train & Tram Transit Props
+	"rail_diesel_engine", "rail_freight_car", "tram_classic", "tram_chicago_l",
 ]
 
 const PROP_PALETTE: Dictionary = {

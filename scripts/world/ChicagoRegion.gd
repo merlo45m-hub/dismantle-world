@@ -179,6 +179,8 @@ func _ready() -> void:
 	
 	# Return transport to Region 2 (Santa Monica Coast / Drowned Sector) - "Lake Shore Tram"
 	add_transport_hub(Vector3(0, 0, 25.0), 2, "Lake Shore Tram -> Santa Monica Coast", Palette.INFO)
+	add_landmark("tram_chicago_l", Vector3(-7.0, 0, 27.5), 90.0, 1.9)
+	add_landmark("tram_chicago_l", Vector3(7.0, 0, 27.5), -90.0, 1.9)
 	
 	# Transport to Region 3 (Crater Colony) - "Skyway Shuttle"
 	add_transport_hub(Vector3(0, 0, -30.0), 3, "Skyway Shuttle -> Crater Colony", Palette.PRIMARY)

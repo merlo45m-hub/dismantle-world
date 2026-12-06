@@ -28,6 +28,8 @@ func _ready() -> void:
 	
 	# Armored Rail Tram to Region 2 (Drowned Sector)
 	add_transport_hub(Vector3(0, 0, -18), 2, "Armored Rail Tram -> Drowned Sector", Palette.INFO)
+	add_landmark("rail_diesel_engine", Vector3(5.5, 0, -21.5), 90.0, 1.8)
+	add_landmark("rail_freight_car", Vector3(-5.5, 0, -21.5), 90.0, 1.8)
 	
 	# Tier 1: Wooden Crates (scrap_wood) - yields ~20 wood
 	add_breakable(1, "crate_small", Vector3(-3.5, 0, 1.5), 1, 40.0, "scrap_wood", 3, 4, Vector3(1.1, 1.1, 1.1), 1.3)

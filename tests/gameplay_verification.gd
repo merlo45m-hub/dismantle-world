@@ -1111,6 +1111,29 @@ func _run_suite() -> void:
 	for rkey in ["road_worklight", "road_power_pole", "road_boulevard_lamp", "road_overpass"]:
 		_expect(RegionBuilder.MODELS.has(rkey) and ResourceLoader.exists(RegionBuilder.MODELS[rkey]), "CC0 Roadway prop %s is registered and importable" % rkey)
 
+	# Phase 30: Loot/Bolt Static Caching (#86), Live Weather Fog & HUD Chip (#87), Landmark Bearing (#88), Train Kit (#89)
+	_expect(LootPickup.get_cached_loot_mesh("scrap_metal") == LootPickup.get_cached_loot_mesh("scrap_metal"), "LootPickup caches static BoxMesh per item id")
+	_expect(BoltProjectile.get_cached_bolt_mesh() == BoltProjectile.get_cached_bolt_mesh(), "BoltProjectile shares static BoxMesh across bolts")
+	var bolt_probe := BoltProjectile.new()
+	main_inst.add_child(bolt_probe)
+	inv.upgrade_tool(6, 120.0)
+	_expect(bolt_probe.get_pierce_hardness() == 5, "BoltProjectile scales breakable pierce tier with equipped tool tier")
+	bolt_probe.queue_free()
+
+	var base_fog_density: float = main_inst.world_env.environment.fog_density
+	wp.active_weather = "DUST_STORM"
+	main_inst.sync_day_night_lighting()
+	_expect(main_inst.world_env.environment.fog_density > base_fog_density, "DUST_STORM weather thickens WorldEnvironment fog density")
+	hud._refresh_time_badge()
+	_expect(hud.time_label.text.contains("DUST STORM"), "HUD TimeLabel displays active weather chip")
+	wp.active_weather = "CLEAR"
+	main_inst.sync_day_night_lighting()
+
+	var bearing_str: String = WorldMapOverlay.format_compass_bearing(Vector3.ZERO, Vector3(10.0, 0.0, -10.0))
+	_expect(bearing_str == "14m NE", "WorldMapOverlay.format_compass_bearing computes accurate distance and compass heading (got %s)" % bearing_str)
+	for trkey in ["rail_diesel_engine", "rail_freight_car", "tram_classic", "tram_chicago_l"]:
+		_expect(RegionBuilder.MODELS.has(trkey) and ResourceLoader.exists(RegionBuilder.MODELS[trkey]), "CC0 Train Kit asset %s is registered and importable" % trkey)
+
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:
@@ -1132,6 +1155,8 @@ func _run_suite() -> void:
 	FloatingText.clear_pool()
 	BreakableObject.clear_caches()
 	EnemyUnit.clear_caches()
+	LootPickup.clear_caches()
+	BoltProjectile.clear_caches()
 	_expect(save.stat_objects_dismantled == 0, "SaveSystem reset clears expedition stats")
 	main_inst.queue_free()
 	await process_frame
