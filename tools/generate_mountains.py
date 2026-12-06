@@ -105,110 +105,133 @@ def get_mat(name, color, rough=0.7, metal=0.0, emit=0.0):
     return mat
 
 
+TERRAIN_COLORS = {
+    "sandstone_light": (0.62, 0.52, 0.38),
+    "sandstone_dark": (0.44, 0.36, 0.27),
+    "rolling_hill": (0.42, 0.45, 0.38),
+    "sand_dune": (0.82, 0.75, 0.58),
+    "coastal_cliff": (0.36, 0.38, 0.40),
+    "volcanic_rock": (0.18, 0.19, 0.21),
+    "lava_glow": (0.90, 0.34, 0.12),
+    "glacial_slate": (0.32, 0.37, 0.42),
+    "glacial_boulder": (0.46, 0.49, 0.52),
+}
+
+SIZE_ALIAS = {"s": "small", "m": "medium", "l": "large", "xl": "xlarge"}
+
 class MountainBuilder:
-    def __init__(self, name, tri_budget='medium'):
+    def __init__(self, name, tri_budget='m'):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         self.name = name
         self.bm = bmesh.new()
         self.uv_layer = None
         self.mats = {}
+        self.mat_order = []
         self.tri_budget = TRI_BUDGETS.get(tri_budget, 4000)
-    
-    def mat_index(self, mat):
-        if mat not in self.mats:
-            self.mats.append(mat)
-        return self.mats.index(mat)
-    
+
     def ensure_uv_layer(self):
         if self.uv_layer is None:
             self.uv_layer = self.bm.loops.layers.uv.verify()
         return self.uv_layer
-    
+
     def set_face_uv(self, face, color_name: str):
-        # For now, use a simple mapping - in production would map to palette texture
         uv_layer = self.ensure_uv_layer()
-        # Use a simple UV based on color name hash
-        hash_val = hash(color_name) % 256
+        hash_val = abs(hash(color_name)) % 256
         u = (hash_val % 16 + 0.5) / 16.0
         v = 1.0 - (hash_val // 16 + 0.5) / 16.0
         for loop in face.loops:
-            loop[self.uv_layer].uv = (u, v)
-    
-    def mat_index(self, color_name: str):
-        if color_name not in self.mats:
-            # Create a simple material for this color
-            mat = bpy.data.materials.new(name=f"Mat_{color_name}")
-            mat.use_nodes = True
-            nodes = mat.node_tree.nodes
-            links = mat.node_tree.links
-            for node in nodes:
-                nodes.remove(node)
-            output = nodes.new('ShaderNodeOutputMaterial')
-            bsdf = nodes.new('ShaderNodeBsdfPrincipled')
-            # Simple color assignment - in production would use palette texture
-            links.new(bsdf.outputs['BSDF'], output.inputs['Surface'])
-            self.mats[color_name] = mat
-        if color_name not in self.mats:
-            self.mats[color_name] = bpy.data.materials.new(name=f"Mat_{color_name}")
-        return self.mat_index(self.mats[color_name])
-    
+            loop[uv_layer].uv = (u, v)
+
     def get_mat_index(self, color_name: str):
         if color_name not in self.mats:
-            mat = bpy.data.materials.new(name=f"Mat_{color_name}")
-            mat.use_nodes = True
-            nodes = mat.node_tree.nodes
-            links = mat.node_tree.links
-            for node in nodes:
-                nodes.remove(node)
-            output = nodes.new('ShaderNodeOutputMaterial')
-            bsdf = nodes.new('ShaderNodeBsdfPrincipled')
-            links.new(bsdf.outputs['BSDF'], output.inputs['Surface'])
-            self.mats[color_name] = mat
-        return self.mat_index(self.mats[color_name])
-    
+            col = TERRAIN_COLORS.get(color_name, RUST_RAW_CONCRETE)
+            mat = get_mat(f"Terrain_{color_name}", col, rough=0.82, metal=0.05)
+            self.mats[color_name] = len(self.mat_order)
+            self.mat_order.append(mat)
+        return self.mats[color_name]
+
     def set_face_uv_by_name(self, face, color_name: str):
-        uv_layer = self.ensure_uv_layer()
-        hash_val = hash(color_name) % 256
-        u = (hash(color_name) % 16 + 0.5) / 16.0
-        v = 1.0 - (hash(color_name) // 16 + 0.5) / 16.0
-        for loop in face.loops:
-            loop[self.uv_layer].uv = (u, v)
-    
+        self.set_face_uv(face, color_name)
+
+    def add_box(self, center, size, color_name, rot_y=0.0):
+        res = bmesh.ops.create_cube(self.bm, size=1.0)
+        cr, sr = math.cos(rot_y), math.sin(rot_y)
+        for v in res["verts"]:
+            x, y, z = v.co.x * size[0], v.co.y * size[1], v.co.z * size[2]
+            v.co.x = x * cr + z * sr + center[0]
+            v.co.y = y + center[1]
+            v.co.z = -x * sr + z * cr + center[2]
+        color_idx = self.get_mat_index(color_name)
+        for f in {f for v in res["verts"] for f in v.link_faces}:
+            f.material_index = color_idx
+            self.set_face_uv(f, color_name)
+
+    def add_tapered_box(self, center, size_bottom, size_top, height, color_name, rot_y=0.0):
+        cx, cy, cz = center
+        wb, db = size_bottom[0] * 0.5, size_bottom[1] * 0.5
+        wt, dt = size_top[0] * 0.5, size_top[1] * 0.5
+        hz = height * 0.5
+        raw = [
+            (-wb, -db, -hz), (wb, -db, -hz), (wb, db, -hz), (-wb, db, -hz),
+            (-wt, -dt, hz), (wt, -dt, hz), (wt, dt, hz), (-wt, dt, hz),
+        ]
+        cr, sr = math.cos(rot_y), math.sin(rot_y)
+        verts = []
+        for x, y, z in raw:
+            verts.append(self.bm.verts.new((x * cr + y * sr + cx, -x * sr + y * cr + cy, z + cz)))
+        faces_idx = [(0,3,2,1), (4,5,6,7), (0,1,5,4), (1,2,6,5), (2,3,7,6), (3,0,4,7)]
+        color_idx = self.get_mat_index(color_name)
+        for fi in faces_idx:
+            f = self.bm.faces.new([verts[i] for i in fi])
+            f.material_index = color_idx
+            self.set_face_uv(f, color_name)
+
     def add_noisy_box(self, center, size, color_name, noise_scale=0.1, rot_y=0.0):
         res = bmesh.ops.create_cube(self.bm, size=1.0)
         cr, sr = math.cos(rot_y), math.sin(rot_y)
-        
         for v in res["verts"]:
             x, y, z = v.co.x * size[0], v.co.y * size[1], v.co.z * size[2]
             v.co.x = x * cr + z * sr + center[0] + random.uniform(-noise_scale, noise_scale) * size[0]
             v.co.y = y + center[1] + random.uniform(-noise_scale, noise_scale) * size[1]
             v.co.z = -x * sr + z * cr + center[2] + random.uniform(-noise_scale, noise_scale) * size[2]
-        
         color_idx = self.get_mat_index(color_name)
         for f in {f for v in res["verts"] for f in v.link_faces}:
             f.material_index = color_idx
-            self.set_face_uv_by_name(f, color_name)
-    
+            self.set_face_uv(f, color_name)
+
     def finish(self, out_path):
         bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=0.0005)
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
-        
+        # Ground mesh so min Z = 0 and normalize oversized procedural spans to mobile scale (~8m max)
+        if len(self.bm.verts) > 0:
+            xs = [v.co.x for v in self.bm.verts]
+            ys = [v.co.y for v in self.bm.verts]
+            zs = [v.co.z for v in self.bm.verts]
+            max_span = max(max(xs) - min(xs), max(ys) - min(ys), max(zs) - min(zs), 0.001)
+            if max_span > 10.0:
+                sf = 8.0 / max_span
+                for v in self.bm.verts:
+                    v.co.x *= sf
+                    v.co.y *= sf
+                    v.co.z *= sf
+            min_z = min(v.co.z for v in self.bm.verts)
+            for v in self.bm.verts:
+                v.co.z -= min_z
+
         mesh = bpy.data.meshes.new(self.name + "Mesh")
         self.bm.to_mesh(mesh)
         self.bm.free()
-        
+
         obj = bpy.data.objects.new(self.name, mesh)
         bpy.context.scene.collection.objects.link(obj)
-        
-        # Add materials
-        for color_name, mat in self.mats.items():
+        if not self.mat_order:
+            self.mat_order.append(get_mat("Terrain_Default", RUST_RAW_CONCRETE, rough=0.82))
+        for mat in self.mat_order:
             obj.data.materials.append(mat)
-        
+
         tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
-        print(f"[{self.name}] {len(obj.data.vertices)} verts, {tris} triangles (budget: {self.tri_budget})")
-        if tris > self.tri_budget:
-            print(f"WARNING: {self.name} exceeds {self.tri_budget} triangle budget ({tris})")
-        
+        print(f"[{self.name}] {len(obj.data.vertices)} verts, {tris} triangles")
+
         os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
         bpy.ops.export_scene.gltf(
             filepath=out_path,
@@ -292,7 +315,7 @@ def build_mesa(out_path, size='medium', variant=0):
             "sandstone_light"
         )
     
-    b.finish(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_mesa_{size}_{variant}.glb")
+    b.finish(out_path)
 
 
 def build_rolling_dune(out_path, size='medium', variant=0):
@@ -319,7 +342,7 @@ def build_rolling_dune(out_path, size='medium', variant=0):
             "autumn_gold"
         )
     
-    b.finish(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_sand_dune_{size}_{variant}.glb")
+    b.finish(out_path)
 
 
 def build_coastal_cliff(out_path, size='large', variant=0):
@@ -371,7 +394,7 @@ def build_coastal_cliff(out_path, size='large', variant=0):
         z = (w * 0.7) * math.sin(angle)
         b.add_tapered_box((x, 0, 7.5), (4.0, 4.0), (1.0, 1.0), 15.0, "cliff_dark")
     
-    b.finish(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_coastal_cliff_{size}_{variant}.glb")
+    b.finish(out_path)
 
 
 def build_jagged_peak(out_path, size='large', variant=0):
@@ -418,7 +441,7 @@ def build_jagged_peak(out_path, size='large', variant=0):
             "lava_glow"
         )
     
-    b.finish(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_jagged_peak_{size}_{variant}.glb")
+    b.finish(out_path)
 
 
 def build_glacial_moraine(out_path, size='large', variant=0):
@@ -447,7 +470,7 @@ def build_glacial_moraine(out_path, size='large', variant=0):
             "glacial_boulder"
         )
     
-    b.finish(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_glacial_moraine_{size}_{variant}.glb")
+    b.finish(out_path)
 
 
 def build_rolling_hills_chain(out_path, size='large', variant=0):
@@ -471,42 +494,35 @@ def build_rolling_hills_chain(out_path, size='large', variant=0):
             "rolling_hill"
         )
     
-    b.finish(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_rolling_hills_chain_{size}_{variant}.glb")
+    b.finish(out_path)
 
 
 if __name__ == "__main__":
     base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     props_dir = os.path.join(base, "assets", "models", "props")
     os.makedirs(props_dir, exist_ok=True)
-    
+
     print("=== MOUNTAIN/HILL TERRAIN GENERATION START ===")
-    
-    # Rolling Hills
+
     for size in ['s', 'm', 'l', 'xl']:
-        build_rolling_hill(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_rolling_hill_{size}.glb", size, 0)
-    
-    # Rolling Hills Chain
+        build_rolling_hill(os.path.join(props_dir, f"terrain_rolling_hill_{size}.glb"), size, 0)
+
     for size in ['m', 'l']:
-        build_rolling_hills_chain(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_rolling_hills_chain_{size}.glb", size, 0)
-    
-    # Mesas / Buttes
+        build_rolling_hills_chain(os.path.join(props_dir, f"terrain_rolling_hills_chain_{size}.glb"), SIZE_ALIAS[size], 0)
+
     for size in ['m', 'l']:
-        build_mesa(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_mesa_{size}.glb", size, 0)
-    
-    # Rolling Dunes
+        build_mesa(os.path.join(props_dir, f"terrain_mesa_{size}.glb"), SIZE_ALIAS[size], 0)
+
     for size in ['s', 'm']:
-        build_rolling_dune(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_sand_dune_{size}.glb", size, 0)
-    
-    # Coastal Cliffs
+        build_rolling_dune(os.path.join(props_dir, f"terrain_sand_dune_{size}.glb"), SIZE_ALIAS[size], 0)
+
     for size in ['m', 'l', 'xl']:
-        build_coastal_cliff(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_coastal_cliff_{size}.glb", size, 0)
-    
-    # Jagged Volcanic Peaks
+        build_coastal_cliff(os.path.join(props_dir, f"terrain_coastal_cliff_{size}.glb"), SIZE_ALIAS[size], 0)
+
     for size in ['m', 'l', 'xl']:
-        build_jagged_peak(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_jagged_peak_{size}.glb", size, 0)
-    
-    # Glacial Moraines / Drumlins
+        build_jagged_peak(os.path.join(props_dir, f"terrain_jagged_peak_{size}.glb"), SIZE_ALIAS[size], 0)
+
     for size in ['m', 'l']:
-        build_glacial_moraine(f"/data/data/com.termux/files/home/dismantle-world-clone/assets/models/props/terrain_glacial_moraine_{size}.glb", size, 0)
-    
+        build_glacial_moraine(os.path.join(props_dir, f"terrain_glacial_moraine_{size}.glb"), SIZE_ALIAS[size], 0)
+
     print("=== MOUNTAIN/HILL TERRAIN GENERATION COMPLETE ===")
