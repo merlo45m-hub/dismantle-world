@@ -71,6 +71,15 @@ func _ready() -> void:
 	add_landmark("commercial_cafe_d", Vector3(28.0, 0, 26.0), -90.0, 3.0)
 	add_landmark("commercial_tower_a", Vector3(-32.0, 0, -10.0), 90.0, 3.6)
 	add_landmark("commercial_tower_a", Vector3(32.0, 0, -10.0), -90.0, 3.6)
+	# CC0 Nature Kit Stylized Millennium Park Autumn & Oak Trees
+	add_landmark("nature_tree_autumn", Vector3(-14.0, 0, 10.0), 15.0, 2.6)
+	add_landmark("nature_tree_autumn", Vector3(14.0, 0, 10.0), -25.0, 2.6)
+	add_landmark("nature_tree_autumn", Vector3(-16.0, 0, -8.0), 45.0, 2.8)
+	add_landmark("nature_tree_autumn", Vector3(16.0, 0, -8.0), -40.0, 2.8)
+	add_landmark("nature_tree_oak", Vector3(-22.0, 0, 18.0), 0.0, 2.5)
+	add_landmark("nature_tree_park", Vector3(22.0, 0, 18.0), 90.0, 2.5)
+	add_landmark("nature_bush_coastal", Vector3(-9.0, 0, 14.0), 0.0, 2.0)
+	add_landmark("nature_bush_coastal", Vector3(9.0, 0, 14.0), 45.0, 2.0)
 	
 	# Autumn trees lining the park (batched via WorldBatcher to cut GLES3 draw calls)
 	var orange_foliage: Array[Vector3] = []

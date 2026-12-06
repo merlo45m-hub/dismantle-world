@@ -80,6 +80,11 @@ func _ready() -> void:
 	# CC0 Coastal Boardwalk Shops (Santa Monica Promenade)
 	add_landmark("commercial_shop_a", Vector3(-18.0, 0, 18.5), 0.0, 2.8)
 	add_landmark("commercial_cafe_d", Vector3(16.0, 0, 18.5), 0.0, 2.8)
+	# CC0 Nature Kit Palisades Park Trees & Coastal Shrubs
+	add_landmark("nature_tree_oak", Vector3(-11.0, 0, 15.0), 20.0, 2.3)
+	add_landmark("nature_tree_park", Vector3(11.0, 0, 15.0), -30.0, 2.3)
+	add_landmark("nature_bush_coastal", Vector3(-7.0, 0, 14.0), 0.0, 1.8)
+	add_landmark("nature_bush_coastal", Vector3(7.0, 0, 14.0), 60.0, 1.8)
 	add_zone_sign(Vector3(-4.5, 0, -17.0), "Flooded Pumpyard", Palette.ACCENT)
 	add_jersey_barrier(Vector3(-14.5, 0, 1.5), 90.0)
 	add_boulder(Vector3(-20.0, 0, -12.0), 1.6, Palette.BORDER)
