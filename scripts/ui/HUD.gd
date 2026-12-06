@@ -90,6 +90,12 @@ func _ready() -> void:
 	_setup_field_log_overlay()
 	_setup_world_map_overlay()
 	_setup_npc_prompt()
+	var evs = get_node_or_null("/root/EventSystem")
+	if evs != null:
+		if not evs.event_started.is_connected(_on_world_event_started):
+			evs.event_started.connect(_on_world_event_started)
+		if not evs.event_resolved.is_connected(_on_world_event_resolved):
+			evs.event_resolved.connect(_on_world_event_resolved)
 	_apply_industrial_style()
 	notice_banner.modulate.a = 0.0
 	transport_prompt.visible = false
@@ -1357,6 +1363,15 @@ func _on_hop_started(_from_region: int, _to_region: int) -> void:
 	if hop_fade != null:
 		hop_fade.color = Palette.BG
 		hop_fade.color.a = 0.72
+
+func _on_world_event_started(_eid: String, data: Dictionary) -> void:
+	var etype := str(data.get("type", "event")).replace("_", " ").to_upper()
+	show_banner("WORLD EVENT: %s INCOMING!" % etype, Palette.WARNING)
+
+func _on_world_event_resolved(_eid: String, success: bool, rewards: Dictionary) -> void:
+	if success:
+		var scrap := int(rewards.get("scrap_metal", 0))
+		show_banner("WORLD EVENT CLEARED! +%d SCRAP" % scrap, Palette.SUCCESS)
 
 func _on_hop_completed(region_id: int) -> void:
 	if hop_fade != null:

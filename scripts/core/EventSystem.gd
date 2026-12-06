@@ -15,8 +15,23 @@ const EVENT_TYPES: Dictionary = {
 
 var active_events: Dictionary = {}
 var event_history: Array[Dictionary] = []
+var supply_drop_interval: float = 75.0
+var _supply_drop_timer: float = 75.0
 
-func trigger_event(event_type: String, region_id: int = 1, player_level: int = 1) -> Dictionary:
+func _process(delta: float) -> void:
+	if supply_drop_interval <= 0.0:
+		return
+	_supply_drop_timer -= delta
+	if _supply_drop_timer <= 0.0:
+		_supply_drop_timer = supply_drop_interval
+		if active_events.size() < 2:
+			var wp = get_node_or_null("/root/WorldProgression")
+			var rid: int = int(wp.current_region) if wp != null else 1
+			var angle: float = randf() * TAU
+			var pos := Vector3(cos(angle) * 9.0, 0.0, sin(angle) * 9.0)
+			trigger_supply_drop(rid, pos)
+
+func trigger_event(event_type: String, region_id: int = 1, player_level: int = 1, extra: Dictionary = {}) -> Dictionary:
 	if not EVENT_TYPES.has(event_type):
 		return {"success": false, "reason": "unknown_event_type"}
 	var spec: Dictionary = EVENT_TYPES[event_type]
@@ -30,16 +45,14 @@ func trigger_event(event_type: String, region_id: int = 1, player_level: int = 1
 		"difficulty": difficulty,
 		"active": true
 	}
+	for k in extra:
+		data[k] = extra[k]
 	active_events[eid] = data
 	event_started.emit(eid, data)
 	return data
 
 func trigger_supply_drop(region_id: int = 1, drop_pos: Vector3 = Vector3(6.0, 0.0, -6.0)) -> Dictionary:
-	var data: Dictionary = trigger_event("supply_drop", region_id, 1)
-	if not data.is_empty() and data.has("id"):
-		data["pos"] = [drop_pos.x, drop_pos.y, drop_pos.z]
-		active_events[str(data["id"])] = data
-	return data
+	return trigger_event("supply_drop", region_id, 1, {"pos": [drop_pos.x, drop_pos.y, drop_pos.z]})
 
 func resolve_base_siege(region_id: int = 1, threat_rating: float = 50.0) -> Dictionary:
 	var ev: Dictionary = trigger_event("horde_attack", region_id, 1)

@@ -992,6 +992,19 @@ func _run_suite() -> void:
 	for bkey in ["commercial_shop_a", "commercial_shop_b", "commercial_cafe_d", "commercial_tower_a", "industrial_factory_a", "industrial_refinery_c", "industrial_silo_h", "industrial_warehouse_l"]:
 		_expect(RegionBuilder.MODELS.has(bkey) and ResourceLoader.exists(RegionBuilder.MODELS[bkey]), "CC0 district building %s is registered and importable" % bkey)
 
+	# Phase 26: Crater Colony Space Kit (#71), Park Nature Kit (#72), & Live EventSystem Supply Drops (#73)
+	for spkey in ["space_craft_cargo", "space_craft_miner", "space_hangar_large", "space_dome_glass", "space_rocket_base", "space_speeder"]:
+		_expect(RegionBuilder.MODELS.has(spkey) and ResourceLoader.exists(RegionBuilder.MODELS[spkey]), "CC0 Space Kit model %s is registered and importable" % spkey)
+	for nkey in ["nature_tree_autumn", "nature_tree_oak", "nature_tree_park", "nature_bush_coastal"]:
+		_expect(RegionBuilder.MODELS.has(nkey) and ResourceLoader.exists(RegionBuilder.MODELS[nkey]), "CC0 Nature Kit model %s is registered and importable" % nkey)
+	var evs_live = root.get_node_or_null("/root/EventSystem")
+	_expect(evs_live != null and evs_live.supply_drop_interval > 0.0, "EventSystem enables periodic regional supply drop scheduler")
+	if evs_live != null:
+		var ev_drop = evs_live.trigger_supply_drop(1, Vector3(4.0, 0.0, -4.0))
+		_expect(ev_drop.has("pos") and ev_drop["pos"] == [4.0, 0.0, -4.0], "EventSystem.trigger_supply_drop attaches coordinates before emit")
+		_expect(hud.notice_banner.text.contains("SUPPLY DROP"), "HUD displays banner alert on EventSystem.event_started")
+		evs_live.resolve_event(str(ev_drop["id"]), true)
+
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:
