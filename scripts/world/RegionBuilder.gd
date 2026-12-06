@@ -729,6 +729,74 @@ func add_crafting_bench(pos: Vector3, title: String) -> CraftingBench:
 	add_campfire(pos + Vector3(-1.8, 0.0, 0.85))
 	return bench
 
+func add_regional_npc(
+	pos: Vector3,
+	npc_id: String,
+	display_name: String,
+	role_title: String,
+	region_id: int,
+	quest_id: String,
+	greeting_line: String,
+	accent_color: Color = Palette.SUCCESS,
+	give_item: String = "scrap_metal",
+	give_cost: int = 6,
+	receive_item: String = "medkit",
+	receive_amount: int = 1
+) -> RegionalNPC:
+	var npc := RegionalNPC.new()
+	npc.name = "RegionalNPC_%s" % npc_id
+	npc.npc_id = npc_id
+	npc.display_name = display_name
+	npc.role_title = role_title
+	npc.region_id = region_id
+	npc.quest_id = quest_id
+	npc.greeting_line = greeting_line
+	npc.trade_give_item = give_item
+	npc.trade_give_cost = give_cost
+	npc.trade_receive_item = receive_item
+	npc.trade_receive_amount = receive_amount
+	npc.position = pos
+
+	var col := CollisionShape3D.new()
+	var sph := SphereShape3D.new()
+	sph.radius = 3.2
+	col.shape = sph
+	npc.add_child(col)
+
+	var body_mi := MeshInstance3D.new()
+	var cap := CapsuleMesh.new()
+	cap.radius = 0.36
+	cap.height = 1.65
+	var bmat := StandardMaterial3D.new()
+	bmat.albedo_color = accent_color
+	bmat.roughness = 0.65
+	cap.material = bmat
+	body_mi.mesh = cap
+	body_mi.position = Vector3(0, 0.85, 0)
+	npc.add_child(body_mi)
+
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.75
+	torus.outer_radius = 0.9
+	torus.rings = 16
+	torus.ring_segments = 6
+	var rmat := StandardMaterial3D.new()
+	rmat.albedo_color = accent_color
+	rmat.emission_enabled = true
+	rmat.emission = accent_color
+	rmat.emission_energy_multiplier = 0.75
+	rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	torus.material = rmat
+	ring.mesh = torus
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.position = Vector3(0, 0.06, 0)
+	npc.add_child(ring)
+
+	npc.add_child(_make_world_label("%s\n[%s]" % [display_name.to_upper(), role_title.to_upper()], 2.35, accent_color))
+	add_child(npc)
+	return npc
+
 func add_transport_hub(pos: Vector3, target_region: int, title: String, beacon_color: Color) -> TransportHub:
 	var hub = TransportHub.new()
 	hub.name = "TransportHub_%d" % target_region

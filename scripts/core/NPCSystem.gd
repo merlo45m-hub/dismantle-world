@@ -6,7 +6,8 @@ signal npc_died(npc_id: String)
 var npcs: Dictionary = {
 	"doc_elena": {"name": "Dr. Elena Vance", "role": "doctor", "faction": "survivors", "affinity": 15, "alive": true, "memory": []},
 	"mech_rex": {"name": "Rex", "role": "engineer", "faction": "scavengers", "affinity": 10, "alive": true, "memory": []},
-	"cmdr_kane": {"name": "Commander Kane", "role": "leader", "faction": "military", "affinity": 0, "alive": true, "memory": []}
+	"cmdr_kane": {"name": "Commander Kane", "role": "leader", "faction": "military", "affinity": 0, "alive": true, "memory": []},
+	"archivist_mara": {"name": "Mara Chen", "role": "archivist", "faction": "survivors", "affinity": 10, "alive": true, "memory": []}
 }
 
 func get_schedule_activity(hour: int) -> String:

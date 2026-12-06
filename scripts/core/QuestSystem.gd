@@ -10,7 +10,11 @@ const QUEST_CATALOG: Dictionary = {
 	"act3_confrontation": {"act": 3, "type": "main", "steps": 3, "solutions": ["combat", "diplomacy"]},
 	"act4_resolution": {"act": 4, "type": "main", "steps": 2, "solutions": ["combat", "diplomacy", "crafting"]},
 	"side_survivor_cache": {"act": 0, "type": "side", "steps": 2, "solutions": ["stealth", "crafting"]},
-	"side_raider_bounty": {"act": 0, "type": "side", "steps": 2, "solutions": ["combat", "diplomacy"]}
+	"side_raider_bounty": {"act": 0, "type": "side", "steps": 2, "solutions": ["combat", "diplomacy"]},
+	"side_rust_salvage": {"act": 1, "type": "side", "steps": 2, "solutions": ["crafting", "diplomacy"]},
+	"side_coastal_boardwalk": {"act": 2, "type": "side", "steps": 2, "solutions": ["crafting", "diplomacy"]},
+	"side_crater_cores": {"act": 3, "type": "side", "steps": 2, "solutions": ["combat", "diplomacy"]},
+	"side_chicago_skyline": {"act": 4, "type": "side", "steps": 2, "solutions": ["stealth", "diplomacy"]}
 }
 
 var active_quests: Dictionary = {}

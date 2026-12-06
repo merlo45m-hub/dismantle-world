@@ -166,6 +166,11 @@ func _bind_region_interactables(region_root: Node) -> void:
 				node.bench_available.connect(hud.show_crafting_bench)
 			if not node.bench_unavailable.is_connected(hud.hide_crafting_bench):
 				node.bench_unavailable.connect(hud.hide_crafting_bench)
+		elif node is RegionalNPC:
+			if hud.has_method("show_npc_prompt") and not node.npc_available.is_connected(hud.show_npc_prompt):
+				node.npc_available.connect(hud.show_npc_prompt)
+			if hud.has_method("hide_npc_prompt") and not node.npc_unavailable.is_connected(hud.hide_npc_prompt):
+				node.npc_unavailable.connect(hud.hide_npc_prompt)
 
 func _fail(reason: String) -> void:
 	state = HopState.FAILED
