@@ -1,6 +1,13 @@
 class_name WorldMapOverlay
 extends RefCounted
 
+const REGION_LANDMARK_IDS: Dictionary = {
+	1: ["lm_rust_depot", "lm_rust_overlook"],
+	2: ["lm_sm_pier", "lm_sm_ferris"],
+	3: ["lm_crater_biosphere", "lm_crater_hangar"],
+	4: ["lm_chi_cloud_gate", "lm_chi_willis_plaza"]
+}
+
 const REGION_META: Array[Dictionary] = [
 	{
 		"id": 1,
@@ -150,8 +157,16 @@ static func refresh(hud: CanvasLayer, state: Dictionary) -> void:
 		var total_b: int = int(SaveSystem.REGION_TOTAL_BREAKABLES.get(rid, 0))
 		var pct: int = int((float(destroyed) / max(total_b, 1)) * 100.0)
 
-		var status_line := "Salvaged: %d/%d (%d%%) | Tower: %s | Boss: %s" % [
+		var lm_ids: Array = REGION_LANDMARK_IDS.get(rid, [])
+		var lm_found: int = 0
+		if wp != null:
+			for lm_id in lm_ids:
+				if wp.has_milestone(rid, "poi_" + str(lm_id)):
+					lm_found += 1
+
+		var status_line := "Salvaged: %d/%d (%d%%) | Landmarks: %d/%d | Tower: %s | Boss: %s" % [
 			destroyed, total_b, pct,
+			lm_found, lm_ids.size(),
 			"ONLINE" if tower_on else "OFFLINE",
 			"DEFEATED" if boss_down else "ACTIVE"
 		]

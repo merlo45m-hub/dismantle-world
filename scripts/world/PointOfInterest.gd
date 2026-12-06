@@ -64,7 +64,12 @@ func discover() -> void:
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play_cue("poi")
-	FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), "POI FOUND: %s!\n+%d %s" % [poi_title.to_upper(), reward_amount, ItemCatalog.get_display_name(reward_item_id)], Palette.ACCENT, 38)
+	var prefix: String = "LANDMARK DISCOVERED" if is_in_group("landmark_zone") else "POI FOUND"
+	FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), "%s: %s!\n+%d %s" % [prefix, poi_title.to_upper(), reward_amount, ItemCatalog.get_display_name(reward_item_id)], Palette.ACCENT, 38)
+	if is_in_group("landmark_zone") and is_inside_tree():
+		var hud = get_tree().current_scene.find_child("HUD", true, false) if get_tree().current_scene != null else null
+		if hud != null and hud.has_method("show_banner"):
+			hud.show_banner("LANDMARK DISCOVERED: %s (+%d %s)" % [poi_title.to_upper(), reward_amount, ItemCatalog.get_display_name(reward_item_id)], Palette.ACCENT)
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		save.save_all()

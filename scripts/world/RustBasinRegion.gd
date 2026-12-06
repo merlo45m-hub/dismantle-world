@@ -56,9 +56,11 @@ func _ready() -> void:
 	add_breakable(19, "tank", Vector3(-6.0, 0, -14.5), 4, 180.0, "copper_wire", 4, 6, Vector3(2.4, 3.2, 2.4), 1.65, "induction_motor", 1)
 	add_breakable(20, "engine_block", Vector3(6.0, 0, -14.5), 4, 180.0, "scrap_metal", 6, 8, Vector3(2.0, 1.6, 2.0), 1.5, "alloy_shard", 1)
 	
-	# Hidden Points of Interest
+	# Hidden Points of Interest & Iconic Landmark Discovery Zones
 	add_poi("rust_annex", Vector3(18.5, 0, -7.5), "Rail Yard Cache", "electronic_board", 2)
 	add_poi("rust_west", Vector3(-16.5, 0, -10.5), "Depot Stash", "rubber_scrap", 3)
+	add_landmark_zone("lm_rust_depot", Vector3(-13.5, 0, -14.5), "Armored Rail Depot", "electronic_board", 2)
+	add_landmark_zone("lm_rust_overlook", Vector3(16.0, 0, 10.5), "Scrapyard Overlook", "copper_wire", 3)
 	
 	# Hostile Patrol Drones
 	add_enemy("Rusted Scrap Drone", Vector3(-6.5, 0.2, -11.5), 75.0, 3.1, 10.0, Palette.DANGER, "scrap_metal", 4)

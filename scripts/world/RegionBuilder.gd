@@ -1245,6 +1245,47 @@ func add_poi(poi_id: String, pos: Vector3, title: String, reward_id: String, rew
 	add_child(poi)
 	return poi
 
+func add_landmark_zone(poi_id: String, pos: Vector3, title: String, reward_id: String, reward_amt: int, radius: float = 4.2) -> PointOfInterest:
+	var poi = PointOfInterest.new()
+	poi.name = "LandmarkZone_%s" % poi_id
+	poi.poi_id = poi_id
+	poi.poi_title = title
+	poi.reward_item_id = reward_id
+	poi.reward_amount = reward_amt
+	poi.position = pos
+	poi.add_to_group("landmark_zone")
+
+	var col = CollisionShape3D.new()
+	var cyl = CylinderShape3D.new()
+	cyl.radius = radius
+	cyl.height = 2.4
+	col.shape = cyl
+	col.position = Vector3(0, 1.2, 0)
+	poi.add_child(col)
+
+	var ring = MeshInstance3D.new()
+	var torus = TorusMesh.new()
+	torus.inner_radius = max(radius * 0.48, 1.4)
+	torus.outer_radius = max(radius * 0.56, 1.65)
+	torus.rings = 20
+	torus.ring_segments = 6
+	var rmat = StandardMaterial3D.new()
+	rmat.albedo_color = Palette.ACCENT
+	rmat.emission_enabled = true
+	rmat.emission = Palette.ACCENT
+	rmat.emission_energy_multiplier = 0.85
+	rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	torus.material = rmat
+	ring.mesh = torus
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.position = Vector3(0, 0.08, 0)
+	poi.add_child(ring)
+	poi.set_beacon(ring)
+
+	poi.add_child(_make_world_label("LANDMARK\n%s" % title.to_upper(), 2.6, Palette.ACCENT))
+	add_child(poi)
+	return poi
+
 func set_region_atmosphere(sky_top: Color, horizon: Color, fog_color: Color, fog_density: float = 0.005) -> WorldEnvironment:
 	# Prefer the scene host's single WorldEnvironment so active WorldEnvironments never collide
 	var existing := find_child("PostProcessing", false, false) as WorldEnvironment

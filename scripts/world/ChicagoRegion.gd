@@ -244,11 +244,13 @@ func _ready() -> void:
 	add_medkit(Vector3(0.0, 0, -20.0))
 	add_medkit(Vector3(0.0, 0, 22.0))
 	
-	# === POINTS OF INTEREST ===
+	# === POINTS OF INTEREST & LANDMARK ZONES ===
 	add_poi("chi_millennium_park", Vector3(-5.0, 0, 12.0), "Millennium Park Cache", "superconductor", 2)
 	add_poi("chi_bean_undercroft", Vector3(0, 0, 5.0), "Bean Undercroft Vault", "fusion_cell", 1)
 	add_poi("chi_crown_jewels", Vector3(15.0, 0, -20.0), "Carbide Crown Jewels", "ceramic_turbine", 2)
 	add_poi("chi_antenna_array", Vector3(35.0, 0, -40.0), "Willis Antenna Array", "superconductor", 3)
+	add_landmark_zone("lm_chi_cloud_gate", Vector3(0.0, 0, 8.5), "Cloud Gate (The Bean)", "superconductor", 2)
+	add_landmark_zone("lm_chi_willis_plaza", Vector3(26.0, 0, -28.0), "Willis Tower Plaza", "fusion_cell", 1)
 	
 	# === ENEMIES ===
 	

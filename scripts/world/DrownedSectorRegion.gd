@@ -172,6 +172,8 @@ func _ready() -> void:
 	add_landmark("bike_path", Vector3(0.0, 0.02, 15.5), 90.0, 0.6)
 	add_landmark("will_rogers_beach", Vector3(-24.0, -0.4, 22.0), 15.0, 0.45)
 	add_zone_sign(Vector3(6.5, 0, -19.0), "SANTA MONICA PIER & BOARDWALK", Palette.ACCENT)
+	add_landmark_zone("lm_sm_pier", Vector3(6.5, 0, -17.5), "Santa Monica Pier", "titanium_plate", 2)
+	add_landmark_zone("lm_sm_ferris", Vector3(-6.5, 0, -17.5), "Pacific Ferris Wheel", "ceramic_turbine", 1)
 
 	# West Pier Salvage Cache (Tier 3-4 coastal route)
 	add_breakable(27, "crate_large", Vector3(-19.5, 0, -5.0), 4, 150.0, "electronic_board", 2, 4, Vector3(1.4, 1.4, 1.4), 1.3, "titanium_scrap", 1)
