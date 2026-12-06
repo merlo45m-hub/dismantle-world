@@ -62,6 +62,10 @@ func activate() -> void:
 	
 	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 2.5, 0), Palette.SUCCESS, 14, 5.2, 0.9)
 	FloatingText.spawn(get_parent(), global_position + Vector3(0, 3.2, 0), "LINK TOWER ONLINE!\nRADAR 24m +2 GRENADES", Palette.SUCCESS, 42)
+	if is_inside_tree() and get_tree().current_scene != null:
+		var hud = get_tree().current_scene.find_child("HUD", true, false)
+		if hud != null and hud.has_method("show_banner"):
+			hud.show_banner("LINK TOWER ONLINE: %s — FULL RADAR UNLOCKED!" % tower_name.to_upper(), Palette.SUCCESS)
 	
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:

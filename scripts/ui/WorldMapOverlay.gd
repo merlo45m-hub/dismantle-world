@@ -137,6 +137,15 @@ static func unlock_all_worlds(hud: CanvasLayer, state: Dictionary) -> void:
 		hud.show_banner("EXPLORER MODE: ALL 4 WORLDS UNLOCKED!", Palette.ACCENT)
 	refresh(hud, state)
 
+static func format_compass_bearing(from_pos: Vector3, to_pos: Vector3) -> String:
+	var dx: float = to_pos.x - from_pos.x
+	var dz: float = to_pos.z - from_pos.z
+	var dist_m: int = int(round(Vector2(dx, dz).length()))
+	var dirs: Array[String] = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+	var angle_deg: float = fposmod(rad_to_deg(atan2(dx, -dz)) + 22.5, 360.0)
+	var idx: int = int(floor(angle_deg / 45.0)) % 8
+	return "%dm %s" % [dist_m, dirs[idx]]
+
 static func refresh(hud: CanvasLayer, state: Dictionary) -> void:
 	if state.is_empty():
 		return
@@ -170,6 +179,20 @@ static func refresh(hud: CanvasLayer, state: Dictionary) -> void:
 			"ONLINE" if tower_on else "OFFLINE",
 			"DEFEATED" if boss_down else "ACTIVE"
 		]
+		if rid == cur_reg and hud.is_inside_tree():
+			var players = hud.get_tree().get_nodes_in_group("player")
+			if players.size() > 0 and players[0] is Node3D:
+				var ppos: Vector3 = (players[0] as Node3D).global_position
+				var nearest_lm: PointOfInterest = null
+				var best_d: float = 1e9
+				for lm in hud.get_tree().get_nodes_in_group("landmark_zone"):
+					if lm is PointOfInterest and is_instance_valid(lm) and not lm.discovered:
+						var d: float = ppos.distance_to(lm.global_position)
+						if d < best_d:
+							best_d = d
+							nearest_lm = lm
+				if nearest_lm != null:
+					status_line += "\nNext Landmark: %s (%s)" % [nearest_lm.poi_title, format_compass_bearing(ppos, nearest_lm.global_position)]
 		if not unlocked and wp != null:
 			var reqs: Dictionary = wp.get_transport_requirements(rid)
 			var req_parts: Array[String] = []
