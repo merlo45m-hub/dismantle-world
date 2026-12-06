@@ -27,6 +27,7 @@ QuestSystem="*res://scripts/core/QuestSystem.gd"
 NPCSystem="*res://scripts/core/NPCSystem.gd"
 InfectionSystem="*res://scripts/core/InfectionSystem.gd"
 SensorySystem="*res://scripts/core/SensorySystem.gd"
+DayNightCycle="*res://scripts/core/DayNightCycle.gd"
 
 [gui]
 

@@ -298,9 +298,6 @@ static func get_enemy_detail_normal() -> NoiseTexture2D:
 	_enemy_detail_normal_tex = tex
 	return _enemy_detail_normal_tex
 
-static func clear_caches() -> void:
-	_enemy_detail_normal_tex = null
-
 func _get_enemy_detail_normal() -> NoiseTexture2D:
 	return get_enemy_detail_normal()
 
@@ -1088,6 +1085,7 @@ static var _hit_flash_mat: StandardMaterial3D = null
 
 static func clear_caches() -> void:
 	_hit_flash_mat = null
+	_enemy_detail_normal_tex = null
 
 func _get_hit_flash_mat() -> StandardMaterial3D:
 	if _hit_flash_mat != null:

@@ -3,8 +3,6 @@ extends Node
 ## DayNightCycle - Manages time of day, phases, and time progression
 ## Singleton autoload for time management
 
-class_name DayNightCycle
-
 signal phase_changed(new_phase: String, old_phase: String)
 signal time_changed(hour: float)
 signal time_scale_changed(scale: float)
