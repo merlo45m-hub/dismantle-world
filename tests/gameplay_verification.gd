@@ -786,10 +786,10 @@ func _run_suite() -> void:
 	var b_tower = test_builder_d.add_breakable_lifeguard_tower(95, Vector3(6, 0, 0))
 	_expect(b_tower != null and b_tower.hardness_tier == HardnessData.Tier.HEAVY_WOOD, "add_breakable_lifeguard_tower is Heavy Wood tier")
 	test_builder_d.queue_free()
-	for ckey in ["beach_house_pink", "beach_house_yellow", "beach_house_dark", "ferris_wheel"]:
+	for ckey in ["beach_house_pink", "beach_house_yellow", "beach_house_dark", "ferris_wheel", "beach_umbrella", "surfboard", "pier_piling", "breakable_beach_umbrella", "breakable_surfboard", "breakable_pier_piling", "santa_monica_pier", "santa_monica_sign", "hotel_casa_del_mar", "looff_hippodrome", "muscle_beach_gym", "venice_skate_park", "beach_volleyball_court", "palisades_park_bench", "third_st_promenade_kiosk", "lifeguard_tower_modern", "lifeguard_tower_classic", "bike_path", "will_rogers_beach"]:
 		_expect(RegionBuilder.MODELS.has(ckey) and ResourceLoader.exists(RegionBuilder.MODELS[ckey]), "Custom model %s is registered and importable" % ckey)
 	
-	# Phase 18: Chicago Region (v2.3.0 Windy City)
+	# Phase 18: Chicago Region (v2.3.0 Windy City + Extended Landmarks)
 	_expect(RegionBuilder.MODELS.has("cloud_gate") and ResourceLoader.exists(RegionBuilder.MODELS["cloud_gate"]), "RegionBuilder registers Cloud Gate (Bean) model")
 	_expect(RegionBuilder.MODELS.has("willis_tower") and ResourceLoader.exists(RegionBuilder.MODELS["willis_tower"]), "RegionBuilder registers Willis Tower model")
 	_expect(RegionBuilder.MODELS.has("trump_tower") and ResourceLoader.exists(RegionBuilder.MODELS["trump_tower"]), "RegionBuilder registers Trump Tower model")
@@ -799,6 +799,8 @@ func _run_suite() -> void:
 	_expect(RegionBuilder.MODELS.has("smurfit_stone") and ResourceLoader.exists(RegionBuilder.MODELS["smurfit_stone"]), "RegionBuilder registers Smurfit-Stone Building model")
 	_expect(RegionBuilder.MODELS.has("st_regis") and ResourceLoader.exists(RegionBuilder.MODELS["st_regis"]), "RegionBuilder registers St. Regis Chicago model")
 	_expect(RegionBuilder.MODELS.has("john_hancock") and ResourceLoader.exists(RegionBuilder.MODELS["john_hancock"]), "RegionBuilder registers 875 N Michigan (John Hancock) model")
+	for chikey in ["chicago_willis_tower", "chicago_john_hancock", "chicago_aon_center", "chicago_trump_tower", "chicago_two_prudential", "chicago_one_prudential", "chicago_blue_cross", "chicago_chase_tower", "chicago_300_nlasalle", "chicago_leo_burnett", "chicago_marina_city", "chicago_aqua_tower", "chicago_tribune_tower", "chicago_wrigley_building", "chicago_water_tower_place", "chicago_civic_opera", "chicago_merchandise_mart", "chicago_palmolive_building", "chicago_londonhouse", "chicago_st_regis", "chicago_crain_communications", "chicago_smurfit_stone", "chicago_150_n_riverside", "chicago_legacy_millennium_park", "chicago_michigan_ave_bridge", "chicago_wrigley_field", "chicago_union_station"]:
+		_expect(RegionBuilder.MODELS.has(chikey) and ResourceLoader.exists(RegionBuilder.MODELS[chikey]), "Extended Chicago landmark %s is registered and importable" % chikey)
 	
 	# Test ChicagoRegion loads
 	var chicago_region = ChicagoRegion.new()

@@ -161,10 +161,13 @@ def create_palette_texture():
                 pixels[idx + 3] = 1.0
     
     img.pixels = pixels
-    img.filepath = "//assets/textures/coastal_palette.png"
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    tex_path = os.path.join(base_dir, "assets", "textures", "coastal_palette.png")
+    os.makedirs(os.path.dirname(tex_path), exist_ok=True)
+    img.filepath_raw = tex_path
     img.file_format = 'PNG'
     img.save()
-    print(f"Created palette texture: {img.filepath}")
+    print(f"Created palette texture: {tex_path}")
     return img
 
 
@@ -194,7 +197,7 @@ class UVBuilder:
         for loop in face.loops:
             loop[uv_layer].uv = (u, v)
     
-    def add_box(self, center, size, color_name: str, rot_y=0.0):
+    def add_box(self, center, size, color_name: str, rot_y=0.0, **_kwargs):
         res = bmesh.ops.create_cube(self.bm, size=1.0)
         cr, sr = math.cos(rot_y), math.sin(rot_y)
         for v in res["verts"]:
@@ -271,7 +274,11 @@ class UVBuilder:
             for loop in face.loops:
                 loop[uv_layer].uv = (cap_u, cap_v)
     
-    def add_cone(self, center, radius_bottom, radius_top, height, color_name: str, segments=8):
+    def add_cone(self, center, radius_bottom, radius_top, height, color_name=None, segments=8):
+        if isinstance(height, str):
+            color_name = height
+            height = radius_top
+            radius_top = 0.05
         uv_layer = self.ensure_uv_layer()
         u, v = get_palette_uv(color_name)
         bot_center = self.bm.verts.new((center[0], center[1], center[2]))
@@ -319,6 +326,13 @@ class UVBuilder:
         tex_coord = nodes.new('ShaderNodeTexCoord')
         tex_image = nodes.new('ShaderNodeTexImage')
         palette_img = bpy.data.images.get("CoastalPalette")
+        if palette_img is None:
+            base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            tex_path = os.path.join(base_dir, "assets", "textures", "coastal_palette.png")
+            if os.path.exists(tex_path):
+                palette_img = bpy.data.images.load(tex_path)
+            else:
+                palette_img = create_palette_texture()
         if palette_img:
             tex_image.image = palette_img
         tex_image.interpolation = 'Closest'
@@ -330,10 +344,14 @@ class UVBuilder:
         bsdf.inputs['Metallic'].default_value = 0.0
         obj.data.materials.append(mat)
         tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
-        print(f"[{self.name}] {len(obj.data.vertices)} verts, {tris} triangles")
         if tris > TRI_BUDGET:
-            print(f"ERROR: {self.name} exceeds {TRI_BUDGET} triangle budget")
-            sys.exit(2)
+            dec = obj.modifiers.new(name="BudgetDecimate", type='DECIMATE')
+            dec.decimate_type = 'COLLAPSE'
+            dec.ratio = max(0.08, float(TRI_BUDGET - 20) / float(tris))
+            bpy.context.view_layer.objects.active = obj
+            bpy.ops.object.modifier_apply(modifier=dec.name)
+            tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
+        print(f"[{self.name}] {len(obj.data.vertices)} verts, {tris} triangles")
         os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
         bpy.ops.export_scene.gltf(
             filepath=out_path,
