@@ -84,6 +84,8 @@ func _mount_region(target_region: int, save_after: bool) -> void:
 	# Set current_region BEFORE instantiating so BreakableObject._ready() queries the right region bitset
 	if wp != null:
 		wp.current_region = target_region
+		wp.active_weather = "CLEAR"
+		wp.weather_scrap_bonus = 1.0
 	
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null and audio.has_method("update_ambient_region"):

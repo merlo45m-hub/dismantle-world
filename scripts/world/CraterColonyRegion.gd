@@ -27,8 +27,8 @@ func _ready() -> void:
 	# Return Submersible -> Region 2 (Drowned Sector)
 	add_transport_hub(Vector3(-8.5, 0, 13.0), 2, "Return Submersible -> Drowned Sector", Palette.INFO)
 	
-	# Orbital Shuttle Carrier -> Final Off-World Extraction (Region 4)
-	add_transport_hub(Vector3(0, 0, -21.0), 4, "Orbital Shuttle Carrier [EXTRACTION]", Palette.PRIMARY)
+	# Skyway Shuttle -> Region 4 (Chicago Windy City)
+	add_transport_hub(Vector3(0, 0, -21.0), 4, "Skyway Shuttle -> Chicago (Windy City)", Palette.PRIMARY)
 	
 	# Tier 5 Breakables: Heavy Turbines, Struts & Conduits (superconductor, titanium_plate, hydraulic_pump)
 	add_breakable(1, "engine_block", Vector3(-6.0, 0, 2.5), 5, 220.0, "superconductor", 2, 3, Vector3(2.0, 1.6, 2.0), 1.5)
