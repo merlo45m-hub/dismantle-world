@@ -110,6 +110,17 @@ static func build(hud: CanvasLayer) -> Dictionary:
 	)
 	footer.add_child(explorer_btn)
 
+	var codex_btn := Button.new()
+	codex_btn.name = "WorldMapCodexButton"
+	codex_btn.text = "Field Log & Badges"
+	codex_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	codex_btn.pressed.connect(func():
+		overlay.visible = false
+		if hud.has_method("_toggle_field_log"):
+			hud._toggle_field_log()
+	)
+	footer.add_child(codex_btn)
+
 	var close_btn := Button.new()
 	close_btn.name = "CloseWorldMapButton"
 	close_btn.text = "Close World Map"

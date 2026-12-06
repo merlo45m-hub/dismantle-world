@@ -94,6 +94,10 @@ func _mount_region(target_region: int, save_after: bool) -> void:
 	DebrisBurst.clear_pool()
 	DebrisChunk.clear_all()
 	FloatingText.clear_pool()
+	for grp in ["grenade", "tripmine", "supply_drop_pod"]:
+		for n in get_tree().get_nodes_in_group(grp):
+			if is_instance_valid(n):
+				n.queue_free()
 	if current_region_node != null and is_instance_valid(current_region_node):
 		current_region_node.queue_free()
 		current_region_node = null
