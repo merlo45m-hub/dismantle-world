@@ -197,6 +197,11 @@ const MODELS: Dictionary = {
 	"boat_sailboat": "res://assets/models/props/boat_sailboat.glb",
 	"boat_fishing": "res://assets/models/props/boat_fishing.glb",
 	"boat_cargo_ship": "res://assets/models/props/boat_cargo_ship.glb",
+	# Curated CC0 Space Station Kit Sci-Fi Command Props (Crater Colony)
+	"station_holo_planet": "res://assets/models/props/station_holo_planet.glb",
+	"station_console": "res://assets/models/props/station_console.glb",
+	"station_pod": "res://assets/models/props/station_pod.glb",
+	"station_barrier": "res://assets/models/props/station_barrier.glb",
 }
 
 const CUSTOM_MODEL_KEYS: Array = [
@@ -255,6 +260,8 @@ const CUSTOM_MODEL_KEYS: Array = [
 	"rail_diesel_engine", "rail_freight_car", "tram_classic", "tram_chicago_l",
 	# CC0 Watercraft Harbor Boats
 	"boat_tugboat", "boat_sailboat", "boat_fishing", "boat_cargo_ship",
+	# CC0 Space Station Kit Sci-Fi Command Props
+	"station_holo_planet", "station_console", "station_pod", "station_barrier",
 ]
 
 const PROP_PALETTE: Dictionary = {

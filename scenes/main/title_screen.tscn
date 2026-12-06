@@ -80,5 +80,5 @@ text = "NEW EXPEDITION (RESET SAVE)"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.545, 0.576, 0.655, 1)
 theme_override_font_sizes/font_size = 12
-text = "v3.1.0  |  Chicago Riverwalk Night | 4 Worlds | MAP: World Hop"
+text = "v3.2.0  |  Living Worlds | Chicago Riverwalk | MAP: World Hop"
 horizontal_alignment = 1

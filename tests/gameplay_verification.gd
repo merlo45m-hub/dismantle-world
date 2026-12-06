@@ -1156,8 +1156,18 @@ func _run_suite() -> void:
 	_expect(whm.current_region_node.find_child("ChicagoRiverTourBoat", true, false) != null, "ChicagoRegion mounts illuminated ChicagoRiverTourBoat on the river")
 	_expect(whm.current_region_node.find_child("RiverwalkLitTrees", true, false) is MultiMeshInstance3D, "ChicagoRegion batches string-lit Riverwalk trees via WorldBatcher")
 	_expect(whm.current_region_node.find_child("LandmarkZone_lm_chi_riverwalk", true, false) != null, "ChicagoRegion mounts Michigan Ave Riverwalk landmark discovery zone")
+	var chi_boat = whm.current_region_node.find_child("ChicagoRiverTourBoat", true, false)
+	_expect(chi_boat != null and chi_boat.find_child("WorldPropAnimator", false, false) is WorldPropAnimator, "ChicagoRiverTourBoat is animated via WorldPropAnimator CRUISE_X")
 	whm.request_hop(1)
 	await process_frame
+
+	# Phase 33 (v3.2.0 Living Worlds — #97, #98, #99)
+	_expect(WorldAtmosphere.apply_weather_particles(whm.current_region_node, "DUST_STORM"), "WorldAtmosphere.apply_weather_particles updates RegionWeatherParticles for DUST_STORM")
+	var rwp = whm.current_region_node.find_child("RegionWeatherParticles", true, false) as CPUParticles3D
+	_expect(rwp != null and rwp.speed_scale > 2.0, "DUST_STORM accelerates RegionWeatherParticles speed_scale")
+	WorldAtmosphere.apply_weather_particles(whm.current_region_node, "CLEAR")
+	for stkey in ["station_holo_planet", "station_console", "station_pod", "station_barrier"]:
+		_expect(RegionBuilder.MODELS.has(stkey) and ResourceLoader.exists(RegionBuilder.MODELS[stkey]), "CC0 Space Station Kit asset %s is registered and importable" % stkey)
 
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
@@ -1184,6 +1194,7 @@ func _run_suite() -> void:
 	BoltProjectile.clear_caches()
 	ScrapGrenade.clear_caches()
 	ScrapTripmine.clear_caches()
+	WorldShaderLibrary.clear_cache()
 	_expect(save.stat_objects_dismantled == 0, "SaveSystem reset clears expedition stats")
 	main_inst.queue_free()
 	await process_frame
