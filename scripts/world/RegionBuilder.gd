@@ -1356,6 +1356,8 @@ func set_region_atmosphere(sky_top: Color, horizon: Color, fog_color: Color, fog
 	env.fog_light_color = fog_color
 	env.fog_density = min(fog_density, 0.0055)
 	env.set_meta("base_ambient_energy", 0.9)
+	env.set_meta("base_fog_color", fog_color)
+	env.set_meta("base_fog_density", env.fog_density)
 	we.environment = env
 	if we.get_parent() == null:
 		add_child(we)

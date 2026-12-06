@@ -1468,19 +1468,27 @@ func _refresh_time_badge() -> void:
 		return
 	var phase: String = str(dnc.get_phase()) if dnc.has_method("get_phase") else "day"
 	var hhmm: String = str(dnc.get_formatted_time()) if dnc.has_method("get_formatted_time") else "12:00"
-	var txt: String = "%s NIGHT +25%%" % hhmm if phase == "night" else "%s %s" % [hhmm, phase.to_upper()]
+	var wp = get_node_or_null("/root/WorldProgression")
+	var w_tag: String = ""
+	if wp != null and str(wp.active_weather) != "CLEAR":
+		w_tag = " | %s" % str(wp.active_weather).replace("_", " ")
+	var base_txt: String = "%s NIGHT +25%%" % hhmm if phase == "night" else "%s %s" % [hhmm, phase.to_upper()]
+	var txt: String = base_txt + w_tag
 	if txt != _last_time_text:
 		_last_time_text = txt
 		time_label.text = txt
-		match phase:
-			"dawn":
-				time_label.modulate = Palette.ACCENT
-			"dusk":
-				time_label.modulate = Palette.WARNING
-			"night":
-				time_label.modulate = Palette.INFO
-			_:
-				time_label.modulate = Palette.TEXT
+		if not w_tag.is_empty():
+			time_label.modulate = Palette.ACCENT
+		else:
+			match phase:
+				"dawn":
+					time_label.modulate = Palette.ACCENT
+				"dusk":
+					time_label.modulate = Palette.WARNING
+				"night":
+					time_label.modulate = Palette.INFO
+				_:
+					time_label.modulate = Palette.TEXT
 
 func _on_day_phase_changed(new_phase: String, _old_phase: String) -> void:
 	_refresh_time_badge()

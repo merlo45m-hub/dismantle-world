@@ -31,6 +31,8 @@ func _ready() -> void:
 		whm.load_initial_region(start_region)
 	if dnc != null and not dnc.phase_changed.is_connected(_on_day_phase_changed):
 		dnc.phase_changed.connect(_on_day_phase_changed)
+	if wp != null and not wp.weather_changed.is_connected(_on_weather_changed):
+		wp.weather_changed.connect(_on_weather_changed)
 	var evs = get_node_or_null("/root/EventSystem")
 	if evs != null and not evs.event_started.is_connected(_on_world_event_started):
 		evs.event_started.connect(_on_world_event_started)
@@ -69,6 +71,9 @@ func _sync_active_supply_drops() -> void:
 		_on_world_event_started(str(eid), ev_data)
 
 func _on_day_phase_changed(_new_phase: String, _old_phase: String) -> void:
+	sync_day_night_lighting()
+
+func _on_weather_changed(_weather_name: String) -> void:
 	sync_day_night_lighting()
 
 func sync_day_night_lighting() -> void:
@@ -119,8 +124,33 @@ func sync_day_night_lighting() -> void:
 		sun_light.light_energy = target_energy
 		sun_light.rotation_degrees = Vector3(target_pitch_deg, 30.0, 0.0)
 	if world_env != null and world_env.environment != null:
-		var base_amb: float = float(world_env.environment.get_meta("base_ambient_energy", 0.9))
-		world_env.environment.ambient_light_energy = base_amb * ambient_mult
+		var env: Environment = world_env.environment
+		var base_amb: float = float(env.get_meta("base_ambient_energy", 0.9))
+		env.ambient_light_energy = base_amb * ambient_mult
+		var base_fog_col: Color = env.get_meta("base_fog_color", env.fog_light_color)
+		var base_fog_den: float = float(env.get_meta("base_fog_density", 0.0045))
+		var weather_id: String = str(wp.active_weather) if wp != null else "CLEAR"
+		match weather_id:
+			"DUST_STORM":
+				env.fog_light_color = base_fog_col.lerp(Color(0.68, 0.44, 0.24), 0.55)
+				env.fog_density = minf(base_fog_den * 1.85, 0.0095)
+				env.glow_intensity = 0.46
+			"ACID_RAIN":
+				env.fog_light_color = base_fog_col.lerp(Color(0.22, 0.58, 0.48), 0.50)
+				env.fog_density = minf(base_fog_den * 1.75, 0.0090)
+				env.glow_intensity = 0.52
+			"SOLAR_FLARE":
+				env.fog_light_color = base_fog_col.lerp(Color(0.88, 0.62, 0.28), 0.45)
+				env.fog_density = minf(base_fog_den * 1.35, 0.0075)
+				env.glow_intensity = 0.68
+			"WIND_SHEAR":
+				env.fog_light_color = base_fog_col.lerp(Color(0.26, 0.36, 0.62), 0.45)
+				env.fog_density = minf(base_fog_den * 1.55, 0.0082)
+				env.glow_intensity = 0.55
+			_:
+				env.fog_light_color = base_fog_col
+				env.fog_density = base_fog_den
+				env.glow_intensity = 0.42
 
 func shake_camera(intensity: float = 0.22, duration: float = 0.16) -> void:
 	var save = get_node_or_null("/root/SaveSystem")
