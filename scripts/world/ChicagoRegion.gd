@@ -67,18 +67,21 @@ func _ready() -> void:
 	add_landmark("chicago_wrigley_field", Vector3(44.0, 0, 18.0), -90.0, 0.45)
 	add_landmark("chicago_union_station", Vector3(-32.0, 0, 42.0), 180.0, 0.5)
 	
-	# Autumn trees lining the park (orange/red/gold foliage)
+	# Autumn trees lining the park (batched via WorldBatcher to cut GLES3 draw calls)
+	var orange_foliage: Array[Vector3] = []
+	var gold_foliage: Array[Vector3] = []
+	var crimson_foliage: Array[Vector3] = []
+	var bright_orange_foliage: Array[Vector3] = []
 	for x in range(-35, 40, 10):
-		add_boulder(Vector3(x, 0, -30.0), 1.2, Color(0.769, 0.353, 0.102))  # burnt orange foliage
-		add_boulder(Vector3(x, 0, 40.0), 1.2, Color(0.831, 0.627, 0.165))   # gold foliage
-	
+		orange_foliage.append(Vector3(float(x), 0.9, -30.0))
+		gold_foliage.append(Vector3(float(x), 0.9, 40.0))
 	for z in range(-35, 45, 10):
-		add_boulder(Vector3(-40.0, 0, z), 1.0, Color(0.627, 0.165, 0.102))  # crimson
-		add_boulder(Vector3(40.0, 0, z), 1.0, Color(0.878, 0.471, 0.102))   # orange
-	
-	for z in range(-35, 45, 10):
-		add_boulder(Vector3(-40.0, 0, z), 1.0, Color(0.627, 0.165, 0.102))  # crimson
-		add_boulder(Vector3(40.0, 0, z), 1.0, Color(0.878, 0.471, 0.102))   # orange
+		crimson_foliage.append(Vector3(-40.0, 0.75, float(z)))
+		bright_orange_foliage.append(Vector3(40.0, 0.75, float(z)))
+	WorldBatcher.spawn_sphere_multimesh(self, 1.2, Color(0.769, 0.353, 0.102), orange_foliage, 115.0, "AutumnFoliageNorth")
+	WorldBatcher.spawn_sphere_multimesh(self, 1.2, Color(0.831, 0.627, 0.165), gold_foliage, 115.0, "AutumnFoliageSouth")
+	WorldBatcher.spawn_sphere_multimesh(self, 1.0, Color(0.627, 0.165, 0.102), crimson_foliage, 115.0, "AutumnFoliageWest")
+	WorldBatcher.spawn_sphere_multimesh(self, 1.0, Color(0.878, 0.471, 0.102), bright_orange_foliage, 115.0, "AutumnFoliageEast")
 	
 	# New Stone Props - Chicago Stones
 	# Basalt columns (modern architectural elements)
@@ -149,6 +152,7 @@ func _ready() -> void:
 	
 	# Salvage Workbench - "Millennium Forge"
 	add_crafting_bench(Vector3(8.0, 0, 15.0), "Millennium Forge")
+	add_regional_npc(Vector3(11.0, 0, 14.5), "archivist_mara", "Mara Chen", "Loop Archivist", 4, "side_chicago_skyline", "Catalog the skyline landmarks around Cloud Gate and trade for cells.", Palette.ACCENT, "electronic_board", 3, "overcharge", 1)
 	
 	# Regional Link Tower - "Cloud Gate Relay"
 	add_link_tower(Vector3(-10.0, 0, 20.0), 4, "Cloud Gate Relay")
@@ -303,3 +307,4 @@ func _ready() -> void:
 	add_explosive_barrel(30, Vector3(24.5, 0, -20.5))
 	add_medkit(Vector3(21.5, 0, -25.0))
 	add_enemy("Loop Enforcer", Vector3(24.0, 0.2, -26.0), 220.0, 3.8, 20.0, Palette.WARNING, "superconductor", 2)
+	WorldBatcher.apply_distance_lod(self, 95.0, 160.0)

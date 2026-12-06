@@ -908,8 +908,72 @@ func _run_suite() -> void:
 		_expect(wp.active_weather == "CLEAR", "WorldHopManager resets regional weather to CLEAR on hop to %d" % hop_target)
 		if hop_target == 2:
 			_expect(whm.current_region_node.find_child("TransportHub_4", true, false) != null, "Santa Monica Coast (Region 2) links to Chicago (Region 4)")
+			_expect(whm.current_region_node.find_child("RegionalNPC_doc_elena", true, false) != null, "Santa Monica Coast mounts Dr. Elena Vance NPC")
+			_expect(hud.region_label.text.contains("Santa Monica Coast"), "HUD region label displays Santa Monica Coast for Region 2")
+		elif hop_target == 3:
+			_expect(whm.current_region_node.find_child("RegionalNPC_cmdr_kane", true, false) != null, "Crater Colony mounts Commander Kane NPC")
 		elif hop_target == 4:
 			_expect(whm.current_region_node.find_child("TransportHub_5", true, false) != null, "Chicago (Region 4) mounts Extraction Carrier (Region 5)")
+			_expect(whm.current_region_node.find_child("RegionalNPC_archivist_mara", true, false) != null, "Chicago mounts Mara Chen NPC")
+			_expect(whm.current_region_node.find_child("AutumnFoliageNorth", true, false) is MultiMeshInstance3D, "Chicago batches autumn foliage via WorldBatcher MultiMesh")
+			_expect(hud.region_label.text.contains("Chicago"), "HUD region label displays Chicago for Region 4")
+		elif hop_target == 1:
+			_expect(whm.current_region_node.find_child("RegionalNPC_mech_rex", true, false) != null, "Rust Basin mounts Rex NPC")
+
+	# Phase 20: World Map Overlay (#62)
+	_expect(hud.world_map_overlay != null, "HUD mounts WorldMapOverlay panel")
+	_expect(hud.find_child("WorldMapButton", true, false) != null, "HUD top bar mounts WorldMapButton")
+	hud._toggle_world_map()
+	_expect(hud.world_map_overlay.visible, "HUD._toggle_world_map opens WorldMapOverlay")
+	_expect(hud.world_map_overlay.find_child("WorldMapCard_4", true, false) != null, "WorldMapOverlay renders cards for all 4 regions")
+	hud._handle_back_request()
+	_expect(not hud.world_map_overlay.visible, "HUD._handle_back_request closes WorldMapOverlay cleanly")
+
+	# Phase 21: Regional NPCs, Quests & Trading (#61)
+	var npcs_sys = root.get_node_or_null("/root/NPCSystem")
+	var qs_sys = root.get_node_or_null("/root/QuestSystem")
+	_expect(npcs_sys != null and npcs_sys.npcs.has("archivist_mara"), "NPCSystem registers Chicago Archivist Mara Chen")
+	_expect(qs_sys != null and qs_sys.QUEST_CATALOG.has("side_chicago_skyline") and qs_sys.QUEST_CATALOG.has("side_coastal_boardwalk"), "QuestSystem registers regional side quests")
+	var rex_npc = whm.current_region_node.find_child("RegionalNPC_mech_rex", true, false) as RegionalNPC
+	_expect(rex_npc != null, "Rust Basin RegionalNPC_mech_rex is accessible")
+	if rex_npc != null:
+		var q1 = rex_npc.interact_quest()
+		_expect(q1.get("status", "") == "started", "RegionalNPC interact_quest starts regional side quest")
+		inv.add_item("scrap_metal", 10)
+		var tr_res = rex_npc.execute_trade()
+		_expect(tr_res.get("success", false) and tr_res.get("received", "") == "medkit", "RegionalNPC execute_trade exchanges scrap for medkit")
+		hud.show_npc_prompt(rex_npc)
+		_expect(hud.npc_prompt != null and hud.npc_prompt.visible, "HUD show_npc_prompt displays NPC modal")
+		hud.hide_npc_prompt(rex_npc)
+		_expect(not hud.npc_prompt.visible, "HUD hide_npc_prompt dismisses NPC modal")
+
+	# Phase 22: Distinct Regional Boss Attack Patterns (#63)
+	var sm_boss = EnemyUnit.new()
+	sm_boss.enemy_name = "Drydock Sentinel"
+	sm_boss.is_boss = true
+	main_inst.add_child(sm_boss)
+	_expect(EnemyBossBehaviors.trigger_phase2_special(sm_boss, player) == "tidal_surge", "Drydock Sentinel executes tidal_surge in Phase 2")
+	_expect(EnemyBossBehaviors.trigger_phase3_pulse(sm_boss, player) == "abyssal_barrage", "Drydock Sentinel executes abyssal_barrage in Phase 3")
+	sm_boss.queue_free()
+
+	var chi_boss = EnemyUnit.new()
+	chi_boss.enemy_name = "Bean Warden"
+	chi_boss.is_boss = true
+	main_inst.add_child(chi_boss)
+	_expect(EnemyBossBehaviors.trigger_phase2_special(chi_boss, player) == "wind_shear_vortex", "Bean Warden executes wind_shear_vortex in Phase 2")
+	_expect(EnemyBossBehaviors.trigger_phase3_pulse(chi_boss, player) == "skyline_strike", "Bean Warden executes skyline_strike in Phase 3")
+	chi_boss.queue_free()
+
+	var cra_boss = EnemyUnit.new()
+	cra_boss.enemy_name = "Reactor Core Guardian"
+	cra_boss.is_boss = true
+	main_inst.add_child(cra_boss)
+	_expect(EnemyBossBehaviors.trigger_phase2_special(cra_boss, player) == "ion_nova", "Reactor Core Guardian executes ion_nova in Phase 2")
+	_expect(EnemyBossBehaviors.trigger_phase3_pulse(cra_boss, player) == "reactor_meltdown", "Reactor Core Guardian executes reactor_meltdown in Phase 3")
+	cra_boss.queue_free()
+
+	# Phase 23: WorldBatcher Distance LOD (#64)
+	_expect(WorldBatcher.apply_distance_lod(whm.current_region_node, 95.0, 150.0) >= 0, "WorldBatcher apply_distance_lod runs cleanly on active region")
 
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")

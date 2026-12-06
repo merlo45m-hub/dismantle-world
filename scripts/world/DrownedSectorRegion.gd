@@ -27,6 +27,7 @@ func _ready() -> void:
 	
 	# Salvage Workbench near dock arrival
 	add_crafting_bench(Vector3(5.0, 0, 8.0), "Drydock Salvage Bench")
+	add_regional_npc(Vector3(7.8, 0, 7.5), "doc_elena", "Dr. Elena Vance", "Coastal Medic", 2, "side_coastal_boardwalk", "Bring polymer salvage from the Santa Monica pier for medical packs.", Palette.SECONDARY, "scrap_plastic", 4, "medkit", 1)
 	
 	# Regional Link Tower
 	add_link_tower(Vector3(-12.0, 0, 5.0), 2, "Drydock Relay Tower")
@@ -172,3 +173,4 @@ func _ready() -> void:
 	add_landmark("urban_traffic_light", Vector3(-3.2, 0, -16.0), 0.0, 1.4)
 	add_landmark("urban_bench", Vector3(6.5, 0, 6.0), -90.0, 1.4)
 	add_enemy("Pier Stalker", Vector3(-18.0, 0.2, -7.5), 145.0, 4.1, 18.0, Palette.INFO, "electronic_board", 2)
+	WorldBatcher.apply_distance_lod(self, 95.0, 145.0)
