@@ -78,7 +78,7 @@ func _ready() -> void:
 	add_landmark("space_craft_cargo", Vector3(14.0, 0, -16.0), -35.0, 2.6)
 	add_landmark("space_craft_miner", Vector3(-12.0, 0, 4.0), 110.0, 2.4)
 	add_landmark("space_rocket_base", Vector3(0.0, 0, -24.0), 0.0, 2.8)
-	add_landmark("space_speeder", Vector3(10.5, 0, 3.5), -60.0, 2.2)
+	WorldPropAnimator.attach(add_landmark("space_speeder", Vector3(10.5, 0, 3.5), -60.0, 2.2), WorldPropAnimator.Mode.HOVER_BOB, 1.3, 0.32)
 	add_landmark_zone("lm_crater_biosphere", Vector3(-15.5, 0, 11.5), "Geodesic Biosphere", "superconductor", 2)
 	add_landmark_zone("lm_crater_hangar", Vector3(-15.5, 0, -12.5), "Orbital Cargo Hangar", "fusion_cell", 1)
 	add_zone_sign(Vector3(-4.8, 0, -18.5), "Orbital Shuttle Pad", Palette.ACCENT)

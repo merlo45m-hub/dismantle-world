@@ -636,6 +636,7 @@ func add_chicago_riverwalk(river_z: float = -46.0) -> Node3D:
 	bow_glow.position = Vector3(3.4, 0.95, 0.0)
 	boat.add_child(bow_glow)
 
+	WorldPropAnimator.attach(boat, WorldPropAnimator.Mode.CRUISE_X, 1.0, 0.14, 18.0)
 	rw_root.add_child(boat)
 	add_child(rw_root)
 	return rw_root

@@ -166,10 +166,10 @@ func _ready() -> void:
 	add_landmark("road_boulevard_lamp", Vector3(-5.0, 0, 19.0), 90.0, 2.4)
 	add_landmark("road_boulevard_lamp", Vector3(5.0, 0, 19.0), -90.0, 2.4)
 	add_landmark("road_overpass", Vector3(0.0, 0, 35.0), 0.0, 3.2)
-	# CC0 Lake Michigan Waterfront Sailboats & Freighter Silhouette
-	add_landmark("boat_sailboat", Vector3(-42.0, -0.6, 12.0), 40.0, 2.6)
-	add_landmark("boat_sailboat", Vector3(42.0, -0.6, 8.0), -50.0, 2.6)
-	add_landmark("boat_tugboat", Vector3(44.0, -0.6, -18.0), -120.0, 2.4)
+	# CC0 Lake Michigan Waterfront Sailboats & Freighter Silhouette (gentle lake swell)
+	WorldPropAnimator.attach(add_landmark("boat_sailboat", Vector3(-42.0, -0.6, 12.0), 40.0, 2.6), WorldPropAnimator.Mode.WAVE_BOB, 0.95, 0.16)
+	WorldPropAnimator.attach(add_landmark("boat_sailboat", Vector3(42.0, -0.6, 8.0), -50.0, 2.6), WorldPropAnimator.Mode.WAVE_BOB, 1.05, 0.16)
+	WorldPropAnimator.attach(add_landmark("boat_tugboat", Vector3(44.0, -0.6, -18.0), -120.0, 2.4), WorldPropAnimator.Mode.WAVE_BOB, 0.8, 0.14)
 
 	# Streetlights around perimeter
 	for x in [-38.0, 38.0]:
