@@ -70,7 +70,12 @@ func _ready() -> void:
 	add_scrap_pile(Vector3(-5.0, 0, 5.5), "scrap_wood")
 	add_scrap_pile(Vector3(5.0, 0, 5.5), "scrap_metal")
 	add_ambient_particles(Palette.TEXT_MUTED, 0.7)
-	set_region_atmosphere(Palette.BG, Palette.SURFACE, Palette.BG, 0.005)
+	set_region_atmosphere(Color(0.16, 0.14, 0.17), Color(0.46, 0.28, 0.18), Color(0.32, 0.22, 0.16), 0.0045)
+	# CC0 Industrial District Framing Buildings
+	add_landmark("industrial_factory_a", Vector3(-24.0, 0, -4.0), 90.0, 3.2)
+	add_landmark("industrial_refinery_c", Vector3(24.0, 0, -6.0), -90.0, 3.2)
+	add_landmark("industrial_silo_h", Vector3(-22.0, 0, 18.0), 0.0, 3.4)
+	add_landmark("industrial_warehouse_l", Vector3(22.0, 0, 18.0), 180.0, 3.2)
 	add_zone_sign(Vector3(-4.2, 0, -16.5), "Rail Loading Dock", Palette.ACCENT)
 	add_jersey_barrier(Vector3(-15.5, 0, -1.5), 90.0)
 	add_jersey_barrier(Vector3(15.5, 0, -1.5), 90.0)

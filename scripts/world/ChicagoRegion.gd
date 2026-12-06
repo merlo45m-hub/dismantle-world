@@ -66,6 +66,11 @@ func _ready() -> void:
 	add_landmark("chicago_michigan_ave_bridge", Vector3(0.0, 0, -44.0), 0.0, 0.55)
 	add_landmark("chicago_wrigley_field", Vector3(44.0, 0, 18.0), -90.0, 0.45)
 	add_landmark("chicago_union_station", Vector3(-32.0, 0, 42.0), 180.0, 0.5)
+	# CC0 Loop Street-Level Commercial Storefronts & Mid-Rises
+	add_landmark("commercial_shop_b", Vector3(-28.0, 0, 26.0), 90.0, 3.0)
+	add_landmark("commercial_cafe_d", Vector3(28.0, 0, 26.0), -90.0, 3.0)
+	add_landmark("commercial_tower_a", Vector3(-32.0, 0, -10.0), 90.0, 3.6)
+	add_landmark("commercial_tower_a", Vector3(32.0, 0, -10.0), -90.0, 3.6)
 	
 	# Autumn trees lining the park (batched via WorldBatcher to cut GLES3 draw calls)
 	var orange_foliage: Array[Vector3] = []
