@@ -10,6 +10,7 @@ var torso: MeshInstance3D = null
 var tool_head: MeshInstance3D = null
 var rifle_mesh: MeshInstance3D = null
 var drone_node: Node3D = null
+var headlamp_light: OmniLight3D = null
 var _custom_model_root: Node3D = null
 var _anim_player: AnimationPlayer = null
 var _hand_attach: BoneAttachment3D = null
@@ -52,6 +53,50 @@ func _ready() -> void:
 		update_tool_visual(inv.equipped_tool_tier)
 		update_rifle_visual()
 		update_drone_visual()
+	_setup_headlamp()
+	var dnc = get_node_or_null("/root/DayNightCycle")
+	if dnc != null and not dnc.phase_changed.is_connected(_on_headlamp_phase_changed):
+		dnc.phase_changed.connect(_on_headlamp_phase_changed)
+	var whm = get_node_or_null("/root/WorldHopManager")
+	if whm != null and not whm.hop_completed.is_connected(_on_headlamp_hop_completed):
+		whm.hop_completed.connect(_on_headlamp_hop_completed)
+	refresh_headlamp()
+
+func _setup_headlamp() -> void:
+	if headlamp_light != null:
+		return
+	headlamp_light = OmniLight3D.new()
+	headlamp_light.name = "HeadlampLight"
+	headlamp_light.shadow_enabled = false
+	headlamp_light.omni_range = 10.5
+	headlamp_light.omni_attenuation = 1.6
+	headlamp_light.light_color = Color(1.0, 0.93, 0.80, 1.0)
+	headlamp_light.light_energy = 1.4
+	headlamp_light.position = Vector3(0.0, 1.45, 0.45)
+	headlamp_light.visible = false
+	add_child(headlamp_light)
+
+func _on_headlamp_phase_changed(_new_phase: String, _old_phase: String) -> void:
+	refresh_headlamp()
+
+func _on_headlamp_hop_completed(_region_id: int) -> void:
+	refresh_headlamp()
+
+func refresh_headlamp() -> void:
+	if headlamp_light == null:
+		return
+	var dnc = get_node_or_null("/root/DayNightCycle")
+	var wp = get_node_or_null("/root/WorldProgression")
+	var phase: String = str(dnc.get_phase()) if (dnc != null and dnc.has_method("get_phase")) else "day"
+	var in_chicago: bool = (wp != null and int(wp.current_region) == 4)
+	if phase == "night":
+		headlamp_light.visible = true
+		headlamp_light.light_energy = 1.55
+	elif phase == "dusk" or in_chicago:
+		headlamp_light.visible = true
+		headlamp_light.light_energy = 1.05
+	else:
+		headlamp_light.visible = false
 
 func _process(delta: float) -> void:
 	if drone_node != null and drone_node.visible:

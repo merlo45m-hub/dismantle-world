@@ -43,6 +43,11 @@ func rest_and_save() -> void:
 		var prod: Dictionary = bs.tick_automation(bid, 2.0)
 		for item_id in prod:
 			inv.add_item(str(item_id), int(prod[item_id]))
+	var rested_to_dawn: bool = false
+	var dnc = get_node_or_null("/root/DayNightCycle")
+	if dnc != null and (dnc.is_night() or dnc.is_dusk()):
+		dnc.set_time(6.5)
+		rested_to_dawn = true
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		save.save_all()
@@ -50,4 +55,5 @@ func rest_and_save() -> void:
 	if audio != null:
 		audio.play("pickup", 0.02)
 	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.4, 0), Palette.SUCCESS, 10, 2.8, 0.6)
-	FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), "+FULL HP & SAVED!", Palette.SUCCESS, 36)
+	var rest_msg: String = "+FULL HP, RESTED TO DAWN!" if rested_to_dawn else "+FULL HP & SAVED!"
+	FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), rest_msg, Palette.SUCCESS, 36)

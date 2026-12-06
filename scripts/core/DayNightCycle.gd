@@ -203,6 +203,12 @@ func deserialize(data: Dictionary) -> void:
 	_paused = data.get("paused", false)
 	_update_phase()
 
+func to_dict() -> Dictionary:
+	return serialize()
+
+func from_dict(data: Dictionary) -> void:
+	deserialize(data)
+
 func advance_time(hours: float) -> void:
 	current_time = fmod(current_time + hours, 24.0)
 	_update_phase()
