@@ -31,7 +31,11 @@ func _ready() -> void:
 		whm.load_initial_region(start_region)
 	if dnc != null and not dnc.phase_changed.is_connected(_on_day_phase_changed):
 		dnc.phase_changed.connect(_on_day_phase_changed)
+	var evs = get_node_or_null("/root/EventSystem")
+	if evs != null and not evs.event_started.is_connected(_on_world_event_started):
+		evs.event_started.connect(_on_world_event_started)
 	sync_day_night_lighting()
+	_sync_active_supply_drops()
 	
 	if player != null and camera != null:
 		camera.global_position = player.global_position + camera_offset
@@ -39,6 +43,30 @@ func _ready() -> void:
 
 func _on_region_hop_completed(_region_id: int) -> void:
 	sync_day_night_lighting()
+	_sync_active_supply_drops()
+
+func _on_world_event_started(eid: String, ev_data: Dictionary) -> void:
+	if str(ev_data.get("type", "")) != "supply_drop":
+		return
+	var wp = get_node_or_null("/root/WorldProgression")
+	var cur_reg: int = int(wp.current_region) if wp != null else 1
+	if int(ev_data.get("region_id", 1)) != cur_reg:
+		return
+	var whm = get_node_or_null("/root/WorldHopManager")
+	var parent_reg: Node = whm.current_region_node if (whm != null and is_instance_valid(whm.current_region_node)) else $WorldRoot
+	var pos_arr = ev_data.get("pos", [6.0, 0.0, -6.0])
+	var pos := Vector3(6.0, 0.0, -6.0)
+	if pos_arr is Array and pos_arr.size() >= 3:
+		pos = Vector3(float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2]))
+	SupplyDropPod.spawn(parent_reg, pos, eid, cur_reg)
+
+func _sync_active_supply_drops() -> void:
+	var evs = get_node_or_null("/root/EventSystem")
+	if evs == null:
+		return
+	for eid in evs.active_events:
+		var ev_data: Dictionary = evs.active_events[eid]
+		_on_world_event_started(str(eid), ev_data)
 
 func _on_day_phase_changed(_new_phase: String, _old_phase: String) -> void:
 	sync_day_night_lighting()
