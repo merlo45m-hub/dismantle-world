@@ -55,6 +55,18 @@ func _ready() -> void:
 	# St. Regis Chicago - three interconnected angular towers
 	add_st_regis(Vector3(-12.0, 0, -22.0), 0.0, 0.8)
 	
+	# Extended Chicago Skyline & District Landmarks (v2.6–v2.8)
+	add_landmark("chicago_marina_city", Vector3(-38.0, 0, -18.0), 15.0, 0.45)
+	add_landmark("chicago_aqua_tower", Vector3(38.0, 0, -16.0), -15.0, 0.45)
+	add_landmark("chicago_tribune_tower", Vector3(-42.0, 0, 8.0), 90.0, 0.45)
+	add_landmark("chicago_wrigley_building", Vector3(-42.0, 0, 22.0), 90.0, 0.45)
+	add_landmark("chicago_two_prudential", Vector3(42.0, 0, -32.0), -30.0, 0.45)
+	add_landmark("chicago_one_prudential", Vector3(44.0, 0, -22.0), -20.0, 0.45)
+	add_landmark("chicago_merchandise_mart", Vector3(-44.0, 0, -32.0), 0.0, 0.5)
+	add_landmark("chicago_michigan_ave_bridge", Vector3(0.0, 0, -44.0), 0.0, 0.55)
+	add_landmark("chicago_wrigley_field", Vector3(44.0, 0, 18.0), -90.0, 0.45)
+	add_landmark("chicago_union_station", Vector3(-32.0, 0, 42.0), 180.0, 0.5)
+	
 	# Autumn trees lining the park (orange/red/gold foliage)
 	for x in range(-35, 40, 10):
 		add_boulder(Vector3(x, 0, -30.0), 1.2, Color(0.769, 0.353, 0.102))  # burnt orange foliage

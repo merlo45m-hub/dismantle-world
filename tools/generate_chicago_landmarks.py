@@ -140,10 +140,13 @@ def create_palette_texture():
                 pixels[idx + 3] = 1.0
 
     img.pixels = pixels
-    img.filepath = "//assets/textures/chicago_palette.png"
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    tex_path = os.path.join(base_dir, "assets", "textures", "chicago_palette.png")
+    os.makedirs(os.path.dirname(tex_path), exist_ok=True)
+    img.filepath_raw = tex_path
     img.file_format = 'PNG'
     img.save()
-    print(f"Created Chicago palette texture")
+    print(f"Created Chicago palette texture at {tex_path}")
     return img
 
 
@@ -256,19 +259,46 @@ class UVBuilder:
         for f in {f for v in beacon["verts"] for f in v.link_faces}:
             self.set_face_uv(f, "window_yellow")
 
+    def add_cylinder(self, center, radius, height, color_name: str, segments=12):
+        res = bmesh.ops.create_cone(
+            self.bm,
+            cap_ends=True,
+            cap_tris=False,
+            segments=segments,
+            radius1=radius,
+            radius2=radius,
+            depth=height,
+        )
+        cx, cy, cz = center
+        for v in res["verts"]:
+            v.co.x += cx
+            v.co.y += cy
+            v.co.z += cz + height * 0.5
+        for face in {f for v in res["verts"] for f in v.link_faces}:
+            self.set_face_uv(face, color_name)
+
+    def add_cone(self, center, radius, height, color_name: str, segments=12):
+        res = bmesh.ops.create_cone(
+            self.bm,
+            cap_ends=True,
+            cap_tris=False,
+            segments=segments,
+            radius1=radius,
+            radius2=0.05,
+            depth=height,
+        )
+        cx, cy, cz = center
+        for v in res["verts"]:
+            v.co.x += cx
+            v.co.y += cy
+            v.co.z += cz + height * 0.5
+        for face in {f for v in res["verts"] for f in v.link_faces}:
+            self.set_face_uv(face, color_name)
+
     def mat_index(self, color_name: str):
         if color_name not in self.mats:
-            mat = bpy.data.materials.new(name=f"Mat_{color_name}")
-            mat.use_nodes = True
-            nodes = mat.node_tree.nodes
-            links = mat.node_tree.links
-            for node in nodes:
-                nodes.remove(node)
-            output = nodes.new('ShaderNodeOutputMaterial')
-            bsdf = nodes.new('ShaderNodeBsdfPrincipled')
-            links.new(bsdf.outputs['BSDF'], output.inputs['Surface'])
-            self.mats[color_name] = mat
-        return self.mat_index(self.mats[color_name])
+            self.mats[color_name] = len(self.mats)
+        return self.mats[color_name]
 
     def finish(self, out_path):
         bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=0.0005)
@@ -295,6 +325,13 @@ class UVBuilder:
         tex_image = nodes.new('ShaderNodeTexImage')
 
         palette_img = bpy.data.images.get("ChicagoPalette")
+        if palette_img is None:
+            base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            tex_path = os.path.join(base_dir, "assets", "textures", "chicago_palette.png")
+            if os.path.exists(tex_path):
+                palette_img = bpy.data.images.load(tex_path)
+            else:
+                palette_img = create_palette_texture()
         if palette_img:
             tex_image.image = palette_img
         tex_image.interpolation = 'Closest'
@@ -310,6 +347,14 @@ class UVBuilder:
         obj.data.materials.append(mat)
 
         tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
+        max_tris = 3200
+        if tris > max_tris:
+            dec = obj.modifiers.new(name="BudgetDecimate", type='DECIMATE')
+            dec.decimate_type = 'COLLAPSE'
+            dec.ratio = max(0.08, float(max_tris) / float(tris))
+            bpy.context.view_layer.objects.active = obj
+            bpy.ops.object.modifier_apply(modifier=dec.name)
+            tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
         print(f"[{self.name}] {len(obj.data.vertices)} verts, {tris} triangles")
 
         os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
@@ -367,7 +412,7 @@ def build_willis_tower(out_path):
                 x_off = (col - 1) * 1.2
                 b.add_window_grid(0, 0, z+0.5, 2.5, 0.8, 1, 1, "window_frame", "window_lit")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_willis_tower.glb")
+    b.finish(out_path)
 
 
 def build_john_hancock(out_path):
@@ -399,7 +444,7 @@ def build_john_hancock(out_path):
         z = floor * 1.0
         b.add_window_grid(0, 0, z, 8.0, 1.0, 8, 1, "window_frame", "window_lit")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_john_hancock.glb")
+    b.finish(out_path)
 
 
 def build_aon_center(out_path):
@@ -426,7 +471,7 @@ def build_aon_center(out_path):
             x = -1.75 + col * 0.7
             b.add_box((x, 0, z), (0.5, 0.04, 1.0), "window_lit")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_aon_center.glb")
+    b.finish(out_path)
 
 
 def build_trump_tower(out_path):
@@ -449,7 +494,7 @@ def build_trump_tower(out_path):
             x = -1.3 + col * 0.85
             b.add_box((x, 0, z), (0.5, 0.04, 1.0), "window_lit")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_trump_tower.glb")
+    b.finish(out_path)
 
 
 def build_two_prudential(out_path):
@@ -477,7 +522,7 @@ def build_two_prudential(out_path):
             x = -1.5 + col * 1.0
             b.add_box((x, 0, z), (0.5, 0.04, 1.0), "window_lit")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_two_prudential.glb")
+    b.finish(out_path)
 
 
 def build_one_prudential(out_path):
@@ -503,7 +548,7 @@ def build_one_prudential(out_path):
                 x = tower_x + (col - 1) * 1.0
                 b.add_box((x, 0, z), (0.6, 0.04, 1.0), "window_lit")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_one_prudential.glb")
+    b.finish(out_path)
 
 
 def build_blue_cross_blue_shield(out_path):
@@ -524,7 +569,7 @@ def build_blue_cross_blue_shield(out_path):
             x = -1.2 + col * 0.8
             b.add_box((x, 0, z), (0.5, 0.04, 1.0), "window_lit")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_blue_cross.glb")
+    b.finish(out_path)
 
 
 def build_chase_tower(out_path):
@@ -549,7 +594,7 @@ def build_chase_tower(out_path):
             x = -1.6 + col * 0.8
             b.add_box((x, 0, z + 1.0), (0.5, 0.04, 1.5), "window_lit")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_chase_tower.glb")
+    b.finish(out_path)
 
 
 def build_300_nlasalle(out_path):
@@ -569,7 +614,7 @@ def build_300_nlasalle(out_path):
             x = -1.2 + col * 0.8
             b.add_box((x, 0, z + 1.0), (0.5, 0.04, 1.5), "window_lit")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_300_nlasalle.glb")
+    b.finish(out_path)
 
 
 def build_leo_burnett(out_path):
@@ -597,7 +642,7 @@ def build_leo_burnett(out_path):
             x = -1.2 + col * 0.8
             b.add_box((x, 0, z), (0.5, 0.04, 1.0), "window_lit")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_leo_burnett.glb")
+    b.finish(out_path)
 
 
 def build_michigan_ave_bridge(out_path):
@@ -629,7 +674,7 @@ def build_michigan_ave_bridge(out_path):
     b.add_box((0, 0.26, 0), (0.2, 10.0, 0.02), "road_line")
     b.add_box((0, 4.26, 5.0), (0.2, 10.0, 0.02), "road_line")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_michigan_ave_bridge.glb")
+    b.finish(out_path)
 
 
 def build_wrigley_field(out_path):
@@ -663,7 +708,7 @@ def build_wrigley_field(out_path):
             (0.5, 0.5, 3.0), "window_yellow"
         )
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_wrigley_field.glb")
+    b.finish(out_path)
 
 
 def build_union_station(out_path):
@@ -692,7 +737,7 @@ def build_union_station(out_path):
         for cx in [-7.0, -3.0, 0.0, 3.0, 7.0]:
             b.add_box((cx, 0, z + 1.5), (2.0, 0.04, 3.0), "window_lit")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_union_station.glb")
+    b.finish(out_path)
 
 
 def build_marina_city(out_path):
@@ -723,7 +768,7 @@ def build_marina_city(out_path):
     # Parking structure
     b.add_box((0, 0, -10.0), (30.0, 8.0, 15.0), "concrete_dark")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_marina_city.glb")
+    b.finish(out_path)
 
 
 def build_aqua_tower(out_path):
@@ -749,7 +794,7 @@ def build_aqua_tower(out_path):
     # Crown
     b.add_box((0, 0, 37.0), (24.0, 20.0, 3.0), "steel_blue")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_aqua_tower.glb")
+    b.finish(out_path)
 
 
 def build_tribune_tower(out_path):
@@ -780,7 +825,7 @@ def build_tribune_tower(out_path):
     # Center spire
     b.add_cone((0, 0, 28.0), 2.0, 8.0, "stone_light", segments=16)
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_tribune_tower.glb")
+    b.finish(out_path)
 
 
 def build_wrigley_building(out_path):
@@ -804,7 +849,7 @@ def build_wrigley_building(out_path):
     # Connecting walkway
     b.add_box((0, 0, 6.0), (4.0, 8.0, 4.0), "building_light")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_wrigley_building.glb")
+    b.finish(out_path)
 
 
 def build_water_tower_place(out_path):
@@ -828,7 +873,7 @@ def build_water_tower_place(out_path):
     # Crown
     b.add_cone((0, 0, 33.5), 5.0, 3.0, "steel_blue", segments=16)
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_water_tower_place.glb")
+    b.finish(out_path)
 
 
 def build_civic_opera_building(out_path):
@@ -854,7 +899,7 @@ def build_civic_opera_building(out_path):
     # Central arch
     b.add_box((0, 0, 28.0), (12.0, 2.0, 8.0), "window_dark")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_civic_opera.glb")
+    b.finish(out_path)
 
 
 def build_merchandise_mart(out_path):
@@ -877,7 +922,7 @@ def build_merchandise_mart(out_path):
         b.add_box((cx, 0, cz), (6.0, 6.0, 20.0), "building_light")
         b.add_cone((cx, 0, cz + 20.0), 2.0, 4.0, "steel_mid", segments=8)
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_merchandise_mart.glb")
+    b.finish(out_path)
 
 
 def build_palmolive_building(out_path):
@@ -896,7 +941,7 @@ def build_palmolive_building(out_path):
     b.add_cone((0, 0, z + 2.0), 1.0, 6.0, "window_yellow", segments=16)
     b.add_box((0, 0, z), (1.0, 1.0, 3.0), "steel_mid")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_palmolive_building.glb")
+    b.finish(out_path)
 
 
 def build_londonhouse(out_path):
@@ -916,7 +961,7 @@ def build_londonhouse(out_path):
     # Crown
     b.add_cone((0, 0, 12.2), 5.0, 2.0, "steel_blue", segments=24)
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_londonhouse.glb")
+    b.finish(out_path)
 
 
 def build_st_regis_chicago(out_path):
@@ -928,22 +973,20 @@ def build_st_regis_chicago(out_path):
     tower_offsets = [(0, 0), (15.0, 10.0), (-12.0, -8.0)]
 
     for i, (height, (ox, oz)) in enumerate(zip(tower_heights, tower_offsets)):
-        # Curved tower - stack of slightly rotated boxes
-        for floor in range(int(height * 2)):
-            z = floor * 0.5
-            # Curved floor plate
-            for angle in range(0, 360, 15):
-                rad = math.radians(angle)
-                x = ox + 6.0 * math.cos(rad)
-                z_pos = oz + 6.0 * math.sin(rad)
-                b.add_box((x, 0, z_pos), (0.6, 0.6, 0.5), "building_light", rot_y=rad)
+        # Frustum/wavy stacked tiers (mobile-friendly low-poly silhouette)
+        tiers = max(4, int(height // 10))
+        tier_h = height / tiers
+        for t in range(tiers):
+            z = t * tier_h
+            rad = 5.5 + (0.6 if (t % 2 == 0) else -0.4)
+            b.add_cylinder((ox, oz, z), rad, tier_h, "building_light", segments=10)
         # Crown
-        b.add_cone((ox, 0, height + 2.0), 3.0, 3.0, "steel_blue", segments=16)
+        b.add_cone((ox, oz, height), 3.0, 3.0, "steel_blue", segments=10)
 
     # Connecting podium
     b.add_box((0, 0, 0), (40.0, 0.5, 30.0), "concrete_light")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_st_regis.glb")
+    b.finish(out_path)
 
 
 def build_crain_communications(out_path):
@@ -954,22 +997,22 @@ def build_crain_communications(out_path):
     b.add_box((0, 0, 50.0), (3.0, 3.0, 100.0), "building_mid")
 
     # Slanted roof section
-    for i in range(15):
+    for i in range(0, 15, 3):
         z = 150.0 + i * 1.0
         scale = 1.0 - i * 0.03
-        b.add_box((0, 0, z), (3.0 * scale, 3.0 * scale, 1.0), "building_mid")
+        b.add_box((0, 0, z), (3.0 * scale, 3.0 * scale, 3.0), "building_mid")
 
     # Blue accent crown
     b.add_box((0, 0, 165.0), (2.5, 2.5, 5.0), "blue_accent")
 
     # Window grid
-    for floor in range(150):
+    for floor in range(0, 150, 6):
         z = floor * 1.0
         for col in range(4):
             x = -1.2 + col * 0.8
-            b.add_box((x, 0, z), (0.5, 0.04, 1.0), "window_lit")
+            b.add_box((x, 0, z), (0.5, 0.04, 2.0), "window_lit")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_crain_communications.glb")
+    b.finish(out_path)
 
 
 def build_smurfit_stone(out_path):
@@ -987,7 +1030,7 @@ def build_smurfit_stone(out_path):
         )
 
     # Gold edge lighting
-    for angle in range(0, 360, 10):
+    for angle in range(0, 360, 30):
         rad = math.radians(angle)
         b.add_box(
             (7.0 * math.cos(rad), 0, 155.0 + 7.0 * math.sin(rad)),
@@ -995,13 +1038,13 @@ def build_smurfit_stone(out_path):
         )
 
     # Window grid
-    for floor in range(150):
+    for floor in range(0, 150, 6):
         z = floor * 1.0
         for col in range(4):
             x = -1.4 + col * 0.9
-            b.add_box((x, 0, z), (0.5, 0.04, 1.0), "window_lit")
+            b.add_box((x, 0, z), (0.5, 0.04, 2.0), "window_lit")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_smurfit_stone.glb")
+    b.finish(out_path)
 
 
 def build_150_north_riverside(out_path):
@@ -1009,29 +1052,24 @@ def build_150_north_riverside(out_path):
     b = UVBuilder("150NorthRiverside")
 
     # Narrow base
-    b.add_box((0, 0, 0), (4.0, 8.0, 10.0), "concrete_mid")
+    b.add_box((0, 0, 5.0), (4.0, 8.0, 10.0), "concrete_mid")
 
-    # Curved tower - tapering
-    for floor in range(54):
+    # Curved tower - tapering bands
+    for floor in range(0, 54, 6):
         z = floor * 1.0
-        # Curved footprint
-        for angle in range(0, 360, 10):
-            rad = math.radians(angle)
-            x = 6.0 * math.cos(rad)
-            z_pos = 8.0 * math.sin(rad)
-            b.add_box((x, 0, z + 10.0), (0.5, 0.5, 1.0), "building_light", rot_y=rad)
+        b.add_cylinder((0, 0, z + 10.0), 6.5, 6.0, "building_light", segments=12)
 
     # Crown
-    b.add_cone((0, 0, 64.0), 3.0, 3.0, "steel_blue", segments=16)
+    b.add_cone((0, 0, 64.0), 3.0, 3.0, "steel_blue", segments=12)
 
     # Window grid
-    for floor in range(64):
+    for floor in range(0, 64, 4):
         z = floor * 1.0
         for col in range(6):
             x = -1.7 + col * 0.68
-            b.add_box((x, 0, z), (0.5, 0.04, 1.0), "window_lit")
+            b.add_box((x, 0, z), (0.5, 0.04, 1.5), "window_lit")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_150_n_riverside.glb")
+    b.finish(out_path)
 
 
 def build_legacy_millennium_park(out_path):
@@ -1055,7 +1093,7 @@ def build_legacy_millennium_park(out_path):
             x = -4.0 + col * 2.6
             b.add_box((x + curve, 0, z), (2.0, 0.04, 1.0), "window_lit")
 
-    b.finish("/data/data/com.termux/files/home/dismantle-world-clone/assets/models/custom/chicago_legacy_millennium_park.glb")
+    b.finish(out_path)
 
 
 if __name__ == "__main__":
