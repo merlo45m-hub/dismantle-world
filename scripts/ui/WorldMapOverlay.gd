@@ -91,14 +91,44 @@ static func build(hud: CanvasLayer) -> Dictionary:
 		cards_box.add_child(card)
 		cards[rid] = {"label": info_lbl, "button": hop_btn, "meta": meta}
 
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 10)
+
+	var explorer_btn := Button.new()
+	explorer_btn.name = "ExplorerUnlockButton"
+	explorer_btn.text = "Explorer Mode: Unlock All 4 Worlds"
+	explorer_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	explorer_btn.pressed.connect(func():
+		unlock_all_worlds(hud, {"overlay": overlay, "cards": cards})
+	)
+	footer.add_child(explorer_btn)
+
 	var close_btn := Button.new()
 	close_btn.name = "CloseWorldMapButton"
 	close_btn.text = "Close World Map"
+	close_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	close_btn.pressed.connect(func(): overlay.visible = false)
-	vbox.add_child(close_btn)
+	footer.add_child(close_btn)
+
+	vbox.add_child(footer)
 
 	hud.add_child(overlay)
 	return {"overlay": overlay, "cards": cards}
+
+static func unlock_all_worlds(hud: CanvasLayer, state: Dictionary) -> void:
+	var wp = hud.get_node_or_null("/root/WorldProgression")
+	if wp != null:
+		for rid in [1, 2, 3, 4]:
+			if not (rid in wp.unlocked_regions):
+				wp.unlocked_regions.append(rid)
+			if rid > 1 and not (rid in wp.repaired_transports):
+				wp.repaired_transports.append(rid)
+		var save = hud.get_node_or_null("/root/SaveSystem")
+		if save != null:
+			save.save_all()
+	if hud.has_method("show_banner"):
+		hud.show_banner("EXPLORER MODE: ALL 4 WORLDS UNLOCKED!", Palette.ACCENT)
+	refresh(hud, state)
 
 static func refresh(hud: CanvasLayer, state: Dictionary) -> void:
 	if state.is_empty():

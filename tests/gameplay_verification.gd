@@ -975,6 +975,15 @@ func _run_suite() -> void:
 	# Phase 23: WorldBatcher Distance LOD (#64)
 	_expect(WorldBatcher.apply_distance_lod(whm.current_region_node, 95.0, 150.0) >= 0, "WorldBatcher apply_distance_lod runs cleanly on active region")
 
+	# Phase 24: Terrain GLBs (#65), Stone GLBs (#66), and Explorer Mode (#67)
+	for tkey in ["terrain_rolling_hill_s", "terrain_rolling_hill_m", "terrain_rolling_hill_l", "terrain_rolling_hill_xl", "terrain_rolling_hills_chain_m", "terrain_rolling_hills_chain_l", "terrain_mesa_m", "terrain_mesa_l", "terrain_sand_dune_s", "terrain_sand_dune_m", "terrain_coastal_cliff_m", "terrain_coastal_cliff_l", "terrain_coastal_cliff_xl", "terrain_jagged_peak_m", "terrain_jagged_peak_l", "terrain_jagged_peak_xl", "terrain_glacial_moraine_m", "terrain_glacial_moraine_l"]:
+		_expect(RegionBuilder.MODELS.has(tkey) and ResourceLoader.exists(RegionBuilder.MODELS[tkey]), "Terrain GLB %s is registered and importable" % tkey)
+	for skey in ["stone_seaworn_boulder_s", "stone_seaworn_boulder_m", "stone_seaworn_boulder_l", "stone_seaworn_boulder_xl", "stone_pier_stone", "stone_beach_cobbles", "stone_limestone_block_s", "stone_limestone_block_m", "stone_limestone_block_l", "stone_granite_boulder_s", "stone_granite_boulder_m", "stone_granite_boulder_l", "stone_sandstone_slab_m", "stone_sandstone_slab_l", "stone_basalt_column_s", "stone_basalt_column_m", "stone_basalt_column_l", "stone_vesicular_lava_s", "stone_vesicular_lava_m", "stone_obsidian_shard", "stone_cairn", "stone_dry_wall", "stone_stepping", "stone_bench", "stone_millstone", "stone_foundation_ruin"]:
+		_expect(RegionBuilder.MODELS.has(skey) and ResourceLoader.exists(RegionBuilder.MODELS[skey]), "Stone GLB %s is registered and importable" % skey)
+	_expect(hud.world_map_overlay.find_child("ExplorerUnlockButton", true, false) != null, "WorldMapOverlay includes ExplorerUnlockButton")
+	WorldMapOverlay.unlock_all_worlds(hud, hud._world_map_state)
+	_expect(wp.can_hop(2) and wp.can_hop(3) and wp.can_hop(4), "WorldMapOverlay.unlock_all_worlds unlocks all 4 worlds for exploration")
+
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:

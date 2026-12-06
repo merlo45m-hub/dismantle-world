@@ -100,6 +100,18 @@ func _draw() -> void:
 			var pt = center + rel.limit_length((radius - 5.0) / world_scale) * world_scale
 			var col = Palette.SUCCESS if t.is_active else Palette.DANGER
 			draw_circle(pt, 4.5, col)
+
+	# Friendly Regional NPCs
+	for n in get_tree().get_nodes_in_group("regional_npc"):
+		if n is Node3D and is_instance_valid(n):
+			var rel = Vector2((n as Node3D).global_position.x - ppos.x, (n as Node3D).global_position.z - ppos.z)
+			var pt = center + rel.limit_length((radius - 5.0) / world_scale) * world_scale
+			var ncol = Palette.SUCCESS
+			draw_line(pt - Vector2(0, 4.5), pt + Vector2(4.5, 0), ncol, 1.8)
+			draw_line(pt + Vector2(4.5, 0), pt + Vector2(0, 4.5), ncol, 1.8)
+			draw_line(pt + Vector2(0, 4.5), pt - Vector2(4.5, 0), ncol, 1.8)
+			draw_line(pt - Vector2(4.5, 0), pt - Vector2(0, 4.5), ncol, 1.8)
+			draw_circle(pt, 2.0, Palette.TEXT)
 	
 	# Workbench & Transport Hubs inside current region
 	var whm = get_node_or_null("/root/WorldHopManager")
