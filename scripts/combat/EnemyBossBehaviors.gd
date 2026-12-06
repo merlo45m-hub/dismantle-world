@@ -36,6 +36,16 @@ static func get_boss_archetype(boss: Node3D) -> String:
 		return "crater"
 	return "rust_basin"
 
+static func _apply_boss_hit(boss: Node3D, player_ref: Node3D, max_dist: float, dmg: float, push_strength: float = 6.5) -> void:
+	if player_ref == null or not player_ref.has_method("take_damage"):
+		return
+	if boss.global_position.distance_to(player_ref.global_position) > max_dist:
+		return
+	var push: Vector3 = player_ref.global_position - boss.global_position
+	push.y = 0.0
+	var kb: Vector3 = (push.normalized() if push.length_squared() > 0.001 else Vector3.FORWARD) * push_strength
+	player_ref.take_damage(dmg, kb)
+
 static func trigger_phase2_special(boss: Node3D, player_ref: Node3D) -> String:
 	var parent_node := boss.get_parent()
 	if parent_node == null:
@@ -51,8 +61,7 @@ static func trigger_phase2_special(boss: Node3D, player_ref: Node3D) -> String:
 			FloatingText.spawn(parent_node, boss.global_position + Vector3(0, 3.0, 0), "TIDAL SURGE!", Palette.SECONDARY, 40)
 			if audio != null:
 				audio.play_cue("laser")
-			if player_ref != null and boss.global_position.distance_to(player_ref.global_position) <= 6.5 and player_ref.has_method("take_damage"):
-				player_ref.take_damage(12.0)
+			_apply_boss_hit(boss, player_ref, 6.5, 12.0, 6.5)
 			return "tidal_surge"
 		"chicago":
 			_spawn_telegraph_ring(parent_node, boss.global_position, 7.0, Palette.ACCENT, 0.5)
@@ -60,8 +69,7 @@ static func trigger_phase2_special(boss: Node3D, player_ref: Node3D) -> String:
 			FloatingText.spawn(parent_node, boss.global_position + Vector3(0, 3.1, 0), "WIND-SHEAR VORTEX!", Palette.ACCENT, 40)
 			if audio != null:
 				audio.play_cue("boss_enrage")
-			if player_ref != null and boss.global_position.distance_to(player_ref.global_position) <= 7.0 and player_ref.has_method("take_damage"):
-				player_ref.take_damage(14.0)
+			_apply_boss_hit(boss, player_ref, 7.0, 14.0, 7.5)
 			return "wind_shear_vortex"
 		"crater":
 			_spawn_telegraph_ring(parent_node, boss.global_position, 7.0, Palette.INFO, 0.5)
@@ -69,8 +77,7 @@ static func trigger_phase2_special(boss: Node3D, player_ref: Node3D) -> String:
 			FloatingText.spawn(parent_node, boss.global_position + Vector3(0, 3.0, 0), "ION NOVA!", Palette.INFO, 40)
 			if audio != null:
 				audio.play_cue("laser")
-			if player_ref != null and boss.global_position.distance_to(player_ref.global_position) <= 7.0 and player_ref.has_method("take_damage"):
-				player_ref.take_damage(14.0)
+			_apply_boss_hit(boss, player_ref, 7.0, 14.0, 7.0)
 			return "ion_nova"
 
 	var ztype: String = str(boss.get("zombie_type"))
@@ -83,8 +90,7 @@ static func trigger_phase2_special(boss: Node3D, player_ref: Node3D) -> String:
 		FloatingText.spawn(parent_node, boss.global_position + Vector3(0, 3.0, 0), "BARRAGE!", Palette.WARNING, 38)
 		if audio != null:
 			audio.play_cue("laser")
-		if player_ref != null and boss.global_position.distance_to(player_ref.global_position) <= 7.5 and player_ref.has_method("take_damage"):
-			player_ref.take_damage(10.0)
+		_apply_boss_hit(boss, player_ref, 7.5, 10.0, 5.5)
 		return "barrage"
 
 	var minion = boss.get_script().new()
@@ -120,27 +126,23 @@ static func trigger_phase3_pulse(boss: Node3D, player_ref: Node3D) -> String:
 			_spawn_telegraph_ring(parent_node, boss.global_position, 7.5, Palette.SECONDARY, 0.6)
 			FloatingText.spawn(parent_node, boss.global_position + Vector3(0, 3.2, 0), "ABYSSAL BARRAGE!", Palette.SECONDARY, 44)
 			DebrisBurst.spawn(parent_node, boss.global_position + Vector3(0, 0.6, 0), Palette.SECONDARY, 20, 7.0, 0.7)
-			if player_ref != null and boss.global_position.distance_to(player_ref.global_position) <= 7.5 and player_ref.has_method("take_damage"):
-				player_ref.take_damage(18.0)
+			_apply_boss_hit(boss, player_ref, 7.5, 18.0, 8.0)
 			return "abyssal_barrage"
 		"chicago":
 			_spawn_telegraph_ring(parent_node, boss.global_position, 7.5, Palette.ACCENT, 0.6)
 			FloatingText.spawn(parent_node, boss.global_position + Vector3(0, 3.2, 0), "SKYLINE STRIKE!", Palette.ACCENT, 44)
 			DebrisBurst.spawn(parent_node, boss.global_position + Vector3(0, 0.8, 0), Palette.ACCENT, 22, 7.5, 0.75)
-			if player_ref != null and boss.global_position.distance_to(player_ref.global_position) <= 7.5 and player_ref.has_method("take_damage"):
-				player_ref.take_damage(22.0)
+			_apply_boss_hit(boss, player_ref, 7.5, 22.0, 8.5)
 			return "skyline_strike"
 		"crater":
 			_spawn_telegraph_ring(parent_node, boss.global_position, 8.0, Palette.INFO, 0.6)
 			FloatingText.spawn(parent_node, boss.global_position + Vector3(0, 3.2, 0), "REACTOR MELTDOWN!", Palette.INFO, 44)
 			DebrisBurst.spawn(parent_node, boss.global_position + Vector3(0, 0.8, 0), Palette.INFO, 22, 7.5, 0.75)
-			if player_ref != null and boss.global_position.distance_to(player_ref.global_position) <= 8.0 and player_ref.has_method("take_damage"):
-				player_ref.take_damage(20.0)
+			_apply_boss_hit(boss, player_ref, 8.0, 20.0, 8.5)
 			return "reactor_meltdown"
 
 	_spawn_telegraph_ring(parent_node, boss.global_position, 5.5, Palette.DANGER, 0.55)
 	FloatingText.spawn(parent_node, boss.global_position + Vector3(0, 3.2, 0), "OVERDRIVE PULSE!", Palette.DANGER, 44)
 	DebrisBurst.spawn(parent_node, boss.global_position + Vector3(0, 0.6, 0), Palette.DANGER, 18, 6.5, 0.65)
-	if player_ref != null and boss.global_position.distance_to(player_ref.global_position) <= 5.5 and player_ref.has_method("take_damage"):
-		player_ref.take_damage(18.0)
+	_apply_boss_hit(boss, player_ref, 5.5, 18.0, 7.5)
 	return "overdrive_pulse"

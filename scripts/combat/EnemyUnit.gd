@@ -822,21 +822,31 @@ func _set_alert_state(new_state: int) -> void:
 				_warn_ring.visible = false
 			AlertState.SUSPICIOUS:
 				_warn_ring.visible = true
-				_warn_ring.material_override = _create_warn_material(Color(1, 1, 0))  # Yellow
+				_warn_ring.material_override = get_warn_material(AlertState.SUSPICIOUS)
 			AlertState.ALERT:
 				_warn_ring.visible = true
-				_warn_ring.material_override = _create_warn_material(Color(1, 0.5, 0))  # Orange
+				_warn_ring.material_override = get_warn_material(AlertState.ALERT)
 			AlertState.COMBAT:
 				_warn_ring.visible = true
-				_warn_ring.material_override = _create_warn_material(Color(1, 0, 0))  # Red
+				_warn_ring.material_override = get_warn_material(AlertState.COMBAT)
 
-func _create_warn_material(color: Color) -> StandardMaterial3D:
-	var mat = StandardMaterial3D.new()
-	mat.albedo_color = color
+static var _warn_mat_cache: Dictionary = {}
+
+static func get_warn_material(state_key: int) -> StandardMaterial3D:
+	if _warn_mat_cache.has(state_key):
+		return _warn_mat_cache[state_key] as StandardMaterial3D
+	var col := Color(1, 0, 0)
+	if state_key == AlertState.SUSPICIOUS:
+		col = Color(1, 1, 0)
+	elif state_key == AlertState.ALERT:
+		col = Color(1, 0.5, 0)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = col
 	mat.emission_enabled = true
-	mat.emission = color
+	mat.emission = col
 	mat.emission_energy_multiplier = 0.85
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_warn_mat_cache[state_key] = mat
 	return mat
 
 func _update_timers(delta: float) -> void:
@@ -914,10 +924,11 @@ func _update_visuals(delta: float) -> void:
 	if _hp_bar != null:
 		_hp_bar.set_ratio(current_health / max_health)
 	
-	# Update warn ring
-	if _warn_ring != null and _warn_ring.visible:
-		if alert_state == AlertState.SUSPICIOUS:
-			_warn_ring.material_override = _create_warn_material(Color(1, 1, 0))
+	# Update warn ring (cached static material, zero per-frame allocation)
+	if _warn_ring != null and _warn_ring.visible and alert_state == AlertState.SUSPICIOUS:
+		var expected_mat := get_warn_material(AlertState.SUSPICIOUS)
+		if _warn_ring.material_override != expected_mat:
+			_warn_ring.material_override = expected_mat
 		elif alert_state == AlertState.ALERT:
 			_warn_ring.material_override = _create_warn_material(Color(1, 0.5, 0))
 		elif alert_state == AlertState.COMBAT:
@@ -1097,6 +1108,7 @@ static var _hit_flash_mat: StandardMaterial3D = null
 static func clear_caches() -> void:
 	_hit_flash_mat = null
 	_enemy_detail_normal_tex = null
+	_warn_mat_cache.clear()
 
 func _get_hit_flash_mat() -> StandardMaterial3D:
 	if _hit_flash_mat != null:
