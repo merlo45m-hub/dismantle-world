@@ -60,7 +60,7 @@ func _refresh_status() -> void:
 		var tier = int(summary.get("tool_tier", 1))
 		var reg_name = "Rust Basin"
 		match reg:
-			2: reg_name = "Drowned Sector"
+			2: reg_name = "Santa Monica Coast"
 			3: reg_name = "Crater Colony"
 			4: reg_name = "Chicago"
 		var d_cnt = int(summary.get("dismantled", 0))

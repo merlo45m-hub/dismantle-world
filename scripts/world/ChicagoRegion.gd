@@ -11,8 +11,8 @@ func _ready() -> void:
 		0.0038
 	)
 	
-	# Millennium Park plaza - dark granite concrete with warm streetlights
-	add_floor(Vector3(120, 1, 76), Vector3(0, -0.5, 2.0), Color(0.32, 0.34, 0.37))
+	# Millennium Park plaza - dark granite concrete with warm streetlights (covers full z in [-40, +40] perimeter)
+	add_floor(Vector3(120, 1, 80), Vector3(0, -0.5, 0.0), Color(0.32, 0.34, 0.37))
 	# North riverfront skyline embankment beyond Chicago River
 	add_floor(Vector3(140, 1, 36), Vector3(0, -0.5, -74.0), Color(0.22, 0.24, 0.28))
 	add_chicago_riverwalk(-46.0)

@@ -147,7 +147,7 @@ func _ready() -> void:
 	add_breakable_beach_umbrella(14, Vector3(12.0, 0, 8.0), -20.0, Palette.ACCENT)
 	add_breakable_surfboard(15, Vector3(13.2, 0, 7.8), -35.0, Palette.PRIMARY)
 	add_breakable_pier_piling(16, Vector3(14.5, 0, 6.0), 2.8)
-	add_surfboard(Vector3(13.5, 0, 7.5), -45.0, Palette.INFO)
+	add_surfboard(Vector3(14.4, 0, 8.8), -45.0, Palette.INFO)
 	
 	# Santa Monica Boulevard Props (IDs 17-18: Palm Tree & Lifeguard Tower)
 	add_coastal_palm_tree(Vector3(-4.2, 0, -14.0), 15.0, 1.0)
@@ -187,7 +187,7 @@ func _ready() -> void:
 	add_landmark_zone("lm_sm_ferris", Vector3(-6.5, 0, -17.5), "Pacific Ferris Wheel", "ceramic_turbine", 1)
 
 	# West Pier Salvage Cache (Tier 3-4 coastal route)
-	add_breakable(27, "crate_large", Vector3(-19.0, 0, -5.0), 4, 150.0, "electronic_board", 2, 4, Vector3(1.4, 1.4, 1.4), 1.3, "titanium_plate", 1)
+	add_breakable(27, "crate_large", Vector3(-19.0, 0, -7.2), 4, 150.0, "electronic_board", 2, 4, Vector3(1.4, 1.4, 1.4), 1.3, "titanium_plate", 1)
 	add_breakable(28, "crate_small", Vector3(-19.5, 0, -2.0), 3, 90.0, "scrap_metal", 3, 5, Vector3(1.0, 1.0, 1.0), 1.1)
 	add_breakable(29, "vehicle_hatchback", Vector3(-3.5, 0, -14.5), 3, 125.0, "scrap_metal", 4, 6, Vector3(2.0, 1.5, 3.8), 1.35, "copper_wire", 2)
 	add_breakable(30, "urban_awning_wide", Vector3(8.0, 0, 15.5), 2, 70.0, "scrap_cloth", 3, 5, Vector3(2.4, 1.6, 1.2), 1.4)
