@@ -64,10 +64,12 @@ var travel_r4_btn: Button = null
 @onready var grenade_button: Button = $SafeMargin/Controls/GrenadeButton
 @onready var joystick: TouchVirtualJoystick = $SafeMargin/Controls/VirtualJoystick
 
+const SubZonePortalScript = preload("res://scripts/world/SubZonePortal.gd")
+
 var _active_hub: TransportHub = null
 var _active_bench: CraftingBench = null
 var _active_npc: RegionalNPC = null
-var _active_portal: SubZonePortal = null
+var _active_portal: Area3D = null
 var subzone_prompt: PanelContainer = null
 var _subzone_label: Label = null
 var _subzone_action_btn: Button = null
@@ -845,24 +847,24 @@ func _setup_subzone_prompt() -> void:
 	subzone_prompt.add_child(hbox)
 	add_child(subzone_prompt)
 
-func show_subzone_prompt(portal: SubZonePortal) -> void:
+func show_subzone_prompt(portal: Area3D) -> void:
 	_active_portal = portal
-	if subzone_prompt == null:
+	if subzone_prompt == null or portal == null:
 		return
-	var unlocked: bool = portal.can_activate()
-	_subzone_label.text = portal.portal_label
-	if portal.is_exit:
+	var unlocked: bool = portal.can_activate() if portal.has_method("can_activate") else true
+	_subzone_label.text = str(portal.get("portal_label"))
+	if bool(portal.get("is_exit")):
 		_subzone_action_btn.text = "EXIT [E]"
 		_subzone_action_btn.disabled = false
 	elif unlocked:
 		_subzone_action_btn.text = "ENTER [E]"
 		_subzone_action_btn.disabled = false
 	else:
-		_subzone_action_btn.text = "REQ T%d" % portal.required_tool_tier
+		_subzone_action_btn.text = "REQ T%d" % int(portal.get("required_tool_tier"))
 		_subzone_action_btn.disabled = true
 	subzone_prompt.visible = true
 
-func hide_subzone_prompt(portal: SubZonePortal) -> void:
+func hide_subzone_prompt(portal: Area3D) -> void:
 	if _active_portal == portal:
 		_active_portal = null
 		if subzone_prompt != null:

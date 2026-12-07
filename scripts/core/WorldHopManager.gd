@@ -1,6 +1,7 @@
 extends Node
 
 const DebrisChunk = preload("res://scripts/dismantle/DebrisChunk.gd")
+const SubZonePortalScript = preload("res://scripts/world/SubZonePortal.gd")
 
 signal hop_started(from_region: int, to_region: int)
 signal hop_completed(region_id: int)
@@ -258,7 +259,7 @@ func _bind_region_interactables(region_root: Node) -> void:
 				node.npc_available.connect(hud.show_npc_prompt)
 			if hud.has_method("hide_npc_prompt") and not node.npc_unavailable.is_connected(hud.hide_npc_prompt):
 				node.npc_unavailable.connect(hud.hide_npc_prompt)
-		elif node is SubZonePortal:
+		elif node is SubZonePortalScript:
 			if hud.has_method("show_subzone_prompt") and not node.portal_available.is_connected(hud.show_subzone_prompt):
 				node.portal_available.connect(hud.show_subzone_prompt)
 			if hud.has_method("hide_subzone_prompt") and not node.portal_unavailable.is_connected(hud.hide_subzone_prompt):

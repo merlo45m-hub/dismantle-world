@@ -1418,6 +1418,8 @@ func add_concrete_wall(pos: Vector3, size: Vector3, wall_color: Color = Palette.
 	add_child(body)
 	return body
 
+const SubZonePortalScript = preload("res://scripts/world/SubZonePortal.gd")
+
 func add_subzone_portal(
 	pos: Vector3,
 	subzone_id: String,
@@ -1426,8 +1428,8 @@ func add_subzone_portal(
 	is_exit: bool = false,
 	required_tier: int = 1,
 	return_offset: Vector3 = Vector3(0.0, 0.0, 2.2)
-) -> SubZonePortal:
-	var portal := SubZonePortal.new()
+) -> Area3D:
+	var portal := SubZonePortalScript.new()
 	portal.name = "SubZonePortal_%s" % ("exit" if is_exit else subzone_id)
 	portal.subzone_id = subzone_id
 	portal.target_scene_path = target_scene_path
@@ -2299,8 +2301,7 @@ func add_breakable_cloud_gate(obj_id: int, pos: Vector3, rot_y_deg: float = 0.0,
 	holder.name = "Model"
 	holder.scale = Vector3.ONE * scale_f
 	
-	var path = MODELS.get("cloud_gate", "")
-	var packed = RegionAssetCatalog.get_packed_scene(path) if not path.is_empty() else null
+	var packed = RegionAssetCatalog.get_packed_scene(MODELS, "cloud_gate")
 	if packed != null:
 		var inst = packed.instantiate() as Node3D
 		_apply_chicago_shader(inst, "cloud_gate")
@@ -2350,8 +2351,7 @@ func add_breakable_willis_tower(obj_id: int, pos: Vector3, rot_y_deg: float = 0.
 	holder.name = "Model"
 	holder.scale = Vector3.ONE * scale_f
 	
-	var path = MODELS.get("willis_tower", "")
-	var packed = RegionAssetCatalog.get_packed_scene(path) if not path.is_empty() else null
+	var packed = RegionAssetCatalog.get_packed_scene(MODELS, "willis_tower")
 	if packed != null:
 		var inst = packed.instantiate() as Node3D
 		_apply_chicago_shader(inst, "willis_tower")
@@ -2394,8 +2394,7 @@ func add_breakable_carbon_carbon(obj_id: int, pos: Vector3, rot_y_deg: float = 0
 	holder.name = "Model"
 	holder.scale = Vector3.ONE * scale_f
 	
-	var path = MODELS.get("carbide_carbon", "")
-	var packed = RegionAssetCatalog.get_packed_scene(path) if not path.is_empty() else null
+	var packed = RegionAssetCatalog.get_packed_scene(MODELS, "carbide_carbon")
 	if packed != null:
 		var inst = packed.instantiate() as Node3D
 		_apply_chicago_shader(inst, "carbide_carbon")
