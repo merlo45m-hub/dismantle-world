@@ -146,6 +146,4 @@ theorem smeltWood_conserves_resources (s : ScavengerState)
     (step s Action.smeltWood).scrapMetal = s.scrapMetal + 2 := by
   have hnot : ¬ s.scrapWood < 4 := by omega
   simp only [step, hnot, ↓reduceIte]
-  constructor
-  · dsimp only; omega
-  · rfl
+  exact ⟨by omega, trivial⟩
