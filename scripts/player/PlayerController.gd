@@ -60,6 +60,46 @@ var _dodge_dir: Vector3 = Vector3.FORWARD
 
 var _target_ring: MeshInstance3D = null
 var _target_ring_mat: StandardMaterial3D = null
+var _target_ring_timer: float = 0.083
+var _last_target_key: String = ""
+
+static var _swing_arc_mesh_cache: Dictionary = {}
+static var _shockwave_mesh_cache: TorusMesh = null
+
+static func _get_swing_arc_mesh(high_tier: bool) -> TorusMesh:
+	var key: int = 1 if high_tier else 0
+	if _swing_arc_mesh_cache.has(key):
+		return _swing_arc_mesh_cache[key] as TorusMesh
+	var torus: TorusMesh = TorusMesh.new()
+	torus.inner_radius = 1.15
+	torus.outer_radius = 1.50
+	torus.rings = 14
+	torus.ring_segments = 4
+	var c: Color = Palette.SECONDARY if high_tier else Palette.PRIMARY
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.albedo_color = Color(c.r, c.g, c.b, 0.75)
+	mat.emission_enabled = true
+	mat.emission = c
+	mat.emission_energy_multiplier = 0.85
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	torus.material = mat
+	_swing_arc_mesh_cache[key] = torus
+	return torus
+
+static func _get_shockwave_mesh() -> TorusMesh:
+	if _shockwave_mesh_cache == null:
+		var torus: TorusMesh = TorusMesh.new()
+		torus.inner_radius = 0.4
+		torus.outer_radius = 0.65
+		torus.rings = 16
+		torus.ring_segments = 5
+		_shockwave_mesh_cache = torus
+	return _shockwave_mesh_cache
+
+static func clear_caches() -> void:
+	_swing_arc_mesh_cache.clear()
+	_shockwave_mesh_cache = null
 
 func _ready() -> void:
 	add_to_group("player")
@@ -503,7 +543,10 @@ func _physics_process(delta: float) -> void:
 				var audio = get_node_or_null("/root/AudioManager")
 				if audio != null:
 					audio.play_cue("footstep")
-	_update_target_ring()
+	_target_ring_timer += delta
+	if _target_ring_timer >= 0.083:
+		_target_ring_timer = 0.0
+		_update_target_ring()
 
 static func get_target_ring_color(target: Node3D, tool_tier: int) -> Color:
 	if target is EnemyUnit:
@@ -553,27 +596,35 @@ func _update_target_ring() -> void:
 		_target_ring_mat.albedo_color = c
 		_target_ring_mat.emission = c
 		if best_node is EnemyUnit:
-			target_changed.emit({
-				"active": true,
-				"name": best_node.enemy_name,
-				"tier": 0,
-				"hp": int(best_node.current_health),
-				"max_hp": int(best_node.max_health),
-				"can_hit": true
-			})
+			var tkey: String = "e:%d:%d:%d" % [best_node.get_instance_id(), int(best_node.current_health), int(best_node.max_health)]
+			if tkey != _last_target_key:
+				_last_target_key = tkey
+				target_changed.emit({
+					"active": true,
+					"name": best_node.enemy_name,
+					"tier": 0,
+					"hp": int(best_node.current_health),
+					"max_hp": int(best_node.max_health),
+					"can_hit": true
+				})
 		elif best_node is BreakableObject:
-			target_changed.emit({
-				"active": true,
-				"name": HardnessData.get_tier_name(best_node.hardness_tier),
-				"tier": best_node.hardness_tier,
-				"hp": int(best_node.current_health),
-				"max_hp": int(best_node.max_health),
-				"can_hit": can_hit,
-				"structural_analysis": best_node.get_structural_analysis()
-			})
+			var tkey: String = "b:%d:%d:%d:%s:%d" % [best_node.get_instance_id(), int(best_node.current_health), int(best_node.max_health), str(can_hit), tier]
+			if tkey != _last_target_key:
+				_last_target_key = tkey
+				target_changed.emit({
+					"active": true,
+					"name": HardnessData.get_tier_name(best_node.hardness_tier),
+					"tier": best_node.hardness_tier,
+					"hp": int(best_node.current_health),
+					"max_hp": int(best_node.max_health),
+					"can_hit": can_hit,
+					"structural_analysis": best_node.get_structural_analysis()
+				})
 	else:
 		_target_ring.visible = false
-		target_changed.emit({"active": false})
+		if _last_target_key != "none":
+			_last_target_key = "none"
+			target_changed.emit({"active": false})
 
 func _play_swing_anim() -> void:
 	if tool_pivot == null:
@@ -589,23 +640,7 @@ func _spawn_swing_arc(tier: int) -> void:
 		return
 	var arc: MeshInstance3D = MeshInstance3D.new()
 	arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var torus: TorusMesh = TorusMesh.new()
-	torus.inner_radius = 1.15
-	torus.outer_radius = 1.50
-	torus.rings = 14
-	torus.ring_segments = 4
-	var c: Color = Palette.PRIMARY
-	if tier >= 5:
-		c = Palette.SECONDARY
-	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.albedo_color = Color(c.r, c.g, c.b, 0.75)
-	mat.emission_enabled = true
-	mat.emission = c
-	mat.emission_energy_multiplier = 0.85
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	torus.material = mat
-	arc.mesh = torus
+	arc.mesh = _get_swing_arc_mesh(tier >= 5)
 	parent.add_child(arc)
 	arc.global_position = global_position + Vector3(sin(rotation.y), 0.95, cos(rotation.y)) * 0.6
 	arc.scale = Vector3(0.7, 0.15, 0.7)
@@ -620,11 +655,6 @@ func _spawn_finisher_shockwave(damage: float, tier: int) -> void:
 	var shockwave: MeshInstance3D = MeshInstance3D.new()
 	shockwave.name = "FinisherShockwave"
 	shockwave.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var torus: TorusMesh = TorusMesh.new()
-	torus.inner_radius = 0.4
-	torus.outer_radius = 0.65
-	torus.rings = 16
-	torus.ring_segments = 5
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -632,8 +662,8 @@ func _spawn_finisher_shockwave(damage: float, tier: int) -> void:
 	mat.emission_enabled = true
 	mat.emission = Palette.PRIMARY
 	mat.emission_energy_multiplier = 0.9
-	torus.material = mat
-	shockwave.mesh = torus
+	shockwave.mesh = _get_shockwave_mesh()
+	shockwave.material_override = mat
 	parent.add_child(shockwave)
 	shockwave.global_position = global_position + Vector3(0, 0.14, 0)
 	shockwave.scale = Vector3(0.5, 0.2, 0.5)

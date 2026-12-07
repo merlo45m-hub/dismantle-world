@@ -323,7 +323,17 @@ func load_from_disk() -> void:
 		saved_stat_upgrades = su_data.duplicate(true)
 	var ec_data = parsed.get("explored_cells", {})
 	if ec_data is Dictionary:
-		explored_cells = ec_data.duplicate(true)
+		explored_cells = {}
+		for rkey in ec_data:
+			var raw = ec_data[rkey]
+			var cell_dict: Dictionary = {}
+			if raw is Dictionary:
+				for ck in raw:
+					cell_dict[str(ck)] = true
+			elif raw is Array:
+				for ck in raw:
+					cell_dict[str(ck)] = true
+			explored_cells[str(rkey)] = cell_dict
 	var sys_data = parsed.get("systems", {})
 	if sys_data is Dictionary:
 		_restore_system_states(sys_data)

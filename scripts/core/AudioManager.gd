@@ -20,8 +20,11 @@ var _players: Array[AudioStreamPlayer] = []
 var _next_player: int = 0
 var _boss_pulse_timer: float = 0.0
 var _boss_beat_count: int = 0
+var _boss_scan_timer: float = 0.0
+var _boss_in_range: bool = false
 var _ambient_player: AudioStreamPlayer = null
 var _current_ambient_region: int = -1
+var _drone_cache: Dictionary = {}
 var _last_play_ms: Dictionary = {}
 
 func _ready() -> void:
@@ -101,7 +104,10 @@ func update_ambient_region(region_id: int) -> void:
 	_current_ambient_region = region_id
 	if _ambient_player == null:
 		return
-	var stream = _generate_drone_wav(region_id)
+	var stream: AudioStreamWAV = _drone_cache.get(region_id) as AudioStreamWAV
+	if stream == null:
+		stream = _generate_drone_wav(region_id)
+		_drone_cache[region_id] = stream
 	_ambient_player.stream = stream
 	if not is_muted:
 		_ambient_player.play()
@@ -109,14 +115,22 @@ func update_ambient_region(region_id: int) -> void:
 func _process(delta: float) -> void:
 	if is_muted:
 		return
-	var bosses = get_tree().get_nodes_in_group("boss")
-	var has_alive_boss := false
-	for b in bosses:
-		if is_instance_valid(b) and b is EnemyUnit and b.current_health > 0:
-			has_alive_boss = true
-			break
+	_boss_scan_timer -= delta
+	if _boss_scan_timer <= 0.0:
+		_boss_scan_timer = 0.25
+		_boss_in_range = false
+		var tree := get_tree()
+		if tree != null:
+			var players = tree.get_nodes_in_group("player")
+			var has_player: bool = not players.is_empty() and is_instance_valid(players[0]) and players[0] is Node3D
+			var ppos: Vector3 = (players[0] as Node3D).global_position if has_player else Vector3.ZERO
+			for b in tree.get_nodes_in_group("boss"):
+				if is_instance_valid(b) and b is EnemyUnit and b.current_health > 0:
+					if not has_player or b.global_position.distance_to(ppos) <= 28.0:
+						_boss_in_range = true
+						break
 	
-	if has_alive_boss:
+	if _boss_in_range:
 		_boss_pulse_timer -= delta
 		if _boss_pulse_timer <= 0.0:
 			_boss_pulse_timer = 0.65
@@ -229,4 +243,5 @@ func clear_caches() -> void:
 	if _ambient_player != null:
 		_ambient_player.stop()
 		_ambient_player.stream = null
+	_drone_cache.clear()
 	_streams.clear()

@@ -1327,6 +1327,94 @@ func _run_suite() -> void:
 		var q_repeat = npc_probe.interact_quest()
 		_expect(q_repeat.get("status", "") in ["started", "needs_field_progress", "already_completed"], "RegionalNPC gates repeat quest advance on field progress (#102)")
 
+	# Phase 36: Wave 14 HUD UX, Unified Weather/Supply Drops & ARM64 Perf (#103, #104, #105)
+	# #103: Banner recovers visibility & white modulate after Overcharge expires
+	hud._on_overcharge_changed(0.0)
+	_expect(not hud.notice_banner.visible, "Overcharge expiry hides notice banner (#103)")
+	hud.show_banner("BANNER RECOVERY CHECK", palette.SUCCESS)
+	_expect(hud.notice_banner.visible and hud.notice_banner.modulate == Color.WHITE, "HUD.show_banner restores visibility and white modulate after Overcharge (#103)")
+
+	# #103: MinimapRadar accepts touch/mouse input & bottom-right touch buttons do not overlap
+	var radar_node = hud.find_child("MinimapRadar", true, false) as Control
+	_expect(radar_node != null and radar_node.mouse_filter == Control.MOUSE_FILTER_STOP, "MinimapRadar mouse_filter enables tap-to-zoom (#103)")
+	var touch_btns: Array[Control] = []
+	for bname in ["AttackButton", "DodgeButton", "GrenadeButton", "MineButton", "MagButton"]:
+		var bctrl = hud.find_child(bname, true, false) as Control
+		if bctrl != null:
+			touch_btns.append(bctrl)
+	var overlap_found: bool = false
+	for i in range(touch_btns.size()):
+		var ra := Rect2(touch_btns[i].offset_left, touch_btns[i].offset_top, touch_btns[i].offset_right - touch_btns[i].offset_left, touch_btns[i].offset_bottom - touch_btns[i].offset_top)
+		for j in range(i + 1, touch_btns.size()):
+			var rb := Rect2(touch_btns[j].offset_left, touch_btns[j].offset_top, touch_btns[j].offset_right - touch_btns[j].offset_left, touch_btns[j].offset_bottom - touch_btns[j].offset_top)
+			if ra.intersects(rb):
+				overlap_found = true
+	_expect(touch_btns.size() == 5 and not overlap_found, "Bottom-right touch combat controls have zero overlapping hitboxes (#103)")
+
+	# #103: HUD PROCESS_MODE_ALWAYS, modal pausing, back-button closes survival overlay, and FieldLog rank/POI telemetry
+	_expect(hud.process_mode == Node.PROCESS_MODE_ALWAYS, "HUD runs with PROCESS_MODE_ALWAYS during paused modals (#103)")
+	hud._toggle_pause_menu()
+	_expect(paused, "Opening PauseOverlay pauses SceneTree (#103)")
+	hud._toggle_pause_menu()
+	_expect(not paused, "Closing PauseOverlay resumes SceneTree (#103)")
+	hud._toggle_survival_overlay()
+	_expect(hud._survival_overlay != null and hud._survival_overlay.visible and hud.is_modal_open(), "SurvivalOverlay opens and reports modal active (#103)")
+	hud._handle_back_request()
+	_expect(not hud._survival_overlay.visible and not paused, "Back request dismisses SurvivalOverlay and unpauses (#103)")
+	hud._toggle_field_log()
+	_expect(hud.field_log_content_label != null and hud.field_log_content_label.text.contains("Rank "), "FieldLogController displays actual expedition rank instead of broken tier key (#103)")
+	hud._handle_back_request()
+	PauseMenuController.refresh(hud)
+	_expect(hud.build_summary_label != null and hud.build_summary_label.text.contains("POIs:") and hud.build_summary_label.text.contains("/17"), "PauseMenuController reports full /17 POI total (#103)")
+
+	# #103: VirtualJoystick deadzone filters micro-drift
+	if hud.joystick != null:
+		var last_joy: Array = [Vector2(9.0, 9.0)]
+		var joy_cb := func(v: Vector2): last_joy[0] = v
+		hud.joystick.analog_moved.connect(joy_cb)
+		hud.joystick._update_joystick(hud.joystick._center + Vector2(2.0, 0.0))
+		_expect(last_joy[0] == Vector2.ZERO, "VirtualJoystick deadzone filters small drift near center (#103)")
+		hud.joystick.analog_moved.disconnect(joy_cb)
+
+	# #104: Unified weather IDs modulate environment & particles + single SupplyDropPod with zero duplicate crate
+	wp.active_weather = "HIGH_TIDE"
+	main_inst.sync_day_night_lighting()
+	var ht_glow: float = main_inst.world_env.environment.glow_intensity
+	wp.active_weather = "RAD_FLARE"
+	main_inst.sync_day_night_lighting()
+	var rf_glow: float = main_inst.world_env.environment.glow_intensity
+	_expect(absf(ht_glow - 0.52) < 0.01 and absf(rf_glow - 0.68) < 0.01, "HIGH_TIDE and RAD_FLARE weather IDs visibly shift WorldEnvironment glow/fog (#104)")
+	wp.active_weather = "CLEAR"
+	main_inst.sync_day_night_lighting()
+	RegionBuilder.apply_weather_to_particles(root.get_tree(), "WIND_SHEAR")
+	var evs_dedup = root.get_node_or_null("/root/EventSystem")
+	if evs_dedup != null:
+		var pre_breakables: int = 0
+		for ch in whm.current_region_node.get_children():
+			if ch is BreakableObject:
+				pre_breakables += 1
+		var drop_ev = evs_dedup.trigger_supply_drop(1, Vector3(5.0, 0.0, 5.0))
+		var post_breakables: int = 0
+		for ch in whm.current_region_node.get_children():
+			if ch is BreakableObject:
+				post_breakables += 1
+		var spawned_single = whm.current_region_node.find_child("SupplyDrop_" + str(drop_ev["id"]), false, false) as SupplyDropPod
+		_expect(spawned_single != null and post_breakables == pre_breakables, "Supply drop spawns single SupplyDropPod without duplicate RegionBuilder breakable crate (#104)")
+		if spawned_single != null:
+			spawned_single.collect()
+
+	# #105: AudioManager drone cache reuse, HUD cached MagButton, O(1) explored_cells Dictionary, shared mesh caches
+	if audio != null:
+		audio.update_ambient_region(1)
+		var drone_r1_first = audio._ambient_player.stream
+		audio.update_ambient_region(2)
+		audio.update_ambient_region(1)
+		var drone_r1_second = audio._ambient_player.stream
+		_expect(drone_r1_first != null and drone_r1_first == drone_r1_second, "AudioManager caches and reuses per-region ambient drone AudioStreamWAV (#105)")
+	_expect(hud._mag_button != null and is_instance_valid(hud._mag_button), "HUD caches MagButton reference instead of per-frame find_child (#105)")
+	_expect(WorldHealthBar._get_bg_mesh(1.2) == WorldHealthBar._get_bg_mesh(1.2) and DebrisChunk._get_unit_box() == DebrisChunk._get_unit_box(), "WorldHealthBar and DebrisChunk share cached meshes (#105)")
+	_expect(PlayerController._get_swing_arc_mesh(false) == PlayerController._get_swing_arc_mesh(false) and EnemyBossBehaviors._get_ring_mesh() == EnemyBossBehaviors._get_ring_mesh(), "PlayerController and EnemyBossBehaviors share cached VFX torus meshes (#105)")
+
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:
@@ -1349,9 +1437,13 @@ func _run_suite() -> void:
 	await process_frame
 	DebrisBurst.clear_pool()
 	DebrisChunk.clear_all()
+	DebrisChunk.clear_caches()
 	FloatingText.clear_pool()
 	BreakableObject.clear_caches()
 	EnemyUnit.clear_caches()
+	EnemyBossBehaviors.clear_caches()
+	PlayerController.clear_caches()
+	WorldHealthBar.clear_caches()
 	LootPickup.clear_caches()
 	BoltProjectile.clear_caches()
 	ScrapGrenade.clear_caches()

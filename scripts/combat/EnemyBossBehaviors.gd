@@ -1,29 +1,47 @@
 class_name EnemyBossBehaviors
 extends RefCounted
 
-static func _spawn_telegraph_ring(parent_node: Node, pos: Vector3, radius: float, color: Color, duration: float = 0.55) -> void:
-	if parent_node == null or not parent_node.is_inside_tree():
-		return
-	var ring := MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = maxf(0.4, radius - 0.35)
-	torus.outer_radius = radius
-	torus.rings = 20
-	torus.ring_segments = 6
+static var _ring_mesh_cache: TorusMesh = null
+static var _ring_mat_cache: Dictionary = {}
+
+static func _get_ring_mesh() -> TorusMesh:
+	if _ring_mesh_cache == null:
+		_ring_mesh_cache = TorusMesh.new()
+		_ring_mesh_cache.inner_radius = 0.90
+		_ring_mesh_cache.outer_radius = 1.0
+		_ring_mesh_cache.rings = 20
+		_ring_mesh_cache.ring_segments = 6
+	return _ring_mesh_cache
+
+static func _get_ring_mat(color: Color) -> StandardMaterial3D:
+	var key: String = color.to_html(true)
+	if _ring_mat_cache.has(key):
+		return _ring_mat_cache[key] as StandardMaterial3D
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.emission_enabled = true
 	mat.emission = color
 	mat.emission_energy_multiplier = 1.35
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	torus.material = mat
-	ring.mesh = torus
+	_ring_mat_cache[key] = mat
+	return mat
+
+static func clear_caches() -> void:
+	_ring_mesh_cache = null
+	_ring_mat_cache.clear()
+
+static func _spawn_telegraph_ring(parent_node: Node, pos: Vector3, radius: float, color: Color, duration: float = 0.55) -> void:
+	if parent_node == null or not parent_node.is_inside_tree():
+		return
+	var ring := MeshInstance3D.new()
+	ring.mesh = _get_ring_mesh()
+	ring.material_override = _get_ring_mat(color)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ring.position = Vector3(pos.x, 0.12, pos.z)
-	ring.scale = Vector3(0.25, 1.0, 0.25)
+	ring.scale = Vector3(radius * 0.25, 1.0, radius * 0.25)
 	parent_node.add_child(ring)
 	var tw := ring.create_tween()
-	tw.tween_property(ring, "scale", Vector3.ONE, duration)
+	tw.tween_property(ring, "scale", Vector3(radius, 1.0, radius), duration)
 	tw.tween_callback(ring.queue_free)
 
 static func get_boss_archetype(boss: Node3D) -> String:

@@ -7,6 +7,8 @@ extends Area3D
 @export var vacuum_speed: float = 9.0
 
 var _target: Node3D = null
+var _cached_player: Node3D = null
+var _scan_timer: float = 0.0
 var _collected: bool = false
 var _bob_time: float = 0.0
 var _trail: CPUParticles3D = null
@@ -145,15 +147,21 @@ func _physics_process(delta: float) -> void:
 	var eff_radius = 12.0 if has_drone else (7.5 if has_coil else magnet_radius)
 	
 	if _target == null:
-		var players = get_tree().get_nodes_in_group("player")
-		if players.size() > 0:
-			var p = players[0] as Node3D
-			if global_position.distance_to(p.global_position) <= eff_radius:
-				_target = p
+		_scan_timer -= delta
+		if _scan_timer > 0.0:
+			return
+		_scan_timer = 0.1
+		if _cached_player == null or not is_instance_valid(_cached_player):
+			var players = get_tree().get_nodes_in_group("player")
+			if players.size() > 0 and players[0] is Node3D:
+				_cached_player = players[0] as Node3D
+		if _cached_player != null:
+			if global_position.distance_to(_cached_player.global_position) <= eff_radius:
+				_target = _cached_player
 				if _trail != null:
 					_trail.emitting = true
-				if (has_coil or has_drone) and p.has_method("pulse_magnet"):
-					p.pulse_magnet()
+				if (has_coil or has_drone) and _cached_player.has_method("pulse_magnet"):
+					_cached_player.pulse_magnet()
 	else:
 		if _trail != null and not _trail.emitting:
 			_trail.emitting = true

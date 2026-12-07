@@ -3,6 +3,7 @@ extends Control
 
 @export var world_scale: float = 2.6 # pixels per meter
 var _redraw_timer: float = 0.0
+var _player_ref: Node3D = null
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -30,10 +31,12 @@ func _draw() -> void:
 	draw_line(center - Vector2(radius * 0.8, 0), center + Vector2(radius * 0.8, 0), Color(Palette.TEXT_MUTED.r, Palette.TEXT_MUTED.g, Palette.TEXT_MUTED.b, 0.18), 1.0)
 	draw_line(center - Vector2(0, radius * 0.8), center + Vector2(0, radius * 0.8), Color(Palette.TEXT_MUTED.r, Palette.TEXT_MUTED.g, Palette.TEXT_MUTED.b, 0.18), 1.0)
 	
-	var players = get_tree().get_nodes_in_group("player")
-	if players.is_empty() or not is_instance_valid(players[0]) or not (players[0] is Node3D):
-		return
-	var p = players[0] as Node3D
+	if _player_ref == null or not is_instance_valid(_player_ref):
+		var players = get_tree().get_nodes_in_group("player")
+		if players.is_empty() or not is_instance_valid(players[0]) or not (players[0] is Node3D):
+			return
+		_player_ref = players[0] as Node3D
+	var p = _player_ref
 	var ppos = p.global_position
 	
 	var wp = get_node_or_null("/root/WorldProgression")
@@ -41,27 +44,32 @@ func _draw() -> void:
 	var linked = wp != null and wp.has_milestone(cur_region, "link_tower_active")
 	var scan_range = 24.0 if linked else 13.0
 	
-	# Fog of War: reveal 6m cells around player & draw shroud on unrevealed cells
+	# Fog of War: reveal 6m cells around player & draw shroud on unrevealed cells (O(1) Dictionary set)
 	var save = get_node_or_null("/root/SaveSystem")
 	var rkey: String = str(cur_region)
+	var cell_set: Dictionary = {}
 	if save != null:
-		if not save.explored_cells.has(rkey):
-			save.explored_cells[rkey] = []
-		var cells: Array = save.explored_cells[rkey]
+		if not save.explored_cells.has(rkey) or not (save.explored_cells[rkey] is Dictionary):
+			var migrated: Dictionary = {}
+			var old_val = save.explored_cells.get(rkey, null)
+			if old_val is Array:
+				for ck_old in old_val:
+					migrated[str(ck_old)] = true
+			save.explored_cells[rkey] = migrated
+		cell_set = save.explored_cells[rkey] as Dictionary
 		var pcx: int = int(floor(ppos.x / 6.0))
 		var pcz: int = int(floor(ppos.z / 6.0))
 		var rad_cells: int = 3 if linked else 1
 		for dx in range(-rad_cells, rad_cells + 1):
 			for dz in range(-rad_cells, rad_cells + 1):
 				var ck: String = "%d_%d" % [pcx + dx, pcz + dz]
-				if not (ck in cells):
-					cells.append(ck)
+				cell_set[ck] = true
 		if not linked:
 			var step_px: float = 6.0 * world_scale
 			for gx in range(-4, 5):
 				for gz in range(-4, 5):
 					var ck: String = "%d_%d" % [pcx + gx, pcz + gz]
-					if not (ck in cells):
+					if not cell_set.has(ck):
 						var world_cell = Vector2((pcx + gx) * 6.0 + 3.0 - ppos.x, (pcz + gz) * 6.0 + 3.0 - ppos.z)
 						var cpt = center + world_cell * world_scale
 						if cpt.distance_to(center) <= radius - 4.0:
@@ -169,7 +177,7 @@ func _draw() -> void:
 	for poi in get_tree().get_nodes_in_group("poi"):
 		if poi is PointOfInterest and is_instance_valid(poi) and not poi.discovered and not poi.is_in_group("landmark_zone"):
 			var ck_p: String = "%d_%d" % [int(floor(poi.global_position.x / 6.0)), int(floor(poi.global_position.z / 6.0))]
-			var cell_seen: bool = linked or (save != null and ck_p in save.explored_cells.get(rkey, []))
+			var cell_seen: bool = linked or cell_set.has(ck_p)
 			if cell_seen:
 				var rel = Vector2(poi.global_position.x - ppos.x, poi.global_position.z - ppos.z)
 				var pt = center + rel * world_scale

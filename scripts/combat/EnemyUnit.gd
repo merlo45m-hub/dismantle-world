@@ -142,6 +142,8 @@ var _last_known_sound_pos: Vector3 = Vector3.ZERO
 var _last_known_smell_pos: Vector3 = Vector3.ZERO
 var _suspicion_decay_rate: float = 0.05  # per second
 var _alert_decay_rate: float = 0.02
+var _los_check_timer: float = 0.0
+var _last_los_blocked: bool = false
 
 ## Animation/Sound
 var _footstep_timer: float = 0.0
@@ -383,10 +385,16 @@ func _physics_process(delta: float) -> void:
 	_physics_movement(delta)
 
 func _update_sensory_state(delta: float) -> void:
-	# Update sensory listener position
+	if _los_check_timer > 0.0:
+		_los_check_timer = maxf(0.0, _los_check_timer - delta)
+	# Update sensory listener position & sync alert state without per-tick Dictionary duplication
 	var ss = get_node_or_null("/root/SensorySystem")
 	if ss != null and _sensory_listener_id >= 0:
 		ss.update_listener(_sensory_listener_id, global_position)
+		var alert_state_ss: int = ss.get_listener_alert_state(_sensory_listener_id)
+		if alert_state_ss > alert_state:
+			_set_alert_state(alert_state_ss)
+			_suspicion_level = max(_suspicion_level, 0.5)
 	
 	# Update suspicion decay
 	if _suspicion_level > 0.0:
@@ -403,20 +411,6 @@ func _update_sensory_state(delta: float) -> void:
 				_set_alert_state(AlertState.UNAWARE)
 			elif _suspicion_level < 0.4 and alert_state > AlertState.SUSPICIOUS:
 				_set_alert_state(AlertState.SUSPICIOUS)
-	
-	# Check sensory system for alerts
-	var sensory_sys = get_node_or_null("/root/SensorySystem")
-	if sensory_sys != null and _sensory_listener_id >= 0:
-		var state = sensory_sys.get_listener_state(get_instance_id())
-		if state:
-			# Update position
-			sensory_sys.update_listener_position(get_instance_id(), global_position)
-			
-			# Check alert state from sensory system
-			var alert_state_ss = sensory_sys.get_listener_alert_state(get_instance_id())
-			if alert_state_ss > alert_state:
-				_set_alert_state(alert_state_ss)
-				_suspicion_level = max(_suspicion_level, 0.5)
 
 func _update_state_machine(delta: float) -> void:
 	match current_state:
@@ -618,16 +612,19 @@ func _check_player_detection() -> bool:
 			_was_aggroed = false
 		return false
 	
-	# Check line of sight (exclude self and player collider so ray doesn't self-block on player)
+	# Check line of sight (staggered 0.15s raycasts; exclude self and player collider)
 	var world_3d = get_world_3d()
 	if world_3d != null and world_3d.direct_space_state != null:
-		var query = PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 1.5, 0), player.global_position + Vector3(0, 1.5, 0))
-		var excludes: Array[RID] = [get_rid()]
-		if player is CollisionObject3D:
-			excludes.append((player as CollisionObject3D).get_rid())
-		query.exclude = excludes
-		var result = world_3d.direct_space_state.intersect_ray(query)
-		if result and result.get("collider") != player:
+		if _los_check_timer <= 0.0:
+			_los_check_timer = 0.15 + _rng.randf_range(0.0, 0.05)
+			var query = PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 1.5, 0), player.global_position + Vector3(0, 1.5, 0))
+			var excludes: Array[RID] = [get_rid()]
+			if player is CollisionObject3D:
+				excludes.append((player as CollisionObject3D).get_rid())
+			query.exclude = excludes
+			var result = world_3d.direct_space_state.intersect_ray(query)
+			_last_los_blocked = bool(result and result.get("collider") != player)
+		if _last_los_blocked:
 			return false  # Blocked by geometry
 	
 	# Detected!
