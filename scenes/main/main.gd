@@ -12,6 +12,9 @@ var _shake_intensity: float = 0.0
 var _shake_timer: float = 0.0
 var _needs_tick_timer: float = 0.0
 var _lighting_sync_timer: float = 0.0
+var _cached_weather_region: Node = null
+var _cached_weather_particles: CPUParticles3D = null
+var _last_applied_weather_id: String = ""
 
 func _ready() -> void:
 	add_to_group("camera_host")
@@ -44,8 +47,25 @@ func _ready() -> void:
 		camera.look_at(player.global_position + Vector3(0, 0.8, 0), Vector3.UP)
 
 func _on_region_hop_completed(_region_id: int) -> void:
+	_cached_weather_region = null
+	_cached_weather_particles = null
+	_last_applied_weather_id = ""
 	sync_day_night_lighting()
 	_sync_active_supply_drops()
+
+func _exit_tree() -> void:
+	var whm = get_node_or_null("/root/WorldHopManager")
+	if whm != null and whm.hop_completed.is_connected(_on_region_hop_completed):
+		whm.hop_completed.disconnect(_on_region_hop_completed)
+	var dnc = get_node_or_null("/root/DayNightCycle")
+	if dnc != null and dnc.phase_changed.is_connected(_on_day_phase_changed):
+		dnc.phase_changed.disconnect(_on_day_phase_changed)
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp != null and wp.weather_changed.is_connected(_on_weather_changed):
+		wp.weather_changed.disconnect(_on_weather_changed)
+	var evs = get_node_or_null("/root/EventSystem")
+	if evs != null and evs.event_started.is_connected(_on_world_event_started):
+		evs.event_started.disconnect(_on_world_event_started)
 
 func _on_world_event_started(eid: String, ev_data: Dictionary) -> void:
 	if str(ev_data.get("type", "")) != "supply_drop":
@@ -131,18 +151,24 @@ func sync_day_night_lighting() -> void:
 		var base_fog_den: float = float(env.get_meta("base_fog_density", 0.0045))
 		var weather_id: String = str(wp.active_weather) if wp != null else "CLEAR"
 		var whm_w = get_node_or_null("/root/WorldHopManager")
-		if whm_w != null and whm_w.current_region_node != null:
-			WorldAtmosphere.apply_weather_particles(whm_w.current_region_node, weather_id)
+		var cur_reg_node: Node = whm_w.current_region_node if (whm_w != null and is_instance_valid(whm_w.current_region_node)) else null
+		if cur_reg_node != null and (cur_reg_node != _cached_weather_region or weather_id != _last_applied_weather_id):
+			if cur_reg_node != _cached_weather_region or _cached_weather_particles == null or not is_instance_valid(_cached_weather_particles):
+				_cached_weather_region = cur_reg_node
+				_cached_weather_particles = cur_reg_node.find_child("RegionWeatherParticles", true, false) as CPUParticles3D
+			if _cached_weather_particles != null:
+				WorldAtmosphere.apply_weather_to_particle_node(_cached_weather_particles, weather_id)
+			_last_applied_weather_id = weather_id
 		match weather_id:
 			"DUST_STORM":
 				env.fog_light_color = base_fog_col.lerp(Color(0.68, 0.44, 0.24), 0.55)
 				env.fog_density = minf(base_fog_den * 1.85, 0.0095)
 				env.glow_intensity = 0.46
-			"ACID_RAIN":
+			"HIGH_TIDE", "ACID_RAIN":
 				env.fog_light_color = base_fog_col.lerp(Color(0.22, 0.58, 0.48), 0.50)
 				env.fog_density = minf(base_fog_den * 1.75, 0.0090)
 				env.glow_intensity = 0.52
-			"SOLAR_FLARE":
+			"RAD_FLARE", "SOLAR_FLARE":
 				env.fog_light_color = base_fog_col.lerp(Color(0.88, 0.62, 0.28), 0.45)
 				env.fog_density = minf(base_fog_den * 1.35, 0.0075)
 				env.glow_intensity = 0.68

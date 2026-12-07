@@ -1491,9 +1491,11 @@ func set_region_atmosphere(sky_top: Color, horizon: Color, fog_color: Color, fog
 	else:
 		we = existing if existing != null else WorldEnvironment.new()
 		we.name = "RegionAtmosphere"
-	var env: Environment = Environment.new()
-	var sky: Sky = Sky.new()
-	var mat: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
+	var env: Environment = we.environment if we.environment != null else Environment.new()
+	var sky: Sky = env.sky if env.sky != null else Sky.new()
+	var mat: ProceduralSkyMaterial = sky.sky_material as ProceduralSkyMaterial
+	if mat == null:
+		mat = ProceduralSkyMaterial.new()
 	mat.sky_top_color = sky_top
 	mat.sky_horizon_color = horizon
 	mat.ground_bottom_color = sky_top.darkened(0.25)
@@ -1506,6 +1508,9 @@ func set_region_atmosphere(sky_top: Color, horizon: Color, fog_color: Color, fog
 	env.ambient_light_color = horizon.lerp(Palette.METAL_MID, 0.5)
 	env.ambient_light_energy = 0.9
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.05
+	env.adjustment_saturation = 1.1
 	env.glow_enabled = true
 	env.glow_intensity = 0.42
 	env.glow_hdr_threshold = 0.88
@@ -1616,6 +1621,11 @@ static func apply_weather_to_particles(tree: SceneTree, weather: String) -> void
 					target_grav = Vector3(0.05, 0.35, 0.05)
 					target_speed = 1.2
 					target_amount = 40
+				"WIND_SHEAR":
+					target_color = Palette.SECONDARY
+					target_grav = Vector3(1.1, -0.35, -0.25)
+					target_speed = 2.6
+					target_amount = 48
 				_:
 					target_color = Palette.TEXT_MUTED
 					target_grav = Vector3(0.15, -0.12, 0.08)
@@ -2019,10 +2029,7 @@ const WORLD_ATMOSPHERE := preload("res://scripts/world/WorldAtmosphere.gd")
 
 func setup_post_processing() -> WorldEnvironment:
 	var we: WorldEnvironment = WORLD_ATMOSPHERE.setup_post_processing(self)
-	var wp_fog = get_node_or_null("/root/WorldProgression")
-	var reg_fog: int = int(wp_fog.current_region) if wp_fog != null else 1
 	_bind_base_turrets()
-	_bind_world_events(reg_fog)
 	return we
 
 func _setup_weather_particles(reg_id: int) -> void:
@@ -2035,35 +2042,6 @@ func _spawn_base_structure_mesh(sid: String, gpos: Vector3, turret_script: Scrip
 
 func _bind_base_turrets() -> void:
 	BASE_STRUCTURES.bind_region(self)
-
-var _bound_event_region: int = 0
-
-func _bind_world_events(reg_id: int) -> void:
-	_bound_event_region = reg_id
-	var evs = get_node_or_null("/root/EventSystem")
-	if evs == null:
-		return
-	for eid in evs.active_events:
-		_on_world_event_started(str(eid), evs.active_events[eid])
-	if not evs.event_started.is_connected(_on_world_event_started):
-		evs.event_started.connect(_on_world_event_started)
-
-func _on_world_event_started(eid: String, data: Dictionary) -> void:
-	if not is_inside_tree():
-		return
-	if str(data.get("type", "")) != "supply_drop" or int(data.get("region_id", 1)) != _bound_event_region:
-		return
-	var p_arr: Array = data.get("pos", [6.0, 0.0, -6.0])
-	var pos := Vector3(float(p_arr[0]), float(p_arr[1]), float(p_arr[2]))
-	var crate = add_breakable(900 + abs(eid.hash()) % 900, "crate_large", pos, 1, 45.0, "electronic_board", 2, 3, Vector3(1.2, 1.2, 1.2), 1.3, "scrap_metal", 4, true)
-	if crate != null:
-		FloatingText.spawn(self, pos + Vector3(0.0, 2.0, 0.0), "SUPPLY DROP!", Palette.WARNING, 38)
-		DebrisBurst.spawn(self, pos + Vector3(0.0, 0.5, 0.0), Palette.WARNING, 10, 4.0, 0.45)
-		crate.tree_exiting.connect(func():
-			var evs = get_node_or_null("/root/EventSystem")
-			if evs != null and evs.active_events.has(eid) and crate.current_health <= 0.0:
-				evs.resolve_event(eid, true)
-		)
 
 const WORLD_SHADERS := preload("res://scripts/world/WorldShaderLibrary.gd")
 

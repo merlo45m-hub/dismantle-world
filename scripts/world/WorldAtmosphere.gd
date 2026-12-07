@@ -2,9 +2,17 @@ class_name WorldAtmosphere
 extends RefCounted
 
 static func setup_post_processing(region: Node3D) -> WorldEnvironment:
-	var we := WorldEnvironment.new()
-	we.name = "PostProcessing"
-	var env := Environment.new()
+	var we: WorldEnvironment = null
+	if region.is_inside_tree() and region.get_tree() != null:
+		we = region.get_tree().get_first_node_in_group("host_world_environment") as WorldEnvironment
+	var created_local: bool = false
+	if we == null or not is_instance_valid(we):
+		we = region.find_child("PostProcessing", false, false) as WorldEnvironment
+		if we == null:
+			we = WorldEnvironment.new()
+			we.name = "PostProcessing"
+			created_local = true
+	var env: Environment = we.environment if we.environment != null else Environment.new()
 
 	env.glow_enabled = true
 	env.glow_intensity = 0.45
@@ -40,7 +48,8 @@ static func setup_post_processing(region: Node3D) -> WorldEnvironment:
 		env.ambient_light_energy = clampf(float(dnc.get_ambient_light_multiplier()), 0.2, 1.2)
 
 	we.environment = env
-	region.add_child(we)
+	if created_local and we.get_parent() == null:
+		region.add_child(we)
 	setup_weather_particles(region, reg_fog)
 	return we
 
@@ -86,7 +95,10 @@ static func apply_weather_particles(region: Node, weather_id: String) -> bool:
 	if region == null or not is_instance_valid(region):
 		return false
 	var wp_p := region.find_child("RegionWeatherParticles", true, false) as CPUParticles3D
-	if wp_p == null:
+	return apply_weather_to_particle_node(wp_p, weather_id)
+
+static func apply_weather_to_particle_node(wp_p: CPUParticles3D, weather_id: String) -> bool:
+	if wp_p == null or not is_instance_valid(wp_p):
 		return false
 	match weather_id:
 		"DUST_STORM":
@@ -94,12 +106,12 @@ static func apply_weather_particles(region: Node, weather_id: String) -> bool:
 			wp_p.gravity = Vector3(8.5, -1.2, 2.0)
 			wp_p.scale_amount_min = 1.4
 			wp_p.scale_amount_max = 2.2
-		"ACID_RAIN":
+		"HIGH_TIDE", "ACID_RAIN":
 			wp_p.speed_scale = 2.4
 			wp_p.gravity = Vector3(1.5, -18.0, 0.5)
 			wp_p.scale_amount_min = 1.1
 			wp_p.scale_amount_max = 1.8
-		"SOLAR_FLARE":
+		"RAD_FLARE", "SOLAR_FLARE":
 			wp_p.speed_scale = 2.0
 			wp_p.gravity = Vector3(0.6, 2.4, -0.6)
 			wp_p.scale_amount_min = 1.3
