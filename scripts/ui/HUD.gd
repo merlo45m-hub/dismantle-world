@@ -67,6 +67,10 @@ var travel_r4_btn: Button = null
 var _active_hub: TransportHub = null
 var _active_bench: CraftingBench = null
 var _active_npc: RegionalNPC = null
+var _active_portal: SubZonePortal = null
+var subzone_prompt: PanelContainer = null
+var _subzone_label: Label = null
+var _subzone_action_btn: Button = null
 var npc_prompt: PanelContainer = null
 var _npc_label: Label = null
 var _npc_quest_btn: Button = null
@@ -95,6 +99,7 @@ func _ready() -> void:
 	_setup_field_log_overlay()
 	_setup_world_map_overlay()
 	_setup_npc_prompt()
+	_setup_subzone_prompt()
 	var evs = get_node_or_null("/root/EventSystem")
 	if evs != null:
 		if not evs.event_started.is_connected(_on_world_event_started):
@@ -281,6 +286,10 @@ func _ready() -> void:
 	if whm != null:
 		whm.hop_started.connect(_on_hop_started)
 		whm.hop_completed.connect(_on_hop_completed)
+		if whm.has_signal("subzone_entered"):
+			whm.subzone_entered.connect(_on_subzone_entered)
+		if whm.has_signal("subzone_exited"):
+			whm.subzone_exited.connect(_on_subzone_exited)
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		save.game_saved.connect(_on_game_saved)
@@ -327,6 +336,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE or event.keycode == KEY_BACK:
 			_handle_back_request()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_E and _active_portal != null and subzone_prompt != null and subzone_prompt.visible and not is_modal_open():
+			_on_subzone_action_pressed()
 			get_viewport().set_input_as_handled()
 
 func _handle_back_request() -> void:
@@ -807,6 +819,79 @@ func hide_crafting_bench(bench: CraftingBench) -> void:
 		_active_bench = null
 		bench_prompt.visible = false
 		_sync_modal_pause()
+
+func _setup_subzone_prompt() -> void:
+	subzone_prompt = PanelContainer.new()
+	subzone_prompt.name = "SubZonePrompt"
+	subzone_prompt.visible = false
+	subzone_prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	subzone_prompt.offset_left = -165
+	subzone_prompt.offset_right = 165
+	subzone_prompt.offset_top = -148
+	subzone_prompt.offset_bottom = -84
+	subzone_prompt.add_theme_stylebox_override("panel", _make_box(Color(Palette.SURFACE.r, Palette.SURFACE.g, Palette.SURFACE.b, 0.94), Palette.ACCENT, 10, 2))
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 10)
+	_subzone_label = Label.new()
+	_subzone_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_subzone_label.add_theme_font_size_override("font_size", 14)
+	_subzone_label.add_theme_color_override("font_color", Palette.TEXT)
+	_subzone_action_btn = Button.new()
+	_subzone_action_btn.name = "SubZoneActionButton"
+	_subzone_action_btn.custom_minimum_size = Vector2(110, 40)
+	_subzone_action_btn.pressed.connect(_on_subzone_action_pressed)
+	hbox.add_child(_subzone_label)
+	hbox.add_child(_subzone_action_btn)
+	subzone_prompt.add_child(hbox)
+	add_child(subzone_prompt)
+
+func show_subzone_prompt(portal: SubZonePortal) -> void:
+	_active_portal = portal
+	if subzone_prompt == null:
+		return
+	var unlocked: bool = portal.can_activate()
+	_subzone_label.text = portal.portal_label
+	if portal.is_exit:
+		_subzone_action_btn.text = "EXIT [E]"
+		_subzone_action_btn.disabled = false
+	elif unlocked:
+		_subzone_action_btn.text = "ENTER [E]"
+		_subzone_action_btn.disabled = false
+	else:
+		_subzone_action_btn.text = "REQ T%d" % portal.required_tool_tier
+		_subzone_action_btn.disabled = true
+	subzone_prompt.visible = true
+
+func hide_subzone_prompt(portal: SubZonePortal) -> void:
+	if _active_portal == portal:
+		_active_portal = null
+		if subzone_prompt != null:
+			subzone_prompt.visible = false
+
+func _on_subzone_action_pressed() -> void:
+	if _active_portal == null or not is_instance_valid(_active_portal):
+		return
+	var res: Dictionary = _active_portal.activate()
+	if not bool(res.get("success", false)) and str(res.get("reason", "")) == "tier_locked":
+		show_deflection_notice(int(res.get("required_tier", 2)))
+
+func _on_subzone_entered(subzone_id: String, _parent_region: int) -> void:
+	if hop_fade != null:
+		var ft = create_tween()
+		ft.tween_property(hop_fade, "color:a", 0.0, 0.35)
+	_active_portal = null
+	if subzone_prompt != null:
+		subzone_prompt.visible = false
+	var pretty: String = subzone_id.replace("_", " ").to_upper()
+	if region_label != null:
+		region_label.text = "SUB-ZONE: %s" % pretty
+	show_banner("ENTERED: %s" % pretty, Palette.ACCENT)
+
+func _on_subzone_exited(_subzone_id: String, parent_region: int) -> void:
+	_active_portal = null
+	if subzone_prompt != null:
+		subzone_prompt.visible = false
+	_update_region_display(parent_region)
 
 func _refresh_bench_ui() -> void:
 	WorkbenchModalController.refresh(self)
@@ -1338,9 +1423,12 @@ func _on_hop_completed(region_id: int) -> void:
 		_survival_overlay.visible = false
 	if npc_prompt != null:
 		npc_prompt.visible = false
+	if subzone_prompt != null:
+		subzone_prompt.visible = false
 	_active_hub = null
 	_active_bench = null
 	_active_npc = null
+	_active_portal = null
 	_sync_modal_pause()
 	show_banner("ARRIVED: %s" % region_label.text.to_upper(), Palette.INFO)
 
@@ -1460,11 +1548,13 @@ func _process(_delta: float) -> void:
 		pnode = players[0] as Node3D
 	var ppos = pnode.global_position
 	var active_boss: EnemyUnit = null
+	var best_boss_dist: float = INF
 	for b in get_tree().get_nodes_in_group("boss"):
-		if b is EnemyUnit and is_instance_valid(b):
-			if b.global_position.distance_to(ppos) <= 13.5 or b.current_health < b.max_health:
+		if b is EnemyUnit and is_instance_valid(b) and b.current_health > 0.0:
+			var d: float = b.global_position.distance_to(ppos)
+			if (d <= 13.5 or b.current_health < b.max_health) and d < best_boss_dist:
+				best_boss_dist = d
 				active_boss = b
-				break
 	if active_boss != null:
 		boss_panel.visible = true
 		var enraged: bool = active_boss.current_health <= active_boss.max_health * 0.5

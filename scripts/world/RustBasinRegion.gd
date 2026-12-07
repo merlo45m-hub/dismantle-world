@@ -26,8 +26,8 @@ func _ready() -> void:
 	# Regional Link Tower (clears radar fog + rewards grenades)
 	add_link_tower(Vector3(-12.5, 0, 5.5), 1, "Rust Basin Link Tower")
 	
-	# Armored Rail Tram to Region 2 (Drowned Sector)
-	add_transport_hub(Vector3(0, 0, -18), 2, "Armored Rail Tram -> Drowned Sector", Palette.INFO)
+	# Armored Rail Tram to Region 2 (Santa Monica Coast)
+	add_transport_hub(Vector3(0, 0, -18), 2, "Armored Rail Tram -> Santa Monica Coast", Palette.INFO)
 	add_landmark("rail_diesel_engine", Vector3(5.5, 0, -21.5), 90.0, 1.8)
 	add_landmark("rail_freight_car", Vector3(-5.5, 0, -21.5), 90.0, 1.8)
 	
@@ -90,10 +90,21 @@ func _ready() -> void:
 	add_boulder(Vector3(-19.5, 0, 4.5), 1.5, Palette.BORDER)
 	add_boulder(Vector3(19.5, 0, 4.5), 1.5, Palette.BORDER)
 	
-	# East Salvage Annex (gated by Tier 3 Barricade)
+	# East Salvage Annex (enclosed concrete wings gated by Tier 3 Barricade + Maintenance Bunker Hatch)
+	add_concrete_wall(Vector3(16.0, 1.1, -6.2), Vector3(0.7, 2.2, 5.8), Palette.BORDER)
+	add_concrete_wall(Vector3(16.0, 1.1, 2.4), Vector3(0.7, 2.2, 6.2), Palette.BORDER)
 	add_breakable(21, "fence", Vector3(16.0, 0, -2.0), 3, 105.0, "scrap_metal", 4, 6, Vector3(0.8, 1.4, 2.4), 1.4)
 	add_breakable(22, "crate_large", Vector3(20.5, 0, -4.5), 2, 70.0, "copper_wire", 3, 5, Vector3(1.4, 1.4, 1.4), 1.4)
 	add_breakable(23, "tank", Vector3(21.5, 0, 0.5), 4, 160.0, "copper_wire", 4, 6, Vector3(2.0, 2.8, 2.0), 1.4, "induction_motor", 1)
+	add_subzone_portal(
+		Vector3(22.0, 0.0, -6.5),
+		"rust_basin_bunker",
+		"res://scenes/world/bunker_rust_basin.tscn",
+		"MAINTENANCE BUNKER (T2+)",
+		false,
+		2,
+		Vector3(-2.4, 0.0, 1.5)
+	)
 	add_medkit(Vector3(19.5, 0, 2.5))
 	add_enemy("Salvage Marauder", Vector3(19.0, 0.2, -2.0), 95.0, 3.3, 12.0, Palette.DANGER, "copper_wire", 3)
 

@@ -30,6 +30,7 @@ var damage_stage: int = 0
 var _last_hit_weak_spot: bool = false
 var chunk_coord: Vector2i = Vector2i.ZERO
 var _region_id: int = 1
+var _subzone_id: String = ""
 var _mesh_node: Node3D = null
 var _hp_bar: WorldHealthBar = null
 var _broken_started: bool = false
@@ -90,11 +91,19 @@ func _ready() -> void:
 	var wp = get_node_or_null("/root/WorldProgression")
 	if wp != null:
 		_region_id = int(wp.current_region)
+	var whm = get_node_or_null("/root/WorldHopManager")
+	if whm != null and whm.get("active_subzone_id") is String:
+		_subzone_id = str(whm.active_subzone_id)
 	
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		chunk_coord = save.get_chunk_coord(global_position)
-		if not regrow_on_hop and save.is_object_destroyed(chunk_coord, object_id, _region_id):
+		var already_broken: bool = false
+		if not _subzone_id.is_empty() and save.has_method("is_subzone_object_destroyed"):
+			already_broken = save.is_subzone_object_destroyed(chunk_coord, object_id, _subzone_id)
+		else:
+			already_broken = save.is_object_destroyed(chunk_coord, object_id, _region_id)
+		if not regrow_on_hop and already_broken:
 			queue_free()
 			return
 	_hp_bar = WorldHealthBar.attach(self, 2.2, Palette.SECONDARY, 1.15)
@@ -256,13 +265,16 @@ func _break_down() -> void:
 				qs_b.advance_objective("act1_arrival", "combat")
 		save.trigger_haptic(36 if explosive_on_break else 18)
 		if not regrow_on_hop:
-			save.mark_object_destroyed(chunk_coord, object_id, _region_id)
-			var req_total: int = int(SaveSystem.REGION_TOTAL_BREAKABLES.get(_region_id, 999))
-			if save.get_region_destroyed_count(_region_id) >= req_total:
-				var wp = get_node_or_null("/root/WorldProgression")
-				if wp != null and not wp.has_milestone(_region_id, "region_mastered"):
-					wp.complete_milestone(_region_id, "region_mastered")
-					FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), "REGION 100% MASTERED!\n+10% DMG", Palette.SUCCESS, 42)
+			if not _subzone_id.is_empty() and save.has_method("mark_subzone_object_destroyed"):
+				save.mark_subzone_object_destroyed(chunk_coord, object_id, _subzone_id)
+			else:
+				save.mark_object_destroyed(chunk_coord, object_id, _region_id)
+				var req_total: int = int(SaveSystem.REGION_TOTAL_BREAKABLES.get(_region_id, 999))
+				if save.get_region_destroyed_count(_region_id) >= req_total:
+					var wp = get_node_or_null("/root/WorldProgression")
+					if wp != null and not wp.has_milestone(_region_id, "region_mastered"):
+						wp.complete_milestone(_region_id, "region_mastered")
+						FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), "REGION 100% MASTERED!\n+10% DMG", Palette.SUCCESS, 42)
 		save.request_autosave()
 	
 	if explosive_on_break:

@@ -1393,7 +1393,97 @@ func add_perimeter_walls(half_w: float, half_d: float, center_z: float, wall_col
 		p_mat.albedo_color = wall_color.darkened(0.18)
 		p_mat.metallic = 0.35
 		p_mat.roughness = 0.65
-		preload("res://scripts/world/WorldBatcher.gd").spawn_box_multimesh(self, Vector3(1.05, height + 0.25, 1.05), p_mat, pilaster_positions, 140.0)
+		WorldBatcher.spawn_box_multimesh(self, Vector3(1.05, height + 0.25, 1.05), p_mat, pilaster_positions, 140.0)
+
+func add_concrete_wall(pos: Vector3, size: Vector3, wall_color: Color = Palette.BORDER) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.position = pos
+	var col := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = size
+	col.shape = bs
+	body.add_child(col)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = wall_color
+	mat.roughness = 0.85
+	mat.metallic = 0.2
+	bm.material = mat
+	mi.mesh = bm
+	mi.visibility_range_end = 130.0
+	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	body.add_child(mi)
+	add_child(body)
+	return body
+
+func add_subzone_portal(
+	pos: Vector3,
+	subzone_id: String,
+	target_scene_path: String,
+	label_text: String,
+	is_exit: bool = false,
+	required_tier: int = 1,
+	return_offset: Vector3 = Vector3(0.0, 0.0, 2.2)
+) -> SubZonePortal:
+	var portal := SubZonePortal.new()
+	portal.name = "SubZonePortal_%s" % ("exit" if is_exit else subzone_id)
+	portal.subzone_id = subzone_id
+	portal.target_scene_path = target_scene_path
+	portal.portal_label = label_text
+	portal.is_exit = is_exit
+	portal.required_tool_tier = required_tier
+	portal.return_offset = return_offset
+	portal.position = pos
+
+	var col := CollisionShape3D.new()
+	var cs := CylinderShape3D.new()
+	cs.radius = 2.1
+	cs.height = 2.4
+	col.shape = cs
+	col.position = Vector3(0, 1.0, 0)
+	portal.add_child(col)
+
+	var frame := MeshInstance3D.new()
+	var fm := BoxMesh.new()
+	fm.size = Vector3(2.4, 0.28, 2.4)
+	var fmat := StandardMaterial3D.new()
+	fmat.albedo_color = Palette.SURFACE_RAISED
+	fmat.metallic = 0.7
+	fmat.roughness = 0.35
+	fm.material = fmat
+	frame.mesh = fm
+	frame.position = Vector3(0, 0.14, 0)
+	portal.add_child(frame)
+
+	var hatch := MeshInstance3D.new()
+	var hm := BoxMesh.new()
+	hm.size = Vector3(1.65, 0.34, 1.65)
+	var hmat := StandardMaterial3D.new()
+	var accent: Color = Palette.SUCCESS if is_exit else Palette.ACCENT
+	hmat.albedo_color = accent.darkened(0.35)
+	hmat.emission_enabled = true
+	hmat.emission = accent
+	hmat.emission_energy_multiplier = 0.75
+	hmat.metallic = 0.6
+	hm.material = hmat
+	hatch.mesh = hm
+	hatch.position = Vector3(0, 0.22, 0)
+	portal.add_child(hatch)
+
+	var lbl := Label3D.new()
+	lbl.text = label_text
+	lbl.position = Vector3(0, 2.1, 0)
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.font_size = 34
+	lbl.modulate = accent
+	lbl.outline_size = 6
+	lbl.visibility_range_end = 45.0
+	portal.add_child(lbl)
+
+	add_child(portal)
+	return portal
 
 func add_medkit(pos: Vector3) -> void:
 	LootPickup.spawn_loot(self, Vector3(pos.x, 0.55, pos.z), "medkit", 1)
@@ -2208,15 +2298,13 @@ func add_breakable_cloud_gate(obj_id: int, pos: Vector3, rot_y_deg: float = 0.0,
 	var holder = Node3D.new()
 	holder.name = "Model"
 	holder.scale = Vector3.ONE * scale_f
-	holder.rotation_degrees.y = rot_y_deg
 	
 	var path = MODELS.get("cloud_gate", "")
-	if not path.is_empty() and ResourceLoader.exists(path):
-		var packed = load(path) as PackedScene
-		if packed != null:
-			var inst = packed.instantiate() as Node3D
-			_apply_chicago_shader(inst, "cloud_gate")
-			holder.add_child(inst)
+	var packed = RegionAssetCatalog.get_packed_scene(path) if not path.is_empty() else null
+	if packed != null:
+		var inst = packed.instantiate() as Node3D
+		_apply_chicago_shader(inst, "cloud_gate")
+		holder.add_child(inst)
 	else:
 		# Fallback
 		var mi = MeshInstance3D.new()
@@ -2261,15 +2349,20 @@ func add_breakable_willis_tower(obj_id: int, pos: Vector3, rot_y_deg: float = 0.
 	var holder = Node3D.new()
 	holder.name = "Model"
 	holder.scale = Vector3.ONE * scale_f
-	holder.rotation_degrees.y = rot_y_deg
 	
 	var path = MODELS.get("willis_tower", "")
-	if not path.is_empty() and ResourceLoader.exists(path):
-		var packed = load(path) as PackedScene
-		if packed != null:
-			var inst = packed.instantiate() as Node3D
-			_apply_chicago_shader(inst, "willis_tower")
-			holder.add_child(inst)
+	var packed = RegionAssetCatalog.get_packed_scene(path) if not path.is_empty() else null
+	if packed != null:
+		var inst = packed.instantiate() as Node3D
+		_apply_chicago_shader(inst, "willis_tower")
+		holder.add_child(inst)
+	else:
+		var mi = MeshInstance3D.new()
+		var bm = BoxMesh.new()
+		bm.size = Vector3(10.0, 48.0, 10.0)
+		mi.mesh = bm
+		mi.position = Vector3(0, 24.0, 0)
+		holder.add_child(mi)
 	
 	b.add_child(holder)
 	b.mesh_path = NodePath("Model")
@@ -2300,15 +2393,20 @@ func add_breakable_carbon_carbon(obj_id: int, pos: Vector3, rot_y_deg: float = 0
 	var holder = Node3D.new()
 	holder.name = "Model"
 	holder.scale = Vector3.ONE * scale_f
-	holder.rotation_degrees.y = rot_y_deg
 	
 	var path = MODELS.get("carbide_carbon", "")
-	if not path.is_empty() and ResourceLoader.exists(path):
-		var packed = load(path) as PackedScene
-		if packed != null:
-			var inst = packed.instantiate() as Node3D
-			_apply_chicago_shader(inst, "carbide_carbon")
-			holder.add_child(inst)
+	var packed = RegionAssetCatalog.get_packed_scene(path) if not path.is_empty() else null
+	if packed != null:
+		var inst = packed.instantiate() as Node3D
+		_apply_chicago_shader(inst, "carbide_carbon")
+		holder.add_child(inst)
+	else:
+		var mi = MeshInstance3D.new()
+		var bm = BoxMesh.new()
+		bm.size = Vector3(4.4, 36.0, 4.4)
+		mi.mesh = bm
+		mi.position = Vector3(0, 18.0, 0)
+		holder.add_child(mi)
 	
 	b.add_child(holder)
 	b.mesh_path = NodePath("Model")

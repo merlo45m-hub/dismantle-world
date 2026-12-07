@@ -156,6 +156,30 @@ func mark_object_destroyed(chunk_coord: Vector2i, object_id: int, region_id: int
 	bytes[byte_index] = bytes[byte_index] | (1 << bit_index)
 	destroyed_bitsets[key] = bytes
 
+func _subzone_chunk_key(chunk_coord: Vector2i, subzone_id: String) -> String:
+	return "sub_%s_%d_%d" % [subzone_id, chunk_coord.x, chunk_coord.y]
+
+func is_subzone_object_destroyed(chunk_coord: Vector2i, object_id: int, subzone_id: String) -> bool:
+	var key := _subzone_chunk_key(chunk_coord, subzone_id)
+	if not destroyed_bitsets.has(key):
+		return false
+	var bytes: PackedByteArray = destroyed_bitsets[key]
+	var byte_index := object_id / 8
+	var bit_index := object_id % 8
+	if byte_index >= bytes.size():
+		return false
+	return (bytes[byte_index] & (1 << bit_index)) != 0
+
+func mark_subzone_object_destroyed(chunk_coord: Vector2i, object_id: int, subzone_id: String) -> void:
+	var key := _subzone_chunk_key(chunk_coord, subzone_id)
+	var bytes: PackedByteArray = destroyed_bitsets[key] if destroyed_bitsets.has(key) else PackedByteArray()
+	var byte_index := object_id / 8
+	var bit_index := object_id % 8
+	if byte_index >= bytes.size():
+		bytes.resize(byte_index + 1)
+	bytes[byte_index] = bytes[byte_index] | (1 << bit_index)
+	destroyed_bitsets[key] = bytes
+
 func get_region_destroyed_count(region_id: int) -> int:
 	var prefix: String = "%d_" % region_id
 	var total: int = 0
@@ -254,7 +278,7 @@ func _clear_memory_state() -> void:
 	_autosave_timer = 0.0
 
 func _reset_secondary_systems() -> void:
-	for sys_name in ["NeedsSystem", "BaseSystem", "FactionSystem", "EventSystem", "QuestSystem", "NPCSystem", "DayNightCycle"]:
+	for sys_name in ["NeedsSystem", "BaseSystem", "FactionSystem", "EventSystem", "QuestSystem", "NPCSystem", "DayNightCycle", "ToolSystem"]:
 		var node = get_node_or_null("/root/" + sys_name)
 		if node != null:
 			if node.has_method("reset_state"):
