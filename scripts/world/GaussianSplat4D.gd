@@ -6,28 +6,33 @@ extends MultiMeshInstance3D
 @export var splat_size: float = 0.08
 @export var time_speed: float = 1.6
 @export var motion_amplitude: float = 0.14
-@export var paused: bool = false
+@export var paused: bool = false:
+	set(val):
+		paused = val
+		if _shader_mat != null:
+			_shader_mat.set_shader_parameter("u_speed", 0.0 if paused else time_speed)
 
-var _elapsed: float = 0.0
+static var _shared_shader: Shader = null
 var _shader_mat: ShaderMaterial = null
 
 const SPLAT_SHADER_CODE := """
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_opaque, cull_disabled;
 
-uniform float u_time = 0.0;
+uniform float u_speed = 1.6;
 uniform float u_amp = 0.14;
 
 varying vec4 v_color;
 
 void vertex() {
 	v_color = COLOR;
+	float t = TIME * u_speed;
 	float phase = INSTANCE_CUSTOM.x * 6.2831853;
 	float freq = max(0.25, INSTANCE_CUSTOM.y);
 	vec3 drift = vec3(
-		sin(u_time * freq + phase),
-		cos(u_time * freq * 0.8 + phase * 1.3),
-		sin(u_time * freq * 1.1 - phase)
+		sin(t * freq + phase),
+		cos(t * freq * 0.8 + phase * 1.3),
+		sin(t * freq * 1.1 - phase)
 	) * u_amp;
 	VERTEX += drift;
 	// Billboard quad toward camera
@@ -51,27 +56,27 @@ void fragment() {
 }
 """
 
+static func get_shared_shader() -> Shader:
+	if _shared_shader == null:
+		_shared_shader = Shader.new()
+		_shared_shader.code = SPLAT_SHADER_CODE
+	return _shared_shader
+
+static func clear_caches() -> void:
+	_shared_shader = null
+
 
 func _ready() -> void:
+	set_process(false)
 	_ensure_material()
-
-
-func _process(delta: float) -> void:
-	if paused or _shader_mat == null:
-		return
-	_elapsed += delta * time_speed
-	_shader_mat.set_shader_parameter("u_time", _elapsed)
-	_shader_mat.set_shader_parameter("u_amp", motion_amplitude)
 
 
 func _ensure_material() -> void:
 	if _shader_mat != null:
 		return
-	var sh := Shader.new()
-	sh.code = SPLAT_SHADER_CODE
 	_shader_mat = ShaderMaterial.new()
-	_shader_mat.shader = sh
-	_shader_mat.set_shader_parameter("u_time", _elapsed)
+	_shader_mat.shader = get_shared_shader()
+	_shader_mat.set_shader_parameter("u_speed", 0.0 if paused else time_speed)
 	_shader_mat.set_shader_parameter("u_amp", motion_amplitude)
 	material_override = _shader_mat
 

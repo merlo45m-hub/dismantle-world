@@ -19,7 +19,6 @@ void fragment() {
 	vec4 palette_color = texture(palette_texture, palette_uv);
 	
 	ALBEDO = palette_color.rgb;
-	ALPHA = palette_color.a;
 	ROUGHNESS = roughness_override;
 	METALLIC = metallic_override;
 	

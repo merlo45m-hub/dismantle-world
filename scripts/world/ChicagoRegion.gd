@@ -23,10 +23,11 @@ func _ready() -> void:
 	# Central promenade path
 	add_road_strip(Vector3(0, 0, -10.0), Vector2(8.0, 50.0), Color(0.353, 0.373, 0.392))
 	
-	# Streetlights along promenade (warm amber)
+	# Streetlights along promenade (warm amber; only central hero pair emits dynamic OmniLight3D for GLES3 budget)
 	for z in range(-20, 25, 10):
-		add_streetlamp(Vector3(-6.0, 0, z), Color(0.961, 0.659, 0.220))
-		add_streetlamp(Vector3(6.0, 0, z), Color(0.961, 0.659, 0.220))
+		var hero_light: bool = (z == 0)
+		add_streetlamp(Vector3(-6.0, 0, z), Color(0.961, 0.659, 0.220), hero_light)
+		add_streetlamp(Vector3(6.0, 0, z), Color(0.961, 0.659, 0.220), hero_light)
 	
 	# === MILLENNIUM PARK LANDMARKS ===
 	
@@ -171,10 +172,10 @@ func _ready() -> void:
 	WorldPropAnimator.attach(add_landmark("boat_sailboat", Vector3(42.0, -0.6, 8.0), -50.0, 2.6), WorldPropAnimator.Mode.WAVE_BOB, 1.05, 0.16)
 	WorldPropAnimator.attach(add_landmark("boat_tugboat", Vector3(44.0, -0.6, -18.0), -120.0, 2.4), WorldPropAnimator.Mode.WAVE_BOB, 0.8, 0.14)
 
-	# Streetlights around perimeter
+	# Streetlights around perimeter (emissive halo poles to stay within GLES3 8-light limit)
 	for x in [-38.0, 38.0]:
 		for z in [-35.0, 0.0, 35.0]:
-			add_streetlamp(Vector3(x, 0, z), Color(0.961, 0.659, 0.220))
+			add_streetlamp(Vector3(x, 0, z), Color(0.961, 0.659, 0.220), false)
 	
 	# Salvage Workbench - "Millennium Forge"
 	add_crafting_bench(Vector3(8.0, 0, 15.0), "Millennium Forge")

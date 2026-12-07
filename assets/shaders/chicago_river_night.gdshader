@@ -30,7 +30,8 @@ void fragment() {
 
 	ALBEDO = deep_water.rgb + refl * 0.45;
 	EMISSION = refl * 0.55;
-	NORMAL = normalize(vec3(ripple_b * 0.06, 1.0, ripple_a * 0.09));
+	vec3 world_n = normalize(vec3(ripple_b * 0.06, 1.0, ripple_a * 0.09));
+	NORMAL = normalize((VIEW_MATRIX * vec4(world_n, 0.0)).xyz);
 	ROUGHNESS = clamp(0.14 - streak * 0.06, 0.06, 0.25);
 	METALLIC = 0.25;
 }
