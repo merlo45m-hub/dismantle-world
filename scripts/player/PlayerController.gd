@@ -71,11 +71,19 @@ func _ready() -> void:
 	_setup_target_ring()
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
-		inv.perk_unlocked.connect(func(_pid): _apply_perks())
-		inv.stats_upgraded.connect(_apply_perks)
+		if not inv.perk_unlocked.is_connected(_on_perk_unlocked):
+			inv.perk_unlocked.connect(_on_perk_unlocked)
+		if not inv.stats_upgraded.is_connected(_apply_perks):
+			inv.stats_upgraded.connect(_apply_perks)
 	var wp = get_node_or_null("/root/WorldProgression")
-	if wp != null:
-		wp.hazard_mode_changed.connect(func(_active): _apply_perks())
+	if wp != null and not wp.hazard_mode_changed.is_connected(_on_hazard_mode_changed):
+		wp.hazard_mode_changed.connect(_on_hazard_mode_changed)
+
+func _on_perk_unlocked(_pid: String) -> void:
+	_apply_perks()
+
+func _on_hazard_mode_changed(_active: bool) -> void:
+	_apply_perks()
 
 func _apply_perks() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -191,7 +199,7 @@ func fire_rifle() -> bool:
 		audio.play("hit_metal", 0.05, -3.0)
 	var sensory = get_node_or_null("/root/SensorySystem")
 	if sensory != null:
-		sensory.emit_sound(global_position, "gunshot", "player", 1.0)
+		sensory.emit_sound(global_position, "gunshot_rifle", "player", 1.0)
 	_trigger_camera_shake(0.10, 0.08)
 	return true
 
@@ -345,6 +353,15 @@ func _trigger_camera_shake(intensity: float, duration: float) -> void:
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null:
+		if inv.perk_unlocked.is_connected(_on_perk_unlocked):
+			inv.perk_unlocked.disconnect(_on_perk_unlocked)
+		if inv.stats_upgraded.is_connected(_apply_perks):
+			inv.stats_upgraded.disconnect(_apply_perks)
+	var wp = get_node_or_null("/root/WorldProgression")
+	if wp != null and wp.hazard_mode_changed.is_connected(_on_hazard_mode_changed):
+		wp.hazard_mode_changed.disconnect(_on_hazard_mode_changed)
 
 func trigger_hit_stop(duration: float = 0.045, time_scale: float = 0.05) -> void:
 	if not is_inside_tree():
@@ -426,11 +443,11 @@ func _physics_process(delta: float) -> void:
 			dodge_cooldown_changed.emit(true)
 	if _overcharge_timer > 0.0:
 		_overcharge_timer = max(0.0, _overcharge_timer - delta)
-	if _counter_ready_timer > 0.0:
-		_counter_ready_timer = max(0.0, _counter_ready_timer - delta)
 		if _overcharge_timer <= 0.0 and visual != null and visual.has_method("set_overcharge_glow"):
 			visual.set_overcharge_glow(false)
 		overcharge_changed.emit(_overcharge_timer)
+	if _counter_ready_timer > 0.0:
+		_counter_ready_timer = max(0.0, _counter_ready_timer - delta)
 	if _invuln_timer > 0.0:
 		_invuln_timer = max(0.0, _invuln_timer - delta)
 	if _stamina_regen_delay > 0.0:

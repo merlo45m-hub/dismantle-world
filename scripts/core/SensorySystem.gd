@@ -241,8 +241,8 @@ func _check_listeners_for_smell(smell_data: Dictionary) -> void:
 				_update_listener_alert_from_smell(listener_id, smell_data)
 
 func _calculate_wind_effect(smell_pos: Vector3, listener_pos: Vector3) -> float:
-	var to_listener = (listener_pos - smell_pos).normalized()
-	var wind_dot = _wind_direction.dot(to_listener)
+	var to_listener_2d = Vector2(listener_pos.x - smell_pos.x, listener_pos.z - smell_pos.z)
+	var wind_dot = _wind_direction.dot(to_listener_2d.normalized()) if to_listener_2d.length_squared() > 0.0001 else 0.0
 	# Wind blowing from source to listener = 1.5x, against = 0.3x
 	return lerp(0.3, 1.5, (wind_dot + 1.0) * 0.5)
 

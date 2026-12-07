@@ -329,6 +329,13 @@ func _apply_pbr_detail(mat: StandardMaterial3D) -> void:
 			mat.emission = Palette.WARNING
 			mat.emission_energy_multiplier = 0.25
 
+func _exit_tree() -> void:
+	if _sensory_listener_id >= 0:
+		var ss = get_node_or_null("/root/SensorySystem")
+		if ss != null and ss.has_method("unregister_listener"):
+			ss.unregister_listener(_sensory_listener_id)
+		_sensory_listener_id = -1
+
 func _setup_mesh() -> void:
 	var custom_glb := "res://assets/models/custom/zombie_%s.glb" % zombie_type
 	var model_res := CharacterModelLoader.try_attach_glb(self, custom_glb)
@@ -337,6 +344,9 @@ func _setup_mesh() -> void:
 	if model_res.get("loaded", false):
 		_custom_model_root = model_res.get("root") as Node3D
 		_anim_player = model_res.get("anim_player") as AnimationPlayer
+		var prim_mesh = find_child("MeshInstance3D", false, false) as Node3D
+		if prim_mesh != null:
+			prim_mesh.visible = false
 		CharacterModelLoader.play_anim(_anim_player, ["idle", "Idle"])
 		return
 	# Will be set up by RegionBuilder when spawning
@@ -428,6 +438,8 @@ func _update_state_machine(delta: float) -> void:
 			_state_dead(delta)
 
 func _state_idle(delta: float) -> void:
+	velocity.x = 0.0
+	velocity.z = 0.0
 	if _check_player_detection():
 		return
 	_idle_timer += delta
@@ -446,6 +458,8 @@ func _state_wander(delta: float) -> void:
 	to_target.y = 0.0
 	
 	if to_target.length() < 1.0:
+		velocity.x = 0.0
+		velocity.z = 0.0
 		_set_state(ZombieState.IDLE)
 		return
 	
@@ -453,30 +467,16 @@ func _state_wander(delta: float) -> void:
 	velocity.x = dir.x * move_speed * 0.5
 	velocity.z = dir.z * move_speed * 0.5
 	
-	if not is_on_floor():
-		velocity.y -= 9.8 * delta
-	else:
-		velocity.y = 0.0
-	
-	move_and_slide()
-	var whm = get_node_or_null("/root/WorldHopManager")
-	var reg_node: Node = whm.current_region_node if (whm != null and is_instance_valid(whm.current_region_node)) else get_parent()
-	if reg_node != null and reg_node.get("arena_bounds") is Rect2:
-		var ab: Rect2 = reg_node.get("arena_bounds")
-		if ab.size.x > 0.0 and ab.size.y > 0.0:
-			global_position.x = clampf(global_position.x, ab.position.x, ab.position.x + ab.size.x)
-			global_position.z = clampf(global_position.z, ab.position.y, ab.position.y + ab.size.y)
-	
 	# Check for player detection
 	_check_player_detection()
 
 func _state_investigate(delta: float) -> void:
-	_investigation_timer -= delta
-	
 	var to_target = _last_known_player_pos - global_position
 	to_target.y = 0.0
 	
 	if to_target.length() < 2.0:
+		velocity.x = 0.0
+		velocity.z = 0.0
 		# Reached investigation point
 		if _investigation_timer <= 0.0:
 			_set_state(ZombieState.IDLE)
@@ -490,20 +490,6 @@ func _state_investigate(delta: float) -> void:
 	var target_angle = atan2(dir.x, dir.z)
 	rotation.y = lerp_angle(rotation.y, target_angle, 8.0 * delta)
 	
-	if not is_on_floor():
-		velocity.y -= 9.8 * delta
-	else:
-		velocity.y = 0.0
-	
-	move_and_slide()
-	var whm = get_node_or_null("/root/WorldHopManager")
-	var reg_node: Node = whm.current_region_node if (whm != null and is_instance_valid(whm.current_region_node)) else get_parent()
-	if reg_node != null and reg_node.get("arena_bounds") is Rect2:
-		var ab: Rect2 = reg_node.get("arena_bounds")
-		if ab.size.x > 0.0 and ab.size.y > 0.0:
-			global_position.x = clampf(global_position.x, ab.position.x, ab.position.x + ab.size.x)
-			global_position.z = clampf(global_position.z, ab.position.y, ab.position.y + ab.size.y)
-	
 	# Check if player detected during investigation
 	if _check_player_detection():
 		_set_state(ZombieState.CHASE)
@@ -511,6 +497,8 @@ func _state_investigate(delta: float) -> void:
 func _state_chase(delta: float) -> void:
 	var player = _get_player()
 	if player == null:
+		velocity.x = 0.0
+		velocity.z = 0.0
 		_set_state(ZombieState.INVESTIGATE)
 		return
 	
@@ -518,12 +506,16 @@ func _state_chase(delta: float) -> void:
 	var dist = to_player.length()
 	
 	if dist <= attack_range + 0.5:
+		velocity.x = 0.0
+		velocity.z = 0.0
 		_set_state(ZombieState.ATTACK)
 		return
 	
 	if dist > aggro_range * 1.5:
 		is_aggroed = false
 		_was_aggroed = false
+		velocity.x = 0.0
+		velocity.z = 0.0
 		_set_state(ZombieState.INVESTIGATE)
 		return
 	
@@ -535,27 +527,14 @@ func _state_chase(delta: float) -> void:
 	
 	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 12.0 * delta)
 	
-	if not is_on_floor():
-		velocity.y -= 9.8 * delta
-	else:
-		velocity.y = 0.0
-	
-	move_and_slide()
-	var whm = get_node_or_null("/root/WorldHopManager")
-	var reg_node: Node = whm.current_region_node if (whm != null and is_instance_valid(whm.current_region_node)) else get_parent()
-	if reg_node != null and reg_node.get("arena_bounds") is Rect2:
-		var ab: Rect2 = reg_node.get("arena_bounds")
-		if ab.size.x > 0.0 and ab.size.y > 0.0:
-			global_position.x = clampf(global_position.x, ab.position.x, ab.position.x + ab.size.x)
-			global_position.z = clampf(global_position.z, ab.position.y, ab.position.y + ab.size.y)
-	
 	# Horde coordination
 	if horde_id >= 0:
 		_coordinate_with_horde(delta)
 
 func _state_attack(delta: float) -> void:
+	velocity.x = 0.0
+	velocity.z = 0.0
 	if _attack_timer > 0.0:
-		_attack_timer -= delta
 		if _warn_ring != null:
 			_warn_ring.visible = (_attack_timer <= 0.35)
 		return
@@ -585,10 +564,12 @@ func _state_attack(delta: float) -> void:
 	_attack_timer = attack_cooldown
 	_perform_attack()
 
-func _state_flee(delta: float) -> void:
+func _state_flee(_delta: float) -> void:
 	# Flee from player
 	var player = _get_player()
 	if player == null:
+		velocity.x = 0.0
+		velocity.z = 0.0
 		_set_state(ZombieState.IDLE)
 		return
 	
@@ -598,27 +579,16 @@ func _state_flee(delta: float) -> void:
 	velocity.x = dir.x * move_speed * 1.5
 	velocity.z = dir.z * move_speed * 1.5
 	
-	if not is_on_floor():
-		velocity.y -= 9.8 * delta
-	else:
-		velocity.y = 0.0
-	
-	move_and_slide()
-	var whm = get_node_or_null("/root/WorldHopManager")
-	var reg_node: Node = whm.current_region_node if (whm != null and is_instance_valid(whm.current_region_node)) else get_parent()
-	if reg_node != null and reg_node.get("arena_bounds") is Rect2:
-		var ab: Rect2 = reg_node.get("arena_bounds")
-		if ab.size.x > 0.0 and ab.size.y > 0.0:
-			global_position.x = clampf(global_position.x, ab.position.x, ab.position.x + ab.size.x)
-			global_position.z = clampf(global_position.z, ab.position.y, ab.position.y + ab.size.y)
-	
 	# Check if safe distance reached
 	if global_position.distance_to(player.global_position) > aggro_range * 2.0:
+		velocity.x = 0.0
+		velocity.z = 0.0
 		_set_state(ZombieState.IDLE)
 
-func _state_stagger(delta: float) -> void:
+func _state_stagger(_delta: float) -> void:
+	velocity.x = 0.0
+	velocity.z = 0.0
 	if _stagger_timer > 0.0:
-		_stagger_timer -= delta
 		return
 	
 	_set_state(ZombieState.IDLE)
@@ -735,6 +705,12 @@ func _perform_attack() -> void:
 	push_vec.y = 0.0
 	var knockback: Vector3 = (push_vec.normalized() if push_vec.length_squared() > 0.001 else Vector3.FORWARD) * 4.0
 	player.take_damage(damage, knockback)
+	
+	# Infection chance on enemy melee bite
+	if _rng.randf() < 0.15:
+		var inf = get_node_or_null("/root/InfectionSystem")
+		if inf != null and inf.has_method("on_zombie_bite"):
+			inf.on_zombie_bite(zombie_type)
 	
 	# Attack effects
 	var audio = get_node_or_null("/root/AudioManager")
@@ -856,8 +832,6 @@ func _update_timers(delta: float) -> void:
 		_stagger_timer -= delta
 	if _stunned_timer > 0.0:
 		_stunned_timer -= delta
-	if _idle_timer > 0.0:
-		_idle_timer -= delta
 	if _investigation_timer > 0.0:
 		_investigation_timer -= delta
 	if _stuck_check_timer > 0.0:
@@ -874,6 +848,8 @@ func _update_timers(delta: float) -> void:
 		if _burn_tick_accum >= 0.5:
 			_burn_tick_accum = 0.0
 			current_health = max(0.0, current_health - _burn_dps * 0.5)
+			if _hp_bar != null:
+				_hp_bar.set_ratio(current_health / max(max_health, 1.0))
 			DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.8, 0), Palette.PRIMARY, 3, 1.5, 0.3)
 			if current_health <= 0.0:
 				_die()
@@ -1027,28 +1003,25 @@ func hit(damage: float, attacker_hardness: int = 1, knockback: Vector3 = Vector3
 		_hp_bar.set_ratio(current_health / max(max_health, 1.0))
 	
 	# Stagger chance (guaranteed on heavy hits or strong knockback)
+	var did_stagger := false
 	if current_health > 0.0 and (eff_dmg >= 45.0 or knockback.length() >= 8.0 or randf() < 0.3):
 		_stagger_timer = max(_stagger_timer, 0.45 if (eff_dmg >= 45.0 or knockback.length() >= 8.0) else 0.3)
 		_set_state(ZombieState.STAGGER)
+		did_stagger = true
 	
 	# Knockback (clamped to arena-safe speed)
 	if knockback != Vector3.ZERO:
 		_knockback_velocity = knockback.limit_length(14.0)
 	
-	# Aggro
+	# Aggro (do not overwrite first-hit stagger)
 	if not is_aggroed:
 		is_aggroed = true
 		if not _was_aggroed:
 			_was_aggroed = true
 			_spawn_alert_cue()
 		_set_alert_state(AlertState.COMBAT)
-		_set_state(ZombieState.CHASE)
-	
-	# Infection chance
-	if _rng.randf() < 0.15:
-		var inf = get_node_or_null("/root/InfectionSystem")
-		if inf != null:
-			inf.on_zombie_bite(zombie_type)
+		if not did_stagger:
+			_set_state(ZombieState.CHASE)
 	
 	# Visual feedback
 	_play_hit_effect()
@@ -1199,7 +1172,7 @@ func _update_horde_behavior(_delta: float = 0.0) -> void:
 	pass
 
 func _drop_loot() -> void:
-	var count = randi_range(1, 3)
+	var count = max(1, drop_amount)
 	var wp = get_node_or_null("/root/WorldProgression")
 	if wp != null and wp.hazard_mode:
 		count = int(count * 1.5)

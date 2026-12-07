@@ -100,8 +100,16 @@ func _ready() -> void:
 	_hp_bar = WorldHealthBar.attach(self, 2.2, Palette.SECONDARY, 1.15)
 	_refresh_hp_bar_color()
 	var inv = get_node_or_null("/root/InventoryManager")
-	if inv != null:
-		inv.tool_upgraded.connect(func(_t): _refresh_hp_bar_color())
+	if inv != null and not inv.tool_upgraded.is_connected(_on_tool_upgraded):
+		inv.tool_upgraded.connect(_on_tool_upgraded)
+
+func _exit_tree() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null and inv.tool_upgraded.is_connected(_on_tool_upgraded):
+		inv.tool_upgraded.disconnect(_on_tool_upgraded)
+
+func _on_tool_upgraded(_tier: int) -> void:
+	_refresh_hp_bar_color()
 
 func _refresh_hp_bar_color() -> void:
 	if _hp_bar == null:
@@ -189,9 +197,6 @@ func hit(damage: float, attacker_hardness: int, weak_spot: bool = false) -> Dict
 	if current_health <= 0.0:
 		if audio != null:
 			audio.play("break", 0.08)
-		var ts_xp = get_node_or_null("/root/ToolSystem")
-		if ts_xp != null and ts_xp.has_method("add_mastery_xp"):
-			ts_xp.add_mastery_xp(5 * max(1, hardness_tier))
 		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.6, 0), debris_color, 10, 4.2, 0.9)
 		DebrisChunk.spawn_burst(get_parent(), global_position, hardness_tier, drop_item_id, 3)
 		_break_down()
@@ -201,11 +206,6 @@ func hit(damage: float, attacker_hardness: int, weak_spot: bool = false) -> Dict
 			"weak_spot": weak_spot,
 			"damage_stage": damage_stage
 		}
-	
-	if audio != null:
-		var sfx = "hit_wood" if hardness_tier <= 1 else "hit_metal"
-		audio.play(sfx, 0.1)
-	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.6, 0), debris_color, 4, 2.4, 0.45)
 	
 	return {
 		"success": true,
@@ -263,7 +263,7 @@ func _break_down() -> void:
 				if wp != null and not wp.has_milestone(_region_id, "region_mastered"):
 					wp.complete_milestone(_region_id, "region_mastered")
 					FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), "REGION 100% MASTERED!\n+10% DMG", Palette.SUCCESS, 42)
-		save.save_all()
+		save.request_autosave()
 	
 	if explosive_on_break:
 		_detonate_barrel()

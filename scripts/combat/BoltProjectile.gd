@@ -63,7 +63,7 @@ func _process(delta: float) -> void:
 			if e is EnemyUnit and is_instance_valid(e) and e.current_health > 0.0:
 				var d = Vector2(global_position.x - e.global_position.x, global_position.z - e.global_position.z).length()
 				if d <= 0.95:
-					e.hit(_damage, 1)
+					e.hit(_damage, get_pierce_hardness())
 					if _shock_duration > 0.0 and e.has_method("apply_shock"):
 						e.apply_shock(_shock_duration)
 					DebrisBurst.spawn(get_parent(), global_position, Palette.INFO, 4, 2.5, 0.35)
