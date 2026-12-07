@@ -766,12 +766,10 @@ func add_streetlamp(pos: Vector3, glow_color: Color = Palette.ACCENT, with_light
 	return root
 
 func add_landmark(model_key: String, pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 2.5) -> Node3D:
-	var path: String = MODELS.get(model_key, "")
-	var inst: Node3D
-	if not path.is_empty() and ResourceLoader.exists(path):
-		var packed = load(path) as PackedScene
-		if packed != null:
-			inst = packed.instantiate() as Node3D
+	var inst: Node3D = null
+	var packed := RegionAssetCatalog.get_packed_scene(MODELS, model_key)
+	if packed != null:
+		inst = packed.instantiate() as Node3D
 	if inst == null:
 		# Fallback: create a simple primitive mesh based on model key
 		inst = _create_fallback_model(model_key)
@@ -894,14 +892,12 @@ func add_breakable(
 	
 	var holder = Node3D.new()
 	holder.name = "Model"
-	var path: String = MODELS.get(model_key, "")
-	if not path.is_empty() and ResourceLoader.exists(path):
-		var packed = load(path) as PackedScene
-		if packed != null:
-			var inst = packed.instantiate() as Node3D
-			inst.scale = Vector3.ONE * model_scale
-			_apply_prop_palette(inst, model_key)
-			holder.add_child(inst)
+	var packed = RegionAssetCatalog.get_packed_scene(MODELS, model_key)
+	if packed != null:
+		var inst = packed.instantiate() as Node3D
+		inst.scale = Vector3.ONE * model_scale
+		_apply_prop_palette(inst, model_key)
+		holder.add_child(inst)
 	else:
 		# Fallback for mountain/hill terrain models
 		if model_key.begins_with("terrain_"):
@@ -2063,21 +2059,6 @@ func add_breakable_lifeguard_tower(obj_id: int, pos: Vector3, rot_y: float = 0.0
 			model.rotation_degrees.y = rot_y
 	return b
 
-func _apply_palette_shader(root_node: Node) -> void:
-	var palette_shader = load("res://assets/shaders/palette_surface.gdshader")
-	var palette_texture = load("res://assets/textures/coastal_palette.png")
-	if palette_shader == null or palette_texture == null:
-		return
-	var mat = ShaderMaterial.new()
-	mat.shader = palette_shader
-	mat.set_shader_parameter("palette_texture", palette_texture)
-	mat.set_shader_parameter("roughness_override", 0.6)
-	mat.set_shader_parameter("metallic_override", 0.0)
-	for child in root_node.find_children("*", "MeshInstance3D", true, false):
-		var mi = child as MeshInstance3D
-		if mi != null:
-			mi.material_override = mat
-
 const WORLD_ATMOSPHERE := preload("res://scripts/world/WorldAtmosphere.gd")
 
 func setup_post_processing() -> WorldEnvironment:
@@ -2137,10 +2118,7 @@ func add_cloud_gate(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) 
 
 func _try_mount_chicago_hd(root: Node3D, hd_key: String, legacy_key: String, scale_f: float) -> bool:
 	var use_key: String = hd_key if (MODELS.has(hd_key) and ResourceLoader.exists(MODELS[hd_key])) else legacy_key
-	var path: String = MODELS.get(use_key, "")
-	if path.is_empty() or not ResourceLoader.exists(path):
-		return false
-	var packed = load(path) as PackedScene
+	var packed := RegionAssetCatalog.get_packed_scene(MODELS, use_key)
 	if packed == null:
 		return false
 	var inst = packed.instantiate() as Node3D
@@ -2158,470 +2136,52 @@ func _try_mount_chicago_hd(root: Node3D, hd_key: String, legacy_key: String, sca
 	add_child(root)
 	return true
 
-func add_willis_tower(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
+func _build_chicago_tower(node_name: String, hd_key: String, legacy_key: String, pos: Vector3, rot_y_deg: float, scale_f: float, fallback_size: Vector3, fallback_col: Color) -> Node3D:
 	var root = Node3D.new()
-	root.name = "WillisTower"
+	root.name = node_name
 	root.position = pos
 	root.rotation_degrees.y = rot_y_deg
 	root.scale = Vector3.ONE * scale_f
-	
-	if _try_mount_chicago_hd(root, "chicago_willis_tower", "willis_tower", scale_f):
+	if _try_mount_chicago_hd(root, hd_key, legacy_key, scale_f):
 		return root
-	
-	# Fallback procedural
-	var sections = [
-		[20.0, 6.9, 6.9, 40.0],
-		[65.0, 5.2, 5.2, 30.0],
-		[97.0, 3.8, 3.8, 24.0],
-		[123.0, 2.8, 2.8, 20.0],
-	]
-	for sec in sections:
-		var cz: float = sec[0]
-		var sx: float = sec[1]
-		var sy: float = sec[2]
-		var h: float = sec[3]
-		var box = MeshInstance3D.new()
-		var bmesh = BoxMesh.new()
-		bmesh.size = Vector3(sx, sy, h) * scale_f
-		var mat = StandardMaterial3D.new()
-		mat.albedo_color = Color(0.1, 0.11, 0.13)
-		mat.metallic = 0.85
-		mat.roughness = 0.15
-		bmesh.material = mat
-		box.mesh = bmesh
-		box.position = Vector3(0, cz * scale_f, 0)
-		root.add_child(box)
-	
-	# Twin antennas
-	for ax in [-0.8, 0.8]:
-		var ant = MeshInstance3D.new()
-		var cyl = CylinderMesh.new()
-		cyl.top_radius = 0.05 * scale_f
-		cyl.bottom_radius = 0.15 * scale_f
-		cyl.height = 30.0 * scale_f
-		var amat = StandardMaterial3D.new()
-		amat.albedo_color = Color(1.0, 0.2, 0.2)
-		amat.emission_enabled = true
-		amat.emission = Color(1.0, 0.2, 0.2)
-		amat.emission_energy_multiplier = 0.8
-		cyl.material = amat
-		ant.mesh = cyl
-		ant.position = Vector3(ax * scale_f, 145.0 * scale_f + 15.0 * scale_f, 0)
-		root.add_child(ant)
-	
-	root.scale = Vector3.ONE * scale_f
-	add_child(root)
-	return root
-
-func add_trump_tower(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
-	var root = Node3D.new()
-	root.name = "TrumpTower"
-	root.position = pos
-	root.rotation_degrees.y = rot_y_deg
-	root.scale = Vector3.ONE * scale_f
-	
-	if _try_mount_chicago_hd(root, "chicago_trump_tower", "trump_tower", scale_f):
-		return root
-	
-	# Fallback
-	var box = MeshInstance3D.new()
-	var bmesh = BoxMesh.new()
-	bmesh.size = Vector3(3.5, 3.5, 110.0) * scale_f
-	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.04, 0.1, 0.18)
-	mat.metallic = 0.8
-	mat.roughness = 0.15
+	var box := MeshInstance3D.new()
+	var bmesh := BoxMesh.new()
+	bmesh.size = fallback_size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = fallback_col
+	mat.metallic = 0.75
+	mat.roughness = 0.25
 	bmesh.material = mat
 	box.mesh = bmesh
-	box.position = Vector3(0, 55.0 * scale_f, 0)
+	box.position = Vector3(0.0, fallback_size.y * 0.5, 0.0)
+	box.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(box)
-	
 	add_child(root)
 	return root
+
+func add_willis_tower(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
+	return _build_chicago_tower("WillisTower", "chicago_willis_tower", "willis_tower", pos, rot_y_deg, scale_f, Vector3(6.9, 40.0, 6.9), Color(0.1, 0.11, 0.13))
+
+func add_trump_tower(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
+	return _build_chicago_tower("TrumpTower", "chicago_trump_tower", "trump_tower", pos, rot_y_deg, scale_f, Vector3(4.5, 36.0, 4.5), Color(0.04, 0.1, 0.18))
 
 func add_aon_center(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
-	var root = Node3D.new()
-	root.name = "AonCenter"
-	root.position = pos
-	root.rotation_degrees.y = rot_y_deg
-	root.scale = Vector3.ONE * scale_f
-	
-	if _try_mount_chicago_hd(root, "chicago_aon_center", "aon_center", scale_f):
-		return root
-	
-	# Fallback
-	for i in range(3):
-		var box = MeshInstance3D.new()
-		var bmesh = BoxMesh.new()
-		bmesh.size = Vector3(3.0, 3.0, 90.0) * scale_f
-		var mat = StandardMaterial3D.new()
-		mat.albedo_color = Color(0.23, 0.24, 0.26)
-		mat.metallic = 0.7
-		mat.roughness = 0.2
-		bmesh.material = mat
-		box.mesh = bmesh
-		box.position = Vector3(0, (45.0 + i * 90.0) * scale_f, 0)
-		root.add_child(box)
-	
-	# Aircraft lights
-	for cx in [-1.5, 1.5]:
-		for cy in [-1.5, 1.5]:
-			var light = MeshInstance3D.new()
-			var box = BoxMesh.new()
-			box.size = Vector3(0.3, 0.3, 0.3) * scale_f
-			var lmat = StandardMaterial3D.new()
-			lmat.albedo_color = Color(1.0, 0.27, 0.27)
-			lmat.emission_enabled = true
-			lmat.emission = Color(1.0, 0.27, 0.27)
-			lmat.emission_energy_multiplier = 2.0
-			box.material = lmat
-			light.mesh = box
-			light.position = Vector3(cx * scale_f, cy * scale_f, 322.5 * scale_f)
-			root.add_child(light)
-	
-	add_child(root)
-	return root
+	return _build_chicago_tower("AonCenter", "chicago_aon_center", "aon_center", pos, rot_y_deg, scale_f, Vector3(5.0, 34.0, 5.0), Color(0.23, 0.24, 0.26))
 
 func add_carbide_carbon(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
-	var root = Node3D.new()
-	root.name = "CarbideCarbon"
-	root.position = pos
-	root.rotation_degrees.y = rot_y_deg
-	root.scale = Vector3.ONE * scale_f
-	
-	var path = MODELS.get("carbide_carbon", "")
-	if not path.is_empty() and ResourceLoader.exists(path):
-		var packed = load(path) as PackedScene
-		if packed != null:
-			var inst = packed.instantiate() as Node3D
-			_apply_chicago_shader(inst, "carbide_carbon")
-			root.add_child(inst)
-			add_child(root)
-			return root
-	
-	# Fallback: main shaft
-	for i in range(3):
-		var box = MeshInstance3D.new()
-		var bmesh = BoxMesh.new()
-		bmesh.size = Vector3(2.2, 2.2, 40.0) * scale_f
-		var mat = StandardMaterial3D.new()
-		mat.albedo_color = Color(0.55, 0.45, 0.33)
-		mat.roughness = 0.75
-		bmesh.material = mat
-		box.mesh = bmesh
-		box.position = Vector3(0, (20.0 + i * 40.0) * scale_f, 0)
-		root.add_child(box)
-	
-	# Stepped gold crown
-	var crown_levels = [
-		[140.0, 2.0, 2.0, 6.0],
-		[147.0, 1.7, 1.7, 5.0],
-		[152.5, 1.4, 1.4, 4.0],
-		[156.5, 1.1, 1.1, 3.0],
-		[159.5, 0.8, 0.8, 2.0],
-	]
-	for cl in crown_levels:
-		var cz: float = cl[0]
-		var sx: float = cl[1]
-		var sy: float = cl[2]
-		var h: float = cl[3]
-		var box = MeshInstance3D.new()
-		var bmesh = BoxMesh.new()
-		bmesh.size = Vector3(sx, sy, h) * scale_f
-		var mat = StandardMaterial3D.new()
-		mat.albedo_color = Color(0.83, 0.66, 0.23)
-		mat.metallic = 0.85
-		mat.roughness = 0.35
-		bmesh.material = mat
-		box.mesh = bmesh
-		box.position = Vector3(0, cz * scale_f, 0)
-		root.add_child(box)
-	
-	# Crown edge
-	var edge = MeshInstance3D.new()
-	var ebox = BoxMesh.new()
-	ebox.size = Vector3(0.8, 0.8, 1.0) * scale_f
-	var emat = StandardMaterial3D.new()
-	emat.albedo_color = Color(0.91, 0.78, 0.35)
-	emat.emission_enabled = true
-	emat.emission = Color(0.91, 0.78, 0.35)
-	emat.emission_energy_multiplier = 1.5
-	ebox.material = emat
-	edge.mesh = ebox
-	edge.position = Vector3(0, 161.0 * scale_f, 0)
-	root.add_child(edge)
-	
-	add_child(root)
-	return root
+	return _build_chicago_tower("CarbideCarbon", "carbide_carbon", "carbide_carbon", pos, rot_y_deg, scale_f, Vector3(3.5, 28.0, 3.5), Color(0.55, 0.45, 0.33))
 
 func add_crain_communications(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
-	var root = Node3D.new()
-	root.name = "CrainCommunications"
-	root.position = pos
-	root.rotation_degrees.y = rot_y_deg
-	root.scale = Vector3.ONE * scale_f
-	
-	if _try_mount_chicago_hd(root, "chicago_crain_communications", "crain_communications", scale_f):
-		return root
-	
-	# Fallback
-	for i in range(3):
-		var box = MeshInstance3D.new()
-		var bmesh = BoxMesh.new()
-		bmesh.size = Vector3(2.0, 2.0, 50.0) * scale_f
-		var mat = StandardMaterial3D.new()
-		mat.albedo_color = Color(0.1, 0.23, 0.35)
-		mat.metallic = 0.6
-		mat.roughness = 0.25
-		bmesh.material = mat
-		box.mesh = bmesh
-		box.position = Vector3(0, (25.0 + i * 50.0) * scale_f, 0)
-		root.add_child(box)
-	
-	# Slanted roof
-	var roof = MeshInstance3D.new()
-	var rmesh = BoxMesh.new()
-	rmesh.size = Vector3(2.0, 2.0, 15.0) * scale_f
-	var rmat = StandardMaterial3D.new()
-	rmat.albedo_color = Color(0.1, 0.35, 0.54)
-	rmat.emission_enabled = true
-	rmat.emission = Color(0.1, 0.35, 0.54)
-	rmat.emission_energy_multiplier = 1.2
-	rmesh.material = rmat
-	roof.mesh = rmesh
-	roof.position = Vector3(0, 175.0 * scale_f, 0)
-	root.add_child(roof)
-	
-	# Blue accent lights
-	for angle in [0, PI/2, PI, 3*PI/2]:
-		var light = MeshInstance3D.new()
-		var cyl = CylinderMesh.new()
-		cyl.top_radius = 0.1 * scale_f
-		cyl.bottom_radius = 0.1 * scale_f
-		cyl.height = 10.0 * scale_f
-		var lmat = StandardMaterial3D.new()
-		lmat.albedo_color = Color(0.1, 0.35, 0.54)
-		lmat.emission_enabled = true
-		lmat.emission = Color(0.1, 0.35, 0.54)
-		lmat.emission_energy_multiplier = 2.0
-		cyl.material = lmat
-		light.mesh = cyl
-		light.position = Vector3(cos(angle) * scale_f, 182.0 * scale_f, sin(angle) * scale_f)
-		root.add_child(light)
-	
-	add_child(root)
-	return root
+	return _build_chicago_tower("CrainCommunications", "chicago_crain_communications", "crain_communications", pos, rot_y_deg, scale_f, Vector3(4.0, 30.0, 4.0), Color(0.1, 0.23, 0.35))
 
 func add_smurfit_stone(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
-	var root = Node3D.new()
-	root.name = "SmurfitStone"
-	root.position = pos
-	root.rotation_degrees.y = rot_y_deg
-	root.scale = Vector3.ONE * scale_f
-	
-	if _try_mount_chicago_hd(root, "chicago_smurfit_stone", "smurfit_stone", scale_f):
-		return root
-	
-	# Fallback
-	for i in range(3):
-		var box = MeshInstance3D.new()
-		var bmesh = BoxMesh.new()
-		bmesh.size = Vector3(2.0, 2.0, 50.0) * scale_f
-		var mat = StandardMaterial3D.new()
-		mat.albedo_color = Color(0.23, 0.24, 0.27)
-		mat.metallic = 0.3
-		mat.roughness = 0.5
-		bmesh.material = mat
-		box.mesh = bmesh
-		box.position = Vector3(0, (25.0 + i * 50.0) * scale_f, 0)
-		root.add_child(box)
-	
-	# Angular crown
-	var crown_levels = [
-		[175.0, 1.8, 1.8, 5.0],
-		[181.0, 1.4, 1.4, 4.0],
-		[185.5, 1.0, 1.0, 3.0],
-		[188.5, 0.6, 0.6, 2.0],
-		[190.5, 0.3, 0.3, 1.5],
-	]
-	for cl in crown_levels:
-		var cz: float = cl[0]
-		var sx: float = cl[1]
-		var sy: float = cl[2]
-		var h: float = cl[3]
-		var box = MeshInstance3D.new()
-		var bmesh = BoxMesh.new()
-		bmesh.size = Vector3(sx, sy, h) * scale_f
-		var mat = StandardMaterial3D.new()
-		mat.albedo_color = Color(0.91, 0.91, 0.91)
-		mat.metallic = 0.6
-		mat.roughness = 0.4
-		bmesh.material = mat
-		box.mesh = bmesh
-		box.position = Vector3(0, cz * scale_f, 0)
-		root.add_child(box)
-	
-	# Spire tip
-	var spire = MeshInstance3D.new()
-	var cyl = CylinderMesh.new()
-	cyl.top_radius = 0.02 * scale_f
-	cyl.bottom_radius = 0.3 * scale_f
-	cyl.height = 3.0 * scale_f
-	var smat = StandardMaterial3D.new()
-	smat.albedo_color = Color(0.83, 0.66, 0.23)
-	smat.metallic = 0.7
-	cyl.material = smat
-	spire.mesh = cyl
-	spire.position = Vector3(0, 192.0 * scale_f, 0)
-	root.add_child(spire)
-	
-	# Gold edge lighting on crown edges
-	for level_cz in [177.5, 183.0, 187.0, 189.5]:
-		for angle in [0, PI/2, PI, 3*PI/2]:
-			var edge = MeshInstance3D.new()
-			var ebox = BoxMesh.new()
-			ebox.size = Vector3(0.1, 0.1, 0.1) * scale_f
-			var emat = StandardMaterial3D.new()
-			emat.albedo_color = Color(0.83, 0.66, 0.23)
-			emat.emission_enabled = true
-			emat.emission = Color(0.83, 0.66, 0.23)
-			emat.emission_energy_multiplier = 1.5
-			ebox.material = emat
-			edge.mesh = ebox
-			edge.position = Vector3(1.8 * cos(angle) * scale_f, level_cz * scale_f, 1.8 * sin(angle) * scale_f)
-			root.add_child(edge)
-	
-	add_child(root)
-	return root
+	return _build_chicago_tower("SmurfitStone", "chicago_smurfit_stone", "smurfit_stone", pos, rot_y_deg, scale_f, Vector3(4.0, 30.0, 4.0), Color(0.23, 0.24, 0.27))
 
 func add_st_regis(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
-	var root = Node3D.new()
-	root.name = "StRegis"
-	root.position = pos
-	root.rotation_degrees.y = rot_y_deg
-	root.scale = Vector3.ONE * scale_f
-	
-	if _try_mount_chicago_hd(root, "chicago_st_regis", "st_regis", scale_f):
-		return root
-	
-	# Fallback: three towers
-	var towers = [
-		Vector3(0, 0, 100.0),
-		Vector3(30.0, 0, 80.0),
-		Vector3(-30.0, 0, 60.0),
-	]
-	var sizes = [
-		Vector3(25.0, 25.0, 100.0),
-		Vector3(20.0, 20.0, 80.0),
-		Vector3(18.0, 18.0, 60.0),
-	]
-	
-	for i in range(3):
-		var box = MeshInstance3D.new()
-		var bmesh = BoxMesh.new()
-		bmesh.size = sizes[i] * scale_f
-		var mat = StandardMaterial3D.new()
-		mat.albedo_color = Color(0.16, 0.23, 0.29)
-		mat.metallic = 0.7
-		mat.roughness = 0.3
-		bmesh.material = mat
-		box.mesh = bmesh
-		box.position = towers[i] * scale_f
-		root.add_child(box)
-		
-		# Scattered lit windows
-		for _idx in range(15):
-			var win = MeshInstance3D.new()
-			var wbox = BoxMesh.new()
-			wbox.size = Vector3(0.3, 0.3, 0.3) * scale_f
-			var wmat = StandardMaterial3D.new()
-			wmat.albedo_color = Color(0.98, 0.88, 0.48)
-			wmat.emission_enabled = true
-			wmat.emission = Color(0.98, 0.88, 0.48)
-			wmat.emission_energy_multiplier = 1.5
-			wbox.material = wmat
-			win.mesh = wbox
-			win.position = Vector3(
-				towers[i].x + randf_range(-sizes[i].x * 0.4, sizes[i].x * 0.4),
-				randf_range(10.0, sizes[i].z - 10.0),
-				towers[i].z + randf_range(-sizes[i].y * 0.4, sizes[i].y * 0.4)
-			) * scale_f
-			root.add_child(win)
-	
-	add_child(root)
-	return root
+	return _build_chicago_tower("StRegis", "chicago_st_regis", "st_regis", pos, rot_y_deg, scale_f, Vector3(6.0, 35.0, 4.0), Color(0.16, 0.23, 0.29))
 
 func add_john_hancock(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
-	var root = Node3D.new()
-	root.name = "JohnHancock"
-	root.position = pos
-	root.rotation_degrees.y = rot_y_deg
-	root.scale = Vector3.ONE * scale_f
-	
-	if _try_mount_chicago_hd(root, "chicago_john_hancock", "john_hancock", scale_f):
-		return root
-	
-	# Fallback
-	# Main shaft
-	for i in range(2):
-		var box = MeshInstance3D.new()
-		var bmesh = BoxMesh.new()
-		bmesh.size = Vector3(3.5, 3.5, 100.0) * scale_f
-		var mat = StandardMaterial3D.new()
-		mat.albedo_color = Color(0.1, 0.11, 0.18)
-		mat.metallic = 0.85
-		mat.roughness = 0.15
-		bmesh.material = mat
-		box.mesh = bmesh
-		box.position = Vector3(0, (50.0 + i * 100.0) * scale_f, 0)
-		root.add_child(box)
-	
-	# Tapering top
-	var top = MeshInstance3D.new()
-	var tmesh = BoxMesh.new()
-	tmesh.size = Vector3(3.5, 3.5, 50.0) * scale_f
-	var tmat = StandardMaterial3D.new()
-	tmat.albedo_color = Color(0.1, 0.11, 0.18)
-	tmat.metallic = 0.85
-	tmat.roughness = 0.15
-	tmesh.material = tmat
-	top.mesh = tmesh
-	top.position = Vector3(0, 250.0 * scale_f, 0)
-	root.add_child(top)
-	
-	# Twin illuminated top windows
-	for ax in [-0.8, 0.8]:
-		var win = MeshInstance3D.new()
-		var wbox = BoxMesh.new()
-		wbox.size = Vector3(0.5, 0.5, 2.0) * scale_f
-		var wmat = StandardMaterial3D.new()
-		wmat.albedo_color = Color(1.0, 0.88, 0.42)
-		wmat.emission_enabled = true
-		wmat.emission = Color(1.0, 0.88, 0.42)
-		wmat.emission_energy_multiplier = 2.0
-		wbox.material = wmat
-		win.mesh = wbox
-		win.position = Vector3(ax * scale_f, 300.0 * scale_f, 0)
-		root.add_child(win)
-	
-	# Antenna
-	var ant = MeshInstance3D.new()
-	var acyl = CylinderMesh.new()
-	acyl.top_radius = 0.05 * scale_f
-	acyl.bottom_radius = 0.15 * scale_f
-	acyl.height = 20.0 * scale_f
-	var amat = StandardMaterial3D.new()
-	amat.albedo_color = Color(1.0, 0.2, 0.2)
-	amat.emission_enabled = true
-	amat.emission = Color(1.0, 0.2, 0.2)
-	amat.emission_energy_multiplier = 0.8
-	acyl.material = amat
-	ant.mesh = acyl
-	ant.position = Vector3(0, 302.0 * scale_f, 0)
-	root.add_child(ant)
-	
-	add_child(root)
-	return root
+	return _build_chicago_tower("JohnHancock", "chicago_john_hancock", "john_hancock", pos, rot_y_deg, scale_f, Vector3(5.5, 38.0, 5.5), Color(0.1, 0.11, 0.18))
 
 # Breakable variants for Chicago landmarks
 func add_breakable_cloud_gate(obj_id: int, pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> BreakableObject:

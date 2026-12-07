@@ -809,69 +809,7 @@ func hide_crafting_bench(bench: CraftingBench) -> void:
 		_sync_modal_pause()
 
 func _refresh_bench_ui() -> void:
-	if _active_bench == null:
-		return
-	var inv = get_node_or_null("/root/InventoryManager")
-	if inv == null:
-		return
-	var next_up = inv.get_next_upgrade()
-	if next_up.is_empty():
-		bench_label.text = "%s\nTool at Maximum Tier (Tier 6 Thermal Lance)." % _active_bench.bench_title
-		upgrade_button.visible = false
-	else:
-		var text = "%s\nNext Tool: %s (Tier %d | DMG %d -> %d)\nRequired:\n" % [
-			_active_bench.bench_title,
-			str(next_up["name"]),
-			int(next_up["tier"]),
-			int(inv.equipped_tool_damage),
-			int(next_up["damage"])
-		]
-		var cost: Dictionary = next_up.get("cost", {})
-		for item in cost:
-			var have = inv.get_item_count(item)
-			var needed = int(cost[item])
-			text += "- %s: %d / %d\n" % [item.replace("_", " ").capitalize(), have, needed]
-		bench_label.text = text
-		upgrade_button.visible = true
-		upgrade_button.disabled = not inv.can_afford(cost)
-	
-	if craft_perk_button != null:
-		var next_p = inv.get_next_perk()
-		if next_p.is_empty():
-			craft_perk_button.visible = false
-		else:
-			craft_perk_button.visible = true
-			var pcost: Dictionary = next_p.get("cost", {})
-			var parts: Array[String] = []
-			for k in pcost:
-				parts.append("%d %s" % [int(pcost[k]), str(k).replace("_", " ").capitalize()])
-			craft_perk_button.text = "Craft %s (%s)" % [str(next_p["name"]), ", ".join(parts)]
-			craft_perk_button.disabled = not inv.can_afford(pcost)
-	if smelt_button != null:
-		smelt_button.disabled = not inv.can_afford(inv.SMELT_COST)
-	if craft_medkit_button != null:
-		craft_medkit_button.disabled = not inv.can_afford(inv.MEDKIT_CRAFT_COST)
-	if cook_button != null:
-		var rec: Dictionary = inv.get_next_stat_recipe()
-		var rcost: Dictionary = rec.get("cost", {})
-		var rparts: Array[String] = []
-		for k in rcost:
-			rparts.append("%d %s" % [int(rcost[k]), ItemCatalog.get_display_name(str(k))])
-		cook_button.text = "%s (%s)" % [str(rec["name"]), ", ".join(rparts)]
-		cook_button.disabled = not inv.can_afford(rcost)
-	if refine_titanium_button != null:
-		refine_titanium_button.disabled = not inv.can_afford(inv.REFINE_TITANIUM_COST)
-	if refine_super_button != null:
-		refine_super_button.disabled = not inv.can_afford(inv.REFINE_SUPERCONDUCTOR_COST)
-	var ctb = find_child("CraftTripmineButton", true, false) as Button
-	if ctb != null:
-		ctb.disabled = not inv.can_afford(inv.TRIPMINE_COST)
-	var scb = find_child("SynthCompositeButton", true, false) as Button
-	if scb != null:
-		scb.disabled = not inv.can_synthesize_composite()
-	var ffb = find_child("ForgeFastenersButton", true, false) as Button
-	if ffb != null:
-		ffb.disabled = not inv.can_forge_fasteners()
+	WorkbenchModalController.refresh(self)
 
 func _on_craft_tripmine_pressed() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -991,26 +929,7 @@ func _on_rest_pressed() -> void:
 		show_banner("HP RESTORED & PROGRESS SAVED", Palette.SUCCESS)
 
 func _refresh_transport_ui() -> void:
-	if _active_hub == null:
-		return
-	if _active_hub.is_repaired():
-		var verb = "Launch Orbital Extraction" if _active_hub.target_region == 5 else "Travel to Next Region"
-		transport_label.text = "%s [OPERATIONAL]\nReady for departure." % _active_hub.hub_title
-		travel_button.text = verb
-		repair_button.visible = false
-		travel_button.visible = true
-	else:
-		var reqs = _active_hub.get_requirements()
-		var text = "%s [DAMAGED]\nRequired Parts:\n" % _active_hub.hub_title
-		var inv = get_node_or_null("/root/InventoryManager")
-		for item in reqs:
-			var have = inv.get_item_count(item) if inv != null else 0
-			var needed = int(reqs[item])
-			text += "- %s: %d / %d\n" % [item.replace("_", " ").capitalize(), have, needed]
-		transport_label.text = text
-		repair_button.visible = true
-		repair_button.disabled = (inv == null or not inv.can_afford(reqs))
-		travel_button.visible = false
+	TransportModalController.refresh(self)
 
 func _on_repair_pressed() -> void:
 	if _active_hub != null and _active_hub.try_repair():
@@ -1278,60 +1197,11 @@ func _toggle_world_map() -> void:
 	_sync_modal_pause()
 
 func _setup_npc_prompt() -> void:
-	npc_prompt = PanelContainer.new()
-	npc_prompt.name = "NPCPrompt"
-	npc_prompt.visible = false
-	npc_prompt.custom_minimum_size = Vector2(460, 210)
-	npc_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 10)
-	npc_prompt.add_child(vbox)
-	_npc_label = Label.new()
-	_npc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	vbox.add_child(_npc_label)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	_npc_quest_btn = Button.new()
-	_npc_quest_btn.name = "NPCQuestButton"
-	_npc_quest_btn.text = "Quest"
-	_npc_quest_btn.pressed.connect(func():
-		if _active_npc != null:
-			var res := _active_npc.interact_quest()
-			var status := str(res.get("status", "updated"))
-			if res.get("completed", false):
-				show_banner("QUEST COMPLETED: %s!" % _active_npc.quest_id.replace("_", " ").to_upper(), Palette.SUCCESS)
-			elif status == "started":
-				show_banner("QUEST ACCEPTED: %s" % _active_npc.quest_id.replace("_", " ").to_upper(), Palette.INFO)
-			elif status == "already_completed":
-				show_banner("QUEST ALREADY COMPLETE", Palette.SECONDARY)
-			else:
-				show_banner("QUEST OBJECTIVE ADVANCED!", Palette.ACCENT)
-			_refresh_npc_prompt()
-	)
-	row.add_child(_npc_quest_btn)
-	_npc_trade_btn = Button.new()
-	_npc_trade_btn.name = "NPCTradeButton"
-	_npc_trade_btn.text = "Trade"
-	_npc_trade_btn.pressed.connect(func():
-		if _active_npc != null:
-			var res := _active_npc.execute_trade()
-			if res.get("success", false):
-				show_banner("TRADED FOR +%d %s" % [int(res.get("amount", 1)), ItemCatalog.get_display_name(str(res.get("received", ""))).to_upper()], Palette.SUCCESS)
-			else:
-				show_banner("NEED %d %s" % [int(res.get("cost", _active_npc.trade_give_cost)), ItemCatalog.get_display_name(_active_npc.trade_give_item).to_upper()], Palette.WARNING)
-			_refresh_npc_prompt()
-	)
-	row.add_child(_npc_trade_btn)
-	var close_btn := Button.new()
-	close_btn.name = "CloseNPCButton"
-	close_btn.text = "Close"
-	close_btn.pressed.connect(func():
-		npc_prompt.visible = false
-		_sync_modal_pause()
-	)
-	row.add_child(close_btn)
-	vbox.add_child(row)
-	add_child(npc_prompt)
+	var built: Dictionary = NPCModalController.build(self)
+	npc_prompt = built.get("prompt") as PanelContainer
+	_npc_label = built.get("label") as Label
+	_npc_quest_btn = built.get("quest_btn") as Button
+	_npc_trade_btn = built.get("trade_btn") as Button
 
 func show_npc_prompt(npc: RegionalNPC) -> void:
 	_active_npc = npc
@@ -1348,26 +1218,7 @@ func hide_npc_prompt(npc: RegionalNPC) -> void:
 	_sync_modal_pause()
 
 func _refresh_npc_prompt() -> void:
-	if _active_npc == null or _npc_label == null:
-		return
-	var qs = get_node_or_null("/root/QuestSystem")
-	var q_status := "Available"
-	if qs != null:
-		if qs.completed_quests.has(_active_npc.quest_id):
-			q_status = "Completed"
-		elif qs.active_quests.has(_active_npc.quest_id):
-			var q: Dictionary = qs.active_quests[_active_npc.quest_id]
-			q_status = "In Progress (%d/%d)" % [int(q.get("step", 0)), int(q.get("total_steps", 2))]
-	_npc_label.text = "%s — %s\n\"%s\"\nQuest [%s]: %s" % [
-		_active_npc.display_name, _active_npc.role_title, _active_npc.greeting_line,
-		_active_npc.quest_id.replace("_", " ").capitalize(), q_status
-	]
-	if _npc_trade_btn != null:
-		_npc_trade_btn.text = "Trade %d %s -> %s" % [
-			_active_npc.trade_give_cost,
-			ItemCatalog.get_display_name(_active_npc.trade_give_item),
-			ItemCatalog.get_display_name(_active_npc.trade_receive_item)
-		]
+	NPCModalController.refresh(self)
 
 func _update_inventory_display() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
