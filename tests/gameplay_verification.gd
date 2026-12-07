@@ -1648,7 +1648,7 @@ func _run_suite() -> void:
 		b_test.queue_free()
 
 	# Verify Heavy Tram Warden minion has a CollisionShape3D
-	var spawned_minion := whm.current_region_node.find_child("Boss_Minion", false, false)
+	var spawned_minion: Node = whm.current_region_node.find_child("Boss_Minion", false, false)
 	_expect(spawned_minion != null and spawned_minion.find_children("*", "CollisionShape3D", true, false).size() >= 1, "Heavy Tram Warden Phase 2 minion spawns with a real CollisionShape3D")
 	if spawned_minion != null:
 		spawned_minion.queue_free()
@@ -1657,9 +1657,9 @@ func _run_suite() -> void:
 	var dot_boss := EnemyUnit.new()
 	dot_boss.enemy_name = "Reactor Core Guardian"
 	dot_boss.max_health = 100.0
-	dot_boss.current_health = 52.0
 	dot_boss.is_boss = true
 	whm.current_region_node.add_child(dot_boss)
+	dot_boss.current_health = 52.0
 	dot_boss.apply_burn(10.0, 2.0)
 	dot_boss._update_timers(0.55)
 	_expect(dot_boss._boss_enraged, "Burn DoT crossing 50%% HP triggers boss Phase 2 enrage")
@@ -1677,9 +1677,10 @@ func _run_suite() -> void:
 		var bunker_b1 = whm.current_region_node.find_child("Breakable_1", false, false) as BreakableObject
 		_expect(bunker_b1 != null and whm.current_region_node.find_child("SubZonePortal_exit", false, false) != null, "RustBasinBunker mounts interior breakables and exit SubZonePortal")
 		if bunker_b1 != null:
+			var b1_chunk: Vector2i = bunker_b1.chunk_coord
 			bunker_b1.hit(500.0, 6)
 			await process_frame
-			_expect(save.is_subzone_object_destroyed(bunker_b1.chunk_coord, 1, "rust_basin_bunker"), "Interior bunker breakable persists under sub_rust_basin_bunker_* bitset")
+			_expect(save.is_subzone_object_destroyed(b1_chunk, 1, "rust_basin_bunker"), "Interior bunker breakable persists under sub_rust_basin_bunker_* bitset")
 			_expect(save.get_region_destroyed_count(1) == ext_count_before, "Interior bunker breakable never alters Region 1 exterior mastery count")
 		var exit_ok: bool = whm.exit_subzone()
 		await process_frame

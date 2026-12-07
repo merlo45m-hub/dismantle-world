@@ -369,7 +369,8 @@ func _init() -> void:
 	var splat_node: MultiMeshInstance3D = splat_script.new()
 	root.add_child(splat_node)
 	var splat_count: int = splat_node.populate_procedural_anomaly(64, 1.5)
-	splat_node._process(0.1)
+	if splat_node.has_method("_process"):
+		splat_node._process(0.1)
 	var splat_ok: bool = splat_count == 64 and splat_node.multimesh != null and splat_node.multimesh.instance_count == 64
 	splat_node.queue_free()
 	print("SMOKE_INFO: CharacterModelLoader fallback_ok=%s glb_ok=%s GaussianSplat4D=%s" % [str(fallback_ok), str(glb_ok), str(splat_ok)])
