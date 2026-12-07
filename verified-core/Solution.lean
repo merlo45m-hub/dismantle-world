@@ -120,7 +120,9 @@ theorem step_preserves_valid (s : ScavengerState) (a : Action)
       simp only [step]
       split
       · exact ⟨hhp, ht1, ht6⟩
-      · refine ⟨hhp, ?_, ?_⟩ <;> omega
+      · refine ⟨hhp, ?_, ?_⟩
+        · dsimp only; omega
+        · dsimp only; omega
 
 theorem craftRifle_unaffordable_noop (s : ScavengerState)
     (h_no : s.hasRifle = false)
@@ -144,4 +146,6 @@ theorem smeltWood_conserves_resources (s : ScavengerState)
     (step s Action.smeltWood).scrapMetal = s.scrapMetal + 2 := by
   have hnot : ¬ s.scrapWood < 4 := by omega
   simp only [step, hnot, ↓reduceIte]
-  omega
+  constructor
+  · dsimp only; omega
+  · rfl

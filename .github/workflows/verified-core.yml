@@ -32,6 +32,17 @@ jobs:
           cd verified-core
           "$HOME/.elan/bin/lean" --version
 
+      - name: Build Challenge, Solution, and vector emitter
+        working-directory: verified-core
+        run: |
+          lake build Challenge Solution emit-vectors
+
+      - name: Verify differential test vectors match proven Lean code
+        working-directory: verified-core
+        run: |
+          lake exe emit-vectors > /tmp/vectors.json
+          diff -u vectors.json /tmp/vectors.json
+
       - name: Cache con-leche binary
         id: cache-con-leche
         uses: actions/cache@v4
@@ -49,11 +60,6 @@ jobs:
           cp .lake/build/bin/con-leche "$HOME/.local/bin/con-leche"
           chmod +x "$HOME/.local/bin/con-leche"
 
-      - name: Build Challenge, Solution, and vector emitter
-        working-directory: verified-core
-        run: |
-          lake build Challenge Solution emit-vectors
-
       - name: Verify Solution against Challenge with con-leche
         working-directory: verified-core
         run: |
@@ -64,9 +70,3 @@ jobs:
             --search-path="$LEAN_SEARCH_PATH" \
             --jobs=2 \
             -- Challenge Solution
-
-      - name: Verify differential test vectors match proven Lean code
-        working-directory: verified-core
-        run: |
-          lake exe emit-vectors > /tmp/vectors.json
-          diff -u vectors.json /tmp/vectors.json
