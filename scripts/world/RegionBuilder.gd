@@ -2,6 +2,7 @@ class_name RegionBuilder
 extends Node3D
 
 const GaussianSplat4DScript = preload("res://scripts/world/GaussianSplat4D.gd")
+const CharacterModelLoader = preload("res://scripts/core/CharacterModelLoader.gd")
 
 const MODELS: Dictionary = {
 	"crate_small": "res://assets/models/props/crate_small.glb",
@@ -206,7 +207,10 @@ const MODELS: Dictionary = {
 
 const CUSTOM_MODEL_KEYS: Array = [
 	"palm_tree", "lifeguard_tower", "beach_house_pink", "beach_house_yellow",
-	"beach_house_dark", "ferris_wheel", "beach_umbrella", "surfboard", "pier_piling",
+	"beach_house_dark", "beach_house_purple",
+	"surfboard_upright_blue", "surfboard_upright_orange",
+	"umbrella_striped_blue", "umbrella_striped_red",
+	"ferris_wheel", "beach_umbrella", "surfboard", "pier_piling",
 	"breakable_beach_umbrella", "breakable_surfboard", "breakable_pier_piling",
 	"cloud_gate", "willis_tower", "trump_tower", "aon_center",
 	"carbide_carbon", "crain_communications", "smurfit_stone", "st_regis", "john_hancock",
@@ -249,6 +253,19 @@ const CUSTOM_MODEL_KEYS: Array = [
 	"hotel_casa_del_mar", "looff_hippodrome", "venice_skate_park",
 	"third_st_promenade_kiosk", "beach_volleyball_court",
 	"lifeguard_tower_modern", "lifeguard_tower_classic",
+	# CC0 Urban & Vehicle Props
+	"vehicle_ambulance", "vehicle_firetruck", "vehicle_delivery",
+	"vehicle_hatchback", "vehicle_garbage_truck",
+	"urban_bench", "urban_traffic_light", "urban_barrier_damaged",
+	"urban_dumpster_open", "urban_awning_wide",
+	# CC0 Commercial & Industrial District Buildings
+	"commercial_shop_a", "commercial_shop_b", "commercial_cafe_d", "commercial_tower_a",
+	"industrial_factory_a", "industrial_refinery_c", "industrial_silo_h", "industrial_warehouse_l",
+	# CC0 Space Kit Exo-Habitat Assets
+	"space_craft_cargo", "space_craft_miner", "space_hangar_large",
+	"space_dome_glass", "space_rocket_base", "space_speeder",
+	# CC0 Nature Kit Park Trees & Coastal Shrubs
+	"nature_tree_autumn", "nature_tree_oak", "nature_tree_park", "nature_bush_coastal",
 	# CC0 Survival Kit Camp Props
 	"camp_tent", "camp_tent_open", "camp_barrel_water",
 	"camp_chest", "camp_workbench", "camp_firepit",
@@ -551,50 +568,35 @@ func add_chicago_riverwalk(river_z: float = -46.0) -> Node3D:
 		wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		rw_root.add_child(wall)
 
-	# 3. Golden Riverwalk Bollard Lights & 4 Shadowless Warm Promenade OmniLights
-	var bollard_mesh := CylinderMesh.new()
-	bollard_mesh.top_radius = 0.14
-	bollard_mesh.bottom_radius = 0.16
-	bollard_mesh.height = 1.05
+	# 3. Golden Riverwalk Bollard Lights (batched MultiMesh) & 2 Shadowless Warm Promenade OmniLights
 	var bmat := StandardMaterial3D.new()
 	bmat.albedo_color = Color(0.98, 0.80, 0.38)
 	bmat.emission_enabled = true
 	bmat.emission = Color(0.98, 0.80, 0.38)
 	bmat.emission_energy_multiplier = 1.35
 	bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	bollard_mesh.material = bmat
+	var bollard_positions: Array[Vector3] = []
 	for bx in range(-36, 38, 6):
-		var bollard := MeshInstance3D.new()
-		bollard.mesh = bollard_mesh
-		bollard.position = Vector3(float(bx), 0.75, river_z + 10.6)
-		bollard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		bollard.visibility_range_end = 95.0
-		rw_root.add_child(bollard)
-	for lx in [-24.0, -8.0, 8.0, 24.0]:
+		bollard_positions.append(Vector3(float(bx), 0.75, river_z + 10.6))
+	WorldBatcher.spawn_cylinder_multimesh(rw_root, 0.14, 0.16, 1.05, bmat, bollard_positions, 95.0, "RiverwalkBollards")
+	for lx in [-14.0, 14.0]:
 		var olight := OmniLight3D.new()
 		olight.shadow_enabled = false
 		olight.light_color = Color(0.98, 0.80, 0.38)
-		olight.light_energy = 1.2
-		olight.omni_range = 10.5
-		olight.position = Vector3(lx, 2.2, river_z + 11.0)
+		olight.light_energy = 1.25
+		olight.omni_range = 16.0
+		olight.position = Vector3(lx, 2.4, river_z + 11.0)
 		rw_root.add_child(olight)
 
-	# 4. String-Lit Golden Riverwalk Trees (batched via WorldBatcher MultiMesh)
+	# 4. String-Lit Golden Riverwalk Trees (batched trunks & canopies via WorldBatcher MultiMesh)
 	var lit_canopies: Array[Vector3] = []
-	var trunk_mesh := CylinderMesh.new()
-	trunk_mesh.top_radius = 0.14
-	trunk_mesh.bottom_radius = 0.18
-	trunk_mesh.height = 2.0
+	var trunk_positions: Array[Vector3] = []
 	var tmat := StandardMaterial3D.new()
 	tmat.albedo_color = Color(0.18, 0.15, 0.13)
-	trunk_mesh.material = tmat
 	for tx in [-30.0, -21.0, -12.0, 12.0, 21.0, 30.0]:
-		var trunk := MeshInstance3D.new()
-		trunk.mesh = trunk_mesh
-		trunk.position = Vector3(tx, 1.0, river_z + 12.0)
-		trunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		rw_root.add_child(trunk)
+		trunk_positions.append(Vector3(tx, 1.0, river_z + 12.0))
 		lit_canopies.append(Vector3(tx, 2.55, river_z + 12.0))
+	WorldBatcher.spawn_cylinder_multimesh(rw_root, 0.14, 0.18, 2.0, tmat, trunk_positions, 110.0, "RiverwalkTrunks")
 	WorldBatcher.spawn_sphere_multimesh(rw_root, 0.95, Color(0.992, 0.878, 0.451), lit_canopies, 110.0, "RiverwalkLitTrees")
 
 	# 5. Illuminated Chicago River Night Tour Boat gliding past Wrigley & DuSable Bridge
@@ -688,7 +690,7 @@ func add_road_strip(pos: Vector3, size: Vector2, color: Color = Palette.SURFACE)
 	add_child(mi)
 	return mi
 
-func add_streetlamp(pos: Vector3, glow_color: Color = Palette.ACCENT) -> Node3D:
+func add_streetlamp(pos: Vector3, glow_color: Color = Palette.ACCENT, with_light: bool = true) -> Node3D:
 	var root = Node3D.new()
 	root.position = pos
 	
@@ -728,15 +730,37 @@ func add_streetlamp(pos: Vector3, glow_color: Color = Palette.ACCENT) -> Node3D:
 	bulb.position = Vector3(0, 4.05, 0)
 	root.add_child(bulb)
 	
-	var light = OmniLight3D.new()
-	light.name = "OmniLight3D"
-	light.light_color = glow_color
-	light.light_energy = 0.85
-	light.omni_range = 4.2
-	light.omni_attenuation = 1.4
-	light.shadow_enabled = false
-	light.position = Vector3(0, 3.8, 0)
-	root.add_child(light)
+	if with_light:
+		var light = OmniLight3D.new()
+		light.name = "OmniLight3D"
+		light.light_color = glow_color
+		light.light_energy = 0.85
+		light.omni_range = 4.2
+		light.omni_attenuation = 1.4
+		light.shadow_enabled = false
+		light.position = Vector3(0, 3.8, 0)
+		root.add_child(light)
+	else:
+		var halo = MeshInstance3D.new()
+		halo.name = "EmissiveHalo"
+		var hsphere = SphereMesh.new()
+		hsphere.radius = 0.42
+		hsphere.height = 0.84
+		hsphere.radial_segments = 8
+		hsphere.rings = 4
+		var hmat = StandardMaterial3D.new()
+		hmat.albedo_color = Color(glow_color.r, glow_color.g, glow_color.b, 0.30)
+		hmat.emission_enabled = true
+		hmat.emission = glow_color
+		hmat.emission_energy_multiplier = 0.95
+		hmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		hmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		hsphere.material = hmat
+		halo.mesh = hsphere
+		halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		halo.visibility_range_end = 95.0
+		halo.position = Vector3(0, 3.95, 0)
+		root.add_child(halo)
 	
 	add_child(root)
 	return root
@@ -759,9 +783,12 @@ func add_landmark(model_key: String, pos: Vector3, rot_y_deg: float = 0.0, scale
 	_apply_prop_palette(inst, model_key)
 	WORLD_SHADERS.apply(inst, model_key)
 	_ground_mesh_to_y(inst, pos.y, scale_f)
+	var disable_shadow: bool = model_key.begins_with("terrain_") or model_key.begins_with("chicago_") or pos.length() > 28.0
 	for child in inst.find_children("*", "MeshInstance3D", true, false):
 		var mi := child as MeshInstance3D
 		if mi != null:
+			if disable_shadow:
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.visibility_range_end = 135.0
 			mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	add_child(inst)
@@ -991,17 +1018,24 @@ func add_regional_npc(
 	col.shape = sph
 	npc.add_child(col)
 
-	var body_mi := MeshInstance3D.new()
-	var cap := CapsuleMesh.new()
-	cap.radius = 0.36
-	cap.height = 1.65
-	var bmat := StandardMaterial3D.new()
-	bmat.albedo_color = accent_color
-	bmat.roughness = 0.65
-	cap.material = bmat
-	body_mi.mesh = cap
-	body_mi.position = Vector3(0, 0.85, 0)
-	npc.add_child(body_mi)
+	var npc_model := CharacterModelLoader.try_attach_glb(npc, "res://assets/models/custom/scavenger_character.glb")
+	if npc_model.get("loaded", false):
+		var mroot := npc_model.get("root") as Node3D
+		if mroot != null:
+			mroot.name = "NPCCharacterModel"
+		CharacterModelLoader.play_anim(npc_model.get("anim_player") as AnimationPlayer, ["idle", "Idle"])
+	else:
+		var body_mi := MeshInstance3D.new()
+		var cap := CapsuleMesh.new()
+		cap.radius = 0.36
+		cap.height = 1.65
+		var bmat := StandardMaterial3D.new()
+		bmat.albedo_color = accent_color
+		bmat.roughness = 0.65
+		cap.material = bmat
+		body_mi.mesh = cap
+		body_mi.position = Vector3(0, 0.85, 0)
+		npc.add_child(body_mi)
 
 	var ring := MeshInstance3D.new()
 	var torus := TorusMesh.new()
@@ -1100,6 +1134,28 @@ func add_gaussian_anomaly(pos: Vector3, count: int = 72, radius: float = 1.6, co
 	add_child(splat)
 	return splat
 
+static func _infer_enemy_type(e_name: String, is_boss: bool, is_ranged: bool, is_exploder: bool) -> int:
+	var low: String = e_name.to_lower()
+	if is_exploder or "exploder" in low or "sapper" in low or "bloater" in low:
+		return EnemyUnit.EnemyType.BLOATER
+	if is_ranged or "watcher" in low or "turret" in low or "spitter" in low or "ornament" in low:
+		return EnemyUnit.EnemyType.SPITTER
+	if is_boss:
+		if "reactor" in low or "bean" in low or "skyway" in low or "hulk" in low:
+			return EnemyUnit.EnemyType.HULK
+		return EnemyUnit.EnemyType.TANK
+	if "stalker" in low or ("facade" in low and not " b" in low):
+		return EnemyUnit.EnemyType.STALKER
+	if "bruiser" in low or "enforcer" in low or "reactor drone" in low or "charger" in low:
+		return EnemyUnit.EnemyType.CHARGER
+	if "reactor guard" in low:
+		return EnemyUnit.EnemyType.HULK
+	if "security bot b" in low or "facade guardian b" in low or "screamer" in low:
+		return EnemyUnit.EnemyType.SCREAMER
+	if "marauder" in low or "sentry b" in low or "relay" in low or "runner" in low:
+		return EnemyUnit.EnemyType.RUNNER
+	return EnemyUnit.EnemyType.SHAMBLER
+
 func add_enemy(
 	e_name: String,
 	pos: Vector3,
@@ -1113,11 +1169,13 @@ func add_enemy(
 	bonus_amt: int = 0,
 	is_boss: bool = false,
 	is_ranged: bool = false,
-	is_exploder: bool = false
+	is_exploder: bool = false,
+	enemy_type: int = -1
 ) -> EnemyUnit:
 	var e = EnemyUnit.new()
 	e.name = e_name.replace(" ", "_")
 	e.enemy_name = e_name
+	e.enemy_type = enemy_type if enemy_type >= 0 else _infer_enemy_type(e_name, is_boss, is_ranged, is_exploder)
 	e.max_health = hp
 	e.move_speed = speed
 	e.attack_damage = dmg
@@ -1907,21 +1965,16 @@ func add_coastal_boulevard(pos: Vector3, length: float = 38.0, width: float = 6.
 	road_mi.position = Vector3(0, 0.02, 0)
 	root_b.add_child(road_mi)
 	
-	# 2. Yellow dashed center lane markings
+	# 2. Yellow dashed center lane markings (batched MultiMesh)
 	var stripe_mat = StandardMaterial3D.new()
 	stripe_mat.albedo_color = Palette.ACCENT
-	var stripe_mesh = BoxMesh.new()
-	stripe_mesh.size = Vector3(0.22, 0.02, 1.8)
-	stripe_mesh.material = stripe_mat
-	
+	var stripe_positions: Array[Vector3] = []
 	var z_step: float = 3.6
 	var z_pos: float = -length * 0.45
 	while z_pos <= length * 0.45:
-		var sm = MeshInstance3D.new()
-		sm.mesh = stripe_mesh
-		sm.position = Vector3(0, 0.045, z_pos)
-		root_b.add_child(sm)
+		stripe_positions.append(Vector3(0, 0.045, z_pos))
 		z_pos += z_step
+	WorldBatcher.spawn_box_multimesh(root_b, Vector3(0.22, 0.02, 1.8), stripe_mat, stripe_positions, 95.0)
 	
 	# 3. Solid white shoulder lane boundaries
 	var shoulder_mat = StandardMaterial3D.new()
@@ -2082,6 +2135,29 @@ func add_cloud_gate(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) 
 	add_child(root)
 	return root
 
+func _try_mount_chicago_hd(root: Node3D, hd_key: String, legacy_key: String, scale_f: float) -> bool:
+	var use_key: String = hd_key if (MODELS.has(hd_key) and ResourceLoader.exists(MODELS[hd_key])) else legacy_key
+	var path: String = MODELS.get(use_key, "")
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return false
+	var packed = load(path) as PackedScene
+	if packed == null:
+		return false
+	var inst = packed.instantiate() as Node3D
+	if inst == null:
+		return false
+	if use_key == hd_key:
+		root.scale = Vector3.ONE * (scale_f * 0.62)
+	_apply_chicago_shader(inst, use_key)
+	for child in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi := child as MeshInstance3D
+		if mi != null:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visibility_range_end = 160.0
+	root.add_child(inst)
+	add_child(root)
+	return true
+
 func add_willis_tower(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) -> Node3D:
 	var root = Node3D.new()
 	root.name = "WillisTower"
@@ -2089,15 +2165,8 @@ func add_willis_tower(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0
 	root.rotation_degrees.y = rot_y_deg
 	root.scale = Vector3.ONE * scale_f
 	
-	var path = MODELS.get("willis_tower", "")
-	if not path.is_empty() and ResourceLoader.exists(path):
-		var packed = load(path) as PackedScene
-		if packed != null:
-			var inst = packed.instantiate() as Node3D
-			_apply_chicago_shader(inst, "willis_tower")
-			root.add_child(inst)
-			add_child(root)
-			return root
+	if _try_mount_chicago_hd(root, "chicago_willis_tower", "willis_tower", scale_f):
+		return root
 	
 	# Fallback procedural
 	var sections = [
@@ -2151,15 +2220,8 @@ func add_trump_tower(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0)
 	root.rotation_degrees.y = rot_y_deg
 	root.scale = Vector3.ONE * scale_f
 	
-	var path = MODELS.get("trump_tower", "")
-	if not path.is_empty() and ResourceLoader.exists(path):
-		var packed = load(path) as PackedScene
-		if packed != null:
-			var inst = packed.instantiate() as Node3D
-			_apply_chicago_shader(inst, "trump_tower")
-			root.add_child(inst)
-			add_child(root)
-			return root
+	if _try_mount_chicago_hd(root, "chicago_trump_tower", "trump_tower", scale_f):
+		return root
 	
 	# Fallback
 	var box = MeshInstance3D.new()
@@ -2184,15 +2246,8 @@ func add_aon_center(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) 
 	root.rotation_degrees.y = rot_y_deg
 	root.scale = Vector3.ONE * scale_f
 	
-	var path = MODELS.get("aon_center", "")
-	if not path.is_empty() and ResourceLoader.exists(path):
-		var packed = load(path) as PackedScene
-		if packed != null:
-			var inst = packed.instantiate() as Node3D
-			_apply_chicago_shader(inst, "aon_center")
-			root.add_child(inst)
-			add_child(root)
-			return root
+	if _try_mount_chicago_hd(root, "chicago_aon_center", "aon_center", scale_f):
+		return root
 	
 	# Fallback
 	for i in range(3):
@@ -2306,15 +2361,8 @@ func add_crain_communications(pos: Vector3, rot_y_deg: float = 0.0, scale_f: flo
 	root.rotation_degrees.y = rot_y_deg
 	root.scale = Vector3.ONE * scale_f
 	
-	var path = MODELS.get("crain_communications", "")
-	if not path.is_empty() and ResourceLoader.exists(path):
-		var packed = load(path) as PackedScene
-		if packed != null:
-			var inst = packed.instantiate() as Node3D
-			_apply_chicago_shader(inst, "crain_communications")
-			root.add_child(inst)
-			add_child(root)
-			return root
+	if _try_mount_chicago_hd(root, "chicago_crain_communications", "crain_communications", scale_f):
+		return root
 	
 	# Fallback
 	for i in range(3):
@@ -2371,15 +2419,8 @@ func add_smurfit_stone(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.
 	root.rotation_degrees.y = rot_y_deg
 	root.scale = Vector3.ONE * scale_f
 	
-	var path = MODELS.get("smurfit_stone", "")
-	if not path.is_empty() and ResourceLoader.exists(path):
-		var packed = load(path) as PackedScene
-		if packed != null:
-			var inst = packed.instantiate() as Node3D
-			_apply_chicago_shader(inst, "smurfit_stone")
-			root.add_child(inst)
-			add_child(root)
-			return root
+	if _try_mount_chicago_hd(root, "chicago_smurfit_stone", "smurfit_stone", scale_f):
+		return root
 	
 	# Fallback
 	for i in range(3):
@@ -2460,15 +2501,8 @@ func add_st_regis(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0) ->
 	root.rotation_degrees.y = rot_y_deg
 	root.scale = Vector3.ONE * scale_f
 	
-	var path = MODELS.get("st_regis", "")
-	if not path.is_empty() and ResourceLoader.exists(path):
-		var packed = load(path) as PackedScene
-		if packed != null:
-			var inst = packed.instantiate() as Node3D
-			_apply_chicago_shader(inst, "st_regis")
-			root.add_child(inst)
-			add_child(root)
-			return root
+	if _try_mount_chicago_hd(root, "chicago_st_regis", "st_regis", scale_f):
+		return root
 	
 	# Fallback: three towers
 	var towers = [
@@ -2524,15 +2558,8 @@ func add_john_hancock(pos: Vector3, rot_y_deg: float = 0.0, scale_f: float = 1.0
 	root.rotation_degrees.y = rot_y_deg
 	root.scale = Vector3.ONE * scale_f
 	
-	var path = MODELS.get("john_hancock", "")
-	if not path.is_empty() and ResourceLoader.exists(path):
-		var packed = load(path) as PackedScene
-		if packed != null:
-			var inst = packed.instantiate() as Node3D
-			_apply_chicago_shader(inst, "john_hancock")
-			root.add_child(inst)
-			add_child(root)
-			return root
+	if _try_mount_chicago_hd(root, "chicago_john_hancock", "john_hancock", scale_f):
+		return root
 	
 	# Fallback
 	# Main shaft
