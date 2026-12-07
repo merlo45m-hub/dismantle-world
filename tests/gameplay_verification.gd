@@ -1415,6 +1415,51 @@ func _run_suite() -> void:
 	_expect(WorldHealthBar._get_bg_mesh(1.2) == WorldHealthBar._get_bg_mesh(1.2) and DebrisChunk._get_unit_box() == DebrisChunk._get_unit_box(), "WorldHealthBar and DebrisChunk share cached meshes (#105)")
 	_expect(PlayerController._get_swing_arc_mesh(false) == PlayerController._get_swing_arc_mesh(false) and EnemyBossBehaviors._get_ring_mesh() == EnemyBossBehaviors._get_ring_mesh(), "PlayerController and EnemyBossBehaviors share cached VFX torus meshes (#105)")
 
+	# Phase 37: Wave 15 GLES3 Visual Fidelity, Asset Restoration & Render Budget (#106, #107, #108)
+	# #106: All restored CC0/custom keys in CUSTOM_MODEL_KEYS, Prudential/HD keys in WINDOW_GRID_MODELS, all 9 zombie archetypes mapped
+	var missing_custom: int = 0
+	for ckey in ["commercial_shop_a", "industrial_factory_a", "space_dome_glass", "nature_tree_autumn", "nature_bush_coastal", "vehicle_ambulance", "urban_bench", "beach_house_purple", "surfboard_upright_blue", "umbrella_striped_red"]:
+		if not (ckey in RegionBuilder.CUSTOM_MODEL_KEYS):
+			missing_custom += 1
+	_expect(missing_custom == 0, "RegionBuilder.CUSTOM_MODEL_KEYS preserves baked GLB materials for all restored CC0/custom props (#106)")
+	_expect("chicago_two_prudential" in WorldShaderLibrary.WINDOW_GRID_MODELS and "chicago_one_prudential" in WorldShaderLibrary.WINDOW_GRID_MODELS and "chicago_willis_tower" in WorldShaderLibrary.WINDOW_GRID_MODELS, "WorldShaderLibrary.WINDOW_GRID_MODELS covers Prudential and HD Chicago towers (#106/#108)")
+	var mapped_types: Dictionary = {}
+	for spec in [
+		["Rusted Scrap Drone", false, false, false],
+		["Salvage Marauder", false, false, false],
+		["Rust Exploder", false, false, true],
+		["Colony Security Bot B", false, false, false],
+		["Heavy Tram Warden", true, false, false],
+		["Flooded Stalker", false, false, false],
+		["Plasma Watcher", false, true, false],
+		["Drydock Bruiser", false, false, false],
+		["Reactor Core Guardian", true, false, false]
+	]:
+		mapped_types[RegionBuilder._infer_enemy_type(spec[0], spec[1], spec[2], spec[3])] = true
+	_expect(mapped_types.size() == 9, "RegionBuilder enemy archetype inference activates all 9 specialized zombie_*.glb types (#106)")
+
+	# #107: GLES3 OmniLight3D budget <= 6 in Chicago, 2-split shadows, opaque palette shader, view-space water normals, dead shader deleted, cached splat/shader materials
+	whm.request_hop(4)
+	await process_frame
+	var chi_omnis: int = whm.current_region_node.find_children("*", "OmniLight3D", true, false).size()
+	_expect(chi_omnis <= 6, "ChicagoRegion stays within GLES3 OmniLight3D budget <= 6 (got %d) (#107)" % chi_omnis)
+	_expect(whm.current_region_node.find_child("RiverwalkBollards", true, false) is MultiMeshInstance3D and whm.current_region_node.find_child("RiverwalkTrunks", true, false) is MultiMeshInstance3D, "ChicagoRiverwalk batches bollards and tree trunks into MultiMeshInstance3D (#107)")
+	_expect(main_inst.sun_light.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS and main_inst.sun_light.directional_shadow_max_distance <= 45.0, "DirectionalLight3D uses mobile-optimized 2-split shadow cascade (#107)")
+	_expect(not FileAccess.file_exists("res://assets/shaders/bloom_color_grade.gdshader"), "Dead Godot-3 bloom_color_grade.gdshader is removed (#107)")
+	var pal_src: String = FileAccess.get_file_as_string("res://assets/shaders/palette_surface.gdshader")
+	var wat_src: String = FileAccess.get_file_as_string("res://assets/shaders/water_shimmer.gdshader")
+	var riv_src: String = FileAccess.get_file_as_string("res://assets/shaders/chicago_river_night.gdshader")
+	_expect(not pal_src.contains("ALPHA ="), "Opaque palette_surface.gdshader avoids alpha-blend overdraw (#107)")
+	_expect(wat_src.contains("VIEW_MATRIX") and riv_src.contains("VIEW_MATRIX"), "Water shaders transform NORMAL into view space (#107)")
+	_expect(GaussianSplat4D.get_shared_shader() == GaussianSplat4D.get_shared_shader(), "GaussianSplat4D shares static compiled Shader across instances (#107)")
+	_expect(WorldShaderLibrary._material_cache.size() >= 1, "WorldShaderLibrary caches ShaderMaterial instances per model key (#107)")
+
+	# #108: NPCs mount scavenger_character.glb via CharacterModelLoader
+	var mara_npc = whm.current_region_node.find_child("RegionalNPC_archivist_mara", true, false)
+	_expect(mara_npc != null and mara_npc.find_child("NPCCharacterModel", false, false) != null, "RegionalNPC mounts bundled scavenger_character.glb model (#108)")
+	whm.request_hop(1)
+	await process_frame
+
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:
@@ -1449,6 +1494,7 @@ func _run_suite() -> void:
 	ScrapGrenade.clear_caches()
 	ScrapTripmine.clear_caches()
 	WorldShaderLibrary.clear_cache()
+	GaussianSplat4D.clear_caches()
 	if palette != null and palette.has_method("clear_caches"):
 		palette.clear_caches()
 	if audio != null and audio.has_method("clear_caches"):

@@ -105,6 +105,11 @@ func _ready() -> void:
 	# Mesas (flat-topped volcanic plateaus)
 	add_landmark("terrain_mesa_l", Vector3(-28.0, 0, 38.0), 0.0, 1.5)
 	add_landmark("terrain_mesa_l", Vector3(28.0, 0, 38.0), 0.0, 1.5)
+	# Bundled volcanic lava rocks & obsidian shards around crater rim (#108)
+	add_landmark("stone_vesicular_lava_m", Vector3(-22.5, 0, -4.0), 25.0, 1.5)
+	add_landmark("stone_vesicular_lava_s", Vector3(22.5, 0, -5.0), -30.0, 1.3)
+	add_landmark("stone_obsidian_shard", Vector3(-19.5, 0, -16.0), 15.0, 1.8)
+	add_landmark("stone_obsidian_shard", Vector3(19.5, 0, -16.0), -20.0, 1.8)
 
 	# Volcanic peaks breakables (inside perimeter bounds x∈[-24,24], z∈[-27,21])
 	add_breakable(14, "terrain_jagged_peak_xl", Vector3(-21.5, 0, -23.5), 6, 400.0, "scrap_rock", 5, 7, Vector3(5.0, 4.0, 5.0), 2.5, "fusion_cell", 1)
@@ -124,3 +129,4 @@ func _ready() -> void:
 	add_breakable(22, "urban_barrier_damaged", Vector3(19.0, 0, -20.0), 4, 170.0, "scrap_metal", 4, 6, Vector3(2.2, 1.3, 0.9), 1.2)
 	add_explosive_barrel(23, Vector3(22.5, 0, -17.0))
 	add_enemy("Reactor Guard", Vector3(21.5, 0.2, -23.5), 210.0, 4.2, 24.0, Palette.DANGER, "titanium_plate", 3)
+	WorldBatcher.apply_distance_lod(self, 95.0, 145.0)

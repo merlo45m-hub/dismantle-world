@@ -1,6 +1,19 @@
 class_name WorldCoastalProps
 extends RefCounted
 
+static func _try_mount_glb(holder: Node3D, glb_path: String, scale_vec: Vector3 = Vector3.ONE) -> bool:
+	if not ResourceLoader.exists(glb_path):
+		return false
+	var packed := load(glb_path) as PackedScene
+	if packed == null:
+		return false
+	var inst := packed.instantiate() as Node3D
+	if inst == null:
+		return false
+	inst.scale = scale_vec
+	holder.add_child(inst)
+	return true
+
 static func add_surfboard(parent: Node3D, obj_id: int, pos: Vector3, rot_y_deg: float = 0.0, board_col: Color = Palette.PRIMARY) -> BreakableObject:
 	var b := BreakableObject.new()
 	b.name = "Breakable_%d" % obj_id
@@ -26,26 +39,27 @@ static func add_surfboard(parent: Node3D, obj_id: int, pos: Vector3, rot_y_deg: 
 	holder.rotation_degrees.y = rot_y_deg
 	holder.rotation_degrees.z = 12.0
 
-	var board := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.38, 1.9, 0.07)
-	var bmat := StandardMaterial3D.new()
-	bmat.albedo_color = board_col
-	bmat.roughness = 0.35
-	box.material = bmat
-	board.mesh = box
-	board.position = Vector3(0, 0.95, 0)
-	holder.add_child(board)
+	if not _try_mount_glb(holder, "res://assets/models/custom/breakable_surfboard.glb", Vector3.ONE):
+		var board := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.38, 1.9, 0.07)
+		var bmat := StandardMaterial3D.new()
+		bmat.albedo_color = board_col
+		bmat.roughness = 0.35
+		box.material = bmat
+		board.mesh = box
+		board.position = Vector3(0, 0.95, 0)
+		holder.add_child(board)
 
-	var stripe := MeshInstance3D.new()
-	var sbox := BoxMesh.new()
-	sbox.size = Vector3(0.08, 1.92, 0.08)
-	var smat := StandardMaterial3D.new()
-	smat.albedo_color = Palette.SECONDARY
-	sbox.material = smat
-	stripe.mesh = sbox
-	stripe.position = Vector3(0, 0.95, 0)
-	holder.add_child(stripe)
+		var stripe := MeshInstance3D.new()
+		var sbox := BoxMesh.new()
+		sbox.size = Vector3(0.08, 1.92, 0.08)
+		var smat := StandardMaterial3D.new()
+		smat.albedo_color = Palette.SECONDARY
+		sbox.material = smat
+		stripe.mesh = sbox
+		stripe.position = Vector3(0, 0.95, 0)
+		holder.add_child(stripe)
 
 	b.add_child(holder)
 	b.mesh_path = NodePath("Model")
@@ -76,32 +90,33 @@ static func add_beach_umbrella(parent: Node3D, obj_id: int, pos: Vector3, rot_y_
 	holder.name = "Model"
 	holder.rotation_degrees.y = rot_y_deg
 
-	var pole := MeshInstance3D.new()
-	var pole_mesh := CylinderMesh.new()
-	pole_mesh.top_radius = 0.03
-	pole_mesh.bottom_radius = 0.03
-	pole_mesh.height = 2.4
-	var pole_mat := StandardMaterial3D.new()
-	pole_mat.albedo_color = Palette.METAL_MID
-	pole_mat.metallic = 0.65
-	pole_mesh.material = pole_mat
-	pole.mesh = pole_mesh
-	pole.position = Vector3(0, 1.2, 0)
-	holder.add_child(pole)
+	if not _try_mount_glb(holder, "res://assets/models/custom/breakable_beach_umbrella.glb", Vector3.ONE):
+		var pole := MeshInstance3D.new()
+		var pole_mesh := CylinderMesh.new()
+		pole_mesh.top_radius = 0.03
+		pole_mesh.bottom_radius = 0.03
+		pole_mesh.height = 2.4
+		var pole_mat := StandardMaterial3D.new()
+		pole_mat.albedo_color = Palette.METAL_MID
+		pole_mat.metallic = 0.65
+		pole_mesh.material = pole_mat
+		pole.mesh = pole_mesh
+		pole.position = Vector3(0, 1.2, 0)
+		holder.add_child(pole)
 
-	var canopy := MeshInstance3D.new()
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.04
-	cone.bottom_radius = 1.6
-	cone.height = 0.65
-	var cmat := StandardMaterial3D.new()
-	cmat.albedo_color = canopy_col
-	cmat.roughness = 0.8
-	cone.material = cmat
-	canopy.mesh = cone
-	canopy.position = Vector3(0, 2.3, 0)
-	canopy.rotation_degrees.z = 8.0
-	holder.add_child(canopy)
+		var canopy := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.04
+		cone.bottom_radius = 1.6
+		cone.height = 0.65
+		var cmat := StandardMaterial3D.new()
+		cmat.albedo_color = canopy_col
+		cmat.roughness = 0.8
+		cone.material = cmat
+		canopy.mesh = cone
+		canopy.position = Vector3(0, 2.3, 0)
+		canopy.rotation_degrees.z = 8.0
+		holder.add_child(canopy)
 
 	b.add_child(holder)
 	b.mesh_path = NodePath("Model")
@@ -132,31 +147,32 @@ static func add_pier_piling(parent: Node3D, obj_id: int, pos: Vector3, height: f
 	var holder := Node3D.new()
 	holder.name = "Model"
 
-	var mi := MeshInstance3D.new()
-	var cmesh := CylinderMesh.new()
-	cmesh.top_radius = 0.22
-	cmesh.bottom_radius = 0.26
-	cmesh.height = height
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Palette.BORDER
-	mat.roughness = 0.85
-	cmesh.material = mat
-	mi.mesh = cmesh
-	mi.position = Vector3(0, height * 0.5, 0)
-	holder.add_child(mi)
+	if not _try_mount_glb(holder, "res://assets/models/custom/breakable_pier_piling.glb", Vector3(1.0, height / 3.8, 1.0)):
+		var mi := MeshInstance3D.new()
+		var cmesh := CylinderMesh.new()
+		cmesh.top_radius = 0.22
+		cmesh.bottom_radius = 0.26
+		cmesh.height = height
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Palette.BORDER
+		mat.roughness = 0.85
+		cmesh.material = mat
+		mi.mesh = cmesh
+		mi.position = Vector3(0, height * 0.5, 0)
+		holder.add_child(mi)
 
-	var collar := MeshInstance3D.new()
-	var collar_mesh := CylinderMesh.new()
-	collar_mesh.top_radius = 0.28
-	collar_mesh.bottom_radius = 0.28
-	collar_mesh.height = 0.22
-	var collar_mat := StandardMaterial3D.new()
-	collar_mat.albedo_color = Palette.METAL_MID
-	collar_mat.metallic = 0.75
-	collar_mesh.material = collar_mat
-	collar.mesh = collar_mesh
-	collar.position = Vector3(0, height * 0.75, 0)
-	holder.add_child(collar)
+		var collar := MeshInstance3D.new()
+		var collar_mesh := CylinderMesh.new()
+		collar_mesh.top_radius = 0.28
+		collar_mesh.bottom_radius = 0.28
+		collar_mesh.height = 0.22
+		var collar_mat := StandardMaterial3D.new()
+		collar_mat.albedo_color = Palette.METAL_MID
+		collar_mat.metallic = 0.75
+		collar_mesh.material = collar_mat
+		collar.mesh = collar_mesh
+		collar.position = Vector3(0, height * 0.75, 0)
+		holder.add_child(collar)
 
 	b.add_child(holder)
 	b.mesh_path = NodePath("Model")

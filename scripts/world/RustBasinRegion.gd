@@ -115,6 +115,11 @@ func _ready() -> void:
 
 	# Hills chain (ridge lines)
 	add_landmark("terrain_rolling_hills_chain_m", Vector3(0, 0, -40.0), 90.0, 1.8)
+	# Bundled limestone & granite outcrops framing industrial yard (#108)
+	add_landmark("stone_limestone_block_m", Vector3(-23.0, 0, -10.0), 20.0, 1.4)
+	add_landmark("stone_limestone_block_l", Vector3(23.5, 0, -12.0), -15.0, 1.5)
+	add_landmark("stone_granite_boulder_m", Vector3(-22.5, 0, 11.0), 35.0, 1.4)
+	add_landmark("stone_granite_boulder_l", Vector3(23.0, 0, 12.0), -40.0, 1.5)
 
 	# Explosive Red Barrels near enemy patrols
 	add_explosive_barrel(24, Vector3(-5.0, 0, -11.5))
@@ -130,3 +135,4 @@ func _ready() -> void:
 
 	# Hills chain breakable
 	add_breakable(30, "terrain_rolling_hills_chain_m", Vector3(0, 0, -21.5), 3, 180.0, "scrap_rock", 4, 5, Vector3(5.0, 2.0, 5.0), 1.8)
+	WorldBatcher.apply_distance_lod(self, 95.0, 145.0)
