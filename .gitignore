@@ -19,3 +19,4 @@ Thumbs.db
 .git_msg
 __pycache__/
 *.pyc
+verified-core/.lake/

@@ -1,0 +1,13 @@
+name = "verified_core"
+version = "0.1.0"
+defaultTargets = ["Challenge", "Solution", "emit-vectors"]
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_exe]]
+name = "emit-vectors"
+root = "EmitVectors"

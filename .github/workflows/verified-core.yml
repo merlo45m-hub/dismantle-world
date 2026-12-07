@@ -1,0 +1,72 @@
+name: Verified Core (con-leche)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'verified-core/**'
+      - '.github/workflows/verified-core.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'verified-core/**'
+      - '.github/workflows/verified-core.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-lean:
+    name: Lean 4 + con-leche Proof Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and pinned Lean toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          cd verified-core
+          "$HOME/.elan/bin/lean" --version
+
+      - name: Cache con-leche binary
+        id: cache-con-leche
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/bin/con-leche
+          key: con-leche-v1-${{ hashFiles('verified-core/lean-toolchain') }}
+
+      - name: Build con-leche external kernel (if cache miss)
+        if: steps.cache-con-leche.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          git clone --depth 1 https://github.com/leanprover/con-leche.git /tmp/con-leche
+          cd /tmp/con-leche
+          lake build con-leche
+          cp .lake/build/bin/con-leche "$HOME/.local/bin/con-leche"
+          chmod +x "$HOME/.local/bin/con-leche"
+
+      - name: Build Challenge, Solution, and vector emitter
+        working-directory: verified-core
+        run: |
+          lake build Challenge Solution emit-vectors
+
+      - name: Verify Solution against Challenge with con-leche
+        working-directory: verified-core
+        run: |
+          LEAN_SEARCH_PATH="$(lake env printenv LEAN_PATH)"
+          "$HOME/.local/bin/con-leche" \
+            --olean \
+            --compare \
+            --search-path="$LEAN_SEARCH_PATH" \
+            --jobs=2 \
+            -- Challenge Solution
+
+      - name: Verify differential test vectors match proven Lean code
+        working-directory: verified-core
+        run: |
+          lake exe emit-vectors > /tmp/vectors.json
+          diff -u vectors.json /tmp/vectors.json

@@ -1169,6 +1169,76 @@ func _run_suite() -> void:
 	for stkey in ["station_holo_planet", "station_console", "station_pod", "station_barrier"]:
 		_expect(RegionBuilder.MODELS.has(stkey) and ResourceLoader.exists(RegionBuilder.MODELS[stkey]), "CC0 Space Station Kit asset %s is registered and importable" % stkey)
 
+	# Phase 34: Formally Verified Core Differential Vectors (Lean 4 + con-leche)
+	var vec_text: String = FileAccess.get_file_as_string("res://verified-core/vectors.json")
+	var vec_data = JSON.parse_string(vec_text)
+	_expect(vec_data is Dictionary and vec_data.has("rifle_pierce") and vec_data.has("craft_quality") and vec_data.has("economy_steps"), "verified-core/vectors.json parses cleanly")
+	if vec_data is Dictionary:
+		var saved_tier: int = inv.equipped_tool_tier
+		var saved_rifle: bool = inv.has_rifle
+		var saved_inv: Dictionary = inv.inventory.duplicate(true)
+		var saved_hp: float = player.current_health
+		var saved_max_hp: float = player.max_health
+		var bp_probe := BoltProjectile.new()
+		main_inst.add_child(bp_probe)
+		for vc in vec_data["rifle_pierce"]:
+			inv.equipped_tool_tier = int(vc["toolTier"])
+			_expect(bp_probe.get_pierce_hardness() == int(vc["expected"]), "Differential vector rifle_pierce tier=%d matches Lean proof" % int(vc["toolTier"]))
+		bp_probe.queue_free()
+		var cs_sys = root.get_node_or_null("/root/CraftingSystem")
+		_expect(cs_sys != null, "CraftingSystem autoload is available for differential verification")
+		if cs_sys != null:
+			for qc in vec_data["craft_quality"]:
+				inv.inventory = {"scrap_plastic": 10}
+				var cres: Dictionary = cs_sys.craft("duct_tape", inv, 1, int(qc["skillLevel"]))
+				_expect(bool(cres.get("success", false)) and int(cres.get("quality", -1)) == int(qc["expected"]), "Differential vector craft_quality skill=%d matches Lean proof" % int(qc["skillLevel"]))
+		for sc in vec_data["economy_steps"]:
+			var sname: String = str(sc["name"])
+			var b: Dictionary = sc["before"]
+			var a: Dictionary = sc["after"]
+			inv.inventory = {}
+			if int(b["scrapWood"]) > 0:
+				inv.inventory["scrap_wood"] = int(b["scrapWood"])
+			if int(b["scrapMetal"]) > 0:
+				inv.inventory["scrap_metal"] = int(b["scrapMetal"])
+			if int(b["copperWire"]) > 0:
+				inv.inventory["copper_wire"] = int(b["copperWire"])
+			inv.equipped_tool_tier = int(b["toolTier"])
+			inv.has_rifle = bool(b["hasRifle"])
+			player.max_health = float(b["maxHealth"])
+			player.current_health = float(b["health"])
+			player._invuln_timer = 0.0
+			if sname == "smelt_poor" or sname == "smelt_ok":
+				inv.try_smelt_wood_to_metal()
+			elif sname == "rifle_poor" or sname == "rifle_ok" or sname == "rifle_idempotent":
+				inv.try_craft_rifle()
+			elif sname == "medkit_clamp":
+				inv.try_craft_medkit()
+			elif sname == "upgrade_t2":
+				inv.try_upgrade_next_tool()
+			elif sname == "damage_floor":
+				var seen_hp: Array[float] = []
+				var cap := func(cur: float, _mx: float): seen_hp.append(cur)
+				player.health_changed.connect(cap)
+				player.take_damage(50.0)
+				player.health_changed.disconnect(cap)
+				_expect(seen_hp.size() >= 1 and is_equal_approx(seen_hp[0], float(a["health"])), "Differential vector %s floors HP at 0 before respawn" % sname)
+				continue
+			_expect(
+				inv.get_item_count("scrap_wood") == int(a["scrapWood"])
+				and inv.get_item_count("scrap_metal") == int(a["scrapMetal"])
+				and inv.get_item_count("copper_wire") == int(a["copperWire"])
+				and inv.equipped_tool_tier == int(a["toolTier"])
+				and inv.has_rifle == bool(a["hasRifle"])
+				and is_equal_approx(player.current_health, float(a["health"])),
+				"Differential vector %s matches Lean proof" % sname
+			)
+		inv.equipped_tool_tier = saved_tier
+		inv.has_rifle = saved_rifle
+		inv.inventory = saved_inv
+		player.max_health = saved_max_hp
+		player.current_health = saved_hp
+
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:
