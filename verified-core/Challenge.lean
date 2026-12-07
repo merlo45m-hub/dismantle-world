@@ -142,3 +142,39 @@ theorem expeditionRankCode_monotone (a b : Nat) (h : a ≤ b) :
 theorem expeditionScore_hazard_ge (d e b p m : Nat) :
     expeditionScore d e b p m false ≤ expeditionScore d e b p m true := by
   sorry
+
+-- Wave 17 (v3.7.0): Boss phase threshold monotonicity and interior sub-zone bitset isolation.
+
+/-- Matches EnemyBossBehaviors.get_boss_phase(hp, max_hp): 1 (>50%), 2 (<=50%), 3 (<=25%). -/
+def bossPhaseForHp (hp maxHp : Nat) : Nat := sorry
+
+theorem bossPhaseForHp_bounds (hp maxHp : Nat) :
+    1 ≤ bossPhaseForHp hp maxHp ∧ bossPhaseForHp hp maxHp ≤ 3 := by
+  sorry
+
+theorem bossPhaseForHp_antitone (hp1 hp2 maxHp : Nat) (h : hp1 ≤ hp2) :
+    bossPhaseForHp hp2 maxHp ≤ bossPhaseForHp hp1 maxHp := by
+  sorry
+
+structure SubZoneBitsets where
+  extR1 : Nat → Bool
+  sub : Nat → Bool
+
+def markSubZone (b : SubZoneBitsets) (objId : Nat) : SubZoneBitsets := sorry
+
+theorem markSubZone_isolates_exterior (b : SubZoneBitsets) (objId id : Nat) :
+    (markSubZone b objId).extR1 id = b.extR1 id := by
+  sorry
+
+theorem markSubZone_sets_bit (b : SubZoneBitsets) (objId : Nat) :
+    (markSubZone b objId).sub objId = true := by
+  sorry
+
+theorem markSubZone_preserves_other (b : SubZoneBitsets) (objId id : Nat)
+    (h : id ≠ objId) :
+    (markSubZone b objId).sub id = b.sub id := by
+  sorry
+
+theorem markSubZone_idempotent (b : SubZoneBitsets) (objId id : Nat) :
+    (markSubZone (markSubZone b objId) objId).sub id = (markSubZone b objId).sub id := by
+  sorry

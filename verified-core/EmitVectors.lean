@@ -56,10 +56,22 @@ def main : IO Unit := do
     let sc := expeditionScore d e b p m hz
     let rk := expeditionRankCode sc
     s!"\{\"dismantled\":{d},\"enemies\":{e},\"bosses\":{b},\"pois\":{p},\"mastered\":{m},\"hazard\":{boolJson hz},\"score\":{sc},\"rankCode\":{rk}}"
+  let bossPhaseInputs : List (Nat × Nat) := [
+    (140, 140), (71, 140), (70, 140), (36, 140), (35, 140), (0, 140), (100, 0)
+  ]
+  let bossPhaseJsons := bossPhaseInputs.map fun (hp, maxHp) =>
+    s!"\{\"hp\":{hp},\"maxHp\":{maxHp},\"phase\":{bossPhaseForHp hp maxHp}}"
+  let emptySub : SubZoneBitsets := { extR1 := fun _ => false, sub := fun _ => false }
+  let subzoneInputs : List (Nat × Nat) := [(1, 1), (1, 2), (4, 4), (4, 1)]
+  let subzoneJsons := subzoneInputs.map fun (objId, probeId) =>
+    let nextSub := markSubZone emptySub objId
+    s!"\{\"objId\":{objId},\"probeId\":{probeId},\"subMarked\":{boolJson (nextSub.sub probeId)},\"extMarked\":{boolJson (nextSub.extR1 probeId)}}"
   IO.println "{"
   IO.println s!"  \"rifle_pierce\": [{joinComma pierceCases}],"
   IO.println s!"  \"craft_quality\": [{joinComma qualityCases}],"
   IO.println s!"  \"economy_steps\": [{joinComma stepJsons}],"
   IO.println s!"  \"base_economy\": [{joinComma baseJsons}],"
-  IO.println s!"  \"expedition_ratings\": [{joinComma ratingJsons}]"
+  IO.println s!"  \"expedition_ratings\": [{joinComma ratingJsons}],"
+  IO.println s!"  \"boss_phases\": [{joinComma bossPhaseJsons}],"
+  IO.println s!"  \"subzone_isolation\": [{joinComma subzoneJsons}]"
   IO.println "}"

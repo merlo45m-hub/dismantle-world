@@ -1,8 +1,8 @@
 # Dismantle World — Engineering Handoff & Current Status
 
-**Baseline Commit:** `ba58461` (`main`, 2026-12-05). Work since then is tracked in GitHub issues labelled `dev-loop`; the process and cycle log live in [DEV_LOOP.md](DEV_LOOP.md).
+**Baseline Version:** `v3.7.0` (`main`, 2026-12-07). Work is tracked via [DEV_LOOP.md](DEV_LOOP.md) and verified through CI (`Godot 4.7.2-stable`) + Lean 4 `verified-core` (`con-leche`).
 **Engine:** Godot 4.7 (`scripts/` GDScript)
-**CI & Headless Verification:** `tools/gd_lint.py`, `--check-only` and `tools/headless_smoke.gd` pass on VPS Godot 4.7. `tests/gameplay_verification.gd` parses again (#48) and reports 284 pass / 23 fail; the failures are tracked in #51–#54. CI still runs Godot 4.3 and skips the gameplay suite (#49).
+**CI & Headless Verification:** `tools/gd_lint.py`, `--check-only`, `tests/smoke_test.gd`, `tools/headless_smoke.gd`, `tests/gameplay_verification.gd` (Phases 1–39), and `.github/workflows/verified-core.yml` (26 Lean 4 theorems + differential vectors) all run on CI.
 
 ---
 
@@ -58,8 +58,7 @@ ssh -o ConnectTimeout=5 -o BatchMode=yes -p 2222 root@10.9.0.1 \
 ---
 
 ## 3. Recommended Next Priorities
-Open `dev-loop` issues are the live priority list (`gh issue list -l dev-loop`). Order:
-1. **Green the gates:** gameplay-suite failures (#51–#54), then CI on Godot 4.7 running the suite (#49).
-2. **Startup & exit hygiene:** ObjectDB/resource leaks at exit, and the `!is_inside_tree()` `can_process` warning on Android boot.
-3. **Modularize Large Scripts:** `scripts/world/RegionBuilder.gd` (~2.4k LOC) and `scripts/ui/HUD.gd` (~1.3k LOC).
-4. **Biome & Boss Depth:** interior bunker sub-zones, distinct multi-phase boss attacks per region, packed UV texture atlases for `assets/models/`.
+1. **Expand Interior Sub-Zones:** Add coastal pump-house and crater reactor vault interior scenes on top of `WorldHopManager.enter_subzone()` / `SubZonePortal`.
+2. **Packed UV Texture Atlases & Asset Cleanup:** Deduplicate legacy Chicago GLB models, update `art_deco_crown.gdshader` / `bean_reflective.gdshader` env map, and extend `generate-assets.yml`.
+3. **Modularize Remaining Large Scripts:** Split `RegionBuilder.gd` catalog tables into `RegionAssetCatalog.gd` and extract remaining modal wiring from `HUD.gd`.
+4. **ZombieHordeDirector Prefab Pipeline:** Build lightweight enemy scene templates or wire `ZombieHordeDirector` through the enemy factory for the 15s extraction defense sequence.

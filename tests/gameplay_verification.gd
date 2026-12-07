@@ -836,6 +836,7 @@ func _run_suite() -> void:
 				var mat = mi_mesh.material_override as ShaderMaterial
 				_expect(mat != null and mat.shader != null, "Cloud Gate has ShaderMaterial applied")
 				break
+	chicago_region.queue_free()
 	
 	# Test Chicago breakables
 	var test_builder_chi = RegionBuilder.new()
@@ -1574,6 +1575,138 @@ func _run_suite() -> void:
 		save.stat_enemies_defeated = saved_ene
 		wp.completed_milestones = saved_milestones
 		wp.hazard_mode = saved_hz
+
+	# Phase 39: Wave 17 (v3.7.0) Boss Overhaul, Interior Bunker Sub-Zones & Hardening
+	# 1. Chicago north-floor coverage & Drowned Sector non-overlapping props
+	whm.request_hop(4)
+	await process_frame
+	var chi_floor_ok: bool = false
+	for ch in whm.current_region_node.get_children():
+		if ch is StaticBody3D:
+			for sub in ch.get_children():
+				if sub is CollisionShape3D and sub.shape is BoxShape3D:
+					var bsz: Vector3 = (sub.shape as BoxShape3D).size
+					var cpos: Vector3 = ch.global_position + sub.position
+					if bsz.x >= 100.0 and cpos.z - bsz.z * 0.5 <= -39.5 and cpos.z + bsz.z * 0.5 >= 39.5:
+						chi_floor_ok = true
+	_expect(chi_floor_ok, "ChicagoRegion floor collider spans full z in [-40, +40] arena without north void gap")
+	whm.request_hop(2)
+	await process_frame
+	var ds_b11 = whm.current_region_node.find_child("Breakable_11", false, false) as Node3D
+	var ds_b27 = whm.current_region_node.find_child("Breakable_27", false, false) as Node3D
+	_expect(ds_b11 != null and ds_b27 != null and ds_b11.global_position.distance_to(ds_b27.global_position) >= 1.8, "DrownedSectorRegion Breakable_11 and Breakable_27 do not overlap")
+	whm.request_hop(1)
+	await process_frame
+
+	# 2. SaveSystem._reset_secondary_systems resets ToolSystem mods/mastery cleanly
+	var ts_sys = root.get_node_or_null("/root/ToolSystem")
+	if ts_sys != null:
+		ts_sys.install_mod("crowbar", {"id": "test_mod_reset", "damage_bonus": 0.25})
+		save._reset_secondary_systems()
+		var reset_mods: Array = ts_sys.tool_states.get("crowbar", {}).get("mods", [])
+		_expect(reset_mods.is_empty(), "SaveSystem._reset_secondary_systems clears ToolSystem mods on slot reset")
+
+	# 3. is_exploder detonation + 5 distinct boss archetypes + delayed telegraphs + collared minion + DoT phase trigger
+	var exp_probe := EnemyUnit.new()
+	exp_probe.enemy_name = "Test Exploder"
+	exp_probe.max_health = 40.0
+	exp_probe.current_health = 40.0
+	exp_probe.attack_damage = 20.0
+	exp_probe.is_exploder = true
+	exp_probe.position = player.global_position + Vector3(1.5, 0.0, 0.0)
+	whm.current_region_node.add_child(exp_probe)
+	player.heal_full()
+	player._invuln_timer = 0.0
+	var pre_exp_hp: float = player.current_health
+	exp_probe.hit(60.0, 6)
+	_expect(exp_probe._exploder_detonated and player.current_health < pre_exp_hp, "is_exploder EnemyUnit detonates on lethal hit and deals blast damage")
+	player.heal_full()
+
+	var arch_checks := [
+		["Heavy Tram Warden", "rust_basin", "minion_summon", "overdrive_pulse"],
+		["Drydock Sentinel", "santa_monica", "tidal_surge", "abyssal_barrage"],
+		["Reactor Core Guardian", "crater", "ion_nova", "reactor_meltdown"],
+		["Bean Warden", "chicago_bean", "wind_shear_vortex", "skyline_strike"],
+		["Skyway Warden", "chicago_skyway", "skyway_barrage", "skyway_drop"]
+	]
+	for ac in arch_checks:
+		var b_test := EnemyUnit.new()
+		b_test.enemy_name = str(ac[0])
+		b_test.max_health = 200.0
+		b_test.current_health = 200.0
+		b_test.is_boss = true
+		b_test.position = player.global_position + Vector3(2.0, 0.0, 0.0)
+		whm.current_region_node.add_child(b_test)
+		_expect(EnemyBossBehaviors.get_boss_archetype(b_test) == str(ac[1]), "Boss %s resolves distinct archetype %s" % [str(ac[0]), str(ac[1])])
+		player.heal_full()
+		player._invuln_timer = 0.0
+		var hp_before_tele: float = player.current_health
+		var p2_id: String = EnemyBossBehaviors.trigger_phase2_special(b_test, player)
+		var p3_id: String = EnemyBossBehaviors.trigger_phase3_pulse(b_test, player)
+		_expect(p2_id == str(ac[2]) and p3_id == str(ac[3]), "Boss %s fires distinct specials (%s / %s)" % [str(ac[0]), p2_id, p3_id])
+		_expect(is_equal_approx(player.current_health, hp_before_tele), "Boss %s delayed telegraph deals zero instant frame-0 damage" % str(ac[0]))
+		b_test.queue_free()
+
+	# Verify Heavy Tram Warden minion has a CollisionShape3D
+	var spawned_minion := whm.current_region_node.find_child("Boss_Minion", false, false)
+	_expect(spawned_minion != null and spawned_minion.find_children("*", "CollisionShape3D", true, false).size() >= 1, "Heavy Tram Warden Phase 2 minion spawns with a real CollisionShape3D")
+	if spawned_minion != null:
+		spawned_minion.queue_free()
+
+	# Verify Burn DoT triggers boss Phase 2 transition
+	var dot_boss := EnemyUnit.new()
+	dot_boss.enemy_name = "Reactor Core Guardian"
+	dot_boss.max_health = 100.0
+	dot_boss.current_health = 52.0
+	dot_boss.is_boss = true
+	whm.current_region_node.add_child(dot_boss)
+	dot_boss.apply_burn(10.0, 2.0)
+	dot_boss._update_timers(0.55)
+	_expect(dot_boss._boss_enraged, "Burn DoT crossing 50%% HP triggers boss Phase 2 enrage")
+	dot_boss.queue_free()
+
+	# 4. Interior Sub-Zone Bunker round-trip + SaveSystem bitset isolation
+	var entry_portal = whm.current_region_node.find_child("SubZonePortal_rust_basin_bunker", true, false) as SubZonePortal
+	_expect(entry_portal != null, "RustBasinRegion mounts Maintenance Bunker SubZonePortal")
+	var ext_count_before: int = save.get_region_destroyed_count(1)
+	if entry_portal != null:
+		inv.upgrade_tool(2, 40.0)
+		var enter_res: Dictionary = entry_portal.activate()
+		await process_frame
+		_expect(bool(enter_res.get("success", false)) and whm.is_in_subzone() and whm.active_subzone_id == "rust_basin_bunker", "WorldHopManager enters rust_basin_bunker sub-zone cleanly")
+		var bunker_b1 = whm.current_region_node.find_child("Breakable_1", false, false) as BreakableObject
+		_expect(bunker_b1 != null and whm.current_region_node.find_child("SubZonePortal_exit", false, false) != null, "RustBasinBunker mounts interior breakables and exit SubZonePortal")
+		if bunker_b1 != null:
+			bunker_b1.hit(500.0, 6)
+			await process_frame
+			_expect(save.is_subzone_object_destroyed(bunker_b1.chunk_coord, 1, "rust_basin_bunker"), "Interior bunker breakable persists under sub_rust_basin_bunker_* bitset")
+			_expect(save.get_region_destroyed_count(1) == ext_count_before, "Interior bunker breakable never alters Region 1 exterior mastery count")
+		var exit_ok: bool = whm.exit_subzone()
+		await process_frame
+		_expect(exit_ok and not whm.is_in_subzone() and wp.current_region == 1, "WorldHopManager exits sub-zone cleanly back to Rust Basin")
+
+	# 5. Wave 17 Lean 4 differential vectors (boss_phases & subzone_isolation)
+	var vec_txt_17: String = FileAccess.get_file_as_string("res://verified-core/vectors.json")
+	var vec_data_17 = JSON.parse_string(vec_txt_17)
+	_expect(vec_data_17 is Dictionary and vec_data_17.has("boss_phases") and vec_data_17.has("subzone_isolation"), "verified-core/vectors.json includes Wave 17 boss_phases and subzone_isolation")
+	if vec_data_17 is Dictionary and vec_data_17.has("boss_phases"):
+		for bp in vec_data_17["boss_phases"]:
+			var got_p: int = EnemyBossBehaviors.get_boss_phase(float(bp["hp"]), float(bp["maxHp"]))
+			_expect(got_p == int(bp["phase"]), "Differential Lean vector boss_phases hp=%d/%d -> phase %d" % [int(bp["hp"]), int(bp["maxHp"]), int(bp["phase"])])
+	if vec_data_17 is Dictionary and vec_data_17.has("subzone_isolation"):
+		var prev_bitsets: Dictionary = save.destroyed_bitsets.duplicate(true)
+		for szv in vec_data_17["subzone_isolation"]:
+			save.destroyed_bitsets.clear()
+			save.mark_subzone_object_destroyed(Vector2i.ZERO, int(szv["objId"]), "lean_probe")
+			var got_sub: bool = save.is_subzone_object_destroyed(Vector2i.ZERO, int(szv["probeId"]), "lean_probe")
+			var got_ext: bool = save.is_object_destroyed(Vector2i.ZERO, int(szv["probeId"]), 1)
+			_expect(got_sub == bool(szv["subMarked"]) and got_ext == bool(szv["extMarked"]), "Differential Lean vector subzone_isolation obj=%d probe=%d" % [int(szv["objId"]), int(szv["probeId"])])
+		save.destroyed_bitsets = prev_bitsets
+
+	# Clean up any active boss bolts spawned by delayed tests before TitleScreen check
+	for eb_17 in root.get_tree().get_nodes_in_group("enemy_bolt"):
+		if is_instance_valid(eb_17):
+			eb_17.queue_free()
 
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")

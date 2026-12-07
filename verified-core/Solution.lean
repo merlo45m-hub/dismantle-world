@@ -263,3 +263,65 @@ theorem expeditionScore_hazard_ge (d e b p m : Nat) :
     expeditionScore d e b p m false ≤ expeditionScore d e b p m true := by
   simp [expeditionScore]
   omega
+
+-- Wave 17 (v3.7.0): Boss phase threshold monotonicity and interior sub-zone bitset isolation.
+
+def bossPhaseForHp (hp maxHp : Nat) : Nat :=
+  if maxHp = 0 then 1
+  else if hp * 4 ≤ maxHp then 3
+  else if hp * 2 ≤ maxHp then 2
+  else 1
+
+theorem bossPhaseForHp_bounds (hp maxHp : Nat) :
+    1 ≤ bossPhaseForHp hp maxHp ∧ bossPhaseForHp hp maxHp ≤ 3 := by
+  simp only [bossPhaseForHp]
+  split
+  · omega
+  · split
+    · omega
+    · split <;> omega
+
+theorem bossPhaseForHp_antitone (hp1 hp2 maxHp : Nat) (h : hp1 ≤ hp2) :
+    bossPhaseForHp hp2 maxHp ≤ bossPhaseForHp hp1 maxHp := by
+  simp only [bossPhaseForHp]
+  by_cases hz : maxHp = 0
+  · simp [hz]
+  · simp only [hz, ↓reduceIte]
+    by_cases h42 : hp2 * 4 ≤ maxHp
+    · have h41 : hp1 * 4 ≤ maxHp := by omega
+      simp [h42, h41]
+    · simp only [h42, ↓reduceIte]
+      by_cases h22 : hp2 * 2 ≤ maxHp
+      · have h21 : hp1 * 2 ≤ maxHp := by omega
+        by_cases h41 : hp1 * 4 ≤ maxHp
+        · simp [h22, h41]
+        · simp [h22, h41, h21]
+      · simp only [h22, ↓reduceIte]
+        split
+        · omega
+        · split <;> omega
+
+structure SubZoneBitsets where
+  extR1 : Nat → Bool
+  sub : Nat → Bool
+
+def markSubZone (b : SubZoneBitsets) (objId : Nat) : SubZoneBitsets :=
+  { b with sub := fun id => if id = objId then true else b.sub id }
+
+theorem markSubZone_isolates_exterior (b : SubZoneBitsets) (objId id : Nat) :
+    (markSubZone b objId).extR1 id = b.extR1 id :=
+  rfl
+
+theorem markSubZone_sets_bit (b : SubZoneBitsets) (objId : Nat) :
+    (markSubZone b objId).sub objId = true := by
+  simp [markSubZone]
+
+theorem markSubZone_preserves_other (b : SubZoneBitsets) (objId id : Nat)
+    (h : id ≠ objId) :
+    (markSubZone b objId).sub id = b.sub id := by
+  simp [markSubZone, h]
+
+theorem markSubZone_idempotent (b : SubZoneBitsets) (objId id : Nat) :
+    (markSubZone (markSubZone b objId) objId).sub id = (markSubZone b objId).sub id := by
+  simp only [markSubZone]
+  split <;> rfl
