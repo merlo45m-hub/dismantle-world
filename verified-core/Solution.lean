@@ -207,7 +207,7 @@ theorem placeSteelWall_conserves_metal (b : BaseEconomy)
     simp [h_in]
     omega
   simp only [placeSteelWall, hcond, ↓reduceIte]
-  exact ⟨by omega, rfl⟩
+  exact ⟨by omega, trivial⟩
 
 theorem collectStorage_conserves_total (b : BaseEconomy) :
     (collectStorage b).scrapMetal + (collectStorage b).storageMetal =
