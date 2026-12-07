@@ -147,3 +147,119 @@ theorem smeltWood_conserves_resources (s : ScavengerState)
   have hnot : ¬ s.scrapWood < 4 := by omega
   simp only [step, hnot, ↓reduceIte]
   exact ⟨by omega, trivial⟩
+
+-- Wave 16 (#111): SaveSystem bitsets, atomic BaseSystem economy, and WorldProgression rating.
+
+structure RegionBitsets where
+  r1 : Nat → Bool
+  r2 : Nat → Bool
+
+def markRegion1 (b : RegionBitsets) (objId : Nat) : RegionBitsets :=
+  { b with r1 := fun id => if id = objId then true else b.r1 id }
+
+theorem markRegion1_isolates_r2 (b : RegionBitsets) (objId id : Nat) :
+    (markRegion1 b objId).r2 id = b.r2 id :=
+  rfl
+
+theorem markRegion1_sets_bit (b : RegionBitsets) (objId : Nat) :
+    (markRegion1 b objId).r1 objId = true := by
+  simp [markRegion1]
+
+theorem markRegion1_preserves_other (b : RegionBitsets) (objId id : Nat)
+    (h : id ≠ objId) :
+    (markRegion1 b objId).r1 id = b.r1 id := by
+  simp [markRegion1, h]
+
+theorem markRegion1_idempotent (b : RegionBitsets) (objId id : Nat) :
+    (markRegion1 (markRegion1 b objId) objId).r1 id = (markRegion1 b objId).r1 id := by
+  simp only [markRegion1]
+  split <;> rfl
+
+structure BaseEconomy where
+  scrapMetal : Nat
+  storageMetal : Nat
+  structures : Nat
+  inRange : Bool
+
+def placeSteelWall (b : BaseEconomy) : BaseEconomy :=
+  if b.inRange = false ∨ b.scrapMetal < 8 then
+    b
+  else
+    { b with
+      scrapMetal := b.scrapMetal - 8
+      structures := b.structures + 1 }
+
+def collectStorage (b : BaseEconomy) : BaseEconomy :=
+  { b with
+    scrapMetal := b.scrapMetal + b.storageMetal
+    storageMetal := 0 }
+
+theorem placeSteelWall_out_of_range_noop (b : BaseEconomy)
+    (h_oob : b.inRange = false) :
+    placeSteelWall b = b := by
+  simp [placeSteelWall, h_oob]
+
+theorem placeSteelWall_conserves_metal (b : BaseEconomy)
+    (h_in : b.inRange = true) (h_rich : 8 ≤ b.scrapMetal) :
+    (placeSteelWall b).scrapMetal + 8 = b.scrapMetal ∧
+    (placeSteelWall b).structures = b.structures + 1 := by
+  have hcond : ¬ (b.inRange = false ∨ b.scrapMetal < 8) := by
+    simp [h_in]
+    omega
+  simp only [placeSteelWall, hcond, ↓reduceIte]
+  exact ⟨by omega, rfl⟩
+
+theorem collectStorage_conserves_total (b : BaseEconomy) :
+    (collectStorage b).scrapMetal + (collectStorage b).storageMetal =
+    b.scrapMetal + b.storageMetal := by
+  simp only [collectStorage]
+  omega
+
+theorem collectStorage_idempotent (b : BaseEconomy) :
+    collectStorage (collectStorage b) = collectStorage b := by
+  simp [collectStorage]
+
+def expeditionScore (dismantled enemies bosses pois mastered : Nat) (hazard : Bool) : Nat :=
+  let base := dismantled * 10 + enemies * 25 + bosses * 250 + pois * 100 + mastered * 300
+  if hazard = true then (base * 3) / 2 else base
+
+def expeditionRankCode (score : Nat) : Nat :=
+  if score ≥ 1500 then 3
+  else if score ≥ 1000 then 2
+  else if score ≥ 600 then 1
+  else 0
+
+theorem expeditionRankCode_bounds (score : Nat) :
+    expeditionRankCode score ≤ 3 := by
+  simp only [expeditionRankCode]
+  split
+  · omega
+  · split
+    · omega
+    · split <;> omega
+
+theorem expeditionRankCode_monotone (a b : Nat) (h : a ≤ b) :
+    expeditionRankCode a ≤ expeditionRankCode b := by
+  simp only [expeditionRankCode]
+  split
+  · split
+    · omega
+    · omega
+  · split
+    · split
+      · omega
+      · split
+        · omega
+        · omega
+    · split
+      · split
+        · omega
+        · split
+          · omega
+          · split <;> omega
+      · exact Nat.zero_le _
+
+theorem expeditionScore_hazard_ge (d e b p m : Nat) :
+    expeditionScore d e b p m false ≤ expeditionScore d e b p m true := by
+  simp [expeditionScore]
+  omega

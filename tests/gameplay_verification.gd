@@ -1460,6 +1460,121 @@ func _run_suite() -> void:
 	whm.request_hop(1)
 	await process_frame
 
+	# Phase 38: Wave 16 Modularization, Systems Closure & Lean 4 Differential Vectors (#109, #110, #111)
+	# #109: RegionAssetCatalog scene cache, extracted HUD modal controllers, dead shader helper removed
+	_expect(RegionAssetCatalog.get_cached_count() >= 1, "RegionAssetCatalog caches PackedScenes across hops (#109)")
+	_expect(not whm.current_region_node.has_method("_apply_palette_shader"), "Dead _apply_palette_shader helper removed from RegionBuilder (#109)")
+
+	# #110: InfectionSystem thresholds/clean stability, ToolSystem/CraftingSystem/InfectionSystem persistence, recipe IDs, ranged EnemyBolt, dead WeatherSystem removed
+	_expect(not FileAccess.file_exists("res://scripts/core/WeatherSystem.gd"), "Dead unmounted WeatherSystem.gd removed (#110)")
+	var inf_w16 = root.get_node_or_null("/root/InfectionSystem")
+	if inf_w16 != null:
+		inf_w16.set_infection_level(0.0)
+		inf_w16._update_infection_progression(5.0)
+		_expect(inf_w16.infection_level == 0.0 and inf_w16.current_stage == 0, "Clean player stays uninfected during passive progression (#110)")
+		inf_w16.set_infection_level(10.0)
+		var st1: int = inf_w16.current_stage
+		inf_w16.set_infection_level(35.0)
+		var st2: int = inf_w16.current_stage
+		inf_w16.set_infection_level(60.0)
+		var st3: int = inf_w16.current_stage
+		inf_w16.set_infection_level(85.0)
+		var st4: int = inf_w16.current_stage
+		_expect(st1 == 1 and st2 == 2 and st3 == 3 and st4 == 4, "InfectionSystem stage thresholds map 0-25/25-50/50-75/75-100 accurately (#110)")
+		var inf_snap: Dictionary = inf_w16.to_dict()
+		inf_w16.set_infection_level(0.0)
+		inf_w16.from_dict(inf_snap)
+		_expect(absf(inf_w16.infection_level - 85.0) < 0.01 and inf_w16.current_stage == 4, "InfectionSystem to_dict/from_dict persists infection state (#110)")
+		inf_w16.set_infection_level(0.0)
+
+	var cs_w16 = root.get_node_or_null("/root/CraftingSystem")
+	if cs_w16 != null:
+		_expect(str(cs_w16.RECIPE_CATALOG["scrap_grenade"]["output_id"]) == "scrap_grenade" and str(cs_w16.RECIPE_CATALOG["scrap_tripmine"]["output_id"]) == "scrap_tripmine", "CraftingSystem grenade/tripmine output IDs match InventoryManager (#110)")
+	var sys_dump: Dictionary = save._collect_system_states()
+	_expect(sys_dump.has("ToolSystem") and sys_dump.has("CraftingSystem") and sys_dump.has("InfectionSystem"), "SaveSystem persists ToolSystem, CraftingSystem, and InfectionSystem (#110)")
+
+	var needs_w16 = root.get_node_or_null("/root/NeedsSystem")
+	var bench_w16 = whm.current_region_node.find_child("CraftingBench", true, false) as CraftingBench
+	if needs_w16 != null and bench_w16 != null:
+		needs_w16.fatigue = 70.0
+		bench_w16.rest_and_save()
+		_expect(needs_w16.fatigue < 70.0, "CraftingBench.rest_and_save() relieves NeedsSystem fatigue (#110)")
+
+	var ranged_probe := EnemyUnit.new()
+	ranged_probe.enemy_name = "Ranged Test Watcher"
+	ranged_probe.is_ranged = true
+	ranged_probe.attack_cooldown = 1.6
+	ranged_probe.position = player.global_position + Vector3(5.0, 0.0, 0.0)
+	whm.current_region_node.add_child(ranged_probe)
+	ranged_probe._attack_timer = 0.0
+	var pre_bolts: int = root.get_tree().get_nodes_in_group("enemy_bolt").size()
+	ranged_probe._state_chase(0.016)
+	var post_bolts: int = root.get_tree().get_nodes_in_group("enemy_bolt").size()
+	_expect(post_bolts > pre_bolts, "Ranged EnemyUnit spawns EnemyBolt projectile in _state_chase() (#110)")
+	for eb in root.get_tree().get_nodes_in_group("enemy_bolt"):
+		if is_instance_valid(eb):
+			eb.queue_free()
+	ranged_probe.queue_free()
+
+	# #111: Differential Lean 4 vectors for BaseEconomy & WorldProgression expedition ratings
+	var vec_txt_16: String = FileAccess.get_file_as_string("res://verified-core/vectors.json")
+	var vec_data_16 = JSON.parse_string(vec_txt_16)
+	_expect(vec_data_16 is Dictionary and vec_data_16.has("base_economy") and vec_data_16.has("expedition_ratings"), "verified-core/vectors.json includes Wave 16 base_economy and expedition_ratings (#111)")
+	if vec_data_16 is Dictionary and vec_data_16.has("base_economy") and bs_sys != null:
+		for bc in vec_data_16["base_economy"]:
+			var bname: String = str(bc["name"])
+			var bef: Dictionary = bc["before"]
+			var aft: Dictionary = bc["after"]
+			if bname.begins_with("wall_"):
+				bs_sys.bases.erase("base_vec")
+				bs_sys.claim_territory("base_vec", Vector3.ZERO, 10.0)
+				inv.inventory["scrap_metal"] = int(bef["scrapMetal"])
+				var tpos: Vector3 = Vector3(2.0, 0.0, 2.0) if bool(bef["inRange"]) else Vector3(25.0, 0.0, 25.0)
+				if bs_sys.can_place_structure("base_vec", "steel_wall", tpos) and inv.spend_resources(bs_sys.STRUCTURE_CATALOG["steel_wall"]["cost"]):
+					bs_sys.place_structure("base_vec", "steel_wall", tpos)
+				var got_metal: int = inv.get_item_count("scrap_metal")
+				var got_structs: int = bs_sys.bases["base_vec"]["structures"].size()
+				_expect(got_metal == int(aft["scrapMetal"]) and got_structs == int(aft["structures"]), "Differential Lean vector base_economy/%s matches live BaseSystem (#111)" % bname)
+			elif bname.begins_with("collect_"):
+				bs_sys.bases.erase("base_vec")
+				bs_sys.claim_territory("base_vec", Vector3.ZERO, 10.0)
+				inv.inventory["scrap_metal"] = int(bef["scrapMetal"])
+				bs_sys.bases["base_vec"]["storage"]["scrap_metal"] = int(bef["storageMetal"])
+				bs_sys.collect_storage("base_vec")
+				if bname == "collect_twice":
+					bs_sys.collect_storage("base_vec")
+				var got_m2: int = inv.get_item_count("scrap_metal")
+				var got_st2: int = int(bs_sys.bases["base_vec"]["storage"].get("scrap_metal", 0))
+				_expect(got_m2 == int(aft["scrapMetal"]) and got_st2 == int(aft["storageMetal"]), "Differential Lean vector base_economy/%s matches live BaseSystem (#111)" % bname)
+		bs_sys.bases.erase("base_vec")
+	if vec_data_16 is Dictionary and vec_data_16.has("expedition_ratings"):
+		var rank_letters := ["C", "B", "A", "S"]
+		var saved_time: float = float(save.stat_time_played)
+		var saved_dis: int = int(save.stat_objects_dismantled)
+		var saved_ene: int = int(save.stat_enemies_defeated)
+		var saved_milestones: Dictionary = wp.completed_milestones.duplicate(true)
+		var saved_hz: bool = bool(wp.hazard_mode)
+		save.stat_time_played = 0.0
+		for rv in vec_data_16["expedition_ratings"]:
+			save.stat_objects_dismantled = int(rv["dismantled"])
+			save.stat_enemies_defeated = int(rv["enemies"])
+			wp.hazard_mode = bool(rv["hazard"])
+			wp.completed_milestones = {}
+			for bi in range(int(rv["bosses"])):
+				wp.complete_milestone(bi + 1, "boss_defeated")
+			for pi in range(int(rv["pois"])):
+				wp.complete_milestone(1, "poi_vec_%d" % pi)
+			for mi in range(int(rv["mastered"])):
+				wp.complete_milestone(mi + 1, "region_mastered")
+			var eval_r: Dictionary = wp.evaluate_expedition_rating()
+			var exp_rank: String = rank_letters[int(rv["rankCode"])]
+			_expect(int(eval_r["score"]) == int(rv["score"]) and str(eval_r["rank"]) == exp_rank, "Differential Lean vector expedition_rating score=%d rank=%s matches live WorldProgression (#111)" % [int(rv["score"]), exp_rank])
+		save.stat_time_played = saved_time
+		save.stat_objects_dismantled = saved_dis
+		save.stat_enemies_defeated = saved_ene
+		wp.completed_milestones = saved_milestones
+		wp.hazard_mode = saved_hz
+
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:
@@ -1495,6 +1610,8 @@ func _run_suite() -> void:
 	ScrapTripmine.clear_caches()
 	WorldShaderLibrary.clear_cache()
 	GaussianSplat4D.clear_caches()
+	RegionAssetCatalog.clear_caches()
+	EnemyBolt.clear_caches()
 	if palette != null and palette.has_method("clear_caches"):
 		palette.clear_caches()
 	if audio != null and audio.has_method("clear_caches"):

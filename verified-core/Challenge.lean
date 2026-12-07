@@ -71,3 +71,74 @@ theorem smeltWood_conserves_resources (s : ScavengerState)
     (step s Action.smeltWood).scrapWood + 4 = s.scrapWood ∧
     (step s Action.smeltWood).scrapMetal = s.scrapMetal + 2 := by
   sorry
+
+-- Wave 16 (#111): SaveSystem bitsets, atomic BaseSystem economy, and WorldProgression rating.
+
+structure RegionBitsets where
+  r1 : Nat → Bool
+  r2 : Nat → Bool
+
+def markRegion1 (b : RegionBitsets) (objId : Nat) : RegionBitsets := sorry
+
+theorem markRegion1_isolates_r2 (b : RegionBitsets) (objId id : Nat) :
+    (markRegion1 b objId).r2 id = b.r2 id := by
+  sorry
+
+theorem markRegion1_sets_bit (b : RegionBitsets) (objId : Nat) :
+    (markRegion1 b objId).r1 objId = true := by
+  sorry
+
+theorem markRegion1_preserves_other (b : RegionBitsets) (objId id : Nat)
+    (h : id ≠ objId) :
+    (markRegion1 b objId).r1 id = b.r1 id := by
+  sorry
+
+theorem markRegion1_idempotent (b : RegionBitsets) (objId id : Nat) :
+    (markRegion1 (markRegion1 b objId) objId).r1 id = (markRegion1 b objId).r1 id := by
+  sorry
+
+structure BaseEconomy where
+  scrapMetal : Nat
+  storageMetal : Nat
+  structures : Nat
+  inRange : Bool
+
+def placeSteelWall (b : BaseEconomy) : BaseEconomy := sorry
+
+def collectStorage (b : BaseEconomy) : BaseEconomy := sorry
+
+theorem placeSteelWall_out_of_range_noop (b : BaseEconomy)
+    (h_oob : b.inRange = false) :
+    placeSteelWall b = b := by
+  sorry
+
+theorem placeSteelWall_conserves_metal (b : BaseEconomy)
+    (h_in : b.inRange = true) (h_rich : 8 ≤ b.scrapMetal) :
+    (placeSteelWall b).scrapMetal + 8 = b.scrapMetal ∧
+    (placeSteelWall b).structures = b.structures + 1 := by
+  sorry
+
+theorem collectStorage_conserves_total (b : BaseEconomy) :
+    (collectStorage b).scrapMetal + (collectStorage b).storageMetal =
+    b.scrapMetal + b.storageMetal := by
+  sorry
+
+theorem collectStorage_idempotent (b : BaseEconomy) :
+    collectStorage (collectStorage b) = collectStorage b := by
+  sorry
+
+def expeditionScore (dismantled enemies bosses pois mastered : Nat) (hazard : Bool) : Nat := sorry
+
+def expeditionRankCode (score : Nat) : Nat := sorry
+
+theorem expeditionRankCode_bounds (score : Nat) :
+    expeditionRankCode score ≤ 3 := by
+  sorry
+
+theorem expeditionRankCode_monotone (a b : Nat) (h : a ≤ b) :
+    expeditionRankCode a ≤ expeditionRankCode b := by
+  sorry
+
+theorem expeditionScore_hazard_ge (d e b p m : Nat) :
+    expeditionScore d e b p m false ≤ expeditionScore d e b p m true := by
+  sorry

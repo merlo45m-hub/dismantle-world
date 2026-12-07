@@ -6,6 +6,9 @@ private def boolJson (b : Bool) : String :=
 private def stateJson (s : ScavengerState) : String :=
   s!"\{\"health\":{s.health},\"maxHealth\":{s.maxHealth},\"toolTier\":{s.toolTier},\"scrapWood\":{s.scrapWood},\"scrapMetal\":{s.scrapMetal},\"copperWire\":{s.copperWire},\"hasRifle\":{boolJson s.hasRifle}}"
 
+private def baseJson (b : BaseEconomy) : String :=
+  s!"\{\"scrapMetal\":{b.scrapMetal},\"storageMetal\":{b.storageMetal},\"structures\":{b.structures},\"inRange\":{boolJson b.inRange}}"
+
 private def joinComma (xs : List String) : String :=
   String.intercalate "," xs
 
@@ -27,8 +30,36 @@ def main : IO Unit := do
   let stepJsons := stepCases.map fun (name, s, a) =>
     let out := step s a
     s!"\{\"name\":\"{name}\",\"before\":{stateJson s},\"after\":{stateJson out}}"
+  let baseCases : List (String × BaseEconomy × BaseEconomy) := [
+    ("wall_oob", { scrapMetal := 20, storageMetal := 0, structures := 0, inRange := false },
+      placeSteelWall { scrapMetal := 20, storageMetal := 0, structures := 0, inRange := false }),
+    ("wall_poor", { scrapMetal := 7, storageMetal := 0, structures := 0, inRange := true },
+      placeSteelWall { scrapMetal := 7, storageMetal := 0, structures := 0, inRange := true }),
+    ("wall_ok", { scrapMetal := 20, storageMetal := 0, structures := 0, inRange := true },
+      placeSteelWall { scrapMetal := 20, storageMetal := 0, structures := 0, inRange := true }),
+    ("collect_once", { scrapMetal := 10, storageMetal := 7, structures := 1, inRange := true },
+      collectStorage { scrapMetal := 10, storageMetal := 7, structures := 1, inRange := true }),
+    ("collect_twice", { scrapMetal := 10, storageMetal := 7, structures := 1, inRange := true },
+      collectStorage (collectStorage { scrapMetal := 10, storageMetal := 7, structures := 1, inRange := true }))
+  ]
+  let baseJsons := baseCases.map fun (name, b0, b1) =>
+    s!"\{\"name\":\"{name}\",\"before\":{baseJson b0},\"after\":{baseJson b1}}"
+  let ratingInputs : List (Nat × Nat × Nat × Nat × Nat × Bool) := [
+    (0, 0, 0, 0, 0, false),
+    (20, 4, 1, 1, 0, false),
+    (25, 4, 2, 2, 0, false),
+    (30, 8, 3, 2, 1, false),
+    (20, 4, 1, 1, 0, true),
+    (25, 4, 2, 2, 0, true)
+  ]
+  let ratingJsons := ratingInputs.map fun (d, e, b, p, m, hz) =>
+    let sc := expeditionScore d e b p m hz
+    let rk := expeditionRankCode sc
+    s!"\{\"dismantled\":{d},\"enemies\":{e},\"bosses\":{b},\"pois\":{p},\"mastered\":{m},\"hazard\":{boolJson hz},\"score\":{sc},\"rankCode\":{rk}}"
   IO.println "{"
   IO.println s!"  \"rifle_pierce\": [{joinComma pierceCases}],"
   IO.println s!"  \"craft_quality\": [{joinComma qualityCases}],"
-  IO.println s!"  \"economy_steps\": [{joinComma stepJsons}]"
+  IO.println s!"  \"economy_steps\": [{joinComma stepJsons}],"
+  IO.println s!"  \"base_economy\": [{joinComma baseJsons}],"
+  IO.println s!"  \"expedition_ratings\": [{joinComma ratingJsons}]"
   IO.println "}"
