@@ -6,6 +6,7 @@ extends Control
 @onready var card: PanelContainer = $CenterBox/Card
 
 var slot_button: Button = null
+var _confirm_reset: bool = false
 
 func _ready() -> void:
 	var vbox = $CenterBox/Card/Margin/VBox
@@ -59,9 +60,9 @@ func _refresh_status() -> void:
 		var tier = int(summary.get("tool_tier", 1))
 		var reg_name = "Rust Basin"
 		match reg:
-			2: reg_name = "Chicago"
+			2: reg_name = "Drowned Sector"
 			3: reg_name = "Crater Colony"
-			4: reg_name = "Drowned Sector"
+			4: reg_name = "Chicago"
 		var d_cnt = int(summary.get("dismantled", 0))
 		var t_str = str(summary.get("time_str", "00:00"))
 		status_label.text = "[Slot %d] Saved: R%d (%s)  |  Tool T%d  |  Time: %s\nDismantled: %d" % [slot_num, reg, reg_name, tier, t_str, d_cnt]
@@ -69,6 +70,9 @@ func _refresh_status() -> void:
 	else:
 		status_label.text = "[Slot %d] Empty Profile — Ready for New Expedition" % slot_num
 		play_button.text = "START EXPEDITION"
+	_confirm_reset = false
+	if reset_button != null:
+		reset_button.text = "NEW EXPEDITION"
 
 func _on_slot_pressed() -> void:
 	var save = get_node_or_null("/root/SaveSystem")
@@ -94,15 +98,18 @@ func _on_play_pressed() -> void:
 
 func _on_reset_pressed() -> void:
 	var save = get_node_or_null("/root/SaveSystem")
+	var slot_num = save.current_slot if save != null else 1
+	var has_existing: bool = save != null and save.get_slot_summary(slot_num).get("has_save", false)
+	if has_existing and not _confirm_reset:
+		_confirm_reset = true
+		if reset_button != null:
+			reset_button.text = "TAP AGAIN TO WIPE SLOT %d" % slot_num
+		return
 	if save != null:
 		save.reset_save()
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
-		inv.inventory.clear()
-		inv.unlocked_perks.clear()
-		inv.has_rifle = false
-		inv.inventory["scrap_grenade"] = 2
-		inv.upgrade_tool(1, 25.0)
+		inv.reset_state()
 	var wp = get_node_or_null("/root/WorldProgression")
 	if wp != null:
 		wp.reset_state()

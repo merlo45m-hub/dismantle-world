@@ -218,6 +218,9 @@ func set_combat_intensity(intensity: float) -> void:
 	_ambient_player.pitch_scale = lerpf(1.0, 1.18, t)
 	_ambient_player.volume_db = lerpf(-19.0, -13.0, t)
 
+func _exit_tree() -> void:
+	clear_caches()
+
 func clear_caches() -> void:
 	for p in _players:
 		if p != null:

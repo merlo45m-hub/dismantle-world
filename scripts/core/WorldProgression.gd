@@ -111,6 +111,10 @@ const TRANSPORT_COSTS: Dictionary = {
 }
 
 func _ready() -> void:
+	load_saved_data()
+
+func load_saved_data() -> void:
+	reset_state()
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		hazard_mode = save.saved_hazard_mode
@@ -160,9 +164,19 @@ func hydrate(data: Dictionary) -> void:
 		rt.append(int(r))
 	repaired_transports = rt
 	
+	completed_milestones.clear()
 	var cm = data.get("completed_milestones", {})
 	if cm is Dictionary:
-		completed_milestones = cm.duplicate(true)
+		for k in cm:
+			var rk: int = int(k)
+			if not completed_milestones.has(rk):
+				completed_milestones[rk] = []
+			var arr = cm[k]
+			if arr is Array:
+				for m in arr:
+					var ms: String = str(m)
+					if not ms in completed_milestones[rk]:
+						completed_milestones[rk].append(ms)
 	game_completed = bool(data.get("game_completed", false))
 
 func get_transport_requirements(target_region: int) -> Dictionary:
@@ -230,7 +244,7 @@ func trigger_extraction() -> void:
 		audio.set_combat_intensity(0.0)
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
-		inv.add_item("titanium_scrap", 5)
+		inv.add_item("titanium_plate", 5)
 	var fs = get_node_or_null("/root/FactionSystem")
 	if fs != null:
 		fs.adjust_reputation("survivors", 25)

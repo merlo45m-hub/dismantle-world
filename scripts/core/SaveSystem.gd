@@ -76,12 +76,39 @@ var stat_enemies_defeated: int = 0
 var stat_time_played: float = 0.0
 var saved_stat_upgrades: Dictionary = {"hp_lv": 0, "stam_lv": 0, "dmg_lv": 0}
 var explored_cells: Dictionary = {}
+var _autosave_dirty: bool = false
+var _autosave_timer: float = 0.0
+const AUTOSAVE_DEBOUNCE_SEC: float = 3.0
 
 func _ready() -> void:
 	load_from_disk()
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		flush_autosave()
+
+func _exit_tree() -> void:
+	flush_autosave()
+
+func request_autosave() -> void:
+	_autosave_dirty = true
+	if _autosave_timer <= 0.0:
+		_autosave_timer = AUTOSAVE_DEBOUNCE_SEC
+
+func flush_autosave() -> void:
+	if _autosave_dirty:
+		_autosave_dirty = false
+		_autosave_timer = 0.0
+		save_all()
+
 func _process(delta: float) -> void:
-	stat_time_played += delta
+	var tree = get_tree()
+	if tree != null and not tree.paused and tree.get_nodes_in_group("player").size() > 0:
+		stat_time_played += delta
+	if _autosave_dirty:
+		_autosave_timer -= delta
+		if _autosave_timer <= 0.0:
+			flush_autosave()
 
 func get_formatted_time_played() -> String:
 	var total_sec: int = int(stat_time_played)
@@ -159,7 +186,10 @@ func save_all() -> void:
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		saved_muted = audio.is_muted
-	
+		if audio.get("volume_step") != null:
+			saved_volume_step = int(audio.volume_step)
+	_autosave_dirty = false
+	_autosave_timer = 0.0
 	save_to_disk()
 
 func save_to_disk() -> void:
@@ -206,13 +236,50 @@ func save_to_disk() -> void:
 			dir.rename(temp_fname, save_fname)
 		game_saved.emit()
 
+func _clear_memory_state() -> void:
+	destroyed_bitsets.clear()
+	saved_inventory.clear()
+	saved_tool_tier = 1
+	saved_tool_damage = 25.0
+	saved_perks.clear()
+	saved_has_rifle = false
+	saved_world_state.clear()
+	saved_hazard_mode = false
+	stat_objects_dismantled = 0
+	stat_enemies_defeated = 0
+	stat_time_played = 0.0
+	saved_stat_upgrades = {"hp_lv": 0, "stam_lv": 0, "dmg_lv": 0}
+	explored_cells.clear()
+	_autosave_dirty = false
+	_autosave_timer = 0.0
+
+func _reset_secondary_systems() -> void:
+	for sys_name in ["NeedsSystem", "BaseSystem", "FactionSystem", "EventSystem", "QuestSystem", "NPCSystem", "DayNightCycle"]:
+		var node = get_node_or_null("/root/" + sys_name)
+		if node != null:
+			if node.has_method("reset_state"):
+				node.reset_state()
+			elif node.has_method("from_dict"):
+				node.from_dict({})
+	var inf = get_node_or_null("/root/InfectionSystem")
+	if inf != null:
+		if inf.get("infection_level") != null:
+			inf.infection_level = 0.0
+		if inf.get("current_stage") != null:
+			inf.current_stage = 0
+	var cs = get_node_or_null("/root/CraftingSystem")
+	if cs != null and cs.get("unlocked_blueprints") is Array:
+		cs.unlocked_blueprints.clear()
+
 func load_from_disk() -> void:
+	_clear_memory_state()
 	var path_to_load = get_active_save_path()
 	if not FileAccess.file_exists(path_to_load):
 		var temp_path = get_active_temp_save_path()
 		if FileAccess.file_exists(temp_path):
 			path_to_load = temp_path
 		else:
+			_reset_secondary_systems()
 			return
 	var file = FileAccess.open(path_to_load, FileAccess.READ)
 	if file == null:
@@ -276,21 +343,10 @@ func _restore_system_states(sys_data: Dictionary) -> void:
 			node.from_dict(sys_data[sys_name])
 
 func reset_save() -> void:
-	destroyed_bitsets.clear()
-	saved_inventory.clear()
-	saved_tool_tier = 1
-	saved_tool_damage = 25.0
-	saved_perks.clear()
-	saved_has_rifle = false
-	saved_world_state.clear()
+	_clear_memory_state()
 	saved_muted = false
 	saved_volume_step = 2
-	saved_hazard_mode = false
-	stat_objects_dismantled = 0
-	stat_enemies_defeated = 0
-	stat_time_played = 0.0
-	saved_stat_upgrades = {"hp_lv": 0, "stam_lv": 0, "dmg_lv": 0}
-	explored_cells.clear()
+	_reset_secondary_systems()
 	var active_save = get_active_save_path()
 	var active_temp = get_active_temp_save_path()
 	if FileAccess.file_exists(active_save):

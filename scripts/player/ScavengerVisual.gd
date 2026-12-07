@@ -47,9 +47,12 @@ func _ready() -> void:
 		_build_character()
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
-		inv.tool_upgraded.connect(update_tool_visual)
-		inv.rifle_unlocked.connect(update_rifle_visual)
-		inv.perk_unlocked.connect(func(_pid): update_drone_visual())
+		if not inv.tool_upgraded.is_connected(update_tool_visual):
+			inv.tool_upgraded.connect(update_tool_visual)
+		if not inv.rifle_unlocked.is_connected(update_rifle_visual):
+			inv.rifle_unlocked.connect(update_rifle_visual)
+		if not inv.perk_unlocked.is_connected(_on_perk_unlocked):
+			inv.perk_unlocked.connect(_on_perk_unlocked)
 		update_tool_visual(inv.equipped_tool_tier)
 		update_rifle_visual()
 		update_drone_visual()
@@ -61,6 +64,25 @@ func _ready() -> void:
 	if whm != null and not whm.hop_completed.is_connected(_on_headlamp_hop_completed):
 		whm.hop_completed.connect(_on_headlamp_hop_completed)
 	refresh_headlamp()
+
+func _exit_tree() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv != null:
+		if inv.tool_upgraded.is_connected(update_tool_visual):
+			inv.tool_upgraded.disconnect(update_tool_visual)
+		if inv.rifle_unlocked.is_connected(update_rifle_visual):
+			inv.rifle_unlocked.disconnect(update_rifle_visual)
+		if inv.perk_unlocked.is_connected(_on_perk_unlocked):
+			inv.perk_unlocked.disconnect(_on_perk_unlocked)
+	var dnc = get_node_or_null("/root/DayNightCycle")
+	if dnc != null and dnc.phase_changed.is_connected(_on_headlamp_phase_changed):
+		dnc.phase_changed.disconnect(_on_headlamp_phase_changed)
+	var whm = get_node_or_null("/root/WorldHopManager")
+	if whm != null and whm.hop_completed.is_connected(_on_headlamp_hop_completed):
+		whm.hop_completed.disconnect(_on_headlamp_hop_completed)
+
+func _on_perk_unlocked(_pid: String) -> void:
+	update_drone_visual()
 
 func _setup_headlamp() -> void:
 	if headlamp_light != null:

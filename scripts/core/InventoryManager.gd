@@ -124,6 +124,26 @@ const STAT_RECIPES: Array[Dictionary] = [
 ]
 
 func _ready() -> void:
+	load_saved_data()
+
+func reset_state() -> void:
+	inventory.clear()
+	inventory["scrap_grenade"] = 2
+	equipped_tool_tier = 1
+	equipped_tool_damage = 25.0
+	unlocked_perks.clear()
+	has_rifle = false
+	stat_upgrades = {"hp_lv": 0, "stam_lv": 0, "dmg_lv": 0}
+	tool_upgraded.emit(1)
+	stats_upgraded.emit()
+
+func load_saved_data() -> void:
+	inventory.clear()
+	unlocked_perks.clear()
+	stat_upgrades = {"hp_lv": 0, "stam_lv": 0, "dmg_lv": 0}
+	equipped_tool_tier = 1
+	equipped_tool_damage = 25.0
+	has_rifle = false
 	var save = get_node_or_null("/root/SaveSystem")
 	if save != null:
 		if not save.saved_inventory.is_empty():

@@ -1006,20 +1006,17 @@ func _on_new_game_pressed() -> void:
 		save.reset_save()
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv != null:
-		inv.inventory.clear()
-		inv.unlocked_perks.clear()
-		inv.has_rifle = false
-		inv.upgrade_tool(1, 25.0)
+		inv.reset_state()
 	var wp = get_node_or_null("/root/WorldProgression")
 	if wp != null:
 		wp.reset_state()
+	if is_instance_valid(_player_ref) and _player_ref.has_method("_apply_perks"):
+		_player_ref._apply_perks()
 	victory_overlay.visible = false
 	pause_overlay.visible = false
 	var whm = get_node_or_null("/root/WorldHopManager")
 	if whm != null:
 		whm.load_initial_region(1)
-	if inv != null:
-		inv.add_item("scrap_grenade", 2)
 	_refresh_rifle_ui()
 	_update_inventory_display()
 	_update_objective()
