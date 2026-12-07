@@ -95,6 +95,9 @@ var _boss_ring_mat: StandardMaterial3D = null
 var _boss_enraged: bool = false
 var _boss_summoned: bool = false
 var _boss_phase3_triggered: bool = false
+var _boss_special_cooldown: float = 0.0
+var _exploder_armed: bool = false
+var _exploder_detonated: bool = false
 var _burn_timer: float = 0.0
 var _burn_dps: float = 0.0
 var _burn_tick_accum: float = 0.0
@@ -515,6 +518,15 @@ func _state_chase(delta: float) -> void:
 				audio_r.play_cue("laser")
 		return
 
+	if is_boss and (_boss_enraged or _boss_phase3_triggered) and _boss_special_cooldown <= 0.0 and dist <= 11.0:
+		var phase_num: int = 3 if _boss_phase3_triggered else 2
+		_boss_special_cooldown = 5.5 if phase_num >= 3 else 7.5
+		BOSS_BEHAVIORS.trigger_periodic_special(self, player, phase_num)
+
+	if is_exploder and not _exploder_armed and dist <= 2.3:
+		_arm_exploder()
+		return
+
 	if dist <= attack_range + 0.5:
 		velocity.x = 0.0
 		velocity.z = 0.0
@@ -569,6 +581,13 @@ func _state_attack(delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 15.0 * delta)
 	
 	# Perform attack
+	if is_exploder:
+		_arm_exploder()
+		return
+	if is_boss and (_boss_enraged or _boss_phase3_triggered) and _boss_special_cooldown <= 0.0:
+		var phase_num: int = 3 if _boss_phase3_triggered else 2
+		_boss_special_cooldown = 5.5 if phase_num >= 3 else 7.5
+		BOSS_BEHAVIORS.trigger_periodic_special(self, player, phase_num)
 	if _warn_ring != null:
 		_warn_ring.visible = false
 	_attack_timer = attack_cooldown
@@ -761,13 +780,19 @@ func _pick_new_wander_target() -> void:
 	var angle = _rng.randf() * TAU
 	var dist = _rng.randf_range(5.0, patrol_radius)
 	_wander_target = _spawn_origin + Vector3(cos(angle), 0, sin(angle)) * dist
+	var parent_node = get_parent()
+	if parent_node != null and parent_node.get("arena_bounds") is Rect2:
+		var ab: Rect2 = parent_node.get("arena_bounds")
+		_wander_target.x = clampf(_wander_target.x, ab.position.x + 1.0, ab.end.x - 1.0)
+		_wander_target.z = clampf(_wander_target.z, ab.position.y + 1.0, ab.end.y - 1.0)
 	
 	# Ensure target is on navmesh/ground
-	var space_state = get_world_3d().direct_space_state
-	var query = PhysicsRayQueryParameters3D.create(_wander_target + Vector3(0, 10, 0), _wander_target - Vector3(0, 20, 0))
-	var result = get_world_3d().direct_space_state.intersect_ray(query)
-	if result:
-		_wander_target = result.position
+	var w3d := get_world_3d()
+	if w3d != null and w3d.direct_space_state != null:
+		var query = PhysicsRayQueryParameters3D.create(_wander_target + Vector3(0, 10, 0), _wander_target - Vector3(0, 20, 0))
+		var result = w3d.direct_space_state.intersect_ray(query)
+		if result:
+			_wander_target = result.position
 
 func _set_state(new_state: int) -> void:
 	if new_state == current_state:
@@ -853,6 +878,8 @@ func _update_timers(delta: float) -> void:
 		_invulnerable_timer -= delta
 	if _corrosion_timer > 0.0:
 		_corrosion_timer -= delta
+	if _boss_special_cooldown > 0.0:
+		_boss_special_cooldown -= delta
 	if _knockback_velocity.length() > 0.0:
 		_knockback_velocity = _knockback_velocity.lerp(Vector3.ZERO, delta * 5.0)
 	if _burn_timer > 0.0 and current_health > 0.0 and current_state != ZombieState.DEAD:
@@ -864,6 +891,7 @@ func _update_timers(delta: float) -> void:
 			if _hp_bar != null:
 				_hp_bar.set_ratio(current_health / max(max_health, 1.0))
 			DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.8, 0), Palette.PRIMARY, 3, 1.5, 0.3)
+			_check_boss_phases()
 			if current_health <= 0.0:
 				_die()
 
@@ -876,6 +904,7 @@ func _trigger_overload() -> void:
 		_hp_bar.set_ratio(current_health / max(max_health, 1.0))
 	DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.8, 0), Palette.INFO, 10, 4.5, 0.65)
 	FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.3, 0), "OVERLOAD! -35", Palette.ACCENT, 38)
+	_check_boss_phases()
 	if current_health <= 0.0:
 		_die()
 
@@ -1010,14 +1039,14 @@ func hit(damage: float, attacker_hardness: int = 1, knockback: Vector3 = Vector3
 	var eff_dmg: float = damage * (1.25 if _corrosion_timer > 0.0 else 1.0)
 	current_health = max(0.0, current_health - eff_dmg)
 	_last_damage_time = Time.get_ticks_msec()
-	_last_hit_direction = (global_position - knockback).normalized() if knockback != Vector3.ZERO else Vector3.ZERO
+	_last_hit_direction = -knockback.normalized() if knockback != Vector3.ZERO else Vector3.ZERO
 	
 	if _hp_bar != null:
 		_hp_bar.set_ratio(current_health / max(max_health, 1.0))
 	
-	# Stagger chance (guaranteed on heavy hits or strong knockback)
+	# Stagger chance (non-bosses stagger on heavy hits or knockback; bosses resist full stagger)
 	var did_stagger := false
-	if current_health > 0.0 and (eff_dmg >= 45.0 or knockback.length() >= 8.0 or randf() < 0.3):
+	if not is_boss and current_health > 0.0 and (eff_dmg >= 45.0 or knockback.length() >= 8.0 or randf() < 0.3):
 		_stagger_timer = max(_stagger_timer, 0.45 if (eff_dmg >= 45.0 or knockback.length() >= 8.0) else 0.3)
 		_set_state(ZombieState.STAGGER)
 		did_stagger = true
@@ -1038,11 +1067,25 @@ func hit(damage: float, attacker_hardness: int = 1, knockback: Vector3 = Vector3
 	
 	# Visual feedback
 	_play_hit_effect()
+	_check_boss_phases()
+	
+	if current_health <= 0.0:
+		_die()
+		return {"success": true, "destroyed": true, "health": 0.0}
+	
+	return {"success": true, "destroyed": false, "health": current_health}
 
-	if is_boss and not _boss_enraged and current_health > 0.0 and current_health <= max_health * 0.5:
+const BOSS_BEHAVIORS := preload("res://scripts/combat/EnemyBossBehaviors.gd")
+
+func _check_boss_phases() -> void:
+	if not is_boss or current_health <= 0.0:
+		return
+	var phase: int = BOSS_BEHAVIORS.get_boss_phase(current_health, max_health)
+	if not _boss_enraged and phase >= 2:
 		_boss_enraged = true
 		_enraged = true
 		move_speed *= 1.22
+		_boss_special_cooldown = 7.5
 		if _boss_ring_mat != null:
 			_boss_ring_mat.albedo_color = Palette.DANGER
 			_boss_ring_mat.emission = Palette.DANGER
@@ -1052,21 +1095,57 @@ func hit(damage: float, attacker_hardness: int = 1, knockback: Vector3 = Vector3
 			audio_boss.play_cue("boss_enrage")
 		FloatingText.spawn(get_parent(), global_position + Vector3(0, 2.5, 0), "BOSS ENRAGED!", Palette.DANGER, 44)
 		DebrisBurst.spawn(get_parent(), global_position + Vector3(0, 0.4, 0), Palette.DANGER, 14, 5.2, 0.7)
-		var p_slam = _get_player()
-		if p_slam != null and global_position.distance_to(p_slam.global_position) <= 4.0 and p_slam.has_method("take_damage"):
-			p_slam.take_damage(15.0)
-		_trigger_boss_phase2_special(p_slam)
-	if is_boss and not _boss_phase3_triggered and current_health > 0.0 and current_health <= max_health * 0.25:
+		_trigger_boss_phase2_special(_get_player())
+	if not _boss_phase3_triggered and phase >= 3:
 		_boss_phase3_triggered = true
+		_boss_special_cooldown = 5.5
 		BOSS_BEHAVIORS.trigger_phase3_pulse(self, _get_player())
-	
-	if current_health <= 0.0:
-		_die()
-		return {"success": true, "destroyed": true, "health": 0.0}
-	
-	return {"success": true, "destroyed": false, "health": current_health}
 
-const BOSS_BEHAVIORS := preload("res://scripts/combat/EnemyBossBehaviors.gd")
+func _arm_exploder() -> void:
+	if _exploder_armed or _exploder_detonated:
+		return
+	_exploder_armed = true
+	velocity = Vector3.ZERO
+	var parent_node := get_parent()
+	if parent_node != null:
+		FloatingText.spawn(parent_node, global_position + Vector3(0, 2.1, 0), "DETONATING!", Palette.DANGER, 36)
+		BOSS_BEHAVIORS._spawn_telegraph_ring(parent_node, global_position, 3.6, Palette.DANGER, 0.45)
+	if is_inside_tree():
+		var tw := create_tween()
+		tw.tween_interval(0.45)
+		tw.tween_callback(func():
+			if is_instance_valid(self) and not _exploder_detonated:
+				_detonate_exploder(true)
+		)
+	else:
+		_detonate_exploder(true)
+
+func _detonate_exploder(kill_self: bool = true) -> void:
+	if _exploder_detonated:
+		return
+	_exploder_detonated = true
+	var parent_node := get_parent()
+	var pos := global_position
+	if parent_node != null:
+		DebrisBurst.spawn(parent_node, pos + Vector3(0, 0.7, 0), Palette.DANGER, 16, 6.2, 0.75)
+		FloatingText.spawn(parent_node, pos + Vector3(0, 2.2, 0), "EXPLODER BLAST!", Palette.DANGER, 42)
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play("break", 0.08)
+	var player := _get_player()
+	if player != null and is_instance_valid(player) and player.has_method("take_damage"):
+		var delta_vec := player.global_position - pos
+		delta_vec.y = 0.0
+		if delta_vec.length() <= 3.6:
+			var kb_dir := delta_vec.normalized() if delta_vec.length_squared() > 0.001 else Vector3.FORWARD
+			player.take_damage(attack_damage * 1.4, kb_dir * 7.5)
+	if is_inside_tree():
+		for b in get_tree().get_nodes_in_group("breakable"):
+			if b is BreakableObject and is_instance_valid(b) and b.global_position.distance_to(pos) <= 3.6:
+				b.hit(35.0, maxi(2, hardness_tier))
+	if kill_self and current_health > 0.0 and current_state != ZombieState.DEAD:
+		current_health = 0.0
+		_die()
 
 func _trigger_boss_phase2_special(player_ref: Node3D) -> void:
 	if _boss_summoned:
@@ -1125,6 +1204,8 @@ func _play_hit_effect() -> void:
 func _die() -> void:
 	current_health = 0.0
 	_set_state(ZombieState.DEAD)
+	if is_exploder and not _exploder_detonated:
+		_detonate_exploder(false)
 	
 	# Remove from horde
 	if horde_id >= 0:
