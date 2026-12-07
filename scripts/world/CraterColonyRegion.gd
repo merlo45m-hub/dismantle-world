@@ -106,21 +106,21 @@ func _ready() -> void:
 	add_landmark("terrain_mesa_l", Vector3(-28.0, 0, 38.0), 0.0, 1.5)
 	add_landmark("terrain_mesa_l", Vector3(28.0, 0, 38.0), 0.0, 1.5)
 
-	# Volcanic peaks breakables
-	add_breakable(14, "terrain_jagged_peak_xl", Vector3(-32.0, 0, -32.0), 6, 400.0, "scrap_rock", 5, 7, Vector3(5.0, 4.0, 5.0), 2.5, "fusion_cell", 1)
-	add_breakable(15, "terrain_jagged_peak_l", Vector3(28.0, 0, 33.0), 5, 280.0, "scrap_rock", 4, 6, Vector3(4.0, 3.5, 4.0), 2.0)
+	# Volcanic peaks breakables (inside perimeter bounds x∈[-24,24], z∈[-27,21])
+	add_breakable(14, "terrain_jagged_peak_xl", Vector3(-21.5, 0, -23.5), 6, 400.0, "scrap_rock", 5, 7, Vector3(5.0, 4.0, 5.0), 2.5, "fusion_cell", 1)
+	add_breakable(15, "terrain_jagged_peak_l", Vector3(21.5, 0, 18.0), 5, 280.0, "scrap_rock", 4, 6, Vector3(4.0, 3.5, 4.0), 2.0)
 
 	# Glacial moraine breakables
-	add_breakable(16, "terrain_glacial_moraine_l", Vector3(-30.0, 0, -36.0), 4, 180.0, "scrap_rock", 3, 5, Vector3(3.5, 2.5, 3.5), 1.8, "brick_fragment", 3)
-	add_breakable(17, "terrain_glacial_moraine_l", Vector3(30.0, 0, -36.0), 4, 180.0, "scrap_rock", 3, 5, Vector3(3.5, 2.5, 3.5), 1.8, "brick_fragment", 3)
+	add_breakable(16, "terrain_glacial_moraine_l", Vector3(-15.5, 0, -24.0), 4, 180.0, "scrap_rock", 3, 5, Vector3(3.5, 2.5, 3.5), 1.8, "brick_fragment", 3)
+	add_breakable(17, "terrain_glacial_moraine_l", Vector3(15.5, 0, -24.0), 4, 180.0, "scrap_rock", 3, 5, Vector3(3.5, 2.5, 3.5), 1.8, "brick_fragment", 3)
 
 	# Mesa breakables
-	add_breakable(18, "terrain_mesa_l", Vector3(-26.0, 0, 36.0), 5, 250.0, "scrap_concrete", 5, 7, Vector3(4.5, 3.0, 4.5), 2.2, "industrial_nails", 2)
-	add_breakable(19, "terrain_mesa_l", Vector3(26.0, 0, 36.0), 5, 250.0, "scrap_concrete", 5, 7, Vector3(4.5, 3.0, 4.5), 2.2, "industrial_nails", 2)
+	add_breakable(18, "terrain_mesa_l", Vector3(-20.5, 0, 18.5), 5, 250.0, "scrap_concrete", 5, 7, Vector3(4.5, 3.0, 4.5), 2.2, "industrial_nails", 2)
+	add_breakable(19, "terrain_mesa_l", Vector3(15.0, 0, 18.5), 5, 250.0, "scrap_concrete", 5, 7, Vector3(4.5, 3.0, 4.5), 2.2, "industrial_nails", 2)
 
 	# North-East Reactor Vault sub-zone (Tier 5-6 high-value salvage)
-	add_breakable(20, "metal_tank", Vector3(22.0, 0, -22.0), 6, 360.0, "titanium_scrap", 4, 6, Vector3(2.4, 2.8, 2.4), 1.4, "fusion_cell", 2)
-	add_breakable(21, "crate_large", Vector3(25.5, 0, -20.5), 5, 240.0, "electronic_board", 3, 5, Vector3(1.5, 1.5, 1.5), 1.35, "superconductor", 1)
-	add_breakable(22, "barricade", Vector3(19.0, 0, -20.0), 4, 170.0, "scrap_metal", 4, 6, Vector3(2.2, 1.3, 0.9), 1.2)
-	add_explosive_barrel(23, Vector3(23.5, 0, -18.5))
-	add_enemy("Reactor Guard", Vector3(23.5, 0.2, -24.5), 210.0, 4.2, 24.0, Palette.DANGER, "titanium_scrap", 3)
+	add_breakable(20, "tank", Vector3(21.0, 0, -21.0), 6, 360.0, "titanium_plate", 4, 6, Vector3(2.4, 2.8, 2.4), 1.4, "fusion_cell", 2)
+	add_breakable(21, "crate_large", Vector3(22.5, 0, -19.0), 5, 240.0, "electronic_board", 3, 5, Vector3(1.5, 1.5, 1.5), 1.35, "superconductor", 1)
+	add_breakable(22, "urban_barrier_damaged", Vector3(19.0, 0, -20.0), 4, 170.0, "scrap_metal", 4, 6, Vector3(2.2, 1.3, 0.9), 1.2)
+	add_explosive_barrel(23, Vector3(22.5, 0, -17.0))
+	add_enemy("Reactor Guard", Vector3(21.5, 0.2, -23.5), 210.0, 4.2, 24.0, Palette.DANGER, "titanium_plate", 3)

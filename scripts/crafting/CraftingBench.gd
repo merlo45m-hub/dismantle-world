@@ -40,9 +40,8 @@ func rest_and_save() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if bs != null and wp != null and inv != null:
 		var bid: String = "base_r%d" % int(wp.current_region)
-		var prod: Dictionary = bs.tick_automation(bid, 2.0)
-		for item_id in prod:
-			inv.add_item(str(item_id), int(prod[item_id]))
+		bs.tick_automation(bid, 2.0)
+		bs.collect_storage(bid)
 	var rested_to_dawn: bool = false
 	var dnc = get_node_or_null("/root/DayNightCycle")
 	if dnc != null and (dnc.is_night() or dnc.is_dusk()):

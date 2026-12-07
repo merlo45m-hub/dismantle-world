@@ -40,10 +40,20 @@ static func spawn_mesh(parent: Node3D, sid: String, gpos: Vector3, turret_script
 				mat.metallic = 0.35
 		mat.roughness = 0.42
 		bm.material = mat
+		var body := StaticBody3D.new()
+		body.name = "BaseStruct_%s" % sid
+		body.collision_layer = 1
+		body.collision_mask = 0
+		body.position = Vector3(gpos.x, bm.size.y * 0.5, gpos.z)
 		mi.mesh = bm
-		mi.position = Vector3(gpos.x, bm.size.y * 0.5, gpos.z)
 		mi.visibility_range_end = 75.0
-		parent.add_child(mi)
+		body.add_child(mi)
+		var col := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = bm.size
+		col.shape = shape
+		body.add_child(col)
+		parent.add_child(body)
 
 static func bind_region(region: Node3D) -> void:
 	var bs = region.get_node_or_null("/root/BaseSystem")

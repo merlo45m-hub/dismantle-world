@@ -120,13 +120,13 @@ func _ready() -> void:
 	add_explosive_barrel(24, Vector3(-5.0, 0, -11.5))
 	add_explosive_barrel(25, Vector3(5.0, 0, -11.5))
 
-	# Rolling hills breakables
-	add_breakable(26, "terrain_rolling_hill_l", Vector3(-28.0, 0, -28.0), 3, 120.0, "scrap_rock", 3, 4, Vector3(3.0, 2.5, 3.0), 1.5)
-	add_breakable(27, "terrain_rolling_hill_m", Vector3(26.0, 0, 28.0), 2, 80.0, "scrap_rock", 2, 3, Vector3(2.0, 1.5, 2.0), 1.3)
+	# Rolling hills breakables (inside perimeter bounds x∈[-24,24], z∈[-24,20])
+	add_breakable(26, "terrain_rolling_hill_l", Vector3(-21.0, 0, -21.0), 3, 120.0, "scrap_rock", 3, 4, Vector3(3.0, 2.5, 3.0), 1.5)
+	add_breakable(27, "terrain_rolling_hill_m", Vector3(21.0, 0, 17.0), 2, 80.0, "scrap_rock", 2, 3, Vector3(2.0, 1.5, 2.0), 1.3)
 
 	# Mesa breakables
-	add_breakable(28, "terrain_mesa_l", Vector3(-23.0, 0, -33.0), 4, 200.0, "scrap_concrete", 5, 7, Vector3(4.0, 3.0, 4.0), 2.0, "industrial_nails", 2)
-	add_breakable(29, "terrain_mesa_l", Vector3(23.0, 0, -33.0), 4, 200.0, "scrap_concrete", 5, 7, Vector3(4.0, 3.0, 4.0), 2.0, "industrial_nails", 2)
+	add_breakable(28, "terrain_mesa_l", Vector3(-19.5, 0, -21.5), 4, 200.0, "scrap_concrete", 5, 7, Vector3(4.0, 3.0, 4.0), 2.0, "industrial_nails", 2)
+	add_breakable(29, "terrain_mesa_l", Vector3(19.5, 0, -21.5), 4, 200.0, "scrap_concrete", 5, 7, Vector3(4.0, 3.0, 4.0), 2.0, "industrial_nails", 2)
 
 	# Hills chain breakable
-	add_breakable(30, "terrain_rolling_hills_chain_m", Vector3(0, 0, -38.0), 3, 180.0, "scrap_rock", 4, 5, Vector3(5.0, 2.0, 5.0), 1.8)
+	add_breakable(30, "terrain_rolling_hills_chain_m", Vector3(0, 0, -21.5), 3, 180.0, "scrap_rock", 4, 5, Vector3(5.0, 2.0, 5.0), 1.8)

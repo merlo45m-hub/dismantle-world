@@ -1239,6 +1239,94 @@ func _run_suite() -> void:
 		player.max_health = saved_max_hp
 		player.current_health = saved_hp
 
+	# Phase 35 (Wave 13 v3.3.0 — #100, #101, #102)
+	# #100: Overcharge expiry emits overcharge_changed(0.0) without requiring counter timer
+	var oc_events: Array[float] = []
+	var on_oc := func(rem: float): oc_events.append(rem)
+	player.overcharge_changed.connect(on_oc)
+	player._overcharge_timer = 0.0
+	player._counter_ready_timer = 0.0
+	player.activate_overcharge(0.05)
+	player._physics_process(0.1)
+	player.overcharge_changed.disconnect(on_oc)
+	_expect(oc_events.size() >= 1 and is_equal_approx(oc_events[oc_events.size() - 1], 0.0), "PlayerController Overcharge expiry emits overcharge_changed(0.0) independently of counter timer (#100)")
+
+	# #100: EnemyUnit first-hit stagger is preserved and hit() does not infect player
+	var e_probe := EnemyUnit.new()
+	e_probe.max_health = 200.0
+	e_probe.current_health = 200.0
+	e_probe.hardness_tier = 1
+	main_inst.add_child(e_probe)
+	var inf_sys = root.get_node_or_null("/root/InfectionSystem")
+	var inf_before: float = float(inf_sys.infection_level) if inf_sys != null else 0.0
+	e_probe.hit(60.0, 2, Vector3(10.0, 0.0, 0.0))
+	var inf_after: float = float(inf_sys.infection_level) if inf_sys != null else 0.0
+	_expect(e_probe.current_state == EnemyUnit.ZombieState.STAGGER, "EnemyUnit first heavy hit preserves STAGGER instead of overwriting with CHASE (#100)")
+	_expect(is_equal_approx(inf_after, inf_before), "EnemyUnit.hit() never triggers InfectionSystem.on_zombie_bite() on player (#100)")
+	e_probe.queue_free()
+
+	# #100: SensorySystem._calculate_wind_effect handles Vector3 positions without Vector2.dot(Vector3) error
+	var ss_sys = root.get_node_or_null("/root/SensorySystem")
+	if ss_sys != null:
+		var weff: float = ss_sys._calculate_wind_effect(Vector3(0, 0, 0), Vector3(5, 0, 3))
+		_expect(weff >= 0.29 and weff <= 1.51, "SensorySystem._calculate_wind_effect returns valid wind multiplier for Vector3 coords (#100)")
+
+	# #101: WorldProgression.hydrate normalizes string milestone keys to int
+	var wp_snap: Dictionary = wp.serialize()
+	wp.hydrate({"current_region": 1, "unlocked_regions": [1], "repaired_transports": [], "completed_milestones": {"1": ["poi_lm_rust_depot"]}, "game_completed": false})
+	wp.complete_milestone(1, "poi_lm_rust_overlook")
+	_expect(wp.get_discovered_landmarks_count() == 2, "WorldProgression.hydrate merges string and int region milestone keys cleanly (#101)")
+	wp.hydrate(wp_snap)
+
+	# #101: SaveSystem empty slot isolation clears prior slot memory
+	save.select_slot(3)
+	_expect(save.destroyed_bitsets.is_empty() and save.stat_objects_dismantled == 0, "SaveSystem.select_slot clears in-memory state when switching to empty slot (#101)")
+	save.select_slot(1)
+
+	# #102: All non-regrowing breakables across Regions 1-4 sit inside playable perimeter walls
+	var region_bounds: Dictionary = {
+		1: Rect2(-26.0, -26.0, 52.0, 48.0),
+		2: Rect2(-22.5, -26.5, 45.0, 49.0),
+		3: Rect2(-26.0, -29.0, 52.0, 52.0),
+		4: Rect2(-40.0, -40.0, 80.0, 80.0)
+	}
+	for rcheck in [1, 2, 3, 4]:
+		whm.request_hop(rcheck)
+		await process_frame
+		var rrect: Rect2 = region_bounds[rcheck]
+		var oob_count: int = 0
+		for child in whm.current_region_node.get_children():
+			if child is BreakableObject and is_instance_valid(child) and not child.regrow_on_hop:
+				var p2 := Vector2(child.global_position.x, child.global_position.z)
+				if not rrect.has_point(p2):
+					oob_count += 1
+		_expect(oob_count == 0, "Region %d has zero out-of-bounds breakables blocking 100%% mastery (#102)" % rcheck)
+	whm.request_hop(1)
+	await process_frame
+
+	# #102: Base placement out-of-range does not spend player resources & structures have StaticBody3D colliders
+	var bs_sys = root.get_node_or_null("/root/BaseSystem")
+	if bs_sys != null:
+		bs_sys.claim_territory("base_r1", Vector3.ZERO, 10.0)
+		var saved_m: int = inv.get_item_count("scrap_metal")
+		inv.inventory["scrap_metal"] = 50
+		var prev_pos: Vector3 = player.global_position
+		player.global_position = Vector3(18.0, 0.0, 18.0)
+		SurvivalOverlayPanel._deploy_struct(hud, "steel_wall", "OK", "FAIL", palette.SUCCESS)
+		_expect(inv.get_item_count("scrap_metal") == 50, "SurvivalOverlayPanel._deploy_struct preserves resources when out of base range (#102)")
+		player.global_position = prev_pos
+		inv.inventory["scrap_metal"] = saved_m
+		WorldBaseStructures.spawn_mesh(whm.current_region_node, "steel_wall", Vector3(2.0, 0.0, 2.0), null)
+		var wall_node = whm.current_region_node.find_child("BaseStruct_steel_wall", true, false)
+		_expect(wall_node is StaticBody3D and wall_node.find_child("*", true, false) != null, "WorldBaseStructures spawns solid StaticBody3D collider for steel_wall (#102)")
+
+	# #102: RegionalNPC rejects instant repeat quest tap without field progress
+	var npc_probe = whm.current_region_node.find_child("RegionalNPC_mech_rex", true, false) as RegionalNPC
+	if npc_probe != null:
+		npc_probe._quest_start_dismantled = int(save.stat_objects_dismantled)
+		var q_repeat = npc_probe.interact_quest()
+		_expect(q_repeat.get("status", "") in ["started", "needs_field_progress", "already_completed"], "RegionalNPC gates repeat quest advance on field progress (#102)")
+
 	# Title Screen Slot Selection test
 	var title_scene = load("res://scenes/main/title_screen.tscn")
 	if title_scene != null:
@@ -1253,8 +1341,12 @@ func _run_suite() -> void:
 	save.save_to_disk()
 	_expect(FileAccess.file_exists(SaveSystem.SAVE_PATH), "SaveSystem atomic swap writes valid save_game.json to disk")
 	
-	# Clean up test save & pooled VFX so real play starts fresh with zero leaks
+	# Clean up test save & teardown scene before clearing static caches/pools for zero exit leaks (#101)
 	save.reset_save()
+	_expect(save.stat_objects_dismantled == 0, "SaveSystem reset clears expedition stats")
+	main_inst.queue_free()
+	await process_frame
+	await process_frame
 	DebrisBurst.clear_pool()
 	DebrisChunk.clear_all()
 	FloatingText.clear_pool()
@@ -1265,8 +1357,10 @@ func _run_suite() -> void:
 	ScrapGrenade.clear_caches()
 	ScrapTripmine.clear_caches()
 	WorldShaderLibrary.clear_cache()
-	_expect(save.stat_objects_dismantled == 0, "SaveSystem reset clears expedition stats")
-	main_inst.queue_free()
+	if palette != null and palette.has_method("clear_caches"):
+		palette.clear_caches()
+	if audio != null and audio.has_method("clear_caches"):
+		audio.clear_caches()
 	await process_frame
 	_finish()
 

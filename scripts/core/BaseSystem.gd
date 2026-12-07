@@ -48,6 +48,15 @@ func claim_territory(base_id: String, center: Vector3, radius: float = 16.0) -> 
 	base_claimed.emit(base_id, center)
 	return true
 
+func can_place_structure(base_id: String, structure_id: String, world_pos: Vector3, grid_size: float = 2.0) -> bool:
+	if not bases.has(base_id) or not STRUCTURE_CATALOG.has(structure_id):
+		return false
+	var snapped: Vector3 = snap_to_grid(world_pos, grid_size)
+	var b: Dictionary = bases[base_id]
+	var center_arr: Array = b["center"]
+	var center: Vector3 = Vector3(float(center_arr[0]), float(center_arr[1]), float(center_arr[2]))
+	return snapped.distance_to(center) <= float(b["radius"])
+
 func place_structure(base_id: String, structure_id: String, world_pos: Vector3, grid_size: float = 2.0) -> Dictionary:
 	if not bases.has(base_id) or not STRUCTURE_CATALOG.has(structure_id):
 		return {"success": false, "reason": "invalid_base_or_structure"}

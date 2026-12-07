@@ -219,8 +219,8 @@ func _ready() -> void:
 	
 	# === TIER 3-4 BREAKABLES (Sculptures & monuments) ===
 	
-	# Decorative sculptures (Tier 3 - Heavy Wood & Stone)
-	add_breakable(11, "chimney", Vector3(-10.0, 0, 20.0), 3, 100.0, "stone_chunk", 3, 5, Vector3(1.5, 2.5, 1.5), 1.6, "brick_fragment", 2)
+	# Decorative sculptures (Tier 3 - Heavy Wood & Stone; offset from LinkTower at (-10, 20))
+	add_breakable(11, "chimney", Vector3(-14.0, 0, 20.0), 3, 100.0, "stone_chunk", 3, 5, Vector3(1.5, 2.5, 1.5), 1.6, "brick_fragment", 2)
 	add_breakable(12, "chimney", Vector3(10.0, 0, 20.0), 3, 100.0, "stone_chunk", 3, 5, Vector3(1.5, 2.5, 1.5), 1.6, "brick_fragment", 2)
 	
 	# Fountain elements (Tier 3)
@@ -236,16 +236,16 @@ func _ready() -> void:
 	add_breakable(16, "tank", Vector3(-12.0, 0, 30.0), 4, 160.0, "copper_wire", 4, 5, Vector3(2.0, 2.5, 2.0), 1.5, "induction_motor", 1)
 	add_breakable(17, "tank", Vector3(12.0, 0, 30.0), 4, 160.0, "copper_wire", 4, 5, Vector3(2.0, 2.5, 2.0), 1.5, "induction_motor", 1)
 	
-	# === TIER 5-6 BREAKABLES (Major landmarks - BREAKABLE VARIANTS) ===
+	# === TIER 5-6 BREAKABLES (Major landmarks - offset from static landmarks & bosses) ===
 	
 	# Cloud Gate (The Bean) - Tier 6 EXOTIC_ALLOYS - THE ULTIMATE PRIZE
-	add_breakable_cloud_gate(18, Vector3(0, 0, 5.0), 0.0, 1.0)
+	add_breakable_cloud_gate(18, Vector3(-6.5, 0, 1.5), 0.0, 1.0)
 	
-	# Willis Tower base section - Tier 6 EXOTIC_ALLOYS
-	add_breakable_willis_tower(19, Vector3(35.0, 0, -40.0), 0.0, 0.8)
+	# Willis Tower base section - Tier 6 EXOTIC_ALLOYS (inside perimeter bounds)
+	add_breakable_willis_tower(19, Vector3(31.0, 0, -32.0), 0.0, 0.8)
 	
 	# Carbide & Carbon crown - Tier 5 REINFORCED_COMPOSITE
-	add_breakable_carbon_carbon(20, Vector3(15.0, 0, -20.0), 0.0, 0.8)
+	add_breakable_carbon_carbon(20, Vector3(19.0, 0, -16.0), 0.0, 0.8)
 	
 	# === REGENERATING SCRAP PILES ===
 	add_scrap_pile(Vector3(-6.0, 0, 10.0), "scrap_wood")
@@ -261,9 +261,9 @@ func _ready() -> void:
 	
 	# === POINTS OF INTEREST & LANDMARK ZONES ===
 	add_poi("chi_millennium_park", Vector3(-5.0, 0, 12.0), "Millennium Park Cache", "superconductor", 2)
-	add_poi("chi_bean_undercroft", Vector3(0, 0, 5.0), "Bean Undercroft Vault", "fusion_cell", 1)
-	add_poi("chi_crown_jewels", Vector3(15.0, 0, -20.0), "Carbide Crown Jewels", "ceramic_turbine", 2)
-	add_poi("chi_antenna_array", Vector3(35.0, 0, -40.0), "Willis Antenna Array", "superconductor", 3)
+	add_poi("chi_bean_undercroft", Vector3(0.0, 0, 1.0), "Bean Undercroft Vault", "fusion_cell", 1)
+	add_poi("chi_crown_jewels", Vector3(11.5, 0, -17.5), "Carbide Crown Jewels", "ceramic_turbine", 2)
+	add_poi("chi_antenna_array", Vector3(28.0, 0, -35.0), "Willis Antenna Array", "superconductor", 3)
 	add_landmark_zone("lm_chi_cloud_gate", Vector3(0.0, 0, 8.5), "Cloud Gate (The Bean)", "superconductor", 2)
 	add_landmark_zone("lm_chi_willis_plaza", Vector3(26.0, 0, -28.0), "Willis Tower Plaza", "fusion_cell", 1)
 	add_landmark_zone("lm_chi_riverwalk", Vector3(0.0, 0, -34.0), "Michigan Ave Riverwalk", "overcharge", 1)
@@ -280,9 +280,9 @@ func _ready() -> void:
 	add_enemy("Facade Guardian B", Vector3(15.0, 0.2, 18.0), 140.0, 3.2, 14.0, Palette.DANGER, "copper_wire", 3)
 	add_enemy("Ornament Sentinel", Vector3(0.0, 0.2, -12.0), 160.0, 3.0, 15.0, Palette.WARNING, "copper_wire", 3, "", 0, false, true)
 	
-	# Tier 5-6: Landmark bosses
-	add_enemy("Bean Warden", Vector3(0.0, 0.2, 5.0), 300.0, 2.5, 22.0, Palette.PRIMARY, "superconductor", 4, "fusion_cell", 1, true)
-	add_enemy("Skyway Warden", Vector3(35.0, 0.2, -40.0), 320.0, 2.2, 24.0, Palette.WARNING, "superconductor", 4, "fusion_cell", 1, true)
+	# Tier 5-6: Landmark bosses (clear of landmark colliders & inside walls)
+	add_enemy("Bean Warden", Vector3(6.5, 0.2, 2.0), 300.0, 2.5, 22.0, Palette.PRIMARY, "superconductor", 4, "fusion_cell", 1, true)
+	add_enemy("Skyway Warden", Vector3(24.0, 0.2, -33.0), 320.0, 2.2, 24.0, Palette.WARNING, "superconductor", 4, "fusion_cell", 1, true)
 	
 	# === ATMOSPHERE PARTICLES ===
 	# Cool blue ambient particles for blue hour
@@ -306,12 +306,12 @@ func _ready() -> void:
 	add_crystal_cluster(Vector3(-8.0, 0, 5.0), Color(0.102, 0.353, 0.541))
 	add_crystal_cluster(Vector3(8.0, 0, 5.0), Color(0.102, 0.353, 0.541))
 
-	# Rolling hills breakables
-	add_breakable(21, "terrain_rolling_hill_m", Vector3(-32.0, 0, -38.0), 2, 80.0, "scrap_rock", 2, 3, Vector3(2.0, 1.5, 2.0), 1.3)
-	add_breakable(22, "terrain_rolling_hill_s", Vector3(40.0, 0, 28.0), 1, 40.0, "scrap_rock", 1, 2, Vector3(1.2, 1.0, 1.2), 1.1)
+	# Rolling hills breakables (inside perimeter bounds x∈[-38,38], z∈[-38,38])
+	add_breakable(21, "terrain_rolling_hill_m", Vector3(-32.0, 0, -35.0), 2, 80.0, "scrap_rock", 2, 3, Vector3(2.0, 1.5, 2.0), 1.3)
+	add_breakable(22, "terrain_rolling_hill_s", Vector3(35.0, 0, 28.0), 1, 40.0, "scrap_rock", 1, 2, Vector3(1.2, 1.0, 1.2), 1.1)
 
 	# Hills chain breakable
-	add_breakable(23, "terrain_rolling_hills_chain_m", Vector3(0, 0, -42.0), 3, 150.0, "scrap_rock", 3, 5, Vector3(4.0, 2.0, 4.0), 1.5)
+	add_breakable(23, "terrain_rolling_hills_chain_m", Vector3(0, 0, -35.0), 3, 150.0, "scrap_rock", 3, 5, Vector3(4.0, 2.0, 4.0), 1.5)
 
 	# Glacial moraine breakables
 	add_breakable(24, "terrain_glacial_moraine_m", Vector3(-36.0, 0, -36.0), 3, 120.0, "scrap_rock", 3, 4, Vector3(2.5, 2.0, 2.5), 1.4, "brick_fragment", 2)
@@ -329,7 +329,7 @@ func _ready() -> void:
 
 	# Loop Transit Checkpoint sub-zone (Tier 4-5 salvage & Loop Enforcer)
 	add_breakable(28, "crate_large", Vector3(23.0, 0, -23.0), 5, 220.0, "electronic_board", 3, 5, Vector3(1.5, 1.5, 1.5), 1.35, "superconductor", 1)
-	add_breakable(29, "barricade", Vector3(20.0, 0, -21.0), 4, 150.0, "scrap_metal", 4, 6, Vector3(2.2, 1.3, 0.9), 1.2)
+	add_breakable(29, "urban_barrier_damaged", Vector3(20.0, 0, -21.0), 4, 150.0, "scrap_metal", 4, 6, Vector3(2.2, 1.3, 0.9), 1.2)
 	add_breakable(31, "vehicle_ambulance", Vector3(-14.0, 0, 14.0), 4, 180.0, "electronic_board", 3, 5, Vector3(2.2, 2.0, 4.4), 1.35, "superconductor", 1)
 	add_breakable(32, "vehicle_firetruck", Vector3(16.0, 0, -10.0), 5, 240.0, "titanium_plate", 4, 6, Vector3(2.5, 2.4, 5.2), 1.35, "hydraulic_pump", 2)
 	add_landmark("urban_traffic_light", Vector3(-6.2, 0, 16.0), 0.0, 1.5)

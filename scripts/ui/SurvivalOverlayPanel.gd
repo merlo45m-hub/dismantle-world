@@ -207,6 +207,8 @@ static func _deploy_struct(hud: CanvasLayer, struct_id: String, ok_msg: String, 
 	var pos: Vector3 = hud._player_ref.global_position if is_instance_valid(hud._player_ref) else Vector3.ZERO
 	if bs == null or not bs.bases.has(bid):
 		hud.show_banner("CLAIM BASE FIRST", Palette.WARNING)
+	elif not bs.can_place_structure(bid, struct_id, pos):
+		hud.show_banner("OUT OF BASE RANGE", Palette.WARNING)
 	elif inv != null and inv.spend_resources(bs.STRUCTURE_CATALOG[struct_id]["cost"]):
 		var res: Dictionary = bs.place_structure(bid, struct_id, pos)
 		if res.get("success", false):

@@ -132,16 +132,16 @@ func _ready() -> void:
 	# Coastal breakables - new stone variants
 	add_breakable(19, "stone_seaworn_boulder_m", Vector3(-10.0, 0, 12.0), 3, 120.0, "scrap_wood", 2, 4, Vector3(1.2, 1.2, 1.2), 1.2, "scrap_resin", 1)
 	add_breakable(20, "stone_seaworn_boulder_s", Vector3(10.0, 0, 12.0), 3, 80.0, "scrap_wood", 1, 3, Vector3(0.8, 0.8, 0.8), 1.0, "scrap_resin", 1)
-	add_breakable(21, "stone_pier_stone", Vector3(-15.0, 0, -12.0), 3, 100.0, "scrap_iron", 2, 3, Vector3(1.0, 1.5, 1.0), 1.2)
+	add_breakable(21, "stone_pier_stone", Vector3(-15.0, 0, -12.0), 3, 100.0, "scrap_metal", 2, 3, Vector3(1.0, 1.5, 1.0), 1.2)
 	add_breakable(22, "stone_beach_cobbles", Vector3(15.0, 0, 10.0), 1, 30.0, "scrap_wood", 1, 2, Vector3(0.5, 0.5, 0.5), 1.0)
 
 	# Rolling dunes breakables
-	add_breakable(23, "terrain_sand_dune_m", Vector3(-20.0, 0, -18.0), 1, 40.0, "scrap_sand", 2, 3, Vector3(1.0, 1.0, 1.0), 1.2)
-	add_breakable(24, "terrain_sand_dune_s", Vector3(20.0, 0, -18.0), 1, 25.0, "scrap_sand", 1, 2, Vector3(0.6, 0.6, 0.6), 1.0)
+	add_breakable(23, "terrain_sand_dune_m", Vector3(-18.0, 0, -18.0), 1, 40.0, "scrap_sand", 2, 3, Vector3(1.0, 1.0, 1.0), 1.2)
+	add_breakable(24, "terrain_sand_dune_s", Vector3(18.0, 0, -18.0), 1, 25.0, "scrap_sand", 1, 2, Vector3(0.6, 0.6, 0.6), 1.0)
 
-	# Coastal cliff breakables
-	add_breakable(25, "terrain_coastal_cliff_m", Vector3(-32.0, 0, -18.0), 4, 150.0, "scrap_rock", 3, 5, Vector3(2.0, 3.0, 2.0), 1.5)
-	add_breakable(26, "terrain_coastal_cliff_l", Vector3(32.0, 0, -18.0), 5, 300.0, "scrap_rock", 5, 7, Vector3(3.0, 5.0, 3.0), 2.0)
+	# Coastal cliff breakables (inside perimeter bounds x∈[-20.5,20.5], z∈[-24.5,20.5])
+	add_breakable(25, "terrain_coastal_cliff_m", Vector3(-19.5, 0, -14.0), 4, 150.0, "scrap_rock", 3, 5, Vector3(2.0, 3.0, 2.0), 1.5)
+	add_breakable(26, "terrain_coastal_cliff_l", Vector3(19.5, 0, -14.0), 5, 300.0, "scrap_rock", 5, 7, Vector3(3.0, 5.0, 3.0), 2.0)
 
 	# Coastal Breakables (IDs 14-16: Beach Umbrella, Surfboard & Pier Piling)
 	add_breakable_beach_umbrella(14, Vector3(12.0, 0, 8.0), -20.0, Palette.ACCENT)
@@ -187,8 +187,8 @@ func _ready() -> void:
 	add_landmark_zone("lm_sm_ferris", Vector3(-6.5, 0, -17.5), "Pacific Ferris Wheel", "ceramic_turbine", 1)
 
 	# West Pier Salvage Cache (Tier 3-4 coastal route)
-	add_breakable(27, "crate_large", Vector3(-19.5, 0, -5.0), 4, 150.0, "electronic_board", 2, 4, Vector3(1.4, 1.4, 1.4), 1.3, "titanium_scrap", 1)
-	add_breakable(28, "crate_small", Vector3(-21.5, 0, -3.0), 3, 90.0, "scrap_metal", 3, 5, Vector3(1.0, 1.0, 1.0), 1.1)
+	add_breakable(27, "crate_large", Vector3(-19.0, 0, -5.0), 4, 150.0, "electronic_board", 2, 4, Vector3(1.4, 1.4, 1.4), 1.3, "titanium_plate", 1)
+	add_breakable(28, "crate_small", Vector3(-19.5, 0, -2.0), 3, 90.0, "scrap_metal", 3, 5, Vector3(1.0, 1.0, 1.0), 1.1)
 	add_breakable(29, "vehicle_hatchback", Vector3(-3.5, 0, -14.5), 3, 125.0, "scrap_metal", 4, 6, Vector3(2.0, 1.5, 3.8), 1.35, "copper_wire", 2)
 	add_breakable(30, "urban_awning_wide", Vector3(8.0, 0, 15.5), 2, 70.0, "scrap_cloth", 3, 5, Vector3(2.4, 1.6, 1.2), 1.4)
 	add_landmark("urban_traffic_light", Vector3(-3.2, 0, -16.0), 0.0, 1.4)

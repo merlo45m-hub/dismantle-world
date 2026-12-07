@@ -16,6 +16,7 @@ signal npc_unavailable(npc: RegionalNPC)
 @export var trade_receive_amount: int = 1
 
 var _player_nearby: bool = false
+var _quest_start_dismantled: int = -1
 
 func _ready() -> void:
 	add_to_group("regional_npc")
@@ -43,9 +44,16 @@ func interact_quest() -> Dictionary:
 		return {"success": true, "status": "already_completed", "quest_id": quest_id}
 	if not qs.active_quests.has(quest_id):
 		qs.start_quest(quest_id)
+		var save = get_node_or_null("/root/SaveSystem")
+		_quest_start_dismantled = int(save.stat_objects_dismantled) if save != null else 0
 		if npcs != null:
 			npcs.record_memory(npc_id, "started_%s" % quest_id, 3)
 		return {"success": true, "status": "started", "quest_id": quest_id}
+	var save_chk = get_node_or_null("/root/SaveSystem")
+	var cur_dis: int = int(save_chk.stat_objects_dismantled) if save_chk != null else 0
+	if _quest_start_dismantled >= 0 and cur_dis <= _quest_start_dismantled:
+		return {"success": false, "status": "needs_field_progress", "quest_id": quest_id}
+	_quest_start_dismantled = cur_dis
 	var res: Dictionary = qs.advance_objective(quest_id, "diplomacy")
 	if npcs != null:
 		npcs.record_memory(npc_id, "progressed_%s" % quest_id, 5)
