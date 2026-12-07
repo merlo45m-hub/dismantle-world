@@ -16,18 +16,18 @@ extends CanvasLayer
 @onready var hop_fade: ColorRect = $HopFade
 
 @onready var pause_overlay: PanelContainer = $PauseOverlay
-@onready var build_summary_label: Label = $PauseOverlay/Margin/VBox/BuildSummaryLabel
-@onready var resume_button: Button = $PauseOverlay/Margin/VBox/ResumeButton
-@onready var save_button: Button = $PauseOverlay/Margin/VBox/SaveButton
-@onready var mute_button: Button = $PauseOverlay/Margin/VBox/MuteButton
-@onready var haptics_button: Button = $PauseOverlay/Margin/VBox/HapticsButton
-@onready var shake_button: Button = $PauseOverlay/Margin/VBox/ShakeButton
-@onready var travel_r1_btn: Button = $PauseOverlay/Margin/VBox/TravelR1
-@onready var travel_r2_btn: Button = $PauseOverlay/Margin/VBox/TravelR2
-@onready var travel_r3_btn: Button = $PauseOverlay/Margin/VBox/TravelR3
+@onready var build_summary_label: Label = $PauseOverlay/Margin/Scroll/VBox/BuildSummaryLabel
+@onready var resume_button: Button = $PauseOverlay/Margin/Scroll/VBox/ResumeButton
+@onready var save_button: Button = $PauseOverlay/Margin/Scroll/VBox/SaveButton
+@onready var mute_button: Button = $PauseOverlay/Margin/Scroll/VBox/MuteButton
+@onready var haptics_button: Button = $PauseOverlay/Margin/Scroll/VBox/HapticsButton
+@onready var shake_button: Button = $PauseOverlay/Margin/Scroll/VBox/ShakeButton
+@onready var travel_r1_btn: Button = $PauseOverlay/Margin/Scroll/VBox/TravelR1
+@onready var travel_r2_btn: Button = $PauseOverlay/Margin/Scroll/VBox/TravelR2
+@onready var travel_r3_btn: Button = $PauseOverlay/Margin/Scroll/VBox/TravelR3
 var travel_r4_btn: Button = null
-@onready var hazard_button: Button = $PauseOverlay/Margin/VBox/HazardButton
-@onready var reset_button: Button = $PauseOverlay/Margin/VBox/ResetButton
+@onready var hazard_button: Button = $PauseOverlay/Margin/Scroll/VBox/HazardButton
+@onready var reset_button: Button = $PauseOverlay/Margin/Scroll/VBox/ResetButton
 
 @onready var transport_prompt: PanelContainer = $TransportPrompt
 @onready var transport_label: Label = $TransportPrompt/Margin/VBox/PromptLabel
@@ -36,18 +36,18 @@ var travel_r4_btn: Button = null
 @onready var close_transport_button: Button = $TransportPrompt/Margin/VBox/CloseTransportButton
 
 @onready var bench_prompt: PanelContainer = $CraftingPrompt
-@onready var bench_label: Label = $CraftingPrompt/Margin/VBox/BenchLabel
-@onready var upgrade_button: Button = $CraftingPrompt/Margin/VBox/UpgradeButton
-@onready var craft_perk_button: Button = $CraftingPrompt/Margin/VBox/CraftPerkButton
-@onready var craft_grenade_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/CraftGrenadeButton
-@onready var craft_rifle_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/CraftRifleButton
-@onready var smelt_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/SmeltButton
-@onready var craft_medkit_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/CraftMedkitButton
-@onready var cook_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/CookButton
-@onready var rest_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/RestButton
-@onready var refine_titanium_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/RefineTitaniumButton
-@onready var refine_super_button: Button = $CraftingPrompt/Margin/VBox/ActionGrid/RefineSuperButton
-@onready var close_bench_button: Button = $CraftingPrompt/Margin/VBox/CloseBenchButton
+@onready var bench_label: Label = $CraftingPrompt/Margin/Scroll/VBox/BenchLabel
+@onready var upgrade_button: Button = $CraftingPrompt/Margin/Scroll/VBox/UpgradeButton
+@onready var craft_perk_button: Button = $CraftingPrompt/Margin/Scroll/VBox/CraftPerkButton
+@onready var craft_grenade_button: Button = $CraftingPrompt/Margin/Scroll/VBox/ActionGrid/CraftGrenadeButton
+@onready var craft_rifle_button: Button = $CraftingPrompt/Margin/Scroll/VBox/ActionGrid/CraftRifleButton
+@onready var smelt_button: Button = $CraftingPrompt/Margin/Scroll/VBox/ActionGrid/SmeltButton
+@onready var craft_medkit_button: Button = $CraftingPrompt/Margin/Scroll/VBox/ActionGrid/CraftMedkitButton
+@onready var cook_button: Button = $CraftingPrompt/Margin/Scroll/VBox/ActionGrid/CookButton
+@onready var rest_button: Button = $CraftingPrompt/Margin/Scroll/VBox/ActionGrid/RestButton
+@onready var refine_titanium_button: Button = $CraftingPrompt/Margin/Scroll/VBox/ActionGrid/RefineTitaniumButton
+@onready var refine_super_button: Button = $CraftingPrompt/Margin/Scroll/VBox/ActionGrid/RefineSuperButton
+@onready var close_bench_button: Button = $CraftingPrompt/Margin/Scroll/VBox/CloseBenchButton
 
 @onready var boss_panel: PanelContainer = $BossBarPanel
 @onready var boss_name_label: Label = $BossBarPanel/VBox/BossNameLabel
@@ -79,10 +79,13 @@ var field_log_content_label: Label = null
 var world_map_overlay: PanelContainer = null
 var _world_map_state: Dictionary = {}
 var _player_ref: PlayerController = null
+var _mag_button: Button = null
+var _last_mag_text: String = ""
 var time_label: Label = null
 var _last_time_text: String = ""
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var sm = get_node_or_null("SafeMargin")
 	if sm is Control:
 		(sm as Control).mouse_filter = Control.MOUSE_FILTER_PASS
@@ -104,6 +107,13 @@ func _ready() -> void:
 	bench_prompt.visible = false
 	victory_overlay.visible = false
 	pause_overlay.visible = false
+	if field_log_overlay != null:
+		field_log_overlay.visible = false
+	if world_map_overlay != null:
+		world_map_overlay.visible = false
+	if _survival_overlay != null:
+		_survival_overlay.visible = false
+	_sync_modal_pause()
 	
 	menu_button.pressed.connect(_toggle_pause_menu)
 	var top_bar = menu_button.get_parent() if menu_button != null else null
@@ -133,7 +143,10 @@ func _ready() -> void:
 			field_log_overlay.visible = false
 		if world_map_overlay != null:
 			world_map_overlay.visible = false
+		if _survival_overlay != null:
+			_survival_overlay.visible = false
 		pause_overlay.visible = false
+		_sync_modal_pause()
 	)
 	
 	var pause_vbox = pause_overlay.find_child("VBox", true, false)
@@ -192,9 +205,15 @@ func _ready() -> void:
 	if refine_super_button != null:
 		refine_super_button.pressed.connect(_on_refine_super_pressed)
 	if close_transport_button != null:
-		close_transport_button.pressed.connect(func(): transport_prompt.visible = false)
+		close_transport_button.pressed.connect(func():
+			transport_prompt.visible = false
+			_sync_modal_pause()
+		)
 	if close_bench_button != null:
-		close_bench_button.pressed.connect(func(): bench_prompt.visible = false)
+		close_bench_button.pressed.connect(func():
+			bench_prompt.visible = false
+			_sync_modal_pause()
+		)
 	
 	var action_grid = find_child("ActionGrid", true, false)
 	if action_grid != null:
@@ -300,6 +319,7 @@ func _notification(what: int) -> void:
 			if pause_overlay != null and not victory_overlay.visible:
 				pause_overlay.visible = true
 				_refresh_pause_menu()
+				_sync_modal_pause()
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			_handle_back_request()
 
@@ -315,17 +335,26 @@ func _handle_back_request() -> void:
 		return
 	if field_log_overlay != null and field_log_overlay.visible:
 		field_log_overlay.visible = false
+		_sync_modal_pause()
 		return
 	if world_map_overlay != null and world_map_overlay.visible:
 		world_map_overlay.visible = false
+		_sync_modal_pause()
+		return
+	if _survival_overlay != null and _survival_overlay.visible:
+		_survival_overlay.visible = false
+		_sync_modal_pause()
 		return
 	if npc_prompt != null and npc_prompt.visible:
 		npc_prompt.visible = false
+		_sync_modal_pause()
 		return
 	if transport_prompt != null and transport_prompt.visible:
 		transport_prompt.visible = false
+		_sync_modal_pause()
 	elif bench_prompt != null and bench_prompt.visible:
 		bench_prompt.visible = false
+		_sync_modal_pause()
 	elif pause_overlay != null:
 		_toggle_pause_menu()
 
@@ -337,6 +366,8 @@ func _cancel_reset_confirm() -> void:
 
 func is_modal_open() -> bool:
 	if pause_overlay != null and pause_overlay.visible:
+		return true
+	if field_log_overlay != null and field_log_overlay.visible:
 		return true
 	if bench_prompt != null and bench_prompt.visible:
 		return true
@@ -351,6 +382,33 @@ func is_modal_open() -> bool:
 	if npc_prompt != null and npc_prompt.visible:
 		return true
 	return false
+
+func _is_pausing_modal_open() -> bool:
+	if pause_overlay != null and pause_overlay.visible:
+		return true
+	if field_log_overlay != null and field_log_overlay.visible:
+		return true
+	if _survival_overlay != null and _survival_overlay.visible:
+		return true
+	if world_map_overlay != null and world_map_overlay.visible:
+		return true
+	if bench_prompt != null and bench_prompt.visible:
+		return true
+	if transport_prompt != null and transport_prompt.visible:
+		return true
+	if npc_prompt != null and npc_prompt.visible:
+		return true
+	return false
+
+func _sync_modal_pause() -> void:
+	var tree := get_tree()
+	if tree != null:
+		tree.paused = _is_pausing_modal_open()
+
+func _exit_tree() -> void:
+	var tree := get_tree()
+	if tree != null:
+		tree.paused = false
 
 func setup_player(player: PlayerController) -> void:
 	if player == null:
@@ -387,10 +445,10 @@ func setup_player(player: PlayerController) -> void:
 		mb.anchor_top = 1.0
 		mb.anchor_right = 1.0
 		mb.anchor_bottom = 1.0
-		mb.offset_left = -350.0
-		mb.offset_top = -175.0
-		mb.offset_right = -255.0
-		mb.offset_bottom = -110.0
+		mb.offset_left = -380.0
+		mb.offset_top = -105.0
+		mb.offset_right = -285.0
+		mb.offset_bottom = -30.0
 		mb.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		mb.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		mb.add_theme_font_size_override("font_size", 15)
@@ -412,10 +470,10 @@ func setup_player(player: PlayerController) -> void:
 		mag_btn.anchor_top = 1.0
 		mag_btn.anchor_right = 1.0
 		mag_btn.anchor_bottom = 1.0
-		mag_btn.offset_left = -350.0
-		mag_btn.offset_top = -248.0
-		mag_btn.offset_right = -255.0
-		mag_btn.offset_bottom = -183.0
+		mag_btn.offset_left = -380.0
+		mag_btn.offset_top = -195.0
+		mag_btn.offset_right = -285.0
+		mag_btn.offset_bottom = -120.0
 		mag_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		mag_btn.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		mag_btn.add_theme_font_size_override("font_size", 14)
@@ -432,6 +490,9 @@ func setup_player(player: PlayerController) -> void:
 					show_banner("MAGNET RECHARGING (%.1fs)" % res.get("cooldown_left", 0.0), Palette.WARNING)
 		)
 		controls.add_child(mag_btn)
+		_mag_button = mag_btn
+	elif controls != null:
+		_mag_button = controls.find_child("MagButton", true, false) as Button
 	
 	player.attack_performed.connect(_on_player_attack)
 	player.health_changed.connect(_on_player_health_changed)
@@ -469,6 +530,7 @@ func _toggle_survival_overlay() -> void:
 	_survival_overlay.visible = not _survival_overlay.visible
 	if _survival_overlay.visible:
 		_refresh_survival_overlay()
+	_sync_modal_pause()
 
 func _refresh_survival_overlay() -> void:
 	if _survival_body == null:
@@ -513,15 +575,19 @@ func _refresh_survival_overlay() -> void:
 	_survival_body.text = "\n\n".join(lines)
 
 func _connect_world_systems() -> void:
+	var hud_controls := get_node_or_null("SafeMargin/Controls")
 	if _survival_label == null:
 		_survival_label = Label.new()
 		_survival_label.name = "SurvivalStatusLabel"
-		_survival_label.position = Vector2(18, 260)
+		_survival_label.position = Vector2(4, 204) if hud_controls != null else Vector2(48, 260)
 		_survival_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_survival_label.add_theme_font_size_override("font_size", 14)
 		_survival_label.add_theme_constant_override("outline_size", 4)
 		_survival_label.add_theme_color_override("font_color", Palette.TEXT_MUTED)
-		add_child(_survival_label)
+		if hud_controls != null:
+			hud_controls.add_child(_survival_label)
+		else:
+			add_child(_survival_label)
 	var needs = get_node_or_null("/root/NeedsSystem")
 	if needs != null:
 		needs.needs_changed.connect(func(snap: Dictionary):
@@ -551,15 +617,6 @@ func _connect_world_systems() -> void:
 		cs_hud.blueprint_unlocked.connect(func(recipe_id: String):
 			show_banner("BLUEPRINT UNLOCKED: %s" % recipe_id.to_upper(), Palette.INFO)
 		)
-	var evs = get_node_or_null("/root/EventSystem")
-	if evs != null:
-		evs.event_started.connect(func(_eid: String, data: Dictionary):
-			show_banner("WORLD EVENT: %s" % str(data.get("type", "event")).replace("_", " ").to_upper(), Palette.WARNING)
-		)
-		evs.event_resolved.connect(func(_eid: String, success: bool, _rew: Dictionary):
-			if success:
-				show_banner("WORLD EVENT CLEARED!", Palette.SUCCESS)
-		)
 	var zhd = get_node_or_null("/root/ZombieHordeDirector")
 	if zhd != null:
 		zhd.horde_event_started.connect(func(_rid: int, intensity: float):
@@ -576,12 +633,15 @@ func _connect_world_systems() -> void:
 		if _quest_chip_label == null:
 			_quest_chip_label = Label.new()
 			_quest_chip_label.name = "QuestChipLabel"
-			_quest_chip_label.position = Vector2(18, 286)
+			_quest_chip_label.position = Vector2(4, 228) if hud_controls != null else Vector2(48, 286)
 			_quest_chip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_quest_chip_label.add_theme_font_size_override("font_size", 14)
 			_quest_chip_label.add_theme_constant_override("outline_size", 4)
 			_quest_chip_label.add_theme_color_override("font_color", Palette.INFO)
-			add_child(_quest_chip_label)
+			if hud_controls != null:
+				hud_controls.add_child(_quest_chip_label)
+			else:
+				add_child(_quest_chip_label)
 		_refresh_quest_chip()
 		qs.quest_started.connect(func(qid: String):
 			show_banner("QUEST STARTED: %s" % qid.replace("_", " ").to_upper(), Palette.INFO)
@@ -708,11 +768,14 @@ func _on_player_stamina_changed(current: float, max_stam: float) -> void:
 		stamina_bar.modulate = Palette.WARNING if current < 28.0 else Color.WHITE
 
 func show_banner(msg: String, color: Color = Palette.DANGER) -> void:
+	if notice_banner == null:
+		return
 	notice_banner.text = msg
 	notice_banner.add_theme_color_override("font_color", color)
 	if _notice_tween != null:
 		_notice_tween.kill()
-	notice_banner.modulate.a = 1.0
+	notice_banner.visible = true
+	notice_banner.modulate = Color.WHITE
 	_notice_tween = create_tween()
 	_notice_tween.tween_interval(1.8)
 	_notice_tween.tween_property(notice_banner, "modulate:a", 0.0, 0.4)
@@ -725,21 +788,25 @@ func show_transport_hub(hub: TransportHub) -> void:
 	_active_hub = hub
 	transport_prompt.visible = true
 	_refresh_transport_ui()
+	_sync_modal_pause()
 
 func hide_transport_hub(hub: TransportHub) -> void:
 	if _active_hub == hub:
 		_active_hub = null
 		transport_prompt.visible = false
+		_sync_modal_pause()
 
 func show_crafting_bench(bench: CraftingBench) -> void:
 	_active_bench = bench
 	bench_prompt.visible = true
 	_refresh_bench_ui()
+	_sync_modal_pause()
 
 func hide_crafting_bench(bench: CraftingBench) -> void:
 	if _active_bench == bench:
 		_active_bench = null
 		bench_prompt.visible = false
+		_sync_modal_pause()
 
 func _refresh_bench_ui() -> void:
 	if _active_bench == null:
@@ -971,6 +1038,7 @@ func _on_extraction_completed() -> void:
 		audio.play_cue("poi")
 	transport_prompt.visible = false
 	bench_prompt.visible = false
+	_sync_modal_pause()
 	if victory_summary != null:
 		var wp = get_node_or_null("/root/WorldProgression")
 		if wp != null:
@@ -1014,6 +1082,13 @@ func _on_new_game_pressed() -> void:
 		_player_ref._apply_perks()
 	victory_overlay.visible = false
 	pause_overlay.visible = false
+	if field_log_overlay != null:
+		field_log_overlay.visible = false
+	if world_map_overlay != null:
+		world_map_overlay.visible = false
+	if _survival_overlay != null:
+		_survival_overlay.visible = false
+	_sync_modal_pause()
 	var whm = get_node_or_null("/root/WorldHopManager")
 	if whm != null:
 		whm.load_initial_region(1)
@@ -1029,6 +1104,7 @@ func _toggle_pause_menu() -> void:
 	pause_overlay.visible = not pause_overlay.visible
 	if pause_overlay.visible:
 		_refresh_pause_menu()
+	_sync_modal_pause()
 
 const FIELD_LOG_CTRL := preload("res://scripts/ui/FieldLogController.gd")
 
@@ -1044,6 +1120,7 @@ func _toggle_field_log() -> void:
 	field_log_overlay.visible = not field_log_overlay.visible
 	if field_log_overlay.visible:
 		_refresh_field_log()
+	_sync_modal_pause()
 
 func _refresh_field_log() -> void:
 	FIELD_LOG_CTRL.refresh(self, field_log_content_label)
@@ -1117,10 +1194,12 @@ func _on_quick_save_pressed() -> void:
 	if save != null:
 		save.save_all()
 	pause_overlay.visible = false
+	_sync_modal_pause()
 	show_banner("PROGRESS SAVED", Palette.SUCCESS)
 
 func _fast_travel(region_id: int) -> void:
 	pause_overlay.visible = false
+	_sync_modal_pause()
 	var whm = get_node_or_null("/root/WorldHopManager")
 	if whm != null:
 		whm.request_hop(region_id)
@@ -1196,6 +1275,7 @@ func _toggle_world_map() -> void:
 		if pause_overlay != null:
 			pause_overlay.visible = false
 		WorldMapOverlay.refresh(self, _world_map_state)
+	_sync_modal_pause()
 
 func _setup_npc_prompt() -> void:
 	npc_prompt = PanelContainer.new()
@@ -1245,7 +1325,10 @@ func _setup_npc_prompt() -> void:
 	var close_btn := Button.new()
 	close_btn.name = "CloseNPCButton"
 	close_btn.text = "Close"
-	close_btn.pressed.connect(func(): npc_prompt.visible = false)
+	close_btn.pressed.connect(func():
+		npc_prompt.visible = false
+		_sync_modal_pause()
+	)
 	row.add_child(close_btn)
 	vbox.add_child(row)
 	add_child(npc_prompt)
@@ -1255,12 +1338,14 @@ func show_npc_prompt(npc: RegionalNPC) -> void:
 	_refresh_npc_prompt()
 	if npc_prompt != null:
 		npc_prompt.visible = true
+	_sync_modal_pause()
 
 func hide_npc_prompt(npc: RegionalNPC) -> void:
 	if _active_npc == npc:
 		_active_npc = null
 		if npc_prompt != null:
 			npc_prompt.visible = false
+	_sync_modal_pause()
 
 func _refresh_npc_prompt() -> void:
 	if _active_npc == null or _npc_label == null:
@@ -1396,11 +1481,16 @@ func _on_hop_completed(region_id: int) -> void:
 	pause_overlay.visible = false
 	if world_map_overlay != null:
 		world_map_overlay.visible = false
+	if field_log_overlay != null:
+		field_log_overlay.visible = false
+	if _survival_overlay != null:
+		_survival_overlay.visible = false
 	if npc_prompt != null:
 		npc_prompt.visible = false
 	_active_hub = null
 	_active_bench = null
 	_active_npc = null
+	_sync_modal_pause()
 	show_banner("ARRIVED: %s" % region_label.text.to_upper(), Palette.INFO)
 
 func _make_box(bg: Color, border: Color, radius: int = 10, border_w: int = 2) -> StyleBoxFlat:
@@ -1499,23 +1589,25 @@ func _on_day_phase_changed(new_phase: String, _old_phase: String) -> void:
 
 func _process(_delta: float) -> void:
 	_refresh_time_badge()
-	if _player_ref != null and is_instance_valid(_player_ref):
-		var mag_btn = find_child("MagButton", true, false) as Button
-		if mag_btn != null:
-			if _player_ref._magnet_cooldown > 0.0:
-				mag_btn.text = "MAG (%.0fs)" % ceil(_player_ref._magnet_cooldown)
-				mag_btn.disabled = true
-			else:
-				mag_btn.text = "MAG [RDY]"
-				mag_btn.disabled = false
+	var valid_player: bool = _player_ref != null and is_instance_valid(_player_ref)
+	if valid_player and _mag_button != null and is_instance_valid(_mag_button):
+		var mag_on_cd: bool = _player_ref._magnet_cooldown > 0.0
+		var mag_txt: String = "MAG (%.0fs)" % ceil(_player_ref._magnet_cooldown) if mag_on_cd else "MAG [RDY]"
+		if mag_txt != _last_mag_text or _mag_button.disabled != mag_on_cd:
+			_last_mag_text = mag_txt
+			_mag_button.text = mag_txt
+			_mag_button.disabled = mag_on_cd
 	
 	if boss_panel == null:
 		return
-	var players = get_tree().get_nodes_in_group("player")
-	if players.is_empty() or not (players[0] is Node3D):
-		boss_panel.visible = false
-		return
-	var ppos = (players[0] as Node3D).global_position
+	var pnode: Node3D = _player_ref if valid_player else null
+	if pnode == null:
+		var players = get_tree().get_nodes_in_group("player")
+		if players.is_empty() or not (players[0] is Node3D):
+			boss_panel.visible = false
+			return
+		pnode = players[0] as Node3D
+	var ppos = pnode.global_position
 	var active_boss: EnemyUnit = null
 	for b in get_tree().get_nodes_in_group("boss"):
 		if b is EnemyUnit and is_instance_valid(b):

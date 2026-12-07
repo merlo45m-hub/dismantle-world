@@ -5,11 +5,17 @@ static func build(hud: CanvasLayer) -> Dictionary:
 	var overlay := PanelContainer.new()
 	overlay.name = "SurvivalOverlay"
 	overlay.visible = false
-	overlay.custom_minimum_size = Vector2(520, 340)
+	overlay.custom_minimum_size = Vector2(560, 380)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	overlay.add_child(scroll)
 	var vbox := VBoxContainer.new()
+	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vbox.add_theme_constant_override("separation", 10)
-	overlay.add_child(vbox)
+	scroll.add_child(vbox)
 	var title := Label.new()
 	title.text = "SURVIVAL · CRAFTING · QUESTS"
 	title.add_theme_font_size_override("font_size", 20)
@@ -18,8 +24,11 @@ static func build(hud: CanvasLayer) -> Dictionary:
 	var body := Label.new()
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(body)
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 8)
+	var actions := GridContainer.new()
+	actions.columns = 4
+	actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_theme_constant_override("h_separation", 8)
+	actions.add_theme_constant_override("v_separation", 8)
 	var eat_btn := Button.new()
 	eat_btn.text = "Eat Ration"
 	eat_btn.pressed.connect(func():
@@ -118,20 +127,27 @@ static func build(hud: CanvasLayer) -> Dictionary:
 	)
 	actions.add_child(tesla_btn)
 	vbox.add_child(actions)
-	var base_row := HBoxContainer.new()
-	base_row.add_theme_constant_override("separation", 8)
+	var base_row := GridContainer.new()
+	base_row.columns = 3
+	base_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	base_row.add_theme_constant_override("h_separation", 8)
+	base_row.add_theme_constant_override("v_separation", 8)
 	for pair in [["Solar Panel", "solar_panel"], ["Purifier", "water_purifier"], ["Greenhouse", "greenhouse"], ["Steel Wall", "steel_wall"], ["Smelter", "auto_smelter"]]:
 		var btn_label: String = pair[0]
 		var struct_id: String = pair[1]
 		var b := Button.new()
 		b.text = btn_label
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func():
 			_deploy_struct(hud, struct_id, "BUILT: %s!" % btn_label.to_upper(), "INSUFFICIENT MATERIALS", Palette.SUCCESS)
 		)
 		base_row.add_child(b)
 	vbox.add_child(base_row)
-	var trader_row := HBoxContainer.new()
-	trader_row.add_theme_constant_override("separation", 8)
+	var trader_row := GridContainer.new()
+	trader_row.columns = 3
+	trader_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	trader_row.add_theme_constant_override("h_separation", 8)
+	trader_row.add_theme_constant_override("v_separation", 8)
 	for offer in [["Trade: Board (Rex)", "mech_rex", "scrap_metal", 5, "electronic_board"], ["Trade: Medkit (Elena)", "doc_elena", "scrap_metal", 4, "medkit"]]:
 		var t_label: String = offer[0]
 		var npc_id: String = offer[1]
@@ -193,7 +209,11 @@ static func build(hud: CanvasLayer) -> Dictionary:
 	vbox.add_child(trader_row)
 	var close_btn := Button.new()
 	close_btn.text = "Close"
-	close_btn.pressed.connect(func(): overlay.visible = false)
+	close_btn.pressed.connect(func():
+		overlay.visible = false
+		if hud.has_method("_sync_modal_pause"):
+			hud._sync_modal_pause()
+	)
 	vbox.add_child(close_btn)
 	hud.add_child(overlay)
 	return {"overlay": overlay, "body": body}

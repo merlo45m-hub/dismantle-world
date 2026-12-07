@@ -89,6 +89,8 @@ static func build(hud: CanvasLayer) -> Dictionary:
 		hop_btn.custom_minimum_size = Vector2(140, 44)
 		hop_btn.pressed.connect(func():
 			overlay.visible = false
+			if hud.has_method("_sync_modal_pause"):
+				hud._sync_modal_pause()
 			var whm = hud.get_node_or_null("/root/WorldHopManager")
 			if whm != null:
 				whm.request_hop(rid)
@@ -105,8 +107,19 @@ static func build(hud: CanvasLayer) -> Dictionary:
 	explorer_btn.name = "ExplorerUnlockButton"
 	explorer_btn.text = "Explorer Mode: Unlock All 4 Worlds"
 	explorer_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var state: Dictionary = {"overlay": overlay, "cards": cards, "explorer_btn": explorer_btn, "explorer_confirm": false}
 	explorer_btn.pressed.connect(func():
-		unlock_all_worlds(hud, {"overlay": overlay, "cards": cards})
+		if not bool(state.get("explorer_confirm", false)):
+			state["explorer_confirm"] = true
+			explorer_btn.text = "CONFIRM UNLOCK ALL 4 WORLDS? (TAP AGAIN)"
+			explorer_btn.modulate = Palette.WARNING
+			if hud.has_method("show_banner"):
+				hud.show_banner("TAP AGAIN TO UNLOCK ALL 4 WORLDS", Palette.WARNING)
+			return
+		state["explorer_confirm"] = false
+		explorer_btn.text = "Explorer Mode: Unlock All 4 Worlds"
+		explorer_btn.modulate = Color.WHITE
+		unlock_all_worlds(hud, state)
 	)
 	footer.add_child(explorer_btn)
 
@@ -118,6 +131,8 @@ static func build(hud: CanvasLayer) -> Dictionary:
 		overlay.visible = false
 		if hud.has_method("_toggle_field_log"):
 			hud._toggle_field_log()
+		elif hud.has_method("_sync_modal_pause"):
+			hud._sync_modal_pause()
 	)
 	footer.add_child(codex_btn)
 
@@ -125,13 +140,20 @@ static func build(hud: CanvasLayer) -> Dictionary:
 	close_btn.name = "CloseWorldMapButton"
 	close_btn.text = "Close World Map"
 	close_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	close_btn.pressed.connect(func(): overlay.visible = false)
+	close_btn.pressed.connect(func():
+		state["explorer_confirm"] = false
+		explorer_btn.text = "Explorer Mode: Unlock All 4 Worlds"
+		explorer_btn.modulate = Color.WHITE
+		overlay.visible = false
+		if hud.has_method("_sync_modal_pause"):
+			hud._sync_modal_pause()
+	)
 	footer.add_child(close_btn)
 
 	vbox.add_child(footer)
 
 	hud.add_child(overlay)
-	return {"overlay": overlay, "cards": cards}
+	return state
 
 static func unlock_all_worlds(hud: CanvasLayer, state: Dictionary) -> void:
 	var wp = hud.get_node_or_null("/root/WorldProgression")
@@ -160,6 +182,11 @@ static func format_compass_bearing(from_pos: Vector3, to_pos: Vector3) -> String
 static func refresh(hud: CanvasLayer, state: Dictionary) -> void:
 	if state.is_empty():
 		return
+	state["explorer_confirm"] = false
+	var ebtn := state.get("explorer_btn") as Button
+	if ebtn != null:
+		ebtn.text = "Explorer Mode: Unlock All 4 Worlds"
+		ebtn.modulate = Color.WHITE
 	var wp = hud.get_node_or_null("/root/WorldProgression")
 	var save = hud.get_node_or_null("/root/SaveSystem")
 	var cards: Dictionary = state.get("cards", {})

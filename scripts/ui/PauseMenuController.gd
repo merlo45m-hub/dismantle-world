@@ -10,7 +10,7 @@ static func refresh(hud: CanvasLayer) -> void:
 	hud.travel_r1_btn.disabled = (wp.current_region == 1)
 	hud.travel_r2_btn.disabled = (not r2_open) or (wp.current_region == 2)
 	hud.travel_r3_btn.disabled = (not r3_open) or (wp.current_region == 3)
-	hud.travel_r2_btn.text = "Fast-Travel: Drowned Sector" if r2_open else "Fast-Travel: Drowned Sector [LOCKED]"
+	hud.travel_r2_btn.text = "Fast-Travel: Santa Monica Coast" if r2_open else "Fast-Travel: Santa Monica Coast [LOCKED]"
 	hud.travel_r3_btn.text = "Fast-Travel: Crater Colony" if r3_open else "Fast-Travel: Crater Colony [LOCKED]"
 	if hud.travel_r4_btn != null:
 		var r4_open: bool = wp.can_hop(4)
@@ -39,7 +39,7 @@ static func refresh(hud: CanvasLayer) -> void:
 		var reg_tot: int = int(SaveSystem.REGION_TOTAL_BREAKABLES.get(wp.current_region, 0))
 		var tier_n: int = inv.equipped_tool_tier if inv != null else 1
 		var cook_str: String = inv.get_cook_summary() if inv != null else "+0HP +0Stam +0%DMG"
-		hud.build_summary_label.text = "Region %d (%d/%d)  |  Time: %s  |  Tool T%d  |  Cooked: %s\nPerks: %s  |  Ranged: %s\nDismantled: %d  |  Defeated: %d  |  Bosses: %d/4  |  Mastery: %d/4  |  POIs: %d/4" % [wp.current_region, reg_done, reg_tot, time_str, tier_n, cook_str, perks_str, rifle_str, d_cnt, e_cnt, b_cnt, m_cnt, p_cnt]
+		hud.build_summary_label.text = "Region %d (%d/%d)  |  Time: %s  |  Tool T%d  |  Cooked: %s\nPerks: %s  |  Ranged: %s\nDismantled: %d  |  Defeated: %d  |  Bosses: %d/4  |  Mastery: %d/4  |  POIs: %d/17" % [wp.current_region, reg_done, reg_tot, time_str, tier_n, cook_str, perks_str, rifle_str, d_cnt, e_cnt, b_cnt, m_cnt, p_cnt]
 	if hud.mute_button != null:
 		var audio = hud.get_node_or_null("/root/AudioManager")
 		hud.mute_button.text = audio.get_volume_label() if audio != null else "Audio: 100%"

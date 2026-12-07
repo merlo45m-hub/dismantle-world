@@ -322,7 +322,7 @@ func get_expedition_badges() -> Array[Dictionary]:
 		{"id": "boss_hunter", "title": "Boss Hunter", "desc": "Defeat any regional boss", "unlocked": bosses >= 1},
 		{"id": "apex_slayer", "title": "Apex Slayer", "desc": "Defeat all 4 regional bosses", "unlocked": bosses >= 4},
 		{"id": "landmark_explorer", "title": "Landmark Explorer", "desc": "Discover 4 iconic landmarks", "unlocked": landmarks >= 4},
-		{"id": "grand_cartographer", "title": "Grand Cartographer", "desc": "Discover all 8 iconic landmarks", "unlocked": landmarks >= 8}
+		{"id": "grand_cartographer", "title": "Grand Cartographer", "desc": "Discover all 9 iconic landmarks", "unlocked": landmarks >= 9}
 	]
 
 func evaluate_expedition_rating() -> Dictionary:
@@ -349,7 +349,7 @@ func evaluate_expedition_rating() -> Dictionary:
 	if hazard_mode:
 		base_score = int(float(base_score) * 1.5)
 	
-	if b_cnt >= 3:
+	if b_cnt >= 4:
 		badges.append("Apex Slayer")
 	if p_cnt >= 2:
 		badges.append("Master Cartographer")
@@ -369,7 +369,7 @@ func evaluate_expedition_rating() -> Dictionary:
 		rank = "B"
 	
 	var badge_str = ", ".join(badges) if not badges.is_empty() else "None"
-	var summary = "RANK %s EXPEDITION EVALUATION (Score: %d | Time: %s)\nBadges: [%s]\nDismantled: %d | Enemies: %d | Bosses: %d/3 | POIs: %d" % [
+	var summary = "RANK %s EXPEDITION EVALUATION (Score: %d | Time: %s)\nBadges: [%s]\nDismantled: %d | Enemies: %d | Bosses: %d/4 | POIs: %d" % [
 		rank, base_score, t_str, badge_str, d_cnt, e_cnt, b_cnt, p_cnt
 	]
 	

@@ -4,6 +4,7 @@ extends Control
 signal analog_moved(vector: Vector2)
 
 @export var max_radius: float = 64.0
+@export var deadzone: float = 0.12
 
 var _is_touching: bool = false
 var _touch_index: int = -1
@@ -26,20 +27,26 @@ func _gui_input(event: InputEvent) -> void:
 			_is_touching = true
 			_touch_index = event.index
 			_update_joystick(event.position)
+			accept_event()
 		elif not event.pressed and event.index == _touch_index:
 			_reset_joystick()
+			accept_event()
 	elif event is InputEventScreenDrag and event.index == _touch_index:
 		_update_joystick(event.position)
+		accept_event()
 	elif event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
 				_is_touching = true
 				_touch_index = 0
 				_update_joystick(event.position)
+				accept_event()
 			else:
 				_reset_joystick()
+				accept_event()
 	elif event is InputEventMouseMotion and _is_touching:
 		_update_joystick(event.position)
+		accept_event()
 
 func _update_joystick(pos: Vector2) -> void:
 	var diff = pos - _center
@@ -48,8 +55,13 @@ func _update_joystick(pos: Vector2) -> void:
 	_current_pos = _center + diff
 	queue_redraw()
 	
-	var norm = diff / max_radius
-	analog_moved.emit(norm)
+	var norm: Vector2 = diff / max(max_radius, 0.001)
+	var mag: float = norm.length()
+	if mag < deadzone:
+		analog_moved.emit(Vector2.ZERO)
+		return
+	var scaled: float = clampf((mag - deadzone) / max(1.0 - deadzone, 0.001), 0.0, 1.0)
+	analog_moved.emit(norm.normalized() * scaled)
 
 func _reset_joystick() -> void:
 	_is_touching = false

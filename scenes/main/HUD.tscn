@@ -95,7 +95,7 @@ layout_mode = 0
 offset_top = 62.0
 offset_right = 132.0
 offset_bottom = 194.0
-mouse_filter = 2
+mouse_filter = 0
 script = ExtResource("3_radar")
 
 [node name="VirtualJoystick" type="Control" parent="SafeMargin/Controls"]
@@ -276,17 +276,24 @@ theme_override_constants/margin_top = 18
 theme_override_constants/margin_right = 18
 theme_override_constants/margin_bottom = 18
 
-[node name="VBox" type="VBoxContainer" parent="PauseOverlay/Margin"]
+[node name="Scroll" type="ScrollContainer" parent="PauseOverlay/Margin"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="VBox" type="VBoxContainer" parent="PauseOverlay/Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="PauseOverlay/Margin/VBox"]
+[node name="Title" type="Label" parent="PauseOverlay/Margin/Scroll/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "EXPEDITION MENU"
 horizontal_alignment = 1
 
-[node name="BuildSummaryLabel" type="Label" parent="PauseOverlay/Margin/VBox"]
+[node name="BuildSummaryLabel" type="Label" parent="PauseOverlay/Margin/Scroll/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.184, 0.420, 1, 1)
 theme_override_font_sizes/font_size = 13
@@ -294,43 +301,43 @@ text = "Perks: None  |  Ranged: Locked"
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="ResumeButton" type="Button" parent="PauseOverlay/Margin/VBox"]
+[node name="ResumeButton" type="Button" parent="PauseOverlay/Margin/Scroll/VBox"]
 layout_mode = 2
 text = "Resume Game"
 
-[node name="SaveButton" type="Button" parent="PauseOverlay/Margin/VBox"]
+[node name="SaveButton" type="Button" parent="PauseOverlay/Margin/Scroll/VBox"]
 layout_mode = 2
 text = "Save Progress Now"
 
-[node name="MuteButton" type="Button" parent="PauseOverlay/Margin/VBox"]
+[node name="MuteButton" type="Button" parent="PauseOverlay/Margin/Scroll/VBox"]
 layout_mode = 2
 text = "Audio: ON"
 
-[node name="HapticsButton" type="Button" parent="PauseOverlay/Margin/VBox"]
+[node name="HapticsButton" type="Button" parent="PauseOverlay/Margin/Scroll/VBox"]
 layout_mode = 2
 text = "Haptics: ON"
 
-[node name="ShakeButton" type="Button" parent="PauseOverlay/Margin/VBox"]
+[node name="ShakeButton" type="Button" parent="PauseOverlay/Margin/Scroll/VBox"]
 layout_mode = 2
 text = "Camera Shake: ON"
 
-[node name="TravelR1" type="Button" parent="PauseOverlay/Margin/VBox"]
+[node name="TravelR1" type="Button" parent="PauseOverlay/Margin/Scroll/VBox"]
 layout_mode = 2
 text = "Fast-Travel: Rust Basin"
 
-[node name="TravelR2" type="Button" parent="PauseOverlay/Margin/VBox"]
+[node name="TravelR2" type="Button" parent="PauseOverlay/Margin/Scroll/VBox"]
 layout_mode = 2
-text = "Fast-Travel: Drowned Sector [LOCKED]"
+text = "Fast-Travel: Santa Monica Coast [LOCKED]"
 
-[node name="TravelR3" type="Button" parent="PauseOverlay/Margin/VBox"]
+[node name="TravelR3" type="Button" parent="PauseOverlay/Margin/Scroll/VBox"]
 layout_mode = 2
 text = "Fast-Travel: Crater Colony [LOCKED]"
 
-[node name="HazardButton" type="Button" parent="PauseOverlay/Margin/VBox"]
+[node name="HazardButton" type="Button" parent="PauseOverlay/Margin/Scroll/VBox"]
 layout_mode = 2
 text = "Hazard Protocol: OFF (+50% Scrap, 1.5x Dmg)"
 
-[node name="ResetButton" type="Button" parent="PauseOverlay/Margin/VBox"]
+[node name="ResetButton" type="Button" parent="PauseOverlay/Margin/Scroll/VBox"]
 layout_mode = 2
 text = "New Expedition (Reset Save)"
 
@@ -398,70 +405,77 @@ theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 14
 
-[node name="VBox" type="VBoxContainer" parent="CraftingPrompt/Margin"]
+[node name="Scroll" type="ScrollContainer" parent="CraftingPrompt/Margin"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="VBox" type="VBoxContainer" parent="CraftingPrompt/Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="BenchLabel" type="Label" parent="CraftingPrompt/Margin/VBox"]
+[node name="BenchLabel" type="Label" parent="CraftingPrompt/Margin/Scroll/VBox"]
 layout_mode = 2
 text = "Salvage Workbench"
 horizontal_alignment = 1
 
-[node name="UpgradeButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
+[node name="UpgradeButton" type="Button" parent="CraftingPrompt/Margin/Scroll/VBox"]
 layout_mode = 2
 text = "Upgrade Dismantle Tool"
 
-[node name="CraftPerkButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
+[node name="CraftPerkButton" type="Button" parent="CraftingPrompt/Margin/Scroll/VBox"]
 layout_mode = 2
 text = "Craft Perk"
 
-[node name="ActionGrid" type="GridContainer" parent="CraftingPrompt/Margin/VBox"]
+[node name="ActionGrid" type="GridContainer" parent="CraftingPrompt/Margin/Scroll/VBox"]
 layout_mode = 2
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
 columns = 2
 
-[node name="CraftGrenadeButton" type="Button" parent="CraftingPrompt/Margin/VBox/ActionGrid"]
+[node name="CraftGrenadeButton" type="Button" parent="CraftingPrompt/Margin/Scroll/VBox/ActionGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Craft 2x Grenade (4M, 1W)"
 
-[node name="CraftRifleButton" type="Button" parent="CraftingPrompt/Margin/VBox/ActionGrid"]
+[node name="CraftRifleButton" type="Button" parent="CraftingPrompt/Margin/Scroll/VBox/ActionGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Scrap Rifle (12M, 4W)"
 
-[node name="SmeltButton" type="Button" parent="CraftingPrompt/Margin/VBox/ActionGrid"]
+[node name="SmeltButton" type="Button" parent="CraftingPrompt/Margin/Scroll/VBox/ActionGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Smelt 4 Wood -> 2 Metal"
 
-[node name="CraftMedkitButton" type="Button" parent="CraftingPrompt/Margin/VBox/ActionGrid"]
+[node name="CraftMedkitButton" type="Button" parent="CraftingPrompt/Margin/Scroll/VBox/ActionGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Field Patch (+45 HP)"
 
-[node name="CookButton" type="Button" parent="CraftingPrompt/Margin/VBox/ActionGrid"]
+[node name="CookButton" type="Button" parent="CraftingPrompt/Margin/Scroll/VBox/ActionGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Cook / Upgrade Stat"
 
-[node name="RestButton" type="Button" parent="CraftingPrompt/Margin/VBox/ActionGrid"]
+[node name="RestButton" type="Button" parent="CraftingPrompt/Margin/Scroll/VBox/ActionGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Rest & Save (Full HP)"
 
-[node name="RefineTitaniumButton" type="Button" parent="CraftingPrompt/Margin/VBox/ActionGrid"]
+[node name="RefineTitaniumButton" type="Button" parent="CraftingPrompt/Margin/Scroll/VBox/ActionGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Refine Titanium (10M)"
 
-[node name="RefineSuperButton" type="Button" parent="CraftingPrompt/Margin/VBox/ActionGrid"]
+[node name="RefineSuperButton" type="Button" parent="CraftingPrompt/Margin/Scroll/VBox/ActionGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Synthesize Supercond (8C)"
 
-[node name="CloseBenchButton" type="Button" parent="CraftingPrompt/Margin/VBox"]
+[node name="CloseBenchButton" type="Button" parent="CraftingPrompt/Margin/Scroll/VBox"]
 layout_mode = 2
 text = "Close Workbench"
 
@@ -498,7 +512,7 @@ horizontal_alignment = 1
 
 [node name="Summary" type="Label" parent="VictoryOverlay/Margin/VBox"]
 layout_mode = 2
-text = "You dismantled Rust Basin, crossed the Drowned Sector, and launched the Orbital Shuttle from Crater Colony."
+text = "You dismantled Rust Basin, crossed Santa Monica Coast and Crater Colony, and launched the Orbital Extraction Carrier from Chicago."
 horizontal_alignment = 1
 autowrap_mode = 2
 

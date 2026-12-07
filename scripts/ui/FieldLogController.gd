@@ -36,7 +36,11 @@ static func build(hud: CanvasLayer) -> Dictionary:
 	var close_btn := Button.new()
 	close_btn.name = "CloseFieldLogButton"
 	close_btn.text = "Return to Expedition Menu"
-	close_btn.pressed.connect(func(): overlay.visible = false)
+	close_btn.pressed.connect(func():
+		overlay.visible = false
+		if hud.has_method("_sync_modal_pause"):
+			hud._sync_modal_pause()
+	)
 	vbox.add_child(close_btn)
 
 	hud.add_child(overlay)
@@ -70,7 +74,10 @@ static func refresh(hud: CanvasLayer, content_label: Label) -> void:
 	var rating_str: String = "N/A"
 	if wp != null and wp.has_method("evaluate_expedition_rating"):
 		var eval: Dictionary = wp.evaluate_expedition_rating()
-		rating_str = "%s (%s | Score: %d)" % [str(eval.get("tier", "C")), str(eval.get("pace_badge", "")), int(eval.get("score", 0))]
+		var rank_str: String = str(eval.get("rank", "C"))
+		var badges_arr: Array = eval.get("badges", [])
+		var badge_tag: String = str(badges_arr[0]) if not badges_arr.is_empty() else "Standard"
+		rating_str = "Rank %s (%s | Score: %d)" % [rank_str, badge_tag, int(eval.get("score", 0))]
 	lines.append("• Clock: %s %s | Weather: %s | Rating: %s" % [time_str, phase_str, weather_str, rating_str])
 
 	lines.append("\n=== REGIONAL DISMANTLE PROGRESS ===")
