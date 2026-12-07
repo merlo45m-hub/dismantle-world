@@ -91,6 +91,15 @@ func enter_subzone(subzone_id: String, scene_path: String, return_pos: Vector3 =
 	if subzone_id.is_empty() or scene_path.is_empty() or not ResourceLoader.exists(scene_path):
 		_fail("Sub-zone scene missing: %s" % scene_path)
 		return false
+	var packed = load(scene_path) as PackedScene
+	if packed == null:
+		_fail("Failed to load sub-zone scene: %s" % scene_path)
+		return false
+	var target_parent: Node = _resolve_world_parent()
+	if target_parent == null:
+		_fail("No WorldRoot available to mount sub-zone")
+		return false
+
 	var wp = get_node_or_null("/root/WorldProgression")
 	var parent_region: int = int(wp.current_region) if wp != null else 1
 	_return_region = parent_region
@@ -104,18 +113,7 @@ func enter_subzone(subzone_id: String, scene_path: String, return_pos: Vector3 =
 		audio.play("hop", 0.04)
 
 	_cleanup_active_world_nodes()
-	var packed = load(scene_path) as PackedScene
-	if packed == null:
-		active_subzone_id = ""
-		_fail("Failed to load sub-zone scene: %s" % scene_path)
-		return false
 	var inst = packed.instantiate()
-	var target_parent: Node = _resolve_world_parent()
-	if target_parent == null:
-		active_subzone_id = ""
-		_fail("No WorldRoot available to mount sub-zone")
-		inst.queue_free()
-		return false
 	target_parent.add_child(inst)
 	current_region_node = inst
 

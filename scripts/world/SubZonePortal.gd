@@ -13,6 +13,8 @@ signal portal_unavailable(portal: SubZonePortal)
 
 func _ready() -> void:
 	add_to_group("subzone_portal")
+	collision_layer = 4
+	collision_mask = 2
 	monitoring = true
 	monitorable = false
 	body_entered.connect(_on_body_entered)

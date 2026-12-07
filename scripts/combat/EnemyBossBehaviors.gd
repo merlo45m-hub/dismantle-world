@@ -113,8 +113,9 @@ static func _spawn_boss_minion(boss: Node3D, parent_node: Node) -> Node3D:
 	var spawn_pos := boss.global_position + Vector3(2.4, 0.0, 1.4)
 	if parent_node.get("arena_bounds") is Rect2:
 		var ab: Rect2 = parent_node.get("arena_bounds")
-		spawn_pos.x = clampf(spawn_pos.x, ab.position.x + 1.0, ab.end.x - 1.0)
-		spawn_pos.z = clampf(spawn_pos.z, ab.position.y + 1.0, ab.end.y - 1.0)
+		if ab.size.x > 0.0 and ab.size.y > 0.0:
+			spawn_pos.x = clampf(spawn_pos.x, ab.position.x + 1.0, ab.end.x - 1.0)
+			spawn_pos.z = clampf(spawn_pos.z, ab.position.y + 1.0, ab.end.y - 1.0)
 	var m_hp: float = maxf(45.0, float(boss.get("max_health")) * 0.22)
 	var m_spd: float = float(boss.get("move_speed")) * 1.15
 	var m_dmg: float = maxf(10.0, float(boss.get("attack_damage")) * 0.65)
@@ -170,11 +171,11 @@ static func trigger_phase2_special(boss: Node3D, player_ref: Node3D) -> String:
 			if audio != null:
 				audio.play_cue("laser")
 			_schedule_delayed_strike(boss, parent_node, origin, 6.5, Palette.SECONDARY, 0.55, func():
-				var pos: Vector3 = boss.global_position
+				var cur_aim: Vector3 = (player_ref.global_position - origin) if (player_ref != null and is_instance_valid(player_ref)) else aim
 				for ang in [-0.6, 0.0, 0.6]:
-					DebrisBurst.spawn(parent_node, pos + Vector3(sin(ang) * 3.0, 0.7, cos(ang) * 3.0), Palette.SECONDARY, 6, 6.0, 0.45)
-				_spawn_radial_bolts(parent_node, pos, aim, 3, 0.9, 11.0, 12.0, Palette.SECONDARY)
-				_apply_area_hit(pos, player_ref, 6.5, 12.0, 6.5)
+					DebrisBurst.spawn(parent_node, origin + Vector3(sin(ang) * 3.0, 0.7, cos(ang) * 3.0), Palette.SECONDARY, 6, 6.0, 0.45)
+				_spawn_radial_bolts(parent_node, origin, cur_aim, 3, 0.9, 11.0, 12.0, Palette.SECONDARY)
+				_apply_area_hit(origin, player_ref, 6.5, 12.0, 6.5)
 			)
 			return "tidal_surge"
 		"chicago_bean":
@@ -182,9 +183,8 @@ static func trigger_phase2_special(boss: Node3D, player_ref: Node3D) -> String:
 			if audio != null:
 				audio.play_cue("boss_enrage")
 			_schedule_delayed_strike(boss, parent_node, origin, 7.0, Palette.ACCENT, 0.55, func():
-				var pos: Vector3 = boss.global_position
-				DebrisBurst.spawn(parent_node, pos + Vector3(0, 1.0, 0), Palette.ACCENT, 14, 6.8, 0.55)
-				_apply_area_hit(pos, player_ref, 7.0, 14.0, 7.5, true)
+				DebrisBurst.spawn(parent_node, origin + Vector3(0, 1.0, 0), Palette.ACCENT, 14, 6.8, 0.55)
+				_apply_area_hit(origin, player_ref, 7.0, 14.0, 7.5, true)
 			)
 			return "wind_shear_vortex"
 		"chicago_skyway":
@@ -192,10 +192,9 @@ static func trigger_phase2_special(boss: Node3D, player_ref: Node3D) -> String:
 			if audio != null:
 				audio.play_cue("laser")
 			_schedule_delayed_strike(boss, parent_node, origin, 5.2, Palette.WARNING, 0.45, func():
-				var pos: Vector3 = boss.global_position
-				var cur_aim: Vector3 = (player_ref.global_position - pos) if (player_ref != null and is_instance_valid(player_ref)) else aim
-				_spawn_radial_bolts(parent_node, pos, cur_aim, 3, 0.42, 13.0, 14.0, Palette.WARNING)
-				DebrisBurst.spawn(parent_node, pos + Vector3(0, 1.0, 0), Palette.WARNING, 10, 5.5, 0.45)
+				var cur_aim: Vector3 = (player_ref.global_position - origin) if (player_ref != null and is_instance_valid(player_ref)) else aim
+				_spawn_radial_bolts(parent_node, origin, cur_aim, 3, 0.42, 13.0, 14.0, Palette.WARNING)
+				DebrisBurst.spawn(parent_node, origin + Vector3(0, 1.0, 0), Palette.WARNING, 10, 5.5, 0.45)
 			)
 			return "skyway_barrage"
 		"crater":
@@ -203,9 +202,8 @@ static func trigger_phase2_special(boss: Node3D, player_ref: Node3D) -> String:
 			if audio != null:
 				audio.play_cue("laser")
 			_schedule_delayed_strike(boss, parent_node, origin, 7.0, Palette.INFO, 0.55, func():
-				var pos: Vector3 = boss.global_position
-				DebrisBurst.spawn(parent_node, pos + Vector3(0, 0.9, 0), Palette.INFO, 14, 6.5, 0.55)
-				_apply_area_hit(pos, player_ref, 7.0, 14.0, 7.0)
+				DebrisBurst.spawn(parent_node, origin + Vector3(0, 0.9, 0), Palette.INFO, 14, 6.5, 0.55)
+				_apply_area_hit(origin, player_ref, 7.0, 14.0, 7.0)
 			)
 			return "ion_nova"
 
@@ -214,9 +212,8 @@ static func trigger_phase2_special(boss: Node3D, player_ref: Node3D) -> String:
 		audio.play_cue("boss_summon")
 	FloatingText.spawn(parent_node, origin + Vector3(0, 3.0, 0), "MINION SUMMONED!", Palette.WARNING, 36)
 	_schedule_delayed_strike(boss, parent_node, origin, 4.5, Palette.WARNING, 0.55, func():
-		var pos: Vector3 = boss.global_position
-		DebrisBurst.spawn(parent_node, pos + Vector3(0, 0.5, 0), Palette.WARNING, 10, 5.0, 0.5)
-		_apply_area_hit(pos, player_ref, 4.5, 12.0, 6.0)
+		DebrisBurst.spawn(parent_node, origin + Vector3(0, 0.5, 0), Palette.WARNING, 10, 5.0, 0.5)
+		_apply_area_hit(origin, player_ref, 4.5, 12.0, 6.0)
 	)
 	return "minion_summon"
 
@@ -234,19 +231,18 @@ static func trigger_phase3_pulse(boss: Node3D, player_ref: Node3D) -> String:
 		"santa_monica":
 			FloatingText.spawn(parent_node, origin + Vector3(0, 3.2, 0), "ABYSSAL BARRAGE!", Palette.SECONDARY, 44)
 			_schedule_delayed_strike(boss, parent_node, origin, 7.5, Palette.SECONDARY, 0.6, func():
-				var pos: Vector3 = boss.global_position
-				DebrisBurst.spawn(parent_node, pos + Vector3(0, 0.6, 0), Palette.SECONDARY, 16, 7.0, 0.65)
-				_spawn_radial_bolts(parent_node, pos, aim, 6, 2.4, 13.0, 12.5, Palette.SECONDARY)
-				_apply_area_hit(pos, player_ref, 7.5, 18.0, 8.0)
+				var cur_aim: Vector3 = (player_ref.global_position - origin) if (player_ref != null and is_instance_valid(player_ref)) else aim
+				DebrisBurst.spawn(parent_node, origin + Vector3(0, 0.6, 0), Palette.SECONDARY, 16, 7.0, 0.65)
+				_spawn_radial_bolts(parent_node, origin, cur_aim, 6, 2.4, 13.0, 12.5, Palette.SECONDARY)
+				_apply_area_hit(origin, player_ref, 7.5, 18.0, 8.0)
 			)
 			return "abyssal_barrage"
 		"chicago_bean":
 			FloatingText.spawn(parent_node, origin + Vector3(0, 3.2, 0), "SKYLINE STRIKE!", Palette.ACCENT, 44)
 			_schedule_delayed_strike(boss, parent_node, origin, 7.5, Palette.ACCENT, 0.6, func():
-				var pos: Vector3 = boss.global_position
-				DebrisBurst.spawn(parent_node, pos + Vector3(0, 0.8, 0), Palette.ACCENT, 18, 7.5, 0.7)
-				_spawn_radial_bolts(parent_node, pos, Vector3.FORWARD, 4, TAU * 0.75, 14.0, 13.0, Palette.ACCENT)
-				_apply_area_hit(pos, player_ref, 7.5, 20.0, 8.5)
+				DebrisBurst.spawn(parent_node, origin + Vector3(0, 0.8, 0), Palette.ACCENT, 18, 7.5, 0.7)
+				_spawn_radial_bolts(parent_node, origin, Vector3.FORWARD, 4, TAU * 0.75, 14.0, 13.0, Palette.ACCENT)
+				_apply_area_hit(origin, player_ref, 7.5, 20.0, 8.5)
 			)
 			return "skyline_strike"
 		"chicago_skyway":
@@ -260,21 +256,19 @@ static func trigger_phase3_pulse(boss: Node3D, player_ref: Node3D) -> String:
 		"crater":
 			FloatingText.spawn(parent_node, origin + Vector3(0, 3.2, 0), "REACTOR MELTDOWN!", Palette.INFO, 44)
 			_schedule_delayed_strike(boss, parent_node, origin, 4.5, Palette.INFO, 0.45, func():
-				var pos1: Vector3 = boss.global_position
-				DebrisBurst.spawn(parent_node, pos1 + Vector3(0, 0.6, 0), Palette.INFO, 12, 6.0, 0.5)
-				_apply_area_hit(pos1, player_ref, 4.5, 14.0, 6.5)
-				_schedule_delayed_strike(boss, parent_node, pos1, 8.0, Palette.DANGER, 0.45, func():
-					DebrisBurst.spawn(parent_node, pos1 + Vector3(0, 0.9, 0), Palette.DANGER, 18, 7.5, 0.7)
-					_apply_area_hit(pos1, player_ref, 8.0, 20.0, 8.5)
+				DebrisBurst.spawn(parent_node, origin + Vector3(0, 0.6, 0), Palette.INFO, 12, 6.0, 0.5)
+				_apply_area_hit(origin, player_ref, 4.5, 14.0, 6.5)
+				_schedule_delayed_strike(boss, parent_node, origin, 8.0, Palette.DANGER, 0.45, func():
+					DebrisBurst.spawn(parent_node, origin + Vector3(0, 0.9, 0), Palette.DANGER, 18, 7.5, 0.7)
+					_apply_area_hit(origin, player_ref, 8.0, 20.0, 8.5)
 				)
 			)
 			return "reactor_meltdown"
 
 	FloatingText.spawn(parent_node, origin + Vector3(0, 3.2, 0), "OVERDRIVE PULSE!", Palette.DANGER, 44)
 	_schedule_delayed_strike(boss, parent_node, origin, 5.5, Palette.DANGER, 0.55, func():
-		var pos: Vector3 = boss.global_position
-		DebrisBurst.spawn(parent_node, pos + Vector3(0, 0.6, 0), Palette.DANGER, 16, 6.5, 0.6)
-		_apply_area_hit(pos, player_ref, 5.5, 18.0, 7.5)
+		DebrisBurst.spawn(parent_node, origin + Vector3(0, 0.6, 0), Palette.DANGER, 16, 6.5, 0.6)
+		_apply_area_hit(origin, player_ref, 5.5, 18.0, 7.5)
 	)
 	return "overdrive_pulse"
 
@@ -293,8 +287,9 @@ static func trigger_periodic_special(boss: Node3D, player_ref: Node3D, phase: in
 		var landing: Vector3 = origin + charge_dir * 4.0
 		if parent_node.get("arena_bounds") is Rect2:
 			var ab: Rect2 = parent_node.get("arena_bounds")
-			landing.x = clampf(landing.x, ab.position.x + 1.0, ab.end.x - 1.0)
-			landing.z = clampf(landing.z, ab.position.y + 1.0, ab.end.y - 1.0)
+			if ab.size.x > 0.0 and ab.size.y > 0.0:
+				landing.x = clampf(landing.x, ab.position.x + 1.0, ab.end.x - 1.0)
+				landing.z = clampf(landing.z, ab.position.y + 1.0, ab.end.y - 1.0)
 		FloatingText.spawn(parent_node, origin + Vector3(0, 2.8, 0), "RAIL CHARGE!", Palette.WARNING, 38)
 		_schedule_delayed_strike(boss, parent_node, landing, 4.2, Palette.WARNING, 0.45, func():
 			boss.global_position = Vector3(landing.x, boss.global_position.y, landing.z)

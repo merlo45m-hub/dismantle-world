@@ -332,7 +332,8 @@ func _spawn_drops() -> void:
 	var night_mult: float = get_night_salvage_multiplier()
 	if night_mult > 1.0:
 		count = int(ceil(float(count) * night_mult))
-	var p_node = get_tree().get_first_node_in_group("player")
+	var tree := get_tree()
+	var p_node = tree.get_first_node_in_group("player") if tree != null else null
 	if p_node != null and p_node.get("streak_count") != null and int(p_node.get("streak_count")) >= 4:
 		count += 1
 	for i in range(count):

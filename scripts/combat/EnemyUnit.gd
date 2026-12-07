@@ -492,6 +492,10 @@ func _state_investigate(delta: float) -> void:
 		_set_state(ZombieState.CHASE)
 
 func _state_chase(delta: float) -> void:
+	if _exploder_armed:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		return
 	var player = _get_player()
 	if player == null:
 		velocity.x = 0.0
@@ -770,6 +774,8 @@ func _check_stuck() -> bool:
 	return false
 
 func _get_player() -> Node3D:
+	if not is_inside_tree() or get_tree() == null:
+		return null
 	var players = get_tree().get_nodes_in_group("player")
 	if players.size() > 0 and is_instance_valid(players[0]):
 		return players[0] as Node3D

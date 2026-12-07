@@ -1667,7 +1667,7 @@ func _run_suite() -> void:
 
 	# 4. Interior Sub-Zone Bunker round-trip + SaveSystem bitset isolation
 	var entry_portal = whm.current_region_node.find_child("SubZonePortal_rust_basin_bunker", true, false) as SubZonePortal
-	_expect(entry_portal != null, "RustBasinRegion mounts Maintenance Bunker SubZonePortal")
+	_expect(entry_portal != null and entry_portal.collision_mask == 2 and entry_portal.collision_layer == 4, "RustBasinRegion mounts Maintenance Bunker SubZonePortal on Player collision mask 2")
 	var ext_count_before: int = save.get_region_destroyed_count(1)
 	if entry_portal != null:
 		inv.upgrade_tool(2, 40.0)

@@ -36,7 +36,7 @@ static func clear_caches() -> void:
 	_bolt_mat_cache.clear()
 
 static func spawn(parent: Node, origin: Vector3, dir: Vector3, dmg: float = 12.0, speed: float = 11.5, color: Color = Color(-1.0, 0.0, 0.0)) -> void:
-	if parent == null:
+	if parent == null or not parent.is_inside_tree():
 		return
 	var b: EnemyBolt = EnemyBolt.new()
 	b.add_to_group("enemy_bolt")

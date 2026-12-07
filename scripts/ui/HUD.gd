@@ -420,6 +420,12 @@ func _sync_modal_pause() -> void:
 		tree.paused = _is_pausing_modal_open()
 
 func _exit_tree() -> void:
+	var whm = get_node_or_null("/root/WorldHopManager")
+	if whm != null:
+		if whm.has_signal("subzone_entered") and whm.subzone_entered.is_connected(_on_subzone_entered):
+			whm.subzone_entered.disconnect(_on_subzone_entered)
+		if whm.has_signal("subzone_exited") and whm.subzone_exited.is_connected(_on_subzone_exited):
+			whm.subzone_exited.disconnect(_on_subzone_exited)
 	var tree := get_tree()
 	if tree != null:
 		tree.paused = false
@@ -882,8 +888,23 @@ func _on_subzone_entered(subzone_id: String, _parent_region: int) -> void:
 		var ft = create_tween()
 		ft.tween_property(hop_fade, "color:a", 0.0, 0.35)
 	_active_portal = null
+	_active_hub = null
+	_active_bench = null
+	_active_npc = null
 	if subzone_prompt != null:
 		subzone_prompt.visible = false
+	transport_prompt.visible = false
+	bench_prompt.visible = false
+	pause_overlay.visible = false
+	if world_map_overlay != null:
+		world_map_overlay.visible = false
+	if field_log_overlay != null:
+		field_log_overlay.visible = false
+	if _survival_overlay != null:
+		_survival_overlay.visible = false
+	if npc_prompt != null:
+		npc_prompt.visible = false
+	_sync_modal_pause()
 	var pretty: String = subzone_id.replace("_", " ").to_upper()
 	if region_label != null:
 		region_label.text = "SUB-ZONE: %s" % pretty
