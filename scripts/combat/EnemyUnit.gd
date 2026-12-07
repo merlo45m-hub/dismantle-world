@@ -499,6 +499,22 @@ func _state_chase(delta: float) -> void:
 	var to_player = player.global_position - global_position
 	var dist = to_player.length()
 	
+	if is_ranged and dist <= 9.5 and dist >= 2.2:
+		var aim_dir: Vector3 = to_player.normalized()
+		aim_dir.y = 0.0
+		rotation.y = lerp_angle(rotation.y, atan2(aim_dir.x, aim_dir.z), 12.0 * delta)
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if _attack_timer <= 0.0:
+			_attack_timer = maxf(attack_cooldown, 1.6)
+			var wp_r = get_node_or_null("/root/WorldProgression")
+			var bolt_dmg: float = attack_damage * (1.5 if (wp_r != null and wp_r.hazard_mode) else 1.0)
+			EnemyBolt.spawn(get_parent(), global_position, aim_dir, bolt_dmg)
+			var audio_r = get_node_or_null("/root/AudioManager")
+			if audio_r != null:
+				audio_r.play_cue("laser")
+		return
+
 	if dist <= attack_range + 0.5:
 		velocity.x = 0.0
 		velocity.z = 0.0

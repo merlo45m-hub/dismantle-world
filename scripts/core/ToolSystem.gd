@@ -309,3 +309,26 @@ func recommend_tool_for_hardness(hardness_tier: int) -> Dictionary:
 		return {"tool_id": best_unlocked, "name": TOOL_CATALOG[best_unlocked]["name"], "unlocked": true}
 	var fallback_id: String = str(HARDNESS_DEFAULT_TOOL.get(clampi(hardness_tier, 1, 6), "crowbar"))
 	return {"tool_id": fallback_id, "name": TOOL_CATALOG[fallback_id]["name"], "unlocked": false}
+
+func to_dict() -> Dictionary:
+	return {
+		"equipped_tool_id": equipped_tool_id,
+		"unlocked_tools": unlocked_tools.duplicate(),
+		"tool_states": tool_states.duplicate(true)
+	}
+
+func from_dict(data: Dictionary) -> void:
+	var eq: String = str(data.get("equipped_tool_id", "crowbar"))
+	equipped_tool_id = eq if TOOL_CATALOG.has(eq) else "crowbar"
+	var ut = data.get("unlocked_tools", ["crowbar", "pipe_wrench"])
+	unlocked_tools.clear()
+	if ut is Array:
+		for t in ut:
+			var tid: String = str(t)
+			if TOOL_CATALOG.has(tid) and not unlocked_tools.has(tid):
+				unlocked_tools.append(tid)
+	if unlocked_tools.is_empty():
+		unlocked_tools = ["crowbar", "pipe_wrench"]
+	var ts_data = data.get("tool_states", {})
+	tool_states = ts_data.duplicate(true) if ts_data is Dictionary else {}
+	_ensure_tool_state(equipped_tool_id)

@@ -42,6 +42,9 @@ func rest_and_save() -> void:
 		var bid: String = "base_r%d" % int(wp.current_region)
 		bs.tick_automation(bid, 2.0)
 		bs.collect_storage(bid)
+	var needs = get_node_or_null("/root/NeedsSystem")
+	if needs != null and needs.has_method("rest"):
+		needs.rest(4.0, 1.25)
 	var rested_to_dawn: bool = false
 	var dnc = get_node_or_null("/root/DayNightCycle")
 	if dnc != null and (dnc.is_night() or dnc.is_dusk()):

@@ -340,7 +340,7 @@ func load_from_disk() -> void:
 
 func _collect_system_states() -> Dictionary:
 	var out: Dictionary = {}
-	for sys_name in ["NeedsSystem", "BaseSystem", "FactionSystem", "EventSystem", "QuestSystem", "NPCSystem", "DayNightCycle"]:
+	for sys_name in ["NeedsSystem", "BaseSystem", "FactionSystem", "EventSystem", "QuestSystem", "NPCSystem", "DayNightCycle", "ToolSystem", "CraftingSystem", "InfectionSystem"]:
 		var node = get_node_or_null("/root/" + sys_name)
 		if node != null and node.has_method("to_dict"):
 			out[sys_name] = node.to_dict()

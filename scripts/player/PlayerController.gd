@@ -490,10 +490,14 @@ func _physics_process(delta: float) -> void:
 		_counter_ready_timer = max(0.0, _counter_ready_timer - delta)
 	if _invuln_timer > 0.0:
 		_invuln_timer = max(0.0, _invuln_timer - delta)
+	var needs_sys = get_node_or_null("/root/NeedsSystem")
+	var need_mods: Dictionary = needs_sys.get_gameplay_modifiers() if (needs_sys != null and needs_sys.has_method("get_gameplay_modifiers")) else {}
+	var stam_mult: float = float(need_mods.get("stamina_regen_mult", 1.0))
+	var spd_mult: float = float(need_mods.get("speed_mult", 1.0))
 	if _stamina_regen_delay > 0.0:
 		_stamina_regen_delay = max(0.0, _stamina_regen_delay - delta)
 	elif current_stamina < max_stamina:
-		current_stamina = min(max_stamina, current_stamina + 24.0 * delta)
+		current_stamina = min(max_stamina, current_stamina + 24.0 * stam_mult * delta)
 		stamina_changed.emit(current_stamina, max_stamina)
 	if _low_stam_warn_timer > 0.0:
 		_low_stam_warn_timer = max(0.0, _low_stam_warn_timer - delta)
@@ -508,15 +512,16 @@ func _physics_process(delta: float) -> void:
 		velocity.x = _dodge_dir.x * dodge_speed
 		velocity.z = _dodge_dir.z * dodge_speed
 	else:
+		var eff_move_speed: float = move_speed * spd_mult
 		var input_dir = _get_effective_input_dir()
 		if input_dir.length() > 0.1:
-			velocity.x = input_dir.x * move_speed
-			velocity.z = input_dir.z * move_speed
+			velocity.x = input_dir.x * eff_move_speed
+			velocity.z = input_dir.z * eff_move_speed
 			var target_angle = atan2(input_dir.x, input_dir.z)
 			rotation.y = lerp_angle(rotation.y, target_angle, rotation_speed * delta)
 		else:
-			velocity.x = move_toward(velocity.x, 0.0, move_speed)
-			velocity.z = move_toward(velocity.z, 0.0, move_speed)
+			velocity.x = move_toward(velocity.x, 0.0, eff_move_speed)
+			velocity.z = move_toward(velocity.z, 0.0, eff_move_speed)
 	
 	if not is_on_floor():
 		velocity.y -= 9.8 * delta

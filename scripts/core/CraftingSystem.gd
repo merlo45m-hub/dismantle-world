@@ -30,10 +30,10 @@ const RECIPE_CATALOG: Dictionary = {
 	"iron_ingot": {"tier": Tier.BASIC, "workstation": 1, "cost": {"scrap_metal": 4}, "output_id": "refined_metal", "amount": 2, "blueprint_required": false},
 	"medkit": {"tier": Tier.BASIC, "workstation": 1, "cost": {"scrap_wood": 3, "scrap_metal": 2}, "output_id": "medkit", "amount": 1, "blueprint_required": false},
 	"iron_ration": {"tier": Tier.BASIC, "workstation": 1, "cost": {"scrap_wood": 3, "rubber_scrap": 2}, "output_id": "ration_pack", "amount": 2, "blueprint_required": false},
-	"scrap_grenade": {"tier": Tier.BASIC, "workstation": 1, "cost": {"scrap_metal": 4, "copper_wire": 1}, "output_id": "grenade", "amount": 1, "blueprint_required": false},
+	"scrap_grenade": {"tier": Tier.BASIC, "workstation": 1, "cost": {"scrap_metal": 4, "copper_wire": 1}, "output_id": "scrap_grenade", "amount": 1, "blueprint_required": false},
 	"repair_kit": {"tier": Tier.BASIC, "workstation": 1, "cost": {"scrap_metal": 3, "scrap_wood": 2}, "output_id": "repair_kit", "amount": 1, "blueprint_required": false},
 	# Tier 3: Advanced
-	"scrap_tripmine": {"tier": Tier.ADVANCED, "workstation": 2, "cost": {"scrap_metal": 4, "electronic_board": 1}, "output_id": "tripmine", "amount": 1, "blueprint_required": false},
+	"scrap_tripmine": {"tier": Tier.ADVANCED, "workstation": 2, "cost": {"scrap_metal": 4, "electronic_board": 1}, "output_id": "scrap_tripmine", "amount": 1, "blueprint_required": false},
 	"rifle_ammo": {"tier": Tier.ADVANCED, "workstation": 2, "cost": {"scrap_metal": 4, "copper_wire": 2}, "output_id": "rifle_ammo", "amount": 10, "blueprint_required": false},
 	"battery_cell": {"tier": Tier.ADVANCED, "workstation": 2, "cost": {"copper_wire": 4, "electronic_board": 1}, "output_id": "battery_cell", "amount": 2, "blueprint_required": false},
 	"composite_plate": {"tier": Tier.ADVANCED, "workstation": 2, "cost": {"scrap_plastic": 4, "scrap_resin": 2}, "output_id": "composite_plate", "amount": 2, "blueprint_required": false},
@@ -117,3 +117,17 @@ func get_available_recipes(workstation_tier: int = 1) -> Array[String]:
 		if has_blueprint(str(rid)) and int(RECIPE_CATALOG[rid].get("workstation", 1)) <= workstation_tier:
 			out.append(str(rid))
 	return out
+
+func to_dict() -> Dictionary:
+	return {
+		"unlocked_blueprints": unlocked_blueprints.duplicate()
+	}
+
+func from_dict(data: Dictionary) -> void:
+	unlocked_blueprints.clear()
+	var bps = data.get("unlocked_blueprints", [])
+	if bps is Array:
+		for bp in bps:
+			var bid: String = str(bp)
+			if RECIPE_CATALOG.has(bid) and not unlocked_blueprints.has(bid):
+				unlocked_blueprints.append(bid)

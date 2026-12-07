@@ -108,18 +108,14 @@ func _process(delta: float) -> void:
 	_update_symptoms(delta)
 
 func _update_infection_progression(delta: float) -> void:
-	# Passive infection increase
+	if infection_level <= 0.0:
+		return
 	var rate = PASSIVE_INFECTION_RATE
-	
-	# Accelerated by damage (handled externally via add_infection)
-	# Slowed by medications (handled via cure cooldowns)
-	
 	var old_level = infection_level
 	infection_level = clamp(infection_level + rate * delta, 0.0, MAX_INFECTION)
-	
-	if abs(infection_level - old_level) > 0.01:
+	_check_stage_change()
+	if abs(infection_level - old_level) >= 0.001:
 		infection_changed.emit(infection_level, old_level)
-		_check_stage_change()
 
 func _check_stage_change() -> void:
 	var new_stage = _get_stage_from_level(infection_level)
@@ -130,10 +126,15 @@ func _check_stage_change() -> void:
 		_apply_stage_symptoms()
 
 func _get_stage_from_level(level: float) -> int:
-	for i in range(STAGE_THRESHOLDS.size() - 1):
-		if level >= STAGE_THRESHOLDS[i] and level < STAGE_THRESHOLDS[i + 1]:
-			return i
-	return STAGE_THRESHOLDS.size() - 1
+	if level <= 0.0:
+		return 0
+	if level < 25.0:
+		return 1
+	if level < 50.0:
+		return 2
+	if level < 75.0:
+		return 3
+	return 4
 
 func _apply_stage_symptoms() -> void:
 	# Clear previous timers
@@ -363,6 +364,12 @@ func deserialize(data: Dictionary) -> void:
 	_infection_paused = data.get("infection_paused", false)
 	_check_stage_change()
 	_apply_stage_symptoms()
+
+func to_dict() -> Dictionary:
+	return serialize()
+
+func from_dict(data: Dictionary) -> void:
+	deserialize(data)
 
 func set_infection_level(level: float) -> void:
 	infection_level = clamp(level, 0.0, MAX_INFECTION)
