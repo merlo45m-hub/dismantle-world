@@ -42,7 +42,12 @@ Android thermal and memory ceilings require strict limits on geometry, materials
 | Medium Prop (Fence, tank, workbench) | 350 – 1,100 tris | Shared 256x256 Palette | ConvexPolygonShape3D or Compound Box |
 | Vehicle / Machine (Tram, car, sub) | 1,100 – 2,800 tris | 512x512 Regional Atlas | Compound Primitive Collision |
 | Player Character | 1,200 – 2,200 tris | 512x512 Character Atlas | CapsuleShape3D (radius=0.4m, height=1.8m) |
+| Standard Enemy | 900 – 2,200 tris | Shared 256x256 Palette | CapsuleShape3D / CharacterBody3D |
+| Elite / Gatekeeper | 2,600 – 4,500 tris | Two Palettes Allowed | Compound Primitive Collision |
+| Boss | 5,000 – 8,000 tris | 512x512 Atlas | Compound Primitive Collision, LOD required |
 | Active Screen Budget | < 45,000 tris total | Maximum 6 Material Draw Calls | Simple StaticBody3D / CharacterBody3D |
+
+Enemy classes were added after measuring a reference build: enemies there sit at 3,403 tris median, above this table's old 2,800 vehicle ceiling. Derivation and the balance bands that go with it: [ASSET_AND_BALANCE_SPEC.md](ASSET_AND_BALANCE_SPEC.md).
 
 ---
 

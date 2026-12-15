@@ -1,0 +1,585 @@
+{
+ "geometry": {
+  "3d-particles": {
+   "models": 18,
+   "median_tris": 77,
+   "p75_tris": 106,
+   "p95_tris": 6644,
+   "max_tris": 6644
+  },
+  "animals": {
+   "models": 10,
+   "median_tris": 1145,
+   "p75_tris": 2080,
+   "p95_tris": 3624,
+   "max_tris": 3624
+  },
+  "buildables": {
+   "models": 25,
+   "median_tris": 84,
+   "p75_tris": 145,
+   "p95_tris": 196,
+   "max_tris": 310
+  },
+  "character-creator": {
+   "models": 37,
+   "median_tris": 261,
+   "p75_tris": 3230,
+   "p95_tris": 3624,
+   "max_tris": 3624
+  },
+  "enemies": {
+   "models": 68,
+   "median_tris": 3403,
+   "p75_tris": 5368,
+   "p95_tris": 13021,
+   "max_tris": 13213
+  },
+  "environment": {
+   "models": 1,
+   "median_tris": 1280,
+   "p75_tris": 1280,
+   "p95_tris": 1280,
+   "max_tris": 1280
+  },
+  "headgear": {
+   "models": 16,
+   "median_tris": 666,
+   "p75_tris": 898,
+   "p95_tris": 1338,
+   "max_tris": 1338
+  },
+  "interactives": {
+   "models": 82,
+   "median_tris": 850,
+   "p75_tris": 1900,
+   "p95_tris": 7972,
+   "max_tris": 17735
+  },
+  "misplaced": {
+   "models": 3,
+   "median_tris": 1104,
+   "p75_tris": 1806,
+   "p95_tris": 1806,
+   "max_tris": 1806
+  },
+  "objects": {
+   "models": 665,
+   "median_tris": 416,
+   "p75_tris": 1048,
+   "p95_tris": 4590,
+   "max_tris": 44536
+  },
+  "outfits": {
+   "models": 13,
+   "median_tris": 3496,
+   "p75_tris": 4048,
+   "p95_tris": 4610,
+   "max_tris": 4610
+  },
+  "players": {
+   "models": 9,
+   "median_tris": 2632,
+   "p75_tris": 3294,
+   "p95_tris": 4852,
+   "max_tris": 4852
+  },
+  "secondarys": {
+   "models": 11,
+   "median_tris": 360,
+   "p75_tris": 926,
+   "p95_tris": 2256,
+   "max_tris": 2256
+  },
+  "tiles": {
+   "models": 555,
+   "median_tris": 138,
+   "p75_tris": 496,
+   "p95_tris": 1885,
+   "max_tris": 3486
+  },
+  "tools": {
+   "models": 34,
+   "median_tris": 345,
+   "p75_tris": 884,
+   "p95_tris": 2863,
+   "max_tris": 3456
+  }
+ },
+ "materials": {
+  "models_with_zero_textures": 1,
+  "median_textures_per_model": 1,
+  "p90_textures_per_model": 3,
+  "median_surfaces_per_model": 1,
+  "max_surfaces": 6
+ },
+ "actors": {
+  "animals": {
+   "count": 14,
+   "hp_median": 60,
+   "hp_p90": 100,
+   "hp_max": 120,
+   "damage_median": 10,
+   "damage_max": 30,
+   "threshold_median": 5
+  },
+  "buildables": {
+   "count": 116,
+   "hp_median": 100,
+   "hp_p90": 500,
+   "hp_max": 500,
+   "damage_median": 0,
+   "damage_max": 48,
+   "threshold_median": 13
+  },
+  "collectibles": {
+   "count": 10,
+   "hp_median": 1000,
+   "hp_p90": 1000,
+   "hp_max": 1000,
+   "damage_median": 0,
+   "damage_max": 0,
+   "threshold_median": 0
+  },
+  "enemies": {
+   "count": 112,
+   "hp_median": 110,
+   "hp_p90": 2400,
+   "hp_max": 26000,
+   "damage_median": 20,
+   "damage_max": 160,
+   "threshold_median": 1
+  },
+  "foliage": {
+   "count": 1,
+   "hp_median": 1,
+   "hp_p90": 1,
+   "hp_max": 1,
+   "damage_median": 0,
+   "damage_max": 0,
+   "threshold_median": 0
+  },
+  "headgear": {
+   "count": 17,
+   "hp_median": 100,
+   "hp_p90": 100,
+   "hp_max": 100,
+   "damage_median": 0,
+   "damage_max": 0,
+   "threshold_median": 0
+  },
+  "interactives": {
+   "count": 117,
+   "hp_median": 100,
+   "hp_p90": 1000,
+   "hp_max": 5000,
+   "damage_median": 0,
+   "damage_max": 10,
+   "threshold_median": 0
+  },
+  "objects": {
+   "count": 636,
+   "hp_median": 100,
+   "hp_p90": 420,
+   "hp_max": 1000,
+   "damage_median": 0,
+   "damage_max": 100,
+   "threshold_median": 20
+  },
+  "pets": {
+   "count": 31,
+   "hp_median": 200,
+   "hp_p90": 200,
+   "hp_max": 200,
+   "damage_median": 27,
+   "damage_max": 50,
+   "threshold_median": 0
+  },
+  "players": {
+   "count": 8,
+   "hp_median": 60,
+   "hp_p90": 666,
+   "hp_max": 666,
+   "damage_median": 30,
+   "damage_max": 50,
+   "threshold_median": 0
+  },
+  "projectiles": {
+   "count": 20,
+   "hp_median": 80,
+   "hp_p90": 100,
+   "hp_max": 100,
+   "damage_median": 19,
+   "damage_max": 250,
+   "threshold_median": 0
+  },
+  "tests": {
+   "count": 2,
+   "hp_median": 35,
+   "hp_p90": 60,
+   "hp_max": 60,
+   "damage_median": 5,
+   "damage_max": 10,
+   "threshold_median": 0
+  },
+  "tiles": {
+   "count": 399,
+   "hp_median": 160,
+   "hp_p90": 510,
+   "hp_max": 1000,
+   "damage_median": 0,
+   "damage_max": 0,
+   "threshold_median": 25
+  },
+  "tools": {
+   "count": 46,
+   "hp_median": 100,
+   "hp_p90": 100,
+   "hp_max": 100,
+   "damage_median": 30,
+   "damage_max": 150,
+   "threshold_median": 0
+  }
+ },
+ "damage_types": [
+  [
+   "PIERCING",
+   55
+  ],
+  [
+   "BLUNT",
+   36
+  ],
+  [
+   "SLASHING",
+   21
+  ],
+  [
+   "POISON",
+   9
+  ],
+  [
+   "EXPLOSIVE",
+   7
+  ],
+  [
+   "PROJECTILE",
+   5
+  ],
+  [
+   "ELECTRIC",
+   4
+  ],
+  [
+   "FIRE",
+   2
+  ],
+  [
+   "HIT_GROUND",
+   2
+  ]
+ ],
+ "physics_materials_used": [
+  [
+   "CONCRETE",
+   478
+  ],
+  [
+   "WOOD",
+   251
+  ],
+  [
+   "METAL",
+   197
+  ],
+  [
+   "FLESH",
+   104
+  ],
+  [
+   "PLANTS",
+   94
+  ],
+  [
+   "METAL_HOLLOW",
+   87
+  ],
+  [
+   "PLASTIC",
+   50
+  ],
+  [
+   "TREE",
+   47
+  ],
+  [
+   "CERAMICS",
+   42
+  ],
+  [
+   "GRASS",
+   41
+  ],
+  [
+   "WATER",
+   21
+  ],
+  [
+   "FURNITURE",
+   14
+  ],
+  [
+   "BULLET",
+   13
+  ],
+  [
+   "ACID",
+   10
+  ],
+  [
+   "NO_DAMAGE",
+   8
+  ],
+  [
+   "DIRT",
+   7
+  ],
+  [
+   "SANDBAG",
+   6
+  ],
+  [
+   "METAL_GRILL",
+   5
+  ],
+  [
+   "CARDBOARD",
+   5
+  ],
+  [
+   "CACTUS",
+   3
+  ],
+  [
+   "ENERGY",
+   3
+  ],
+  [
+   "MANA_PLANTS",
+   2
+  ],
+  [
+   "RUBBER",
+   2
+  ],
+  [
+   "FOOT_DEFAULT",
+   1
+  ],
+  [
+   "PLASTIC_BAG",
+   1
+  ]
+ ],
+ "modifiers": {
+  "damage_reduction_percentage_increase": {
+   "assignments": 20,
+   "min": -55.0,
+   "median": 9.0,
+   "max": 22.5
+  },
+  "power_attack_damage_percentage_increase": {
+   "assignments": 13,
+   "min": 10.0,
+   "median": 30.0,
+   "max": 60.0
+  },
+  "throwable_weapon_damage_percentage_increase_vs_tag_*": {
+   "assignments": 8,
+   "min": 10.0,
+   "median": 22.5,
+   "max": 50.0
+  },
+  "cold_protection_absolute_increase": {
+   "assignments": 7,
+   "min": 3.0,
+   "median": 5.0,
+   "max": 100.0
+  },
+  "melee_damage_percentage_increase_vs_tag_*": {
+   "assignments": 6,
+   "min": 10.0,
+   "median": 15.0,
+   "max": 50.0
+  },
+  "heat_protection_absolute_increase": {
+   "assignments": 6,
+   "min": 5.0,
+   "median": 7.5,
+   "max": 100.0
+  },
+  "running_speed_percentage_increase": {
+   "assignments": 6,
+   "min": 3.0,
+   "median": 7.5,
+   "max": 200.0
+  },
+  "ranged_damage_percentage_increase_with_damage_type_*": {
+   "assignments": 6,
+   "min": 4.0,
+   "median": 10.0,
+   "max": 80.0
+  },
+  "knockback_strength_absolute_increase": {
+   "assignments": 5,
+   "min": 50.0,
+   "median": 100.0,
+   "max": 150.0
+  },
+  "hit_points_absolute_increase": {
+   "assignments": 4,
+   "min": 5.0,
+   "median": 7.0,
+   "max": 10.0
+  },
+  "critical_hit_chance_absolute_increase": {
+   "assignments": 4,
+   "min": 2.5,
+   "median": 4.0,
+   "max": 6.0
+  },
+  "damage_deflect_absolute_increase": {
+   "assignments": 4,
+   "min": 50.0,
+   "median": 75.0,
+   "max": 200.0
+  },
+  "stun_chance_absolute_increase": {
+   "assignments": 4,
+   "min": 3.0,
+   "median": 14.25,
+   "max": 25.0
+  },
+  "enemy_aggro_range_percentage_decrease": {
+   "assignments": 3,
+   "min": 5.0,
+   "median": 7.0,
+   "max": 20.0
+  }
+ },
+ "recipes": {
+  "count": 372,
+  "base_cost_total_median": 20,
+  "base_cost_kinds_median": 2,
+  "upgrade_tiers": {
+   "1": {
+    "count": 98,
+    "cost_median": 29,
+    "kinds_median": 2
+   },
+   "2": {
+    "count": 98,
+    "cost_median": 26,
+    "kinds_median": 2
+   },
+   "3": {
+    "count": 96,
+    "cost_median": 16,
+    "kinds_median": 2
+   },
+   "4": {
+    "count": 24,
+    "cost_median": 24,
+    "kinds_median": 2
+   },
+   "5": {
+    "count": 19,
+    "cost_median": 19,
+    "kinds_median": 2
+   },
+   "6": {
+    "count": 2,
+    "cost_median": 42,
+    "kinds_median": 2
+   },
+   "7": {
+    "count": 1,
+    "cost_median": 33,
+    "kinds_median": 2
+   }
+  },
+  "level_requirements": [
+   [
+    "999",
+    9
+   ],
+   [
+    "20",
+    7
+   ],
+   [
+    "25",
+    7
+   ],
+   [
+    "5",
+    7
+   ],
+   [
+    "33",
+    6
+   ],
+   [
+    "8",
+    6
+   ],
+   [
+    "30",
+    5
+   ],
+   [
+    "11",
+    5
+   ]
+  ],
+  "categories": [
+   [
+    "CRAFTING",
+    157
+   ],
+   [
+    "COOKING",
+    92
+   ],
+   [
+    "SKILL",
+    81
+   ],
+   [
+    "PET",
+    26
+   ],
+   [
+    "TRANSMITTER",
+    8
+   ],
+   [
+    "OBELISK",
+    7
+   ],
+   [
+    "CAMP_UPGRADE",
+    1
+   ]
+  ]
+ },
+ "items": {
+  "count": 155,
+  "with_uses": 18,
+  "uses_median": 2.0,
+  "uses_max": 4.0,
+  "uses_per_upgrade_values": [
+   1.0
+  ]
+ }
+}
